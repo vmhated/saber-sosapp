@@ -1,0 +1,233 @@
+import { supabase } from "@/integrations/supabase/client";
+import type {
+  Certificate, Lesson, LessonProgress, Module, PlatformRole, QuestionType, QuickReference, QuizAttempt, Tip,
+} from "./platform";
+import type { Question } from "./platform";
+
+// The generated Supabase types do not yet include the platform tables.
+const db = supabase as unknown as {
+  from: (table: string) => any;
+};
+
+export type QuestionType = Question;
+
+export const qk = {
+  role: (userId?: string) => ["platform-role", userId ?? "anon"] as const,
+  modules: (all = false) => ["modules", all] as const,
+  module: (slug: string) => ["module", slug] as const,
+  lessons: (moduleId?: string) => ["lessons", moduleId ?? "all"] as const,
+  lesson: (moduleSlug: string, lessonSlug: string) => ["lesson", moduleSlug, lessonSlug] as const,
+  progress: (userId?: string) => ["lesson-progress", userId ?? "anon"] as const,
+  attempts: (userId?: string) => ["quiz-attempts", userId ?? "anon"] as const,
+  questions: (moduleId?: string) => ["questions", moduleId ?? "all"] as const,
+  quickRef: () => ["quick-reference"] as const,
+  tips: (all = false) => ["tips", all] as const,
+  certificates: (userId?: string) => ["certificates", userId ?? "anon"] as const,
+  reviews: () => ["content-reviews"] as const,
+  adminStats: () => ["admin-stats"] as const,
+  people: () => ["platform-people"] as const,
+};
+
+function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+  if (error) throw new Error(error.message);
+  return (data ?? []) as T;
+}
+
+export async function fetchRoles(userId: string): Promise<PlatformRole[]> {
+  const res = await db.from("platform_user_roles").select("role").eq("user_id", userId);
+  const rows = unwrap<{ role: PlatformRole }[]>(res);
+  return rows.length ? rows.map((r) => r.role) : ["student"];
+}
+
+export async function fetchModules(includeUnpublished = false): Promise<Module[]> {
+  let query = db.from("modules").select("*").order("order_index");
+  if (!includeUnpublished) query = query.eq("status", "published");
+  return unwrap<Module[]>(await query);
+}
+
+export async function fetchModuleBySlug(slug: string): Promise<Module | null> {
+  const res = await db.from("modules").select("*").eq("slug", slug).maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as Module | null;
+}
+
+export async function fetchLessons(moduleId?: string, includeUnpublished = false): Promise<Lesson[]> {
+  let query = db.from("lessons").select("*").order("order_index");
+  if (moduleId) query = query.eq("module_id", moduleId);
+  if (!includeUnpublished) query = query.eq("status", "published");
+  return unwrap<Lesson[]>(await query);
+}
+
+export async function fetchProgress(userId: string): Promise<LessonProgress[]> {
+  return unwrap<LessonProgress[]>(await db.from("lesson_progress").select("*").eq("user_id", userId));
+}
+
+export async function upsertProgress(input: {
+  userId: string;
+  lessonId: string;
+  moduleId: string;
+  secondsSpent?: number;
+  videoPosition?: number;
+  reachedEnd?: boolean;
+  completed?: boolean;
+}) {
+  const payload: Record<string, unknown> = {
+    user_id: input.userId,
+    lesson_id: input.lessonId,
+    module_id: input.moduleId,
+    last_seen_at: new Date().toISOString(),
+  };
+  if (input.secondsSpent !== undefined) payload.seconds_spent = input.secondsSpent;
+  if (input.videoPosition !== undefined) payload.video_position_seconds = Math.floor(input.videoPosition);
+  if (input.reachedEnd !== undefined) payload.reached_end = input.reachedEnd;
+  if (input.completed) payload.completed_at = new Date().toISOString();
+  const res = await db.from("lesson_progress").upsert(payload, { onConflict: "user_id,lesson_id" }).select().maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as LessonProgress;
+}
+
+export async function fetchQuestions(moduleId: string, includeInactive = false): Promise<Question[]> {
+  let query = db.from("questions").select("*").eq("module_id", moduleId).order("created_at");
+  if (!includeInactive) query = query.eq("active", true);
+  return unwrap<Question[]>(await query);
+}
+
+export async function fetchAllQuestions(): Promise<Question[]> {
+  return unwrap<Question[]>(await db.from("questions").select("*").order("created_at", { ascending: false }));
+}
+
+export async function fetchAttempts(userId: string): Promise<QuizAttempt[]> {
+  return unwrap<QuizAttempt[]>(
+    await db.from("quiz_attempts").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+  );
+}
+
+export async function saveAttempt(attempt: Omit<QuizAttempt, "id" | "created_at">) {
+  const res = await db.from("quiz_attempts").insert(attempt).select().single();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as QuizAttempt;
+}
+
+export async function fetchQuickReference(includeUnpublished = false): Promise<QuickReference[]> {
+  let query = db.from("quick_reference").select("*").order("title");
+  if (!includeUnpublished) query = query.eq("status", "published");
+  return unwrap<QuickReference[]>(await query);
+}
+
+export async function fetchTips(includeInactive = false): Promise<Tip[]> {
+  let query = db.from("tips").select("*").order("created_at", { ascending: false });
+  if (!includeInactive) query = query.eq("active", true);
+  return unwrap<Tip[]>(await query);
+}
+
+export async function fetchCertificates(userId: string): Promise<Certificate[]> {
+  return unwrap<Certificate[]>(
+    await db.from("certificates").select("*").eq("user_id", userId).order("issued_at", { ascending: false }),
+  );
+}
+
+export async function issueCertificate(input: {
+  userId: string; moduleId: string | null; kind: "module" | "general"; score: number; hours: number;
+}) {
+  const res = await db
+    .from("certificates")
+    .upsert(
+      { user_id: input.userId, module_id: input.moduleId, kind: input.kind, score: input.score, hours: input.hours },
+      { onConflict: "user_id,module_id,kind", ignoreDuplicates: true },
+    )
+    .select();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as Certificate[];
+}
+
+export async function fetchProfile(userId: string) {
+  const res = await db.from("profiles").select("id, full_name, avatar_url, department").eq("id", userId).maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null } | null;
+}
+
+export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null }) {
+  const res = await db.from("profiles").upsert({ id: userId, ...values }).select().maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
+/* ---------- generic admin CRUD ---------- */
+
+export async function createRow(table: string, values: Record<string, unknown>) {
+  const res = await db.from(table).insert(values).select().single();
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
+export async function updateRow(table: string, id: string, values: Record<string, unknown>) {
+  const res = await db.from(table).update(values).eq("id", id).select().maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
+export async function deleteRow(table: string, id: string) {
+  const res = await db.from(table).delete().eq("id", id);
+  if (res.error) throw new Error(res.error.message);
+}
+
+export async function logReview(input: { entity: string; entityId: string; entityTitle: string; action: string; notes?: string; actor: string }) {
+  const res = await db.from("content_reviews").insert({
+    entity: input.entity,
+    entity_id: input.entityId,
+    entity_title: input.entityTitle,
+    action: input.action,
+    notes: input.notes ?? null,
+    actor: input.actor,
+  });
+  if (res.error) throw new Error(res.error.message);
+}
+
+export async function fetchReviews() {
+  return unwrap<
+    { id: string; entity: string; entity_id: string; entity_title: string | null; action: string; notes: string | null; actor: string | null; created_at: string }[]
+  >(await db.from("content_reviews").select("*").order("created_at", { ascending: false }).limit(50));
+}
+
+export async function fetchAdminStats() {
+  const [modules, lessons, attempts, certificates, progress, questions, people] = await Promise.all([
+    db.from("modules").select("id, title, slug, status"),
+    db.from("lessons").select("id, title, module_id, status, kind"),
+    db.from("quiz_attempts").select("id, module_id, score, passed, created_at"),
+    db.from("certificates").select("id, kind, issued_at"),
+    db.from("lesson_progress").select("lesson_id, module_id, user_id, seconds_spent, completed_at"),
+    db.from("questions").select("id, module_id, active"),
+    db.from("profiles").select("id, full_name, avatar_url, created_at"),
+  ]);
+  return {
+    modules: (modules.data ?? []) as { id: string; title: string; slug: string; status: string }[],
+    lessons: (lessons.data ?? []) as { id: string; title: string; module_id: string; status: string; kind: string }[],
+    attempts: (attempts.data ?? []) as { id: string; module_id: string; score: number; passed: boolean; created_at: string }[],
+    certificates: (certificates.data ?? []) as { id: string; kind: string; issued_at: string }[],
+    progress: (progress.data ?? []) as { lesson_id: string; module_id: string; user_id: string; seconds_spent: number; completed_at: string | null }[],
+    questions: (questions.data ?? []) as { id: string; module_id: string; active: boolean }[],
+    people: (people.data ?? []) as { id: string; full_name: string | null; avatar_url: string | null; created_at: string }[],
+  };
+}
+
+export async function fetchPeople() {
+  const [profiles, roles] = await Promise.all([
+    db.from("profiles").select("id, full_name, avatar_url, created_at").order("created_at", { ascending: false }),
+    db.from("platform_user_roles").select("user_id, role"),
+  ]);
+  const roleMap = new Map<string, PlatformRole[]>();
+  for (const r of (roles.data ?? []) as { user_id: string; role: PlatformRole }[]) {
+    roleMap.set(r.user_id, [...(roleMap.get(r.user_id) ?? []), r.role]);
+  }
+  return ((profiles.data ?? []) as { id: string; full_name: string | null; avatar_url: string | null; created_at: string }[]).map((p) => ({
+    ...p,
+    roles: roleMap.get(p.id) ?? (["student"] as PlatformRole[]),
+  }));
+}
+
+export async function setUserRole(userId: string, role: PlatformRole) {
+  const del = await db.from("platform_user_roles").delete().eq("user_id", userId);
+  if (del.error) throw new Error(del.error.message);
+  const res = await db.from("platform_user_roles").insert({ user_id: userId, role });
+  if (res.error) throw new Error(res.error.message);
+}
