@@ -1,15 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Certificate, Lesson, LessonProgress, Module, PlatformRole, QuestionType, QuickReference, QuizAttempt, Tip,
+  Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
 } from "./platform";
-import type { Question } from "./platform";
 
 // The generated Supabase types do not yet include the platform tables.
 const db = supabase as unknown as {
   from: (table: string) => any;
 };
-
-export type QuestionType = Question;
 
 export const qk = {
   role: (userId?: string) => ["platform-role", userId ?? "anon"] as const,
