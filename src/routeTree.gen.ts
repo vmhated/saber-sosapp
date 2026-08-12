@@ -16,6 +16,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
 import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
 import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
@@ -56,6 +57,11 @@ const AuthenticatedProgressoRoute = AuthenticatedProgressoRouteImport.update({
   path: '/progresso',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/busca': typeof BuscaRoute
   '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/busca': typeof BuscaRoute
   '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/busca': typeof BuscaRoute
   '/_authenticated/certificados': typeof AuthenticatedCertificadosRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/certificados'
     | '/dashboard'
+    | '/perfil'
     | '/progresso'
     | '/consulta/'
     | '/modulos/'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/certificados'
     | '/dashboard'
+    | '/perfil'
     | '/progresso'
     | '/consulta'
     | '/modulos'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/busca'
     | '/_authenticated/certificados'
     | '/_authenticated/dashboard'
+    | '/_authenticated/perfil'
     | '/_authenticated/progresso'
     | '/consulta/'
     | '/modulos/'
@@ -231,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProgressoRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -272,12 +291,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedCertificadosRoute: typeof AuthenticatedCertificadosRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCertificadosRoute: AuthenticatedCertificadosRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
 }
 
