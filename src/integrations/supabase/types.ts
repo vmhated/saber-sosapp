@@ -92,6 +92,104 @@ export type Database = {
         }
         Relationships: []
       }
+      certificates: {
+        Row: {
+          code: string
+          hours: number
+          id: string
+          issued_at: string
+          kind: string
+          module_id: string | null
+          score: number
+          user_id: string
+        }
+        Insert: {
+          code?: string
+          hours?: number
+          id?: string
+          issued_at?: string
+          kind?: string
+          module_id?: string | null
+          score?: number
+          user_id: string
+        }
+        Update: {
+          code?: string
+          hours?: number
+          id?: string
+          issued_at?: string
+          kind?: string
+          module_id?: string | null
+          score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_reviews: {
+        Row: {
+          action: string
+          actor: string | null
+          created_at: string
+          entity: string
+          entity_id: string
+          entity_title: string | null
+          id: string
+          notes: string | null
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          created_at?: string
+          entity: string
+          entity_id: string
+          entity_title?: string | null
+          id?: string
+          notes?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          entity_title?: string | null
+          id?: string
+          notes?: string | null
+        }
+        Relationships: []
+      }
+      content_views: {
+        Row: {
+          created_at: string
+          entity: string
+          entity_id: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          entity: string
+          entity_id: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       expense_comments: {
         Row: {
           body: string
@@ -259,6 +357,206 @@ export type Database = {
           },
         ]
       }
+      lesson_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          last_seen_at: string
+          lesson_id: string
+          module_id: string
+          reached_end: boolean
+          seconds_spent: number
+          updated_at: string
+          user_id: string
+          video_position_seconds: number
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          lesson_id: string
+          module_id: string
+          reached_end?: boolean
+          seconds_spent?: number
+          updated_at?: string
+          user_id: string
+          video_position_seconds?: number
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          last_seen_at?: string
+          lesson_id?: string
+          module_id?: string
+          reached_end?: boolean
+          seconds_spent?: number
+          updated_at?: string
+          user_id?: string
+          video_position_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_progress_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          content_md: string | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          kind: Database["public"]["Enums"]["lesson_kind"]
+          materials: Json
+          module_id: string
+          objective: string | null
+          order_index: number
+          pdf_url: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          video_duration_seconds: number | null
+          video_url: string | null
+        }
+        Insert: {
+          content_md?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["lesson_kind"]
+          materials?: Json
+          module_id: string
+          objective?: string | null
+          order_index?: number
+          pdf_url?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          video_duration_seconds?: number | null
+          video_url?: string | null
+        }
+        Update: {
+          content_md?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["lesson_kind"]
+          materials?: Json
+          module_id?: string
+          objective?: string | null
+          order_index?: number
+          pdf_url?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          video_duration_seconds?: number | null
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          estimated_minutes: number
+          icon: string | null
+          id: string
+          order_index: number
+          published_at: string | null
+          reviewed_by: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_minutes?: number
+          icon?: string | null
+          id?: string
+          order_index?: number
+          published_at?: string | null
+          reviewed_by?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_minutes?: number
+          icon?: string | null
+          id?: string
+          order_index?: number
+          published_at?: string | null
+          reviewed_by?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      platform_user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["platform_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["platform_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       policies: {
         Row: {
           active: boolean
@@ -387,6 +685,148 @@ export type Database = {
           },
         ]
       }
+      questions: {
+        Row: {
+          active: boolean
+          category: string | null
+          correct_index: number
+          created_at: string
+          created_by: string | null
+          explanation: string | null
+          id: string
+          module_id: string
+          options: Json
+          prompt: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string | null
+          correct_index?: number
+          created_at?: string
+          created_by?: string | null
+          explanation?: string | null
+          id?: string
+          module_id: string
+          options?: Json
+          prompt: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string | null
+          correct_index?: number
+          created_at?: string
+          created_by?: string | null
+          explanation?: string | null
+          id?: string
+          module_id?: string
+          options?: Json
+          prompt?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_reference: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          level: Database["public"]["Enums"]["emergency_level"]
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          steps: Json
+          summary: string
+          title: string
+          updated_at: string
+          warnings: Json
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          level?: Database["public"]["Enums"]["emergency_level"]
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          steps?: Json
+          summary: string
+          title: string
+          updated_at?: string
+          warnings?: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          level?: Database["public"]["Enums"]["emergency_level"]
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          steps?: Json
+          summary?: string
+          title?: string
+          updated_at?: string
+          warnings?: Json
+        }
+        Relationships: []
+      }
+      quiz_attempts: {
+        Row: {
+          answers: Json
+          attempt_number: number
+          correct_count: number
+          created_at: string
+          id: string
+          module_id: string
+          passed: boolean
+          score: number
+          total_count: number
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          attempt_number?: number
+          correct_count?: number
+          created_at?: string
+          id?: string
+          module_id: string
+          passed?: boolean
+          score?: number
+          total_count?: number
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          attempt_number?: number
+          correct_count?: number
+          created_at?: string
+          id?: string
+          module_id?: string
+          passed?: boolean
+          score?: number
+          total_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       receipt_jobs: {
         Row: {
           consumed: boolean
@@ -459,6 +899,42 @@ export type Database = {
         }
         Relationships: []
       }
+      tips: {
+        Row: {
+          active: boolean
+          body: string
+          category: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          body: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -497,6 +973,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_platform_role: {
+        Args: {
+          _roles: Database["public"]["Enums"]["platform_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -504,6 +987,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_content_staff: { Args: never; Returns: boolean }
+      is_publisher: { Args: never; Returns: boolean }
       manages: { Args: { _target: string }; Returns: boolean }
       record_audit: {
         Args: {
@@ -521,12 +1006,21 @@ export type Database = {
     }
     Enums: {
       app_role: "employee" | "manager" | "finance" | "admin" | "contractor"
+      content_status:
+        | "draft"
+        | "in_review"
+        | "approved"
+        | "published"
+        | "rejected"
+      emergency_level: "critical" | "emergency" | "attention" | "basic"
       expense_status:
         | "draft"
         | "submitted"
         | "approved"
         | "rejected"
         | "reimbursed"
+      lesson_kind: "text" | "video" | "pdf"
+      platform_role: "student" | "editor" | "moderator" | "super_admin"
       receipt_job_status: "queued" | "processing" | "done" | "failed"
       report_status:
         | "draft"
@@ -663,6 +1157,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["employee", "manager", "finance", "admin", "contractor"],
+      content_status: [
+        "draft",
+        "in_review",
+        "approved",
+        "published",
+        "rejected",
+      ],
+      emergency_level: ["critical", "emergency", "attention", "basic"],
       expense_status: [
         "draft",
         "submitted",
@@ -670,6 +1172,8 @@ export const Constants = {
         "rejected",
         "reimbursed",
       ],
+      lesson_kind: ["text", "video", "pdf"],
+      platform_role: ["student", "editor", "moderator", "super_admin"],
       receipt_job_status: ["queued", "processing", "done", "failed"],
       report_status: [
         "draft",
