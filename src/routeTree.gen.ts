@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 
 const AuthRoute = AuthRouteImport.update({
@@ -46,6 +47,11 @@ const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
   path: '/modulos/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
+  id: '/modulos/$slug/simulado',
+  path: '/modulos/$slug/simulado',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModulosSlugAulaLessonSlugRoute =
   ModulosSlugAulaLessonSlugRouteImport.update({
     id: '/modulos/$slug/aula/$lessonSlug',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/modulos/'
+    | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesByTo: FileRoutesByTo
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/modulos'
+    | '/modulos/$slug/simulado'
     | '/modulos/$slug'
     | '/modulos/$slug/aula/$lessonSlug'
   id:
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/modulos/'
+    | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesById: FileRoutesById
@@ -112,6 +124,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
   ModulosIndexRoute: typeof ModulosIndexRoute
+  ModulosSlugSimuladoRoute: typeof ModulosSlugSimuladoRoute
   ModulosSlugIndexRoute: typeof ModulosSlugIndexRoute
   ModulosSlugAulaLessonSlugRoute: typeof ModulosSlugAulaLessonSlugRoute
 }
@@ -160,6 +173,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulosSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modulos/$slug/simulado': {
+      id: '/modulos/$slug/simulado'
+      path: '/modulos/$slug/simulado'
+      fullPath: '/modulos/$slug/simulado'
+      preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/modulos/$slug/aula/$lessonSlug': {
       id: '/modulos/$slug/aula/$lessonSlug'
       path: '/modulos/$slug/aula/$lessonSlug'
@@ -187,6 +207,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
   ModulosIndexRoute: ModulosIndexRoute,
+  ModulosSlugSimuladoRoute: ModulosSlugSimuladoRoute,
   ModulosSlugIndexRoute: ModulosSlugIndexRoute,
   ModulosSlugAulaLessonSlugRoute: ModulosSlugAulaLessonSlugRoute,
 }
