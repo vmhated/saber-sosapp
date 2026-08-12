@@ -1,166 +1,187 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { motion } from "framer-motion";
-import { listMyExpenses } from "@/lib/expenses.functions";
+import { Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useRoles } from "@/hooks/use-roles";
-import { formatMoney, statusTone } from "@/lib/format";
-import { ArrowUpRight, Camera, Users } from "lucide-react";
+import { useLearningPath, useProfile, useTips } from "@/hooks/use-platform";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { PageHeader } from "@/components/AppShell";
+import { formatDuration, pickTipOfTheDay } from "@/lib/platform";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Home — Expense It" }] }),
+  head: () => ({
+    meta: [
+      { title: "Dashboard — S.O.S Saber" },
+      { name: "description", content: "Continue seus estudos em primeiros socorros: módulos, progresso, consulta rápida e dica do dia." },
+      { property: "og:title", content: "Dashboard — S.O.S Saber" },
+      { property: "og:description", content: "Seu centro de aprendizado em primeiros socorros." },
+    ],
+  }),
   component: Dashboard,
 });
 
+const SHORTCUTS = [
+  { to: "/modulos", label: "Módulos", desc: "Sua trilha completa", icon: BookOpen },
+  { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de emergência", icon: LifeBuoy },
+  { to: "/progresso", label: "Meu Progresso", desc: "Estatísticas pessoais", icon: TrendingUp },
+  { to: "/certificados", label: "Certificados", desc: "Conquistas emitidas", icon: Award },
+] as const;
+
 function Dashboard() {
   const { user } = useAuth();
-  const { isAdmin } = useRoles();
-  const fetchMine = useServerFn(listMyExpenses);
-  const { data: expenses = [], isPending } = useQuery({
-    queryKey: ["my-expenses"],
-    queryFn: () => fetchMine(),
-  });
-  // Only show skeletons when we genuinely have no data yet (first ever load).
-  // On tab re-entry React Query returns cached data immediately, so isPending
-  // is false and content renders without a flash.
-  const showSkeleton = isPending && expenses.length === 0;
+  const { data: profile } = useProfile();
+  const { states, current, totalSeconds, overallPercent, isLoading } = useLearningPath();
+  const { data: tips } = useTips();
+  const tip = pickTipOfTheDay(tips ?? []);
 
-  const drafts = expenses.filter((e) => e.status === "draft");
-  const pending = expenses.filter((e) => e.status === "submitted");
-  const reimbursing = expenses.filter((e) => e.status === "approved");
-  const totalPending = pending.reduce((s, e) => s + Number(e.amount), 0);
-  const totalReimbursing = reimbursing.reduce((s, e) => s + Number(e.amount), 0);
-
-  const firstName = (user?.user_metadata?.full_name || user?.email || "there").split(" ")[0].split("@")[0];
+  const firstName = (profile?.full_name ?? user?.email ?? "").split(" ")[0].split("@")[0];
 
   return (
-    <div className="px-5 pt-12">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.18em] inline-flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-primary" />
-            {greeting()} · {firstName}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Let's get you reimbursed.</h1>
-        </div>
-        {isAdmin && (
-          <Link
-            to="/admin/users"
-            aria-label="Manage team"
-            className="size-10 rounded-full bg-card ring-1 ring-border grid place-items-center text-muted-foreground hover:text-foreground"
-          >
-            <Users className="size-4" />
-          </Link>
-        )}
-      </motion.div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow={<p className="text-sm font-medium text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>}
+        title={`Olá, ${firstName || "aluno"} 👋`}
+        description="Cada minuto de estudo aumenta sua chance de agir com segurança. Vamos continuar?"
+      />
 
-      <div className="mt-7 grid grid-cols-2 gap-3">
-        {showSkeleton ? (
-          <>
-            <StatCardSkeleton tint="warm" />
-            <StatCardSkeleton tint="cool" />
-          </>
-        ) : (
-          <>
-            <StatCard label="Awaiting approval" value={formatMoney(totalPending)} sub={`${pending.length} item${pending.length === 1 ? "" : "s"}`} tint="warm" />
-            <StatCard label="Coming back to you" value={formatMoney(totalReimbursing)} sub={`${reimbursing.length} approved`} tint="cool" />
-          </>
-        )}
-      </div>
-
-      <div className="mt-8 flex items-center justify-between">
-        <h2 className="text-base font-semibold">Recent</h2>
-        <Link to="/expenses" className="text-xs font-medium text-primary inline-flex items-center gap-1">
-          See all <ArrowUpRight className="size-3.5" />
-        </Link>
-      </div>
-
-      <ul className="mt-3 space-y-2">
-        {showSkeleton && Array.from({ length: 4 }).map((_, i) => (
-          <li key={i} className="rounded-2xl bg-card/60 ring-1 ring-border px-4 py-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-3.5 w-1/2 rounded bg-muted animate-pulse" />
-                <div className="h-3 w-1/3 rounded bg-muted/70 animate-pulse" />
-              </div>
-              <div className="space-y-2 text-right">
-                <div className="h-3.5 w-16 rounded bg-muted animate-pulse ml-auto" />
-                <div className="h-3 w-12 rounded bg-muted/70 animate-pulse ml-auto" />
+      {/* Continuar aprendendo — destaque principal */}
+      {isLoading ? (
+        <Skeleton className="h-56 w-full rounded-3xl" />
+      ) : current ? (
+        <section className="overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-[var(--shadow-lift)]">
+          <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-80">Continuar aprendendo</p>
+              <h2 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">{current.module.title}</h2>
+              <p className="mt-2 text-sm opacity-90">
+                {current.nextLesson
+                  ? `Próxima aula: ${current.nextLesson.title}`
+                  : current.passed
+                    ? "Módulo concluído. Escolha o próximo da trilha."
+                    : "Todas as aulas concluídas — faça o simulado final."}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" variant="secondary" className="h-12 rounded-full px-6 text-sm font-bold text-primary">
+                  {current.nextLesson ? (
+                    <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug: current.module.slug, lessonSlug: current.nextLesson.slug }}>
+                      <PlayCircle className="mr-2 size-5" /> Continuar aula
+                    </Link>
+                  ) : (
+                    <Link to="/modulos/$slug/simulado" params={{ slug: current.module.slug }}>
+                      <PlayCircle className="mr-2 size-5" /> Fazer simulado
+                    </Link>
+                  )}
+                </Button>
+                <Link to="/modulos/$slug" params={{ slug: current.module.slug }} className="text-sm font-semibold underline underline-offset-4 opacity-90 hover:opacity-100">
+                  Ver módulo
+                </Link>
               </div>
             </div>
-          </li>
-        ))}
-        {!showSkeleton && expenses.slice(0, 6).map((e) => (
-          <li key={e.id}>
-            <Link to="/expenses/$id" params={{ id: e.id }} className="block rounded-2xl bg-card ring-1 ring-border px-4 py-3">
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold truncate">{e.merchant ?? "Untitled"}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {new Date(e.expense_date).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · {e.categories?.name ?? "Uncategorized"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold tabular-nums">{formatMoney(Number(e.amount), e.currency)}</p>
-                  <StatusPill status={e.status} />
-                </div>
+            <div className="rounded-2xl bg-primary-foreground/12 p-5 backdrop-blur-sm">
+              <div className="flex items-end justify-between">
+                <span className="text-sm font-medium opacity-90">Progresso do módulo</span>
+                <span className="text-3xl font-extrabold">{current.percent}%</span>
               </div>
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-primary-foreground/25">
+                <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${current.percent}%` }} />
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                <div><dt className="opacity-80">Aulas concluídas</dt><dd className="text-lg font-bold">{current.completedCount}/{current.lessons.length}</dd></div>
+                <div><dt className="opacity-80">Tempo de estudo</dt><dd className="text-lg font-bold">{formatDuration(totalSeconds)}</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Acessos principais */}
+      <section>
+        <h2 className="sr-only">Acessos principais</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SHORTCUTS.map((s) => (
+            <Link
+              key={s.to}
+              to={s.to}
+              className="soft-card lift-on-hover border border-border p-5 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <s.icon className="size-6 text-primary" />
+              <p className="mt-4 text-base font-bold">{s.label}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{s.desc}</p>
             </Link>
-          </li>
-        ))}
-        {!showSkeleton && expenses.length === 0 && (
-          <li className="rounded-3xl border border-dashed border-border p-8 text-center">
-            <Camera className="size-7 mx-auto text-muted-foreground" />
-            <p className="mt-3 text-sm font-medium">No expenses yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">Tap the camera to snap your first receipt.</p>
-          </li>
-        )}
-      </ul>
+          ))}
+        </div>
+      </section>
 
-      {drafts.length > 0 && (
-        <p className="mt-6 text-xs text-muted-foreground text-center">
-          You have {drafts.length} draft{drafts.length === 1 ? "" : "s"} waiting to be submitted.
-        </p>
-      )}
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        {/* Módulos */}
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-extrabold tracking-tight">Seus módulos</h2>
+            <Link to="/modulos" className="flex items-center text-sm font-semibold text-primary">
+              Ver todos <ChevronRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-4 space-y-3">
+            {states.slice(0, 4).map((s, i) => (
+              <Link
+                key={s.module.id}
+                to="/modulos/$slug"
+                params={{ slug: s.module.slug }}
+                className="soft-card lift-on-hover flex items-center gap-4 border border-border p-4"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-sm font-extrabold text-accent-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate font-semibold">{s.module.title}</p>
+                    {!s.unlocked && <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">🔒 Bloqueado</span>}
+                    {s.passed && <span className="rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">✓ Concluído</span>}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{s.module.summary}</p>
+                  <Progress value={s.percent} className="mt-2.5 h-1.5" />
+                </div>
+                <span className="shrink-0 text-sm font-bold text-muted-foreground">{s.percent}%</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <div className="space-y-6">
+          {/* Dica do dia */}
+          <section className="rounded-3xl border border-primary/20 bg-accent p-6">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-foreground">
+              <Lightbulb className="size-4" /> Dica do dia
+            </p>
+            {tip ? (
+              <>
+                <h3 className="mt-3 text-lg font-extrabold text-foreground">{tip.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/80">{tip.body}</p>
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">Nenhuma dica ativa no momento.</p>
+            )}
+          </section>
+
+          {/* Busca */}
+          <section className="soft-card border border-border p-6">
+            <h3 className="text-base font-extrabold">Procurando algo específico?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Busque em módulos, aulas, vídeos, PDFs e consulta rápida.</p>
+            <Button asChild variant="outline" className="mt-4 w-full justify-start rounded-full text-muted-foreground">
+              <Link to="/busca" search={{ q: "" }}><Search className="mr-2 size-4" /> O que você quer aprender ou consultar?</Link>
+            </Button>
+          </section>
+
+          <section className="soft-card border border-border p-6">
+            <h3 className="text-base font-extrabold">Visão geral</h3>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Progresso geral</dt><dd className="font-bold">{overallPercent}%</dd></div>
+              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Tempo de estudo</dt><dd className="font-bold">{formatDuration(totalSeconds)}</dd></div>
+              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Módulos concluídos</dt><dd className="font-bold">{states.filter((s) => s.passed).length}/{states.length}</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
     </div>
   );
-}
-
-function StatCard({ label, value, sub, tint }: { label: string; value: string; sub: string; tint: "warm" | "cool" }) {
-  return (
-    <div className={`rounded-3xl p-4 ${tint === "warm" ? "bg-accent" : "bg-card ring-1 ring-border"}`}>
-      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
-    </div>
-  );
-}
-
-function StatCardSkeleton({ tint }: { tint: "warm" | "cool" }) {
-  return (
-    <div className={`rounded-3xl p-4 ${tint === "warm" ? "bg-accent" : "bg-card ring-1 ring-border"}`}>
-      <div className="h-3 w-24 rounded bg-muted animate-pulse" />
-      <div className="mt-3 h-7 w-20 rounded bg-muted animate-pulse" />
-      <div className="mt-2 h-3 w-16 rounded bg-muted/70 animate-pulse" />
-    </div>
-  );
-}
-
-function StatusPill({ status }: { status: string }) {
-  const t = statusTone(status);
-  return (
-    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${t.bg} ${t.fg}`}>
-      {t.label.toLowerCase()}
-    </span>
-  );
-}
-
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 5) return "Late night";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  if (h < 21) return "Good evening";
-  return "Good night";
 }

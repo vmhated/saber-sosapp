@@ -1,0 +1,292 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Settings, Sun, TrendingUp, User as UserIcon, X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { useProfile, useRole } from "@/hooks/use-platform";
+import { useTheme } from "@/hooks/use-theme";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const NAV = [
+  { to: "/dashboard", label: "Dashboard", icon: Home, auth: true },
+  { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
+  { to: "/consulta", label: "Consulta Rápida", icon: LifeBuoy, auth: false },
+  { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
+  { to: "/certificados", label: "Certificados", icon: Award, auth: true },
+  { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
+] as const;
+
+const MOBILE_NAV = [
+  { to: "/dashboard", label: "Início", icon: Home },
+  { to: "/modulos", label: "Módulos", icon: BookOpen },
+  { to: "/consulta", label: "Consulta", icon: LifeBuoy },
+  { to: "/busca", label: "Buscar", icon: Search },
+  { to: "/progresso", label: "Progresso", icon: TrendingUp },
+] as const;
+
+export function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link to="/" className="flex items-center gap-2.5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+      {!compact && (
+        <span className="min-w-0">
+          <span className="block text-[15px] font-extrabold leading-none tracking-tight">S.O.S Saber</span>
+          <span className="block text-[11px] font-medium leading-tight text-muted-foreground">Primeiros socorros</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useAuth();
+  const { isStaff } = useRole();
+
+  const items = NAV.filter((item) => !item.auth || !!user);
+
+  return (
+    <nav className="flex flex-col gap-1" aria-label="Navegação principal">
+      {items.map((item) => {
+        const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+              active
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <item.icon className={cn("size-[18px] shrink-0", active && "text-primary")} />
+            <span className="truncate">{item.label}</span>
+            {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
+          </Link>
+        );
+      })}
+      {isStaff && (
+        <>
+          <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</div>
+          <Link
+            to="/admin"
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+              pathname.startsWith("/admin")
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Settings className={cn("size-[18px]", pathname.startsWith("/admin") && "text-primary")} />
+            Administração
+          </Link>
+        </>
+      )}
+    </nav>
+  );
+}
+
+function UserMenu() {
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
+  const { roles } = useRole();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  if (!user) {
+    return (
+      <div className="flex items-center gap-2">
+        <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Link to="/auth">Entrar</Link>
+        </Button>
+        <Button asChild size="sm" className="rounded-full">
+          <Link to="/auth" search={{ mode: "signup" }}>Criar conta</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const name = profile?.full_name ?? user.email ?? "Você";
+  const initials = name.slice(0, 2).toUpperCase();
+
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted" aria-label="Menu do usuário">
+          <Avatar className="size-8">
+            <AvatarImage src={profile?.avatar_url ?? undefined} alt="" />
+            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">{initials}</AvatarFallback>
+          </Avatar>
+          <span className="hidden max-w-[120px] truncate text-sm font-medium md:block">{name}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <div className="px-2 py-1.5">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-primary">{roles.join(" · ")}</p>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><Link to="/perfil">Meu perfil</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/certificados">Certificados</Link></DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void signOut()} className="text-destructive">
+          <LogOut className="mr-2 size-4" /> Sair
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  return (
+    <Button variant="ghost" size="icon" onClick={toggle} aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}>
+      {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </Button>
+  );
+}
+
+function SearchBar() {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  return (
+    <form
+      className="relative hidden flex-1 md:block"
+      onSubmit={(e) => { e.preventDefault(); navigate({ to: "/busca", search: { q: value } }); }}
+      role="search"
+    >
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="O que você quer aprender ou consultar?"
+        aria-label="Busca global"
+        className="h-10 w-full max-w-xl rounded-full border border-border bg-surface pl-10 pr-4 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40 focus:bg-card focus:ring-2 focus:ring-ring/25"
+      />
+    </form>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useAuth();
+
+  useEffect(() => { setOpen(false); }, [pathname]);
+
+  const mobileItems = MOBILE_NAV.filter((i) => (i.to === "/dashboard" || i.to === "/progresso" ? !!user : true));
+
+  return (
+    <div className="min-h-screen bg-background">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 lg:flex">
+        <Logo />
+        <div className="mt-7 flex-1 overflow-y-auto"><NavList /></div>
+        <Link
+          to="/consulta"
+          className="mt-4 rounded-2xl bg-accent p-4 text-accent-foreground transition-colors hover:bg-accent/80"
+        >
+          <p className="text-sm font-semibold">Emergência agora?</p>
+          <p className="mt-1 text-xs leading-snug opacity-80">Abra a Consulta Rápida e veja o passo a passo resumido.</p>
+        </Link>
+      </aside>
+
+      <div className="lg:pl-[252px]">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu">
+              <Menu className="size-5" />
+            </Button>
+            <div className="lg:hidden"><Logo compact /></div>
+            <SearchBar />
+            <div className="ml-auto flex items-center gap-1.5">
+              <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Buscar">
+                <Link to="/busca" search={{ q: "" }}><Search className="size-[18px]" /></Link>
+              </Button>
+              <ThemeToggle />
+              <UserMenu />
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16">{children}</main>
+      </div>
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="w-[280px] bg-sidebar p-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <div className="flex items-center justify-between px-4 py-5">
+            <Logo />
+            <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></Button>
+          </div>
+          <div className="px-4"><NavList onNavigate={() => setOpen(false)} /></div>
+        </SheetContent>
+      </Sheet>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        aria-label="Navegação rápida"
+      >
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
+          {mobileItems.map((item) => {
+            const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                search={item.to === "/busca" ? { q: "" } : undefined}
+                className={cn(
+                  "flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                  active ? "text-primary" : "text-muted-foreground",
+                )}
+                aria-current={active ? "page" : undefined}
+              >
+                <item.icon className="size-[19px]" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+export function PageHeader({
+  title, description, actions, eyebrow,
+}: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow}
+        <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {actions && <div className="shrink-0">{actions}</div>}
+    </div>
+  );
+}

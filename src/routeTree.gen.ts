@@ -9,45 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as BuscaRouteImport } from './routes/busca'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedTripsRouteImport } from './routes/_authenticated/trips'
-import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
-import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated/finance'
-import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
+import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
+import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
+import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedAskAiRouteImport } from './routes/_authenticated/ask-ai'
-import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedReportsNewRouteImport } from './routes/_authenticated/reports.new'
-import { Route as AuthenticatedReportsIdRouteImport } from './routes/_authenticated/reports.$id'
-import { Route as AuthenticatedFinanceReportsRouteImport } from './routes/_authenticated/finance.reports'
-import { Route as AuthenticatedExpensesNewRouteImport } from './routes/_authenticated/expenses.new'
-import { Route as AuthenticatedExpensesIdRouteImport } from './routes/_authenticated/expenses.$id'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
-import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
-import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin.reports'
-import { Route as AuthenticatedAdminReimburseRouteImport } from './routes/_authenticated/admin.reimburse'
+import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
+import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
+import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -59,34 +42,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedTripsRoute = AuthenticatedTripsRouteImport.update({
-  id: '/trips',
-  path: '/trips',
+const ModulosIndexRoute = ModulosIndexRouteImport.update({
+  id: '/modulos/',
+  path: '/modulos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultaIndexRoute = ConsultaIndexRouteImport.update({
+  id: '/consulta/',
+  path: '/consulta/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedProgressoRoute = AuthenticatedProgressoRouteImport.update({
+  id: '/progresso',
+  path: '/progresso',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedPoliciesRoute = AuthenticatedPoliciesRouteImport.update({
-  id: '/policies',
-  path: '/policies',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
-  id: '/finance',
-  path: '/finance',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedExpensesRoute = AuthenticatedExpensesRouteImport.update({
-  id: '/expenses',
-  path: '/expenses',
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -94,266 +67,145 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedAskAiRoute = AuthenticatedAskAiRouteImport.update({
-  id: '/ask-ai',
-  path: '/ask-ai',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedApprovalsRoute = AuthenticatedApprovalsRouteImport.update({
-  id: '/approvals',
-  path: '/approvals',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedReportsNewRoute = AuthenticatedReportsNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => AuthenticatedReportsRoute,
-} as any)
-const AuthenticatedReportsIdRoute = AuthenticatedReportsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AuthenticatedReportsRoute,
-} as any)
-const AuthenticatedFinanceReportsRoute =
-  AuthenticatedFinanceReportsRouteImport.update({
-    id: '/reports',
-    path: '/reports',
-    getParentRoute: () => AuthenticatedFinanceRoute,
+const AuthenticatedCertificadosRoute =
+  AuthenticatedCertificadosRouteImport.update({
+    id: '/certificados',
+    path: '/certificados',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedExpensesNewRoute =
-  AuthenticatedExpensesNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedExpensesRoute,
-  } as any)
-const AuthenticatedExpensesIdRoute = AuthenticatedExpensesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AuthenticatedExpensesRoute,
+const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
+  id: '/modulos/$slug/',
+  path: '/modulos/$slug/',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthenticatedAdminRoute,
+const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
+  id: '/modulos/$slug/simulado',
+  path: '/modulos/$slug/simulado',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminSettingsRoute =
-  AuthenticatedAdminSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminReportsRoute =
-  AuthenticatedAdminReportsRouteImport.update({
-    id: '/reports',
-    path: '/reports',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminReimburseRoute =
-  AuthenticatedAdminReimburseRouteImport.update({
-    id: '/reimburse',
-    path: '/reimburse',
-    getParentRoute: () => AuthenticatedAdminRoute,
+const ModulosSlugAulaLessonSlugRoute =
+  ModulosSlugAulaLessonSlugRouteImport.update({
+    id: '/modulos/$slug/aula/$lessonSlug',
+    path: '/modulos/$slug/aula/$lessonSlug',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/login': typeof LoginRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/approvals': typeof AuthenticatedApprovalsRoute
-  '/ask-ai': typeof AuthenticatedAskAiRoute
+  '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
+  '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/expenses': typeof AuthenticatedExpensesRouteWithChildren
-  '/finance': typeof AuthenticatedFinanceRouteWithChildren
-  '/policies': typeof AuthenticatedPoliciesRoute
-  '/profile': typeof AuthenticatedProfileRoute
-  '/reports': typeof AuthenticatedReportsRouteWithChildren
-  '/trips': typeof AuthenticatedTripsRoute
-  '/admin/reimburse': typeof AuthenticatedAdminReimburseRoute
-  '/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/expenses/$id': typeof AuthenticatedExpensesIdRoute
-  '/expenses/new': typeof AuthenticatedExpensesNewRoute
-  '/finance/reports': typeof AuthenticatedFinanceReportsRoute
-  '/reports/$id': typeof AuthenticatedReportsIdRoute
-  '/reports/new': typeof AuthenticatedReportsNewRoute
-  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/progresso': typeof AuthenticatedProgressoRoute
+  '/consulta/': typeof ConsultaIndexRoute
+  '/modulos/': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/modulos/$slug/': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/login': typeof LoginRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/approvals': typeof AuthenticatedApprovalsRoute
-  '/ask-ai': typeof AuthenticatedAskAiRoute
+  '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
+  '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/expenses': typeof AuthenticatedExpensesRouteWithChildren
-  '/finance': typeof AuthenticatedFinanceRouteWithChildren
-  '/policies': typeof AuthenticatedPoliciesRoute
-  '/profile': typeof AuthenticatedProfileRoute
-  '/reports': typeof AuthenticatedReportsRouteWithChildren
-  '/trips': typeof AuthenticatedTripsRoute
-  '/admin/reimburse': typeof AuthenticatedAdminReimburseRoute
-  '/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/expenses/$id': typeof AuthenticatedExpensesIdRoute
-  '/expenses/new': typeof AuthenticatedExpensesNewRoute
-  '/finance/reports': typeof AuthenticatedFinanceReportsRoute
-  '/reports/$id': typeof AuthenticatedReportsIdRoute
-  '/reports/new': typeof AuthenticatedReportsNewRoute
-  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/progresso': typeof AuthenticatedProgressoRoute
+  '/consulta': typeof ConsultaIndexRoute
+  '/modulos': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/modulos/$slug': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/login': typeof LoginRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
-  '/_authenticated/ask-ai': typeof AuthenticatedAskAiRoute
+  '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
+  '/_authenticated/certificados': typeof AuthenticatedCertificadosRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/expenses': typeof AuthenticatedExpensesRouteWithChildren
-  '/_authenticated/finance': typeof AuthenticatedFinanceRouteWithChildren
-  '/_authenticated/policies': typeof AuthenticatedPoliciesRoute
-  '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/reports': typeof AuthenticatedReportsRouteWithChildren
-  '/_authenticated/trips': typeof AuthenticatedTripsRoute
-  '/_authenticated/admin/reimburse': typeof AuthenticatedAdminReimburseRoute
-  '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
-  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/_authenticated/expenses/$id': typeof AuthenticatedExpensesIdRoute
-  '/_authenticated/expenses/new': typeof AuthenticatedExpensesNewRoute
-  '/_authenticated/finance/reports': typeof AuthenticatedFinanceReportsRoute
-  '/_authenticated/reports/$id': typeof AuthenticatedReportsIdRoute
-  '/_authenticated/reports/new': typeof AuthenticatedReportsNewRoute
-  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
+  '/consulta/': typeof ConsultaIndexRoute
+  '/modulos/': typeof ModulosIndexRoute
+  '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/modulos/$slug/': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/forgot-password'
-    | '/login'
-    | '/reset-password'
-    | '/admin'
-    | '/approvals'
-    | '/ask-ai'
+    | '/auth'
+    | '/busca'
+    | '/certificados'
     | '/dashboard'
-    | '/expenses'
-    | '/finance'
-    | '/policies'
-    | '/profile'
-    | '/reports'
-    | '/trips'
-    | '/admin/reimburse'
-    | '/admin/reports'
-    | '/admin/settings'
-    | '/admin/users'
-    | '/expenses/$id'
-    | '/expenses/new'
-    | '/finance/reports'
-    | '/reports/$id'
-    | '/reports/new'
-    | '/admin/'
+    | '/perfil'
+    | '/progresso'
+    | '/consulta/'
+    | '/modulos/'
+    | '/modulos/$slug/simulado'
+    | '/modulos/$slug/'
+    | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/forgot-password'
-    | '/login'
-    | '/reset-password'
-    | '/approvals'
-    | '/ask-ai'
+    | '/auth'
+    | '/busca'
+    | '/certificados'
     | '/dashboard'
-    | '/expenses'
-    | '/finance'
-    | '/policies'
-    | '/profile'
-    | '/reports'
-    | '/trips'
-    | '/admin/reimburse'
-    | '/admin/reports'
-    | '/admin/settings'
-    | '/admin/users'
-    | '/expenses/$id'
-    | '/expenses/new'
-    | '/finance/reports'
-    | '/reports/$id'
-    | '/reports/new'
-    | '/admin'
+    | '/perfil'
+    | '/progresso'
+    | '/consulta'
+    | '/modulos'
+    | '/modulos/$slug/simulado'
+    | '/modulos/$slug'
+    | '/modulos/$slug/aula/$lessonSlug'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/forgot-password'
-    | '/login'
-    | '/reset-password'
-    | '/_authenticated/admin'
-    | '/_authenticated/approvals'
-    | '/_authenticated/ask-ai'
+    | '/auth'
+    | '/busca'
+    | '/_authenticated/certificados'
     | '/_authenticated/dashboard'
-    | '/_authenticated/expenses'
-    | '/_authenticated/finance'
-    | '/_authenticated/policies'
-    | '/_authenticated/profile'
-    | '/_authenticated/reports'
-    | '/_authenticated/trips'
-    | '/_authenticated/admin/reimburse'
-    | '/_authenticated/admin/reports'
-    | '/_authenticated/admin/settings'
-    | '/_authenticated/admin/users'
-    | '/_authenticated/expenses/$id'
-    | '/_authenticated/expenses/new'
-    | '/_authenticated/finance/reports'
-    | '/_authenticated/reports/$id'
-    | '/_authenticated/reports/new'
-    | '/_authenticated/admin/'
+    | '/_authenticated/perfil'
+    | '/_authenticated/progresso'
+    | '/consulta/'
+    | '/modulos/'
+    | '/modulos/$slug/simulado'
+    | '/modulos/$slug/'
+    | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  ForgotPasswordRoute: typeof ForgotPasswordRoute
-  LoginRoute: typeof LoginRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
+  AuthRoute: typeof AuthRoute
+  BuscaRoute: typeof BuscaRoute
+  ConsultaIndexRoute: typeof ConsultaIndexRoute
+  ModulosIndexRoute: typeof ModulosIndexRoute
+  ModulosSlugSimuladoRoute: typeof ModulosSlugSimuladoRoute
+  ModulosSlugIndexRoute: typeof ModulosSlugIndexRoute
+  ModulosSlugAulaLessonSlugRoute: typeof ModulosSlugAulaLessonSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -370,46 +222,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/trips': {
-      id: '/_authenticated/trips'
-      path: '/trips'
-      fullPath: '/trips'
-      preLoaderRoute: typeof AuthenticatedTripsRouteImport
+    '/modulos/': {
+      id: '/modulos/'
+      path: '/modulos'
+      fullPath: '/modulos/'
+      preLoaderRoute: typeof ModulosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consulta/': {
+      id: '/consulta/'
+      path: '/consulta'
+      fullPath: '/consulta/'
+      preLoaderRoute: typeof ConsultaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/progresso': {
+      id: '/_authenticated/progresso'
+      path: '/progresso'
+      fullPath: '/progresso'
+      preLoaderRoute: typeof AuthenticatedProgressoRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/reports': {
-      id: '/_authenticated/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AuthenticatedReportsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/policies': {
-      id: '/_authenticated/policies'
-      path: '/policies'
-      fullPath: '/policies'
-      preLoaderRoute: typeof AuthenticatedPoliciesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/finance': {
-      id: '/_authenticated/finance'
-      path: '/finance'
-      fullPath: '/finance'
-      preLoaderRoute: typeof AuthenticatedFinanceRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/expenses': {
-      id: '/_authenticated/expenses'
-      path: '/expenses'
-      fullPath: '/expenses'
-      preLoaderRoute: typeof AuthenticatedExpensesRouteImport
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/dashboard': {
@@ -419,182 +257,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/ask-ai': {
-      id: '/_authenticated/ask-ai'
-      path: '/ask-ai'
-      fullPath: '/ask-ai'
-      preLoaderRoute: typeof AuthenticatedAskAiRouteImport
+    '/_authenticated/certificados': {
+      id: '/_authenticated/certificados'
+      path: '/certificados'
+      fullPath: '/certificados'
+      preLoaderRoute: typeof AuthenticatedCertificadosRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/approvals': {
-      id: '/_authenticated/approvals'
-      path: '/approvals'
-      fullPath: '/approvals'
-      preLoaderRoute: typeof AuthenticatedApprovalsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/modulos/$slug/': {
+      id: '/modulos/$slug/'
+      path: '/modulos/$slug'
+      fullPath: '/modulos/$slug/'
+      preLoaderRoute: typeof ModulosSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/modulos/$slug/simulado': {
+      id: '/modulos/$slug/simulado'
+      path: '/modulos/$slug/simulado'
+      fullPath: '/modulos/$slug/simulado'
+      preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/': {
-      id: '/_authenticated/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/reports/new': {
-      id: '/_authenticated/reports/new'
-      path: '/new'
-      fullPath: '/reports/new'
-      preLoaderRoute: typeof AuthenticatedReportsNewRouteImport
-      parentRoute: typeof AuthenticatedReportsRoute
-    }
-    '/_authenticated/reports/$id': {
-      id: '/_authenticated/reports/$id'
-      path: '/$id'
-      fullPath: '/reports/$id'
-      preLoaderRoute: typeof AuthenticatedReportsIdRouteImport
-      parentRoute: typeof AuthenticatedReportsRoute
-    }
-    '/_authenticated/finance/reports': {
-      id: '/_authenticated/finance/reports'
-      path: '/reports'
-      fullPath: '/finance/reports'
-      preLoaderRoute: typeof AuthenticatedFinanceReportsRouteImport
-      parentRoute: typeof AuthenticatedFinanceRoute
-    }
-    '/_authenticated/expenses/new': {
-      id: '/_authenticated/expenses/new'
-      path: '/new'
-      fullPath: '/expenses/new'
-      preLoaderRoute: typeof AuthenticatedExpensesNewRouteImport
-      parentRoute: typeof AuthenticatedExpensesRoute
-    }
-    '/_authenticated/expenses/$id': {
-      id: '/_authenticated/expenses/$id'
-      path: '/$id'
-      fullPath: '/expenses/$id'
-      preLoaderRoute: typeof AuthenticatedExpensesIdRouteImport
-      parentRoute: typeof AuthenticatedExpensesRoute
-    }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/settings': {
-      id: '/_authenticated/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/reports': {
-      id: '/_authenticated/admin/reports'
-      path: '/reports'
-      fullPath: '/admin/reports'
-      preLoaderRoute: typeof AuthenticatedAdminReportsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/reimburse': {
-      id: '/_authenticated/admin/reimburse'
-      path: '/reimburse'
-      fullPath: '/admin/reimburse'
-      preLoaderRoute: typeof AuthenticatedAdminReimburseRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/modulos/$slug/aula/$lessonSlug': {
+      id: '/modulos/$slug/aula/$lessonSlug'
+      path: '/modulos/$slug/aula/$lessonSlug'
+      fullPath: '/modulos/$slug/aula/$lessonSlug'
+      preLoaderRoute: typeof ModulosSlugAulaLessonSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
 
-interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminReimburseRoute: typeof AuthenticatedAdminReimburseRoute
-  AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
-  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
-  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
-}
-
-const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminReimburseRoute: AuthenticatedAdminReimburseRoute,
-  AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
-  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
-  AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
-  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
-}
-
-const AuthenticatedAdminRouteWithChildren =
-  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
-
-interface AuthenticatedExpensesRouteChildren {
-  AuthenticatedExpensesIdRoute: typeof AuthenticatedExpensesIdRoute
-  AuthenticatedExpensesNewRoute: typeof AuthenticatedExpensesNewRoute
-}
-
-const AuthenticatedExpensesRouteChildren: AuthenticatedExpensesRouteChildren = {
-  AuthenticatedExpensesIdRoute: AuthenticatedExpensesIdRoute,
-  AuthenticatedExpensesNewRoute: AuthenticatedExpensesNewRoute,
-}
-
-const AuthenticatedExpensesRouteWithChildren =
-  AuthenticatedExpensesRoute._addFileChildren(
-    AuthenticatedExpensesRouteChildren,
-  )
-
-interface AuthenticatedFinanceRouteChildren {
-  AuthenticatedFinanceReportsRoute: typeof AuthenticatedFinanceReportsRoute
-}
-
-const AuthenticatedFinanceRouteChildren: AuthenticatedFinanceRouteChildren = {
-  AuthenticatedFinanceReportsRoute: AuthenticatedFinanceReportsRoute,
-}
-
-const AuthenticatedFinanceRouteWithChildren =
-  AuthenticatedFinanceRoute._addFileChildren(AuthenticatedFinanceRouteChildren)
-
-interface AuthenticatedReportsRouteChildren {
-  AuthenticatedReportsIdRoute: typeof AuthenticatedReportsIdRoute
-  AuthenticatedReportsNewRoute: typeof AuthenticatedReportsNewRoute
-}
-
-const AuthenticatedReportsRouteChildren: AuthenticatedReportsRouteChildren = {
-  AuthenticatedReportsIdRoute: AuthenticatedReportsIdRoute,
-  AuthenticatedReportsNewRoute: AuthenticatedReportsNewRoute,
-}
-
-const AuthenticatedReportsRouteWithChildren =
-  AuthenticatedReportsRoute._addFileChildren(AuthenticatedReportsRouteChildren)
-
 interface AuthenticatedRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
-  AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
-  AuthenticatedAskAiRoute: typeof AuthenticatedAskAiRoute
+  AuthenticatedCertificadosRoute: typeof AuthenticatedCertificadosRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRouteWithChildren
-  AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRouteWithChildren
-  AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRoute
-  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedReportsRoute: typeof AuthenticatedReportsRouteWithChildren
-  AuthenticatedTripsRoute: typeof AuthenticatedTripsRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
-  AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
-  AuthenticatedAskAiRoute: AuthenticatedAskAiRoute,
+  AuthenticatedCertificadosRoute: AuthenticatedCertificadosRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedExpensesRoute: AuthenticatedExpensesRouteWithChildren,
-  AuthenticatedFinanceRoute: AuthenticatedFinanceRouteWithChildren,
-  AuthenticatedPoliciesRoute: AuthenticatedPoliciesRoute,
-  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedReportsRoute: AuthenticatedReportsRouteWithChildren,
-  AuthenticatedTripsRoute: AuthenticatedTripsRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -604,20 +309,14 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  ForgotPasswordRoute: ForgotPasswordRoute,
-  LoginRoute: LoginRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
+  AuthRoute: AuthRoute,
+  BuscaRoute: BuscaRoute,
+  ConsultaIndexRoute: ConsultaIndexRoute,
+  ModulosIndexRoute: ModulosIndexRoute,
+  ModulosSlugSimuladoRoute: ModulosSlugSimuladoRoute,
+  ModulosSlugIndexRoute: ModulosSlugIndexRoute,
+  ModulosSlugAulaLessonSlugRoute: ModulosSlugAulaLessonSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
