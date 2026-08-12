@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -45,6 +46,12 @@ const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
   path: '/modulos/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModulosSlugAulaLessonSlugRoute =
+  ModulosSlugAulaLessonSlugRouteImport.update({
+    id: '/modulos/$slug/aula/$lessonSlug',
+    path: '/modulos/$slug/aula/$lessonSlug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos/': typeof ModulosIndexRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +67,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos': typeof ModulosIndexRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +77,25 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/modulos/': typeof ModulosIndexRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
+  '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/modulos/' | '/modulos/$slug/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/modulos/'
+    | '/modulos/$slug/'
+    | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/modulos' | '/modulos/$slug'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/modulos'
+    | '/modulos/$slug'
+    | '/modulos/$slug/aula/$lessonSlug'
   id:
     | '__root__'
     | '/'
@@ -82,6 +104,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/modulos/'
     | '/modulos/$slug/'
+    | '/modulos/$slug/aula/$lessonSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -90,6 +113,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ModulosIndexRoute: typeof ModulosIndexRoute
   ModulosSlugIndexRoute: typeof ModulosSlugIndexRoute
+  ModulosSlugAulaLessonSlugRoute: typeof ModulosSlugAulaLessonSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +160,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulosSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modulos/$slug/aula/$lessonSlug': {
+      id: '/modulos/$slug/aula/$lessonSlug'
+      path: '/modulos/$slug/aula/$lessonSlug'
+      fullPath: '/modulos/$slug/aula/$lessonSlug'
+      preLoaderRoute: typeof ModulosSlugAulaLessonSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -157,6 +188,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ModulosIndexRoute: ModulosIndexRoute,
   ModulosSlugIndexRoute: ModulosSlugIndexRoute,
+  ModulosSlugAulaLessonSlugRoute: ModulosSlugAulaLessonSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
