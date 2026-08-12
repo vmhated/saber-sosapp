@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -19,6 +20,11 @@ import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.ind
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -68,6 +74,7 @@ const ModulosSlugAulaLessonSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
+  '/busca': typeof BuscaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/busca'
     | '/dashboard'
     | '/consulta/'
     | '/modulos/'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/busca'
     | '/dashboard'
     | '/consulta'
     | '/modulos'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/busca'
     | '/_authenticated/dashboard'
     | '/consulta/'
     | '/modulos/'
@@ -135,6 +147,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BuscaRoute: typeof BuscaRoute
   ConsultaIndexRoute: typeof ConsultaIndexRoute
   ModulosIndexRoute: typeof ModulosIndexRoute
   ModulosSlugSimuladoRoute: typeof ModulosSlugSimuladoRoute
@@ -144,6 +157,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -226,6 +246,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  BuscaRoute: BuscaRoute,
   ConsultaIndexRoute: ConsultaIndexRoute,
   ModulosIndexRoute: ModulosIndexRoute,
   ModulosSlugSimuladoRoute: ModulosSlugSimuladoRoute,
