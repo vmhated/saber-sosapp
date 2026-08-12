@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
+import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const ModulosIndexRoute = ModulosIndexRouteImport.update({
   id: '/modulos/',
   path: '/modulos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultaIndexRoute = ConsultaIndexRouteImport.update({
+  id: '/consulta/',
+  path: '/consulta/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dashboard'
+    | '/consulta/'
     | '/modulos/'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dashboard'
+    | '/consulta'
     | '/modulos'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/dashboard'
+    | '/consulta/'
     | '/modulos/'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
@@ -123,6 +135,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ConsultaIndexRoute: typeof ConsultaIndexRoute
   ModulosIndexRoute: typeof ModulosIndexRoute
   ModulosSlugSimuladoRoute: typeof ModulosSlugSimuladoRoute
   ModulosSlugIndexRoute: typeof ModulosSlugIndexRoute
@@ -157,6 +170,13 @@ declare module '@tanstack/react-router' {
       path: '/modulos'
       fullPath: '/modulos/'
       preLoaderRoute: typeof ModulosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consulta/': {
+      id: '/consulta/'
+      path: '/consulta'
+      fullPath: '/consulta/'
+      preLoaderRoute: typeof ConsultaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -206,6 +226,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  ConsultaIndexRoute: ConsultaIndexRoute,
   ModulosIndexRoute: ModulosIndexRoute,
   ModulosSlugSimuladoRoute: ModulosSlugSimuladoRoute,
   ModulosSlugIndexRoute: ModulosSlugIndexRoute,
