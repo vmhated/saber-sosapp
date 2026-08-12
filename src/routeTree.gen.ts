@@ -17,6 +17,7 @@ import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
 import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
 import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
@@ -60,6 +61,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedCertificadosRoute =
+  AuthenticatedCertificadosRouteImport.update({
+    id: '/certificados',
+    path: '/certificados',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
   id: '/modulos/$slug/',
   path: '/modulos/$slug/',
@@ -81,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/busca': typeof BuscaRoute
+  '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
@@ -93,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/busca': typeof BuscaRoute
+  '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta': typeof ConsultaIndexRoute
@@ -107,6 +116,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
   '/busca': typeof BuscaRoute
+  '/_authenticated/certificados': typeof AuthenticatedCertificadosRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/busca'
+    | '/certificados'
     | '/dashboard'
     | '/progresso'
     | '/consulta/'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/busca'
+    | '/certificados'
     | '/dashboard'
     | '/progresso'
     | '/consulta'
@@ -146,6 +158,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/busca'
+    | '/_authenticated/certificados'
     | '/_authenticated/dashboard'
     | '/_authenticated/progresso'
     | '/consulta/'
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/certificados': {
+      id: '/_authenticated/certificados'
+      path: '/certificados'
+      fullPath: '/certificados'
+      preLoaderRoute: typeof AuthenticatedCertificadosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/modulos/$slug/': {
       id: '/modulos/$slug/'
       path: '/modulos/$slug'
@@ -250,11 +270,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedCertificadosRoute: typeof AuthenticatedCertificadosRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedCertificadosRoute: AuthenticatedCertificadosRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
 }
