@@ -82,22 +82,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         );
       })}
       {isStaff && (
-        <>
-          <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Gestão</div>
-          <Link
-            to="/admin"
-            onClick={onNavigate}
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-              pathname.startsWith("/admin")
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            <Settings className={cn("size-[18px]", pathname.startsWith("/admin") && "text-primary")} />
-            Administração
-          </Link>
-        </>
+        <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Gestão em breve
+        </div>
       )}
     </nav>
   );
