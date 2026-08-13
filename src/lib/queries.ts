@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
+  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress,
 } from "./platform";
 
 // The generated Supabase types do not yet include the platform tables.
@@ -227,4 +228,61 @@ export async function setUserRole(userId: string, role: PlatformRole) {
   if (del.error) throw new Error(del.error.message);
   const res = await db.from("platform_user_roles").insert({ user_id: userId, role });
   if (res.error) throw new Error(res.error.message);
+}
+
+/* ---------- educational structure queries ---------- */
+
+export async function fetchLessonSituations(lessonId: string): Promise<LessonSituation[]> {
+  const res = await db.from("lesson_situations").select("*").eq("lesson_id", lessonId).order("order_index");
+  return unwrap<LessonSituation[]>(res);
+}
+
+export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
+  const res = await db.from("lesson_activities").select("*").eq("lesson_id", lessonId).order("order_index");
+  return unwrap<LessonActivity[]>(res);
+}
+
+export async function fetchModuleReview(moduleId: string): Promise<ModuleReview | null> {
+  const res = await db.from("module_reviews").select("*").eq("module_id", moduleId).maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as ModuleReview | null;
+}
+
+export async function fetchContentReferences(entity: string, entityId: string): Promise<ContentReference[]> {
+  const res = await db.from("content_references").select("*").eq("entity", entity).eq("entity_id", entityId).eq("status", "published");
+  return unwrap<ContentReference[]>(res);
+}
+
+export async function fetchLessonStepProgress(userId: string, lessonId: string): Promise<LessonStepProgress[]> {
+  const res = await db.from("lesson_step_progress").select("*").eq("user_id", userId).eq("lesson_id", lessonId);
+  return unwrap<LessonStepProgress[]>(res);
+}
+
+export async function upsertLessonStepProgress(input: {
+  userId: string;
+  lessonId: string;
+  moduleId: string;
+  step: string;
+  secondsSpent?: number;
+  pagesRead?: number;
+  totalPages?: number;
+  payload?: Record<string, any>;
+  completed?: boolean;
+}) {
+  const payload: Record<string, unknown> = {
+    user_id: input.userId,
+    lesson_id: input.lessonId,
+    module_id: input.moduleId,
+    step: input.step,
+    updated_at: new Date().toISOString(),
+  };
+  if (input.secondsSpent !== undefined) payload.seconds_spent = input.secondsSpent;
+  if (input.pagesRead !== undefined) payload.pages_read = input.pagesRead;
+  if (input.totalPages !== undefined) payload.total_pages = input.totalPages;
+  if (input.payload !== undefined) payload.payload = input.payload;
+  if (input.completed) payload.completed_at = new Date().toISOString();
+
+  const res = await db.from("lesson_step_progress").upsert(payload, { onConflict: "user_id,lesson_id,step" }).select().maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as LessonStepProgress;
 }

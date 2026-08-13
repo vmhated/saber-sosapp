@@ -44,31 +44,52 @@ function Dashboard() {
         description="Cada minuto de estudo aumenta sua chance de agir com segurança. Vamos continuar?"
       />
 
-      {/* Continuar aprendendo — destaque principal */}
+      {/* Continue de onde parou — destaque principal */}
       {isLoading ? (
         <Skeleton className="h-56 w-full rounded-3xl" />
       ) : current ? (
         <section className="overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-[var(--shadow-lift)]">
           <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-80">Continuar aprendendo</p>
-              <h2 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">{current.module.title}</h2>
-              <p className="mt-2 text-sm opacity-90">
+            <div className="min-w-0 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-80">Continue de onde parou</p>
+              
+              {current.nextLesson ? (
+                <>
+                  <p className="text-xs font-semibold opacity-75">
+                    Módulo {String(states.findIndex((s) => s.module.id === current.module.id) + 1).padStart(2, "0")} • Aula {String(current.lessons.findIndex((l) => l.id === current.nextLesson?.id) + 1).padStart(2, "0")}
+                  </p>
+                  <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl">
+                    {current.nextLesson.title}
+                  </h2>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-semibold opacity-75">
+                    Módulo {String(states.findIndex((s) => s.module.id === current.module.id) + 1).padStart(2, "0")}
+                  </p>
+                  <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl">
+                    {current.module.title}
+                  </h2>
+                </>
+              )}
+
+              <p className="text-xs opacity-90">
                 {current.nextLesson
-                  ? `Próxima aula: ${current.nextLesson.title}`
+                  ? "Estude a próxima aula para continuar progredindo."
                   : current.passed
                     ? "Módulo concluído. Escolha o próximo da trilha."
                     : "Todas as aulas concluídas — faça o simulado final."}
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+
+              <div className="mt-5 pt-2 flex flex-wrap items-center gap-3">
                 <Button asChild size="lg" variant="secondary" className="h-12 rounded-full px-6 text-sm font-bold text-primary">
                   {current.nextLesson ? (
                     <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug: current.module.slug, lessonSlug: current.nextLesson.slug }}>
-                      <PlayCircle className="mr-2 size-5" /> Continuar aula
+                      <PlayCircle className="mr-2 size-5" /> Continuar
                     </Link>
                   ) : (
                     <Link to="/modulos/$slug/simulado" params={{ slug: current.module.slug }}>
-                      <PlayCircle className="mr-2 size-5" /> Fazer simulado
+                      <PlayCircle className="mr-2 size-5" /> Continuar simulado
                     </Link>
                   )}
                 </Button>

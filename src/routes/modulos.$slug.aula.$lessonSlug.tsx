@@ -1,21 +1,1111 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppShell, PageHeader } from "@/components/AppShell";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import {
+  Play, Pause, Volume2, RotateCcw, Maximize, CheckCircle2, Circle, Lock,
+  ChevronRight, AlertCircle, FileText, Check, Clock, HelpCircle, ArrowLeft, BookOpen,
+  Target, ListChecks, Shield
+} from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { useLearningPath } from "@/hooks/use-platform";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { Markdown } from "@/components/Markdown";
+import { formatDuration } from "@/lib/platform";
+import {
+  fetchLessonSituations, fetchLessonActivities, fetchModuleReview,
+  fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
+  upsertProgress
+} from "@/lib/queries";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
   head: () => ({
     meta: [
-      { title: "Aula — S.O.S Saber" },
-      { name: "description", content: "Conteúdo da aula de primeiros socorros com vídeo, texto e materiais de apoio." },
-      { property: "og:title", content: "Aula — S.O.S Saber" },
-      { property: "og:description", content: "Conteúdo da aula de primeiros socorros." },
+      { title: "Estudos — S.O.S Saber" },
+      { name: "description", content: "Ambiente de aprendizagem interativo do S.O.S Saber." }
     ],
   }),
-  component: () => {
-    const { lessonSlug } = Route.useParams();
+  component: StudyPage,
+});
+
+function StudyPage() {
+  const { slug, lessonSlug } = Route.useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { states, isLoading: pathLoading } = useLearningPath();
+  const state = states.find((s) => s.module.slug === slug);
+
+  const isRevisao = lessonSlug === "revisao";
+
+  // Get active lesson
+  const lesson = state?.lessons.find((l) => l.slug === lessonSlug) ?? null;
+
+  // Queries for module review if this is the review route
+  const { data: moduleReview, isLoading: reviewLoading } = useQuery({
+    queryKey: ["module-review", state?.module.id],
+    queryFn: () => fetchModuleReview(state!.module.id),
+    enabled: isRevisao && !!state?.module.id,
+  });
+
+  // Queries for step progress (only for normal lessons)
+  const { data: stepProgress, refetch: refetchStepProgress } = useQuery({
+    queryKey: ["lesson-step-progress", user?.id, lesson?.id],
+    queryFn: () => fetchLessonStepProgress(user!.id, lesson!.id),
+    enabled: !isRevisao && !!user && !!lesson?.id,
+  });
+
+  // Queries for situations
+  const { data: databaseSituations } = useQuery({
+    queryKey: ["lesson-situations", lesson?.id],
+    queryFn: () => fetchLessonSituations(lesson!.id),
+    enabled: !isRevisao && !!lesson?.id,
+  });
+
+  // Queries for activities
+  const { data: databaseActivities } = useQuery({
+    queryKey: ["lesson-activities", lesson?.id],
+    queryFn: () => fetchLessonActivities(lesson!.id),
+    enabled: !isRevisao && !!lesson?.id,
+  });
+
+  // Queries for references
+  const { data: references } = useQuery({
+    queryKey: ["content-references", !isRevisao ? "lesson" : "module", !isRevisao ? lesson?.id : state?.module.id],
+    queryFn: () => fetchContentReferences(!isRevisao ? "lesson" : "module", !isRevisao ? lesson!.id : state!.module.id),
+    enabled: !!state?.module.id && (isRevisao || !!lesson?.id),
+  });
+
+  // Local state for active step/tab
+  const [activeStep, setActiveStep] = useState<string>("video");
+
+  // Refetch learning path when steps are completed
+  const handleStepComplete = async (step: string, payload = {}) => {
+    if (!user || !lesson || !state) return;
+    
+    await upsertLessonStepProgress({
+      userId: user.id,
+      lessonId: lesson.id,
+      moduleId: state.module.id,
+      step,
+      completed: true,
+      payload
+    });
+
+    await refetchStepProgress();
+    await qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
+  };
+
+  if (pathLoading || (isRevisao && reviewLoading)) {
     return (
       <AppShell>
-        <PageHeader title="Aula" description={`Conteúdo da aula "${lessonSlug}" em construção.`} />
+        <div className="flex h-64 items-center justify-center">
+          <p className="text-muted-foreground">Carregando ambiente de estudos...</p>
+        </div>
       </AppShell>
     );
-  },
-});
+  }
+
+  if (!state) {
+    return (
+      <AppShell>
+        <div className="flex h-64 flex-col items-center justify-center gap-4">
+          <p className="text-muted-foreground">Módulo não encontrado.</p>
+          <Button asChild><Link to="/modulos">Voltar para módulos</Link></Button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // RENDER MODULE REVIEW PAGE
+  if (isRevisao) {
+    const lastLesson = state.lessons[state.lessons.length - 1];
+
+    const completeReviewMutation = async () => {
+      if (!user || !state || !lastLesson) return;
+      
+      // Save step progress for 'module_review' on the last lesson of the module
+      await upsertLessonStepProgress({
+        userId: user.id,
+        lessonId: lastLesson.id,
+        moduleId: state.module.id,
+        step: "module_review",
+        completed: true
+      });
+
+      await qc.invalidateQueries({ queryKey: ["step-progress", user.id, state.module.id] });
+      navigate({ to: "/modulos/$slug", params: { slug } });
+    };
+
+    const reviewData = moduleReview ?? {
+      summary: "Revise os principais tópicos e algoritmos de ação deste módulo para consolidar seu aprendizado.",
+      key_concepts: [
+        "Reconhecimento Rápido: Verificar responsividade e respiração",
+        "Ciclo de RCP: 30 compressões para 2 ventilações a cada ciclo",
+        "Uso do DEA: Ligar o aparelho assim que estiver disponível e seguir instruções de voz"
+      ],
+      key_points: [
+        "Frequência de compressão de 100 a 120 por minuto.",
+        "Profundidade de compressão de pelo menos 5 cm.",
+        "Permitir o retorno total do tórax após cada compressão."
+      ],
+      common_mistakes: [
+        "Interromper as compressões por mais de 10 segundos.",
+        "Comprimir com frequência menor que 100/min ou maior que 120/min.",
+        "Ventilar com excesso de força ou volume."
+      ],
+      algorithm: [
+        { step: 1, title: "Segurança do Local", description: "Verifique se a cena é segura para você e para a vítima." },
+        { step: 2, title: "Avaliar Responsividade", description: "Chame a vítima tocando nos ombros. Se não responder, peça ajuda e traga o DEA." },
+        { step: 3, title: "Checar Pulso e Respiração", description: "Avalie pulso e respiração simultaneamente por 5 a 10 segundos." },
+        { step: 4, title: "Iniciar RCP", description: "Se não houver respiração ou apenas 'gasping', inicie ciclos de 30 compressões e 2 ventilações." },
+        { step: 5, title: "Usar o DEA", description: "Ligue o DEA assim que chegar e siga as instruções para análise do ritmo e choque." }
+      ]
+    };
+
+    return (
+      <AppShell>
+        <div className="max-w-4xl mx-auto space-y-8">
+          <div>
+            <Link to="/modulos/$slug" params={{ slug }} className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+              ← Voltar para o módulo
+            </Link>
+          </div>
+
+          <div className="space-y-4">
+            <span className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
+              Revisão de Aprendizado
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Revisão do Módulo</h1>
+            <p className="text-base text-muted-foreground leading-relaxed">
+              {reviewData.summary}
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Conceitos Chave */}
+            <div className="soft-card border border-border p-6 bg-card">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <CheckCircle2 className="size-5 text-success" /> Conceitos Essenciais
+              </h3>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                {reviewData.key_concepts.map((concept, idx) => (
+                  <li key={idx} className="flex gap-2.5">
+                    <span className="text-success font-bold shrink-0">•</span>
+                    <span>{concept}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Pontos Importantes */}
+            <div className="soft-card border border-border p-6 bg-card">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <Target className="size-5 text-primary" /> Pontos Importantes
+              </h3>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                {reviewData.key_points.map((point, idx) => (
+                  <li key={idx} className="flex gap-2.5">
+                    <span className="text-primary font-bold shrink-0">•</span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Erros Comuns */}
+          {reviewData.common_mistakes && reviewData.common_mistakes.length > 0 && (
+            <div className="soft-card border border-destructive/20 bg-destructive/5 p-6">
+              <h3 className="text-lg font-bold text-destructive flex items-center gap-2">
+                <AlertCircle className="size-5" /> Erros Comuns a Evitar
+              </h3>
+              <ul className="mt-4 space-y-3 text-sm text-foreground/80">
+                {reviewData.common_mistakes.map((mistake, idx) => (
+                  <li key={idx} className="flex gap-2.5">
+                    <span className="text-destructive font-bold shrink-0">⚠️</span>
+                    <span>{mistake}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Algoritmo de Ação */}
+          {reviewData.algorithm && reviewData.algorithm.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
+                <ListChecks className="size-5 text-primary" /> Algoritmo Passo a Passo
+              </h3>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {reviewData.algorithm.map((stepItem, idx) => (
+                  <div key={idx} className="soft-card border border-border p-5 bg-card/40 flex gap-4">
+                    <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground font-extrabold shrink-0 text-sm">
+                      {stepItem.step}
+                    </span>
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-sm text-foreground">{stepItem.title}</h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{stepItem.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Referências */}
+          {references && references.length > 0 && (
+            <div className="border-t border-border pt-6 mt-12 text-xs text-muted-foreground space-y-2">
+              <p className="font-semibold text-foreground/80">Referências Científicas:</p>
+              <ul className="space-y-1">
+                {references.map((ref) => (
+                  <li key={ref.id}>
+                    • {ref.organization ? `[${ref.organization}] ` : ""}{ref.title}. {ref.source} ({ref.year}).{" "}
+                    {ref.url && <a href={ref.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Acessar link</a>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex justify-end pt-4 border-t border-border">
+            <Button onClick={completeReviewMutation} className="rounded-full px-8 size-lg font-bold">
+              Concluir revisão do módulo <ChevronRight className="size-4 ml-1.5" />
+            </Button>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <AppShell>
+        <div className="flex h-64 flex-col items-center justify-center gap-4">
+          <p className="text-muted-foreground">Aula não encontrada.</p>
+          <Button asChild><Link to="/modulos/$slug" params={{ slug }}>Voltar para o módulo</Link></Button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // REQUIRED STEPS
+  const requiredSteps = lesson.required_steps || ["video", "situations", "content", "interaction", "pdf"];
+
+  // Auto-redirect to the first incomplete step when stepProgress loads
+  useEffect(() => {
+    if (stepProgress && requiredSteps.length > 0) {
+      const firstIncomplete = requiredSteps.find(
+        (step) => !stepProgress.some((sp) => sp.step === step && sp.completed_at)
+      );
+      if (firstIncomplete) {
+        setActiveStep(firstIncomplete);
+      }
+    }
+  }, [stepProgress, requiredSteps]);
+
+  const getStepStatus = (step: string) => {
+    const isCompleted = stepProgress?.some((sp) => sp.step === step && sp.completed_at) ?? false;
+    const stepIdx = requiredSteps.indexOf(step);
+    
+    // Check if previous steps are completed
+    const isUnlocked = requiredSteps.slice(0, stepIdx).every(
+      (prev) => stepProgress?.some((sp) => sp.step === prev && sp.completed_at) ?? false
+    );
+
+    return { isCompleted, isUnlocked };
+  };
+
+  // RENDER LESSON STUDY FLOW
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        {/* Voltar e Título */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Link
+            to="/modulos/$slug"
+            params={{ slug }}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" /> Voltar para o módulo
+          </Link>
+          <div className="text-xs font-bold text-muted-foreground uppercase">
+            {state.module.title}
+          </div>
+        </div>
+
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{lesson.title}</h1>
+          {lesson.description && <p className="text-sm text-muted-foreground mt-1">{lesson.description}</p>}
+        </div>
+
+        {/* Stepper / Abas Lineares */}
+        <div className="border-b border-border">
+          <div className="flex gap-2 overflow-x-auto pb-px scrollbar-none">
+            {requiredSteps.map((step) => {
+              const { isCompleted, isUnlocked } = getStepStatus(step);
+              const isActive = activeStep === step;
+
+              let label = "";
+              if (step === "video") label = "Vídeo";
+              else if (step === "situations") label = "Situações";
+              else if (step === "content") label = "Conteúdo";
+              else if (step === "interaction") label = "Atividade";
+              else if (step === "pdf") label = "Material PDF";
+
+              return (
+                <button
+                  key={step}
+                  onClick={() => isUnlocked && setActiveStep(step)}
+                  disabled={!isUnlocked}
+                  className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all shrink-0 ${
+                    isActive
+                      ? "border-primary text-primary"
+                      : isCompleted
+                        ? "border-transparent text-success hover:text-success/90"
+                        : isUnlocked
+                          ? "border-transparent text-muted-foreground hover:text-foreground"
+                          : "border-transparent text-muted-foreground/40 cursor-not-allowed"
+                  }`}
+                >
+                  <span>
+                    {isCompleted ? (
+                      <CheckCircle2 className="size-4 shrink-0" />
+                    ) : isActive ? (
+                      <Circle className="size-4 shrink-0 animate-pulse fill-primary/10" />
+                    ) : (
+                      <Lock className="size-4 shrink-0 opacity-60" />
+                    )}
+                  </span>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ÁREA DE CONTEÚDO DA ETAPA ATIVA */}
+        <div className="min-h-[400px] border border-border rounded-3xl p-6 bg-card/30 backdrop-blur-md shadow-sm">
+          {activeStep === "video" && (
+            <VideoStep
+              lesson={lesson}
+              onComplete={() => handleStepComplete("video")}
+              status={getStepStatus("video")}
+              onNext={() => {
+                const next = requiredSteps[requiredSteps.indexOf("video") + 1];
+                if (next) setActiveStep(next);
+              }}
+            />
+          )}
+
+          {activeStep === "situations" && (
+            <SituationsStep
+              lesson={lesson}
+              databaseSituations={databaseSituations}
+              onComplete={() => handleStepComplete("situations")}
+              status={getStepStatus("situations")}
+              onNext={() => {
+                const next = requiredSteps[requiredSteps.indexOf("situations") + 1];
+                if (next) setActiveStep(next);
+              }}
+            />
+          )}
+
+          {activeStep === "content" && (
+            <ContentStep
+              lesson={lesson}
+              onComplete={() => handleStepComplete("content")}
+              status={getStepStatus("content")}
+              onNext={() => {
+                const next = requiredSteps[requiredSteps.indexOf("content") + 1];
+                if (next) setActiveStep(next);
+              }}
+            />
+          )}
+
+          {activeStep === "interaction" && (
+            <InteractionStep
+              lesson={lesson}
+              databaseActivities={databaseActivities}
+              onComplete={() => handleStepComplete("interaction")}
+              status={getStepStatus("interaction")}
+              onNext={() => {
+                const next = requiredSteps[requiredSteps.indexOf("interaction") + 1];
+                if (next) setActiveStep(next);
+              }}
+            />
+          )}
+
+          {activeStep === "pdf" && (
+            <PdfStep
+              lesson={lesson}
+              moduleId={state.module.id}
+              userId={user!.id}
+              onComplete={async () => {
+                // Mark step completed
+                await handleStepComplete("pdf");
+                // Complete entire lesson in global progress
+                await upsertProgress({
+                  userId: user!.id,
+                  lessonId: lesson.id,
+                  moduleId: state.module.id,
+                  completed: true,
+                  reachedEnd: true
+                });
+                await handleStepComplete("complete");
+                qc.invalidateQueries({ queryKey: ["lesson-step-progress", user!.id, lesson.id] });
+                qc.invalidateQueries({ queryKey: ["lesson-progress", user!.id] });
+                navigate({ to: "/modulos/$slug", params: { slug } });
+              }}
+              status={getStepStatus("pdf")}
+            />
+          )}
+        </div>
+
+        {/* Referências Científicas */}
+        {references && references.length > 0 && (
+          <div className="border-t border-border pt-4 mt-6 text-xs text-muted-foreground space-y-1">
+            <p className="font-semibold text-foreground/80 flex items-center gap-1">
+              <Shield className="size-3.5" /> Referências Científicas e Revisão
+            </p>
+            <ul className="space-y-1">
+              {references.map((ref) => (
+                <li key={ref.id}>
+                  • {ref.organization ? `[${ref.organization}] ` : ""}{ref.title}. {ref.source} ({ref.year}).{" "}
+                  {ref.url && <a href={ref.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Acessar link</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
+
+// ----------------------------------------------------
+// 1. VÍDEO STEP COMPONENT
+// ----------------------------------------------------
+function VideoStep({
+  lesson, onComplete, status, onNext
+}: {
+  lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+}) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const duration = lesson.video_duration_seconds || 300; // 5 min mock duration
+  const playerRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<any>(null);
+
+  // Resume from last position if saved in local storage or payload (mocking database resume)
+  useEffect(() => {
+    const saved = localStorage.getItem(`video-pos-${lesson.id}`);
+    if (saved) {
+      setCurrentTime(Math.min(Number(saved), duration - 5));
+    }
+  }, [lesson.id, duration]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      intervalRef.current = setInterval(() => {
+        setCurrentTime((prev) => {
+          const next = prev + playbackRate;
+          localStorage.setItem(`video-pos-${lesson.id}`, String(next));
+          
+          // Rule: 2 minutes left -> Conclude automatically (duration - position <= 120)
+          if (duration - next <= 120 && !status.isCompleted) {
+            onComplete();
+          }
+
+          if (next >= duration) {
+            setIsPlaying(false);
+            clearInterval(intervalRef.current);
+            return duration;
+          }
+          return next;
+        });
+      }, 1000);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [isPlaying, playbackRate, duration, status.isCompleted, lesson.id]);
+
+  const togglePlay = () => setIsPlaying(!isPlaying);
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(e.target.value);
+    setCurrentTime(val);
+    localStorage.setItem(`video-pos-${lesson.id}`, String(val));
+  };
+
+  const handleSpeed = (rate: number) => setPlaybackRate(rate);
+
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = Math.floor(secs % 60);
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const toggleFullscreen = () => {
+    if (!playerRef.current) return;
+    if (!isFullscreen) {
+      playerRef.current.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+    setIsFullscreen(!isFullscreen);
+  };
+
+  const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-bold">Vídeo Explicativo</h3>
+        <span className="text-xs text-muted-foreground">Progresso do vídeo: {Math.round((currentTime / duration) * 100)}%</span>
+      </div>
+
+      {/* Simulated Premium Video Player */}
+      <div
+        ref={playerRef}
+        className="relative aspect-video rounded-2xl bg-black overflow-hidden flex flex-col justify-between group shadow-lg border border-border"
+      >
+        {/* Visual Mock State */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-white/90 p-4 select-none">
+          <div className="text-center space-y-2 pointer-events-none z-10">
+            <Play className={`size-16 mx-auto bg-primary/85 rounded-full p-4 transition-transform group-hover:scale-110 ${isPlaying ? "opacity-0" : "opacity-100"}`} />
+            <h4 className="font-extrabold text-lg sm:text-xl md:text-2xl drop-shadow-md">{lesson.title}</h4>
+            <p className="text-xs opacity-75 drop-shadow-md">Videoaula prática • Primeiros Minutos Socorro</p>
+          </div>
+
+          {/* Animated Overlay during Playback */}
+          {isPlaying && (
+            <div className="absolute inset-0 bg-primary/5 animate-pulse flex items-center justify-center pointer-events-none">
+              <span className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider">
+                Reproduzindo em {playbackRate}x
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Custom Video Controls Bar */}
+        <div className="z-10 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 flex flex-col gap-3 mt-auto opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+          {/* Timeline slider */}
+          <input
+            type="range"
+            min="0"
+            max={duration}
+            value={currentTime}
+            onChange={handleSeek}
+            className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+          />
+
+          <div className="flex items-center justify-between text-white text-xs">
+            <div className="flex items-center gap-3">
+              <button onClick={togglePlay} className="hover:text-primary transition-colors">
+                {isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
+              </button>
+              <button onClick={() => setCurrentTime(0)} className="hover:text-primary transition-colors">
+                <RotateCcw className="size-4" />
+              </button>
+              <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* Playback speed selector */}
+              <div className="flex gap-1.5 bg-white/10 rounded-full p-0.5">
+                {[1, 1.5, 2].map((rate) => (
+                  <button
+                    key={rate}
+                    onClick={() => handleSpeed(rate)}
+                    className={`px-2 py-0.5 rounded-full font-bold ${playbackRate === rate ? "bg-primary text-primary-foreground" : "hover:bg-white/10"}`}
+                  >
+                    {rate}x
+                  </button>
+                ))}
+              </div>
+
+              <button onClick={toggleFullscreen} className="hover:text-primary transition-colors">
+                <Maximize className="size-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Auto conclusion prompt */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
+        <div className="flex gap-2.5">
+          <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompletedAuto ? "text-success" : "text-muted-foreground/60"}`} />
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold">Auto-conclusão da Etapa</p>
+            <p className="text-xs text-muted-foreground">
+              {isCompletedAuto 
+                ? "✓ Etapa concluída automaticamente nos últimos 2 minutos de vídeo."
+                : `Assista até faltar menos de 2 minutos (${formatTime(duration - 120)}) para concluir.`}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          onClick={onNext}
+          disabled={!isCompletedAuto}
+          className="rounded-full shrink-0"
+        >
+          Avançar para Situações <ChevronRight className="size-4 ml-1" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 2. SITUAÇÕES STEP COMPONENT
+// ----------------------------------------------------
+function SituationsStep({
+  lesson, databaseSituations, onComplete, status, onNext
+}: {
+  lesson: any; databaseSituations: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+}) {
+  const [clickedElements, setClickedElements] = useState<string[]>([]);
+  const [selectedElement, setSelectedElement] = useState<any | null>(null);
+
+  const mockSituations = [
+    {
+      id: "mock-1",
+      title: "Situação na Prática: Acidente Doméstico",
+      scenario: "Você está na cozinha quando percebe que um familiar sofreu um corte profundo no antebraço e está sangrando muito. O que fazer?",
+      image_url: null,
+      elements: [
+        { id: "e1", name: "Pano limpo / Gaze", x: 25, y: 40, info: "Pressione diretamente sobre o ferimento usando um pano limpo para estancar o sangramento." },
+        { id: "e2", name: "Água Corrente", x: 50, y: 30, info: "Lave a ferida superficial para remover sujeiras, mas evite esfregar ferimentos profundos ativos." },
+        { id: "e3", name: "Garrote / Torniquete", x: 75, y: 55, info: "Use um torniquete apenas se houver sangramento massivo (hemorragia) incontrolável por compressão direta." }
+      ],
+      explanation: "A compressão direta é o primeiro e mais eficaz método para conter sangramentos na maioria dos cortes cotidianos."
+    }
+  ];
+
+  const situations = databaseSituations && databaseSituations.length > 0 ? databaseSituations : mockSituations;
+  const activeSituation = situations[0];
+
+  const handleElementClick = (element: any) => {
+    setSelectedElement(element);
+    if (!clickedElements.includes(element.id)) {
+      const next = [...clickedElements, element.id];
+      setClickedElements(next);
+      
+      // If clicked all elements, mark the step as completed
+      if (next.length === activeSituation.elements.length) {
+        onComplete();
+      }
+    }
+  };
+
+  const allClicked = clickedElements.length === activeSituation.elements.length;
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h3 className="text-lg font-bold">Situações na Prática</h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Analise o cenário abaixo. **Clique nos elementos** marcados na cena para entender a conduta correta em uma situação real.
+        </p>
+      </div>
+
+      <div className="soft-card border border-border p-5 bg-card/60 space-y-4">
+        <h4 className="font-extrabold text-foreground">{activeSituation.title}</h4>
+        <p className="text-sm text-muted-foreground leading-relaxed">{activeSituation.scenario}</p>
+      </div>
+
+      {/* Simulated Interactive Image/Illustration Workspace */}
+      <div className="relative w-full aspect-[2.1/1] bg-muted rounded-3xl border border-border overflow-hidden flex items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent to-muted animate-gradient flex items-center justify-center p-4">
+          {/* Visual representation of kitchen scenario */}
+          <div className="text-center space-y-1.5 opacity-40 pointer-events-none">
+            <span className="text-4xl">🍳</span>
+            <p className="text-xs font-bold uppercase tracking-wider">Ilustração da Cena</p>
+          </div>
+        </div>
+
+        {/* Render Interactive Hotspots */}
+        {activeSituation.elements.map((el: any) => {
+          const isClicked = clickedElements.includes(el.id);
+          return (
+            <button
+              key={el.id}
+              onClick={() => handleElementClick(el)}
+              style={{ left: `${el.x}%`, top: `${el.y}%` }}
+              className={`absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-bold text-xs shadow-md transition-transform hover:scale-110 focus:outline-none ring-2 ${
+                isClicked
+                  ? "bg-success text-success-foreground ring-success/30"
+                  : "bg-primary text-primary-foreground ring-primary/30 animate-pulse"
+              }`}
+            >
+              {isClicked ? "✓" : "?"}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr] items-start">
+        {/* Selected hotspot card */}
+        <div className="min-h-[120px] rounded-2xl border border-border p-4 bg-muted/30">
+          {selectedElement ? (
+            <div className="space-y-1.5">
+              <h5 className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                <Check className="size-4 text-success" /> Conduta: {selectedElement.name}
+              </h5>
+              <p className="text-xs text-muted-foreground leading-relaxed">{selectedElement.info}</p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground flex items-center justify-center h-20">
+              Clique em um dos círculos vermelhos na ilustração para analisar a ação.
+            </p>
+          )}
+        </div>
+
+        {/* Progress step action */}
+        <div className="soft-card border border-border p-4 bg-card flex flex-col justify-between h-full gap-4">
+          <div className="text-xs text-muted-foreground">
+            Elementos analisados: <strong className="text-foreground">{clickedElements.length} / {activeSituation.elements.length}</strong>
+          </div>
+          <Button
+            onClick={onNext}
+            disabled={!allClicked && !status.isCompleted}
+            className="rounded-full w-full"
+          >
+            Avançar para Conteúdo <ChevronRight className="size-4 ml-1" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 3. CONTEÚDO STEP COMPONENT
+// ----------------------------------------------------
+function ContentStep({
+  lesson, onComplete, status, onNext
+}: {
+  lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+}) {
+  const contentText = lesson.content_md || `
+## O que é?
+Primeiros socorros são as providências iniciais aplicadas à vítima em caso de acidente ou mal súbito, antes do atendimento médico especializado.
+
+## Como agir no geral?
+1. **Segurança do Local**: Certifique-se de que a cena está segura para você e para os outros.
+2. **Avaliação da Vítima**: Toque e chame para avaliar responsividade.
+3. **Solicitar Apoio**: Ligue para o SAMU 192 se a situação exigir cuidados hospitalares ou suporte de vida.
+
+## O que evitar?
+* Não realize procedimentos sobre os quais você não tenha certeza técnica.
+* Não dê líquidos ou alimentos para pessoas inconscientes ou engasgadas.
+  `;
+
+  // Automatically trigger completion of this step upon loading/entering this view
+  useEffect(() => {
+    if (!status.isCompleted) {
+      onComplete();
+    }
+  }, [lesson.id, status.isCompleted]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-bold">Conteúdo Complementar</h3>
+        <span className="text-xs text-success font-medium flex items-center gap-0.5">
+          <Check className="size-3.5" /> Lido
+        </span>
+      </div>
+
+      <div className="prose-lesson max-w-none border-b border-border pb-6">
+        <Markdown source={contentText} />
+      </div>
+
+      <div className="flex justify-end">
+        <Button onClick={onNext} className="rounded-full">
+          Ir para Atividade <ChevronRight className="size-4 ml-1" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 4. INTERAÇÃO / ATIVIDADE COMPONENT
+// ----------------------------------------------------
+function InteractionStep({
+  lesson, databaseActivities, onComplete, status, onNext
+}: {
+  lesson: any; databaseActivities: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+}) {
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const mockActivities = [
+    {
+      id: "act-1",
+      prompt: "Você encontra uma pessoa deitada no chão, imóvel e aparentemente desacordada. Qual é a PRIMEIRA atitude a ser tomada antes de tocá-la?",
+      options: [
+        "Chamar a pessoa em voz alta e sacudir seus ombros.",
+        "Avaliar a segurança do local/cena para garantir que você também não correrá riscos.",
+        "Iniciar imediatamente as manobras de compressão torácica.",
+        "Virar a pessoa de lado para evitar aspiração de secreções."
+      ],
+      correct_index: 1,
+      explanation: "A segurança do socorrista é sempre a prioridade número 1. Se a cena não for segura, você pode se tornar mais uma vítima."
+    }
+  ];
+
+  const activities = databaseActivities && databaseActivities.length > 0 ? databaseActivities : mockActivities;
+  const activeActivity = activities[0];
+
+  const handleSubmit = () => {
+    if (selectedIdx === null) return;
+    setSubmitted(true);
+    if (selectedIdx === activeActivity.correct_index) {
+      onComplete();
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h3 className="text-lg font-bold">Atividade de Fixação</h3>
+        <p className="text-sm text-muted-foreground">
+          Escolha a alternativa mais adequada para a situação descrita.
+        </p>
+      </div>
+
+      <div className="soft-card border border-border p-5 bg-card">
+        <h4 className="font-bold text-foreground leading-relaxed flex gap-2">
+          <HelpCircle className="size-5 shrink-0 text-primary mt-0.5" />
+          <span>{activeActivity.prompt}</span>
+        </h4>
+      </div>
+
+      <div className="space-y-3">
+        {activeActivity.options.map((option: string, idx: number) => {
+          const isSelected = selectedIdx === idx;
+          const isCorrect = idx === activeActivity.correct_index;
+          
+          let btnStyle = "border-border hover:bg-muted/30 text-foreground";
+          if (submitted) {
+            if (isCorrect) {
+              btnStyle = "border-success bg-success/10 text-success font-semibold";
+            } else if (isSelected) {
+              btnStyle = "border-destructive bg-destructive/10 text-destructive";
+            } else {
+              btnStyle = "border-border/50 opacity-60";
+            }
+          } else if (isSelected) {
+            btnStyle = "border-primary bg-primary/5 text-primary font-semibold ring-2 ring-primary/20";
+          }
+
+          return (
+            <button
+              key={idx}
+              onClick={() => !submitted && setSelectedIdx(idx)}
+              disabled={submitted}
+              className={`w-full text-left p-4 rounded-2xl border text-sm transition-all flex gap-3 items-center ${btnStyle}`}
+            >
+              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold text-muted-foreground uppercase">
+                {String.fromCharCode(65 + idx)}
+              </span>
+              <span>{option}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {submitted && (
+        <div className={`p-4 rounded-2xl border ${
+          selectedIdx === activeActivity.correct_index 
+            ? "border-success/20 bg-success/5 text-success-foreground" 
+            : "border-destructive/20 bg-destructive/5 text-destructive-foreground"
+        }`}>
+          <p className="text-xs font-bold uppercase tracking-wider">
+            {selectedIdx === activeActivity.correct_index ? "✓ Resposta Correta!" : "❌ Resposta Incorreta"}
+          </p>
+          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{activeActivity.explanation}</p>
+        </div>
+      )}
+
+      <div className="flex justify-end pt-4 border-t border-border gap-3">
+        {!submitted ? (
+          <Button
+            onClick={handleSubmit}
+            disabled={selectedIdx === null}
+            className="rounded-full"
+          >
+            Confirmar Resposta
+          </Button>
+        ) : (
+          <Button
+            onClick={onNext}
+            disabled={selectedIdx !== activeActivity.correct_index && !status.isCompleted}
+            className="rounded-full"
+          >
+            Avançar para PDF <ChevronRight className="size-4 ml-1" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 5. MATERIAL PDF STEP COMPONENT
+// ----------------------------------------------------
+function PdfStep({
+  lesson, moduleId, userId, onComplete, status
+}: {
+  lesson: any; moduleId: string; userId: string; onComplete: () => Promise<void>; status: any
+}) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = lesson.pdf_pages || 3;
+  const [readingTime, setReadingTime] = useState(0);
+
+  // Simulated PDF content blocks
+  const pdfPagesContent = [
+    {
+      num: 1,
+      title: "GUIA PRÁTICO — INTRODUÇÃO E SEGURANÇA",
+      text: "Os primeiros socorros referem-se ao atendimento imediato prestado a uma pessoa doente ou ferida antes da chegada de ajuda profissional. O principal objetivo é salvar vidas, evitar que a condição piore e promover a recuperação. Lembre-se: a segurança da cena vem em primeiro lugar."
+    },
+    {
+      num: 2,
+      title: "GUIA PRÁTICO — SINAIS VITAIS E AVALIAÇÃO",
+      text: "Para avaliar uma vítima, verifique a responsividade tocando nos ombros e chamando em tom alto. Observe os movimentos do tórax para identificar se há respiração espontânea. A presença de ruídos anormais como 'gasping' deve ser tratada como ausência de respiração."
+    },
+    {
+      num: 3,
+      title: "GUIA PRÁTICO — TELEFONES E REFERÊNCIAS",
+      text: "Ao ligar para o SAMU (192), mantenha a calma, descreva a cena, informe o número de vítimas e os sintomas observados. Responda claramente às perguntas do atendente e aguarde instruções de conduta. Referências científicas: Diretrizes da American Heart Association (AHA)."
+    }
+  ];
+
+  // Reading duration tracker
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setReadingTime((prev) => {
+        const next = prev + 1;
+        // Save duration to step progress metadata payload
+        upsertLessonStepProgress({
+          userId,
+          lessonId: lesson.id,
+          moduleId,
+          step: "pdf",
+          secondsSpent: next,
+          pagesRead: currentPage,
+          totalPages
+        });
+        return next;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [lesson.id, currentPage, totalPages]);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
+  const reachedEnd = currentPage === totalPages;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h3 className="text-lg font-bold">Material de Leitura PDF</h3>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1"><Clock className="size-3.5" /> Tempo de leitura: {formatDuration(readingTime)}</span>
+          <span>Página {currentPage} de {totalPages}</span>
+        </div>
+      </div>
+
+      {/* Simulated Premium PDF Viewer */}
+      <div className="border border-border rounded-2xl overflow-hidden shadow-inner bg-stone-100 dark:bg-stone-900/40 p-6 md:p-8 min-h-[260px] flex flex-col justify-between">
+        <div className="space-y-4 max-w-2xl mx-auto text-stone-800 dark:text-stone-200">
+          <div className="border-b border-stone-300 dark:border-stone-700 pb-3 flex justify-between items-center text-xs font-bold text-stone-500 dark:text-stone-400">
+            <span>S.O.S SABER — MATERIAL DIGITAL</span>
+            <span>DOCUMENTO DE REVISÃO</span>
+          </div>
+
+          <div className="space-y-3 mt-4">
+            <h4 className="font-extrabold text-base md:text-lg text-primary">{pdfPagesContent[currentPage - 1]?.title || "PÁGINA DO GUIA"}</h4>
+            <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+              {pdfPagesContent[currentPage - 1]?.text || "Conteúdo indisponível para esta página."}
+            </p>
+          </div>
+        </div>
+
+        {/* PDF Navigation Controls */}
+        <div className="flex justify-between items-center border-t border-stone-300 dark:border-stone-700 pt-4 mt-6">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className="rounded-full"
+          >
+            Anterior
+          </Button>
+
+          <span className="text-xs font-semibold text-stone-500">Pág. {currentPage} / {totalPages}</span>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="rounded-full"
+          >
+            Próxima
+          </Button>
+        </div>
+      </div>
+
+      {/* Complete Button prompt */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
+        <div className="flex gap-2.5">
+          <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${status.isCompleted || reachedEnd ? "text-success" : "text-muted-foreground/60"}`} />
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold">Conclusão da Aula</p>
+            <p className="text-xs text-muted-foreground">
+              {!reachedEnd && !status.isCompleted
+                ? "Navegue até a última página do PDF para liberar o botão de conclusão."
+                : "✓ Material lido por completo. Pronto para concluir a aula."}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          onClick={onComplete}
+          disabled={!reachedEnd && !status.isCompleted}
+          className="rounded-full shrink-0 bg-success hover:bg-success/90 text-success-foreground font-bold px-6"
+        >
+          <Check className="size-4 mr-1.5" /> Concluir material e aula
+        </Button>
+      </div>
+    </div>
+  );
+}

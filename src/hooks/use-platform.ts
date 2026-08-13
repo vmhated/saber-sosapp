@@ -41,17 +41,17 @@ export function useLessons(moduleId?: string, includeUnpublished = false) {
 
 export function useProgress() {
   const { user } = useAuth();
-  return useQuery({ queryKey: qk.progress(user?.id), queryFn: () => fetchProgress(user!.id), enabled: !!user });
+  return useQuery({ queryKey: qk.progress(user?.id), queryFn: () => fetchProgress(user!.id), enabled: !!user, staleTime: 30_000 });
 }
 
 export function useAttempts() {
   const { user } = useAuth();
-  return useQuery({ queryKey: qk.attempts(user?.id), queryFn: () => fetchAttempts(user!.id), enabled: !!user });
+  return useQuery({ queryKey: qk.attempts(user?.id), queryFn: () => fetchAttempts(user!.id), enabled: !!user, staleTime: 30_000 });
 }
 
 export function useCertificates() {
   const { user } = useAuth();
-  return useQuery({ queryKey: qk.certificates(user?.id), queryFn: () => fetchCertificates(user!.id), enabled: !!user });
+  return useQuery({ queryKey: qk.certificates(user?.id), queryFn: () => fetchCertificates(user!.id), enabled: !!user, staleTime: 30_000 });
 }
 
 export function useTips(includeInactive = false) {
@@ -68,7 +68,7 @@ export function useQuickReference(includeUnpublished = false) {
 
 export function useProfile() {
   const { user } = useAuth();
-  return useQuery({ queryKey: ["profile", user?.id], queryFn: () => fetchProfile(user!.id), enabled: !!user });
+  return useQuery({ queryKey: ["profile", user?.id], queryFn: () => fetchProfile(user!.id), enabled: !!user, staleTime: 30_000 });
 }
 
 export interface ModuleState {

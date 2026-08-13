@@ -15,6 +15,10 @@ export interface Module {
   order_index: number;
   status: ContentStatus;
   estimated_minutes: number;
+  objectives: string[];
+  level: string;
+  category: string | null;
+  cover_url: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -36,6 +40,78 @@ export interface Lesson {
   materials: unknown;
   order_index: number;
   status: ContentStatus;
+  objectives: string[];
+  required_steps: string[];
+  pdf_pages: number | null;
+}
+
+export interface LessonSituation {
+  id: string;
+  lesson_id: string;
+  title: string;
+  scenario: string;
+  image_url: string | null;
+  elements: { id: string; name: string; x: number; y: number; info: string }[];
+  explanation: string | null;
+  order_index: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LessonActivity {
+  id: string;
+  lesson_id: string;
+  prompt: string;
+  context: string | null;
+  options: string[];
+  correct_index: number;
+  explanation: string | null;
+  order_index: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ModuleReview {
+  id: string;
+  module_id: string;
+  summary: string | null;
+  key_concepts: string[];
+  key_points: string[];
+  common_mistakes: string[];
+  algorithm: { title: string; step: number; description: string }[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContentReference {
+  id: string;
+  entity: string;
+  entity_id: string;
+  source: string | null;
+  title: string;
+  organization: string | null;
+  year: number | null;
+  url: string | null;
+  last_reviewed_at: string | null;
+  reviewed_by: string | null;
+  status: ContentStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LessonStepProgress {
+  id: string;
+  user_id: string;
+  lesson_id: string;
+  module_id: string;
+  step: string;
+  seconds_spent: number;
+  pages_read: number;
+  total_pages: number | null;
+  payload: Record<string, any>;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface LessonProgress {
@@ -58,6 +134,9 @@ export interface Question {
   explanation: string | null;
   category: string | null;
   active: boolean;
+  context: string | null;
+  difficulty: string;
+  reference: string | null;
 }
 
 export interface QuizAttempt {
