@@ -133,6 +133,54 @@ export type Database = {
           },
         ]
       }
+      content_references: {
+        Row: {
+          created_at: string
+          entity: string
+          entity_id: string
+          id: string
+          last_reviewed_at: string | null
+          organization: string | null
+          reviewed_by: string | null
+          source: string | null
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          url: string | null
+          year: number | null
+        }
+        Insert: {
+          created_at?: string
+          entity: string
+          entity_id: string
+          id?: string
+          last_reviewed_at?: string | null
+          organization?: string | null
+          reviewed_by?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          url?: string | null
+          year?: number | null
+        }
+        Update: {
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          id?: string
+          last_reviewed_at?: string | null
+          organization?: string | null
+          reviewed_by?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          url?: string | null
+          year?: number | null
+        }
+        Relationships: []
+      }
       content_reviews: {
         Row: {
           action: string
@@ -357,6 +405,53 @@ export type Database = {
           },
         ]
       }
+      lesson_activities: {
+        Row: {
+          context: string | null
+          correct_index: number
+          created_at: string
+          explanation: string | null
+          id: string
+          lesson_id: string
+          options: Json
+          order_index: number
+          prompt: string
+          updated_at: string
+        }
+        Insert: {
+          context?: string | null
+          correct_index?: number
+          created_at?: string
+          explanation?: string | null
+          id?: string
+          lesson_id: string
+          options?: Json
+          order_index?: number
+          prompt: string
+          updated_at?: string
+        }
+        Update: {
+          context?: string | null
+          correct_index?: number
+          created_at?: string
+          explanation?: string | null
+          id?: string
+          lesson_id?: string
+          options?: Json
+          order_index?: number
+          prompt?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_activities_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_progress: {
         Row: {
           completed_at: string | null
@@ -414,6 +509,113 @@ export type Database = {
           },
         ]
       }
+      lesson_situations: {
+        Row: {
+          created_at: string
+          elements: Json
+          explanation: string | null
+          id: string
+          image_url: string | null
+          lesson_id: string
+          order_index: number
+          scenario: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          elements?: Json
+          explanation?: string | null
+          id?: string
+          image_url?: string | null
+          lesson_id: string
+          order_index?: number
+          scenario: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          elements?: Json
+          explanation?: string | null
+          id?: string
+          image_url?: string | null
+          lesson_id?: string
+          order_index?: number
+          scenario?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_situations_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_step_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          lesson_id: string
+          module_id: string
+          pages_read: number
+          payload: Json
+          seconds_spent: number
+          step: string
+          total_pages: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lesson_id: string
+          module_id: string
+          pages_read?: number
+          payload?: Json
+          seconds_spent?: number
+          step: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          module_id?: string
+          pages_read?: number
+          payload?: Json
+          seconds_spent?: number
+          step?: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_step_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_step_progress_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content_md: string | null
@@ -426,8 +628,11 @@ export type Database = {
           materials: Json
           module_id: string
           objective: string | null
+          objectives: Json
           order_index: number
+          pdf_pages: number | null
           pdf_url: string | null
+          required_steps: Json
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           title: string
@@ -446,8 +651,11 @@ export type Database = {
           materials?: Json
           module_id: string
           objective?: string | null
+          objectives?: Json
           order_index?: number
+          pdf_pages?: number | null
           pdf_url?: string | null
+          required_steps?: Json
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           title: string
@@ -466,8 +674,11 @@ export type Database = {
           materials?: Json
           module_id?: string
           objective?: string | null
+          objectives?: Json
           order_index?: number
+          pdf_pages?: number | null
           pdf_url?: string | null
+          required_steps?: Json
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           title?: string
@@ -485,14 +696,62 @@ export type Database = {
           },
         ]
       }
+      module_reviews: {
+        Row: {
+          algorithm: Json
+          common_mistakes: Json
+          created_at: string
+          id: string
+          key_concepts: Json
+          key_points: Json
+          module_id: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          algorithm?: Json
+          common_mistakes?: Json
+          created_at?: string
+          id?: string
+          key_concepts?: Json
+          key_points?: Json
+          module_id: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          algorithm?: Json
+          common_mistakes?: Json
+          created_at?: string
+          id?: string
+          key_concepts?: Json
+          key_points?: Json
+          module_id?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "module_reviews_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: true
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       modules: {
         Row: {
+          category: string | null
+          cover_url: string | null
           created_at: string
           created_by: string | null
           description: string | null
           estimated_minutes: number
           icon: string | null
           id: string
+          level: string
+          objectives: Json
           order_index: number
           published_at: string | null
           reviewed_by: string | null
@@ -503,12 +762,16 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_minutes?: number
           icon?: string | null
           id?: string
+          level?: string
+          objectives?: Json
           order_index?: number
           published_at?: string | null
           reviewed_by?: string | null
@@ -519,12 +782,16 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string | null
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_minutes?: number
           icon?: string | null
           id?: string
+          level?: string
+          objectives?: Json
           order_index?: number
           published_at?: string | null
           reviewed_by?: string | null
@@ -689,40 +956,49 @@ export type Database = {
         Row: {
           active: boolean
           category: string | null
+          context: string | null
           correct_index: number
           created_at: string
           created_by: string | null
+          difficulty: string
           explanation: string | null
           id: string
           module_id: string
           options: Json
           prompt: string
+          reference: string | null
           updated_at: string
         }
         Insert: {
           active?: boolean
           category?: string | null
+          context?: string | null
           correct_index?: number
           created_at?: string
           created_by?: string | null
+          difficulty?: string
           explanation?: string | null
           id?: string
           module_id: string
           options?: Json
           prompt: string
+          reference?: string | null
           updated_at?: string
         }
         Update: {
           active?: boolean
           category?: string | null
+          context?: string | null
           correct_index?: number
           created_at?: string
           created_by?: string | null
+          difficulty?: string
           explanation?: string | null
           id?: string
           module_id?: string
           options?: Json
           prompt?: string
+          reference?: string | null
           updated_at?: string
         }
         Relationships: [
