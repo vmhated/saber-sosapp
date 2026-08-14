@@ -44,7 +44,7 @@ const MOBILE_NAV = [
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="group flex items-center gap-3">
-      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-transparent transition-transform group-hover:scale-105 overflow-hidden">
+      <div className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-transparent transition-transform group-hover:scale-105 overflow-hidden">
         <img 
           src="/logo.png" 
           alt="S.O.S SABER"
@@ -241,7 +241,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="lg:pl-[252px]">
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-20 max-w-6xl items-center gap-3 px-4 sm:px-6">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu">
               <Menu className="size-5" />
             </Button>
