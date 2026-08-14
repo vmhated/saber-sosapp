@@ -280,9 +280,11 @@ export async function createInvite(email: string, fullName: string, role: Platfo
 }
 
 export async function fetchInviteByToken(token: string) {
-  const res = await db.from("admin_invites").select("*").eq("token", token).maybeSingle();
+  // Invites are no longer publicly readable; a secure server function validates the token.
+  const res = await (db as any).rpc("get_invite_by_token", { _token: token });
   if (res.error) throw new Error(res.error.message);
-  return res.data as AdminInvite | null;
+  const row = Array.isArray(res.data) ? res.data[0] : res.data;
+  return (row ?? null) as AdminInvite | null;
 }
 
 
