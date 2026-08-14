@@ -35,6 +35,7 @@ export const qk = {
   reviews: () => ["content-reviews"] as const,
   adminStats: () => ["admin-stats"] as const,
   people: () => ["platform-people"] as const,
+  achievements: (userId?: string) => ["user-achievements", userId ?? "anon"] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
