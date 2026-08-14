@@ -885,6 +885,8 @@ function InteractionStep({
 }) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // Answer key arrives only after the server checks the submission.
+  const [revealed, setRevealed] = useState<{ correct: boolean; correct_index: number; explanation: string | null } | null>(null);
 
   const mockActivities = [
     {
@@ -903,13 +905,29 @@ function InteractionStep({
 
   const activities = databaseActivities && databaseActivities.length > 0 ? databaseActivities : mockActivities;
   const activeActivity = activities[0];
+  const isMock = !(databaseActivities && databaseActivities.length > 0);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (selectedIdx === null) return;
     setSubmitted(true);
-    if (selectedIdx === activeActivity.correct_index) {
-      onComplete();
+
+    let result: { correct: boolean; correct_index: number; explanation: string | null };
+    if (isMock) {
+      result = {
+        correct: selectedIdx === activeActivity.correct_index,
+        correct_index: activeActivity.correct_index,
+        explanation: activeActivity.explanation ?? null,
+      };
+    } else {
+      try {
+        result = await checkLessonActivity(activeActivity.id, selectedIdx);
+      } catch {
+        result = { correct: false, correct_index: -1, explanation: null };
+      }
     }
+
+    setRevealed(result);
+    if (result.correct) onComplete();
   };
 
   return (
