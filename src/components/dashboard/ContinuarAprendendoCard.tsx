@@ -3,7 +3,6 @@ import { PlayCircle, ChevronRight, Clock, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { formatDuration } from "@/lib/platform";
-import { cn } from "@/lib/utils";
 
 interface ContinuarAprendendoCardProps {
   moduleTitle: string;
@@ -94,6 +93,6 @@ export function ContinuarAprendendoCard({
       {/* Decorative premium elements */}
       <div className="absolute -right-20 -top-20 size-64 rounded-full bg-primary/10 blur-[100px]" />
       <div className="absolute -bottom-20 -left-20 size-64 rounded-full bg-primary/5 blur-[80px]" />
-    </div>
+    </section>
   );
 }
