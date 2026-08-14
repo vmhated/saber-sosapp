@@ -1,0 +1,54 @@
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, PlayCircle, FileText, CheckCircle2, RefreshCw } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface SmartNextStepProps {
+  recommendation: {
+    type: "lesson" | "pdf" | "quiz" | "next_module" | "review";
+    label: string;
+    description: string;
+    actionLabel: string;
+    path: string;
+    params?: Record<string, string>;
+  } | null;
+}
+
+const ICONS = {
+  lesson: PlayCircle,
+  pdf: FileText,
+  quiz: CheckCircle2,
+  next_module: ArrowRight,
+  review: RefreshCw,
+};
+
+export function SmartNextStep({ recommendation }: SmartNextStepProps) {
+  if (!recommendation) return null;
+
+  const Icon = ICONS[recommendation.type];
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl bg-accent/50 p-6 border border-primary/10">
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <div className="mt-1 rounded-xl bg-primary/10 p-2.5 text-primary">
+            <Icon className="size-6" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70">Próximo Passo Recomendado</p>
+            <h3 className="mt-1 text-lg font-black tracking-tight">{recommendation.label}</h3>
+            <p className="text-sm text-muted-foreground">{recommendation.description}</p>
+          </div>
+        </div>
+        <Button asChild className="rounded-full bg-primary hover:bg-primary/90 font-bold px-6">
+          <Link to={recommendation.path} params={recommendation.params as any}>
+            {recommendation.actionLabel} <ArrowRight className="ml-2 size-4" />
+          </Link>
+        </Button>
+      </div>
+      
+      {/* Decorative background shape */}
+      <div className="absolute -right-8 -top-8 size-32 rounded-full bg-primary/5 blur-3xl" />
+    </div>
+  );
+}

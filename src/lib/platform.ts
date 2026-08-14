@@ -188,6 +188,16 @@ export interface Tip {
   active: boolean;
 }
 
+export interface Achievement {
+  id: string;
+  user_id: string;
+  achievement_key: string;
+  title: string;
+  description: string | null;
+  icon: string | null;
+  unlocked_at: string;
+}
+
 export interface Certificate {
   id: string;
   user_id: string;

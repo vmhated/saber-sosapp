@@ -1,0 +1,41 @@
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Award, Zap } from "lucide-react";
+
+interface GamificationCardProps {
+  name: string;
+  avatarUrl?: string | null;
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+}
+
+export function GamificationCard({ name, avatarUrl, level, xp, nextLevelXp }: GamificationCardProps) {
+  const percent = Math.min(100, Math.round((xp / nextLevelXp) * 100));
+  const initials = name.slice(0, 2).toUpperCase();
+
+  return (
+    <div className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-soft border border-border/50">
+      <Avatar className="size-12 border-2 border-primary/10">
+        <AvatarImage src={avatarUrl ?? undefined} alt={name} />
+        <AvatarFallback className="bg-primary/5 text-primary font-bold">{initials}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold truncate">Olá, {name} 👋</h2>
+          <div className="flex items-center gap-1.5 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+            <Award className="size-3" />
+            NÍVEL {String(level).padStart(2, '0')}
+          </div>
+        </div>
+        <div className="mt-2 space-y-1.5">
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="flex items-center gap-1"><Zap className="size-3 text-amber-500 fill-amber-500" /> {xp} XP</span>
+            <span>{nextLevelXp - xp} XP para o nível {level + 1}</span>
+          </div>
+          <Progress value={percent} className="h-1.5 bg-primary/5" />
+        </div>
+      </div>
+    </div>
+  );
+}

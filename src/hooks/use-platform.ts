@@ -3,9 +3,9 @@ import { useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   fetchAttempts, fetchCertificates, fetchLessons, fetchModules, fetchProgress, fetchProfile, fetchQuickReference,
-  fetchRoles, fetchTips, qk,
+  fetchRoles, fetchTips, qk, fetchAchievements,
 } from "@/lib/queries";
-import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt } from "@/lib/platform";
+import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt, Achievement } from "@/lib/platform";
 
 export function useRole() {
   const { user, ready } = useAuth();
@@ -58,6 +58,11 @@ export function useTips(includeInactive = false) {
   return useQuery({ queryKey: qk.tips(includeInactive), queryFn: () => fetchTips(includeInactive), staleTime: 60_000 });
 }
 
+export function useAchievements() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: qk.achievements(user?.id), queryFn: () => fetchAchievements(user!.id), enabled: !!user, staleTime: 60_000 });
+}
+
 export function useQuickReference(includeUnpublished = false) {
   return useQuery({
     queryKey: [...qk.quickRef(), includeUnpublished],
@@ -81,6 +86,14 @@ export interface ModuleState {
   bestScore: number;
   secondsSpent: number;
   nextLesson: Lesson | null;
+  smartRecommendation: {
+    type: "lesson" | "pdf" | "quiz" | "next_module" | "review";
+    label: string;
+    description: string;
+    actionLabel: string;
+    path: string;
+    params?: Record<string, string>;
+  } | null;
 }
 
 /** Combines modules, lessons, progress and attempts into the linear learning path. */
@@ -110,7 +123,32 @@ export function useLearningPath() {
       const unlocked = previousPassed;
       previousPassed = passed;
       const nextLesson = moduleLessons.find((l) => !progressByLesson.get(l.id)?.completed_at) ?? null;
-      return { module, lessons: moduleLessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson };
+      
+      let smartRecommendation: ModuleState["smartRecommendation"] = null;
+      if (nextLesson) {
+        smartRecommendation = {
+          type: nextLesson.kind === "pdf" ? "pdf" : "lesson",
+          label: nextLesson.title,
+          description: nextLesson.kind === "pdf" ? "Leia o material complementar" : "Continue de onde parou",
+          actionLabel: nextLesson.kind === "pdf" ? "Ler PDF" : "Assistir aula",
+          path: "/modulos/$slug/aula/$lessonSlug",
+          params: { slug: module.slug, lessonSlug: nextLesson.slug }
+        };
+      } else if (!passed) {
+        smartRecommendation = {
+          type: "quiz",
+          label: "Simulado Final",
+          description: "Você concluiu todas as aulas deste módulo.",
+          actionLabel: "Fazer simulado",
+          path: "/modulos/$slug/simulado",
+          params: { slug: module.slug }
+        };
+      } else if (passed && unlocked) {
+         // Recommend next module if current is passed
+         // This is handled in the final hook return if needed, but per-module we can say "Module Concluded"
+      }
+
+      return { module, lessons: moduleLessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson, smartRecommendation };
     });
   }, [modulesQuery.data, lessonsQuery.data, progressQuery.data, attemptsQuery.data]);
 

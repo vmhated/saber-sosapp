@@ -1,211 +1,236 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
-import { useLearningPath, useProfile, useTips } from "@/hooks/use-platform";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { PageHeader } from "@/components/AppShell";
-import { formatDuration, pickTipOfTheDay } from "@/lib/platform";
-import { Skeleton } from "@/components/ui/skeleton";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useAuth } from '@/hooks/use-auth';
+import { useProfile, useCertificates, useLearningPath, useAchievements } from '@/hooks/use-platform';
+import { ContinuarAprendendoCard } from '@/components/dashboard/ContinuarAprendendoCard';
+import { GamificationCard } from '@/components/dashboard/GamificationCard';
+import { SmartNextStep } from '@/components/dashboard/SmartNextStep';
+import { StatsGrid } from '@/components/dashboard/StatsGrid';
+import { CertificateCard } from '@/components/dashboard/CertificateCard';
+import { 
+  Trophy, 
+  Clock, 
+  Flame, 
+  BookOpen, 
+  ChevronRight,
+  Medal,
+  Calendar,
+  AlertCircle
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
-export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard — S.O.S Saber" },
-      { name: "description", content: "Continue seus estudos em primeiros socorros: módulos, progresso, consulta rápida e dica do dia." },
-      { property: "og:title", content: "Dashboard — S.O.S Saber" },
-      { property: "og:description", content: "Seu centro de aprendizado em primeiros socorros." },
-    ],
-  }),
-  component: Dashboard,
+export const Route = createFileRoute('/_authenticated/dashboard')({
+  component: DashboardPage,
 });
 
-const SHORTCUTS = [
-  { to: "/modulos", label: "Módulos", desc: "Sua trilha completa", icon: BookOpen },
-  { to: "/consulta", label: "Unidades & Emergência", desc: "Hospitais e Telefones SOS", icon: AlertCircle, priority: true },
-  { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de primeiros socorros", icon: LifeBuoy },
-  { to: "/progresso", label: "Meu Progresso", desc: "Estatísticas pessoais", icon: TrendingUp },
-] as const;
-
-function Dashboard() {
+function DashboardPage() {
   const { user } = useAuth();
-  const { data: profile } = useProfile();
-  const { states, current, totalSeconds, overallPercent, isLoading } = useLearningPath();
-  const { data: tips } = useTips();
-  const tip = pickTipOfTheDay(tips ?? []);
+  const { data: profile, isLoading: isLoadingProfile } = useProfile();
+  const { states, isLoading: isLoadingPath } = useLearningPath();
+  const { data: achievements } = useAchievements();
+  const { data: certificates } = useCertificates();
 
-  const firstName = (profile?.full_name ?? user?.email ?? "").split(" ")[0].split("@")[0];
+  // Calculate current/active learning state
+  const activeState = useMemo(() => {
+    if (!states) return null;
+    // Find first unfinished module, or use first module if all finished
+    return states.find(s => s.unlocked && !s.passed) || states[0];
+  }, [states]);
+
+  // Aggregate stats
+  const stats = useMemo(() => {
+    if (!states || !profile) return [];
+    
+    const totalLessonsCompleted = states.reduce((sum, s) => sum + s.completedCount, 0);
+    const totalSecondsSpent = states.reduce((sum, s) => sum + s.secondsSpent, 0);
+    const hoursSpent = Math.max(1, Math.round(totalSecondsSpent / 3600));
+    const modulesCompleted = states.filter(s => s.passed).length;
+    
+    return [
+      { label: "Aulas Concluídas", value: totalLessonsCompleted, icon: BookOpen },
+      { label: "Horas de Estudo", value: hoursSpent, icon: Clock, color: "bg-blue-500/10 text-blue-500" },
+      { label: "Módulos Finalizados", value: modulesCompleted, icon: Trophy, color: "bg-amber-500/10 text-amber-500" },
+      { label: "Ofensiva Atual", value: "3 Dias", icon: Flame, color: "bg-orange-500/10 text-orange-500" },
+    ];
+  }, [states, profile]);
+
+  if (isLoadingProfile || isLoadingPath) {
+    return (
+      <div className="container mx-auto p-6 space-y-8 animate-pulse">
+        <div className="grid gap-6 md:grid-cols-[1fr_350px]">
+          <Skeleton className="h-48 rounded-3xl" />
+          <Skeleton className="h-48 rounded-3xl" />
+        </div>
+        <Skeleton className="h-64 rounded-[2rem]" />
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+          {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 rounded-3xl" />)}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        eyebrow={<p className="text-sm font-medium text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>}
-        title={`Olá, ${firstName || "aluno"} 👋`}
-        description="Cada minuto de estudo aumenta sua chance de agir com segurança. Vamos continuar?"
-      />
-
-      {/* Continue de onde parou — destaque principal */}
-      {isLoading ? (
-        <Skeleton className="h-56 w-full rounded-3xl" />
-      ) : current ? (
-        <section className="overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-[var(--shadow-lift)]">
-          <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-            <div className="min-w-0 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-80">Continue de onde parou</p>
-              
-              {current.nextLesson ? (
-                <>
-                  <p className="text-xs font-semibold opacity-75">
-                    Módulo {String(states.findIndex((s) => s.module.id === current.module.id) + 1).padStart(2, "0")} • Aula {String(current.lessons.findIndex((l) => l.id === current.nextLesson?.id) + 1).padStart(2, "0")}
-                  </p>
-                  <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-                    {current.nextLesson.title}
-                  </h2>
-                </>
-              ) : (
-                <>
-                  <p className="text-xs font-semibold opacity-75">
-                    Módulo {String(states.findIndex((s) => s.module.id === current.module.id) + 1).padStart(2, "0")}
-                  </p>
-                  <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-                    {current.module.title}
-                  </h2>
-                </>
-              )}
-
-              <p className="text-xs opacity-90">
-                {current.nextLesson
-                  ? "Estude a próxima aula para continuar progredindo."
-                  : current.passed
-                    ? "Módulo concluído. Escolha o próximo da trilha."
-                    : "Todas as aulas concluídas — faça o simulado final."}
-              </p>
-
-              <div className="mt-5 pt-2 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg" variant="secondary" className="h-12 rounded-full px-6 text-sm font-bold text-primary">
-                  {current.nextLesson ? (
-                    <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug: current.module.slug, lessonSlug: current.nextLesson.slug }}>
-                      <PlayCircle className="mr-2 size-5" /> Continuar
-                    </Link>
-                  ) : (
-                    <Link to="/modulos/$slug/simulado" params={{ slug: current.module.slug }}>
-                      <PlayCircle className="mr-2 size-5" /> Continuar simulado
-                    </Link>
-                  )}
-                </Button>
-                <Link to="/modulos/$slug" params={{ slug: current.module.slug }} className="text-sm font-semibold underline underline-offset-4 opacity-90 hover:opacity-100">
-                  Ver módulo
-                </Link>
-              </div>
-            </div>
-            <div className="rounded-2xl bg-primary-foreground/12 p-5 backdrop-blur-sm">
-              <div className="flex items-end justify-between">
-                <span className="text-sm font-medium opacity-90">Progresso do módulo</span>
-                <span className="text-3xl font-extrabold">{current.percent}%</span>
-              </div>
-              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-primary-foreground/25">
-                <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${current.percent}%` }} />
-              </div>
-              <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                <div><dt className="opacity-80">Aulas concluídas</dt><dd className="text-lg font-bold">{current.completedCount}/{current.lessons.length}</dd></div>
-                <div><dt className="opacity-80">Tempo de estudo</dt><dd className="text-lg font-bold">{formatDuration(totalSeconds)}</dd></div>
-              </dl>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* Acessos principais */}
-      <section>
-        <h2 className="sr-only">Acessos principais</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SHORTCUTS.map((s) => (
-            <Link
-              key={s.label}
-              to={s.to}
-              className={cn(
-                "soft-card lift-on-hover border p-5 focus-visible:ring-2 focus-visible:ring-ring",
-                "priority" in s && s.priority ? "border-primary/30 bg-primary/5 shadow-sm" : "border-border"
-              )}
-            >
-              <s.icon className={cn("size-6", "priority" in s && s.priority ? "text-primary" : "text-primary")} />
-              <p className={cn("mt-4 text-base font-bold", "priority" in s && s.priority && "text-primary")}>{s.label}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{s.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
+    <div className="container mx-auto p-6 space-y-10 pb-20">
+      {/* Top Section: Gamification & Stats */}
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        {/* Módulos */}
-        <section>
+        <div className="space-y-6">
+          <GamificationCard 
+            name={profile?.full_name || user?.email?.split('@')[0] || 'Aluno'}
+            avatarUrl={profile?.avatar_url}
+            level={profile?.level || 1}
+            xp={profile?.xp || 0}
+            nextLevelXp={(profile?.level || 1) * 1000} // Simplified level logic
+          />
+          <SmartNextStep recommendation={activeState?.smartRecommendation || null} />
+        </div>
+        
+        <div className="soft-card p-6 border border-border/50">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <Medal className="size-4 text-primary" /> Conquistas Recentes
+            </h3>
+            <Link to="/perfil" className="text-xs font-bold text-primary hover:underline">Ver todas</Link>
+          </div>
+          <div className="space-y-4">
+            {achievements && achievements.length > 0 ? (
+              achievements.slice(0, 3).map((achievement) => (
+                <div key={achievement.id} className="flex items-center gap-3">
+                  <div className="size-10 rounded-full bg-accent flex items-center justify-center text-lg">
+                    {achievement.icon || '🏆'}
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">{achievement.title}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(achievement.unlocked_at).toLocaleDateString()}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="py-4 text-center">
+                <p className="text-xs text-muted-foreground italic">Continue estudando para desbloquear conquistas!</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Feature: Continuing Learning */}
+      {activeState && (
+        <ContinuarAprendendoCard 
+          moduleTitle={activeState.module.title}
+          lessonTitle={activeState.nextLesson?.title || activeState.module.title}
+          percent={activeState.percent}
+          completedCount={activeState.completedCount}
+          totalLessons={activeState.lessons.length}
+          totalSeconds={activeState.secondsSpent}
+          moduleSlug={activeState.module.slug}
+          lessonSlug={activeState.nextLesson?.slug}
+          isQuiz={!activeState.nextLesson && !activeState.passed}
+        />
+      )}
+
+      {/* Bento Grid Stats */}
+      <StatsGrid stats={stats} />
+
+      {/* Journey & Content */}
+      <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
+        <section className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold tracking-tight">Seus módulos</h2>
-            <Link to="/modulos" className="flex items-center text-sm font-semibold text-primary">
-              Ver todos <ChevronRight className="size-4" />
+            <h2 className="text-2xl font-black tracking-tight">Sua Jornada</h2>
+            <Link to="/modulos" className="text-sm font-bold text-primary flex items-center gap-1">
+              Ver currículo completo <ChevronRight className="size-4" />
             </Link>
           </div>
-          <div className="mt-4 space-y-3">
-            {states.slice(0, 4).map((s, i) => (
-              <Link
-                key={s.module.id}
-                to="/modulos/$slug"
-                params={{ slug: s.module.slug }}
-                className="soft-card lift-on-hover flex items-center gap-4 border border-border p-4"
+          
+          <div className="grid gap-4">
+            {states?.map((state) => (
+              <Link 
+                key={state.module.id} 
+                to="/modulos/$slug" 
+                params={{ slug: state.module.slug }}
+                className={`group relative overflow-hidden rounded-2xl border p-5 transition-all hover:scale-[1.01] ${
+                  state.unlocked ? 'bg-card border-border hover:border-primary/40' : 'bg-muted/30 border-transparent opacity-60 cursor-not-allowed'
+                }`}
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-sm font-extrabold text-accent-foreground">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate font-semibold">{s.module.title}</p>
-                    {!s.unlocked && <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">🔒 Bloqueado</span>}
-                    {s.passed && <span className="rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">✓ Concluído</span>}
+                <div className="flex items-center gap-4">
+                  <div className={`size-12 rounded-xl flex items-center justify-center font-black ${
+                    state.passed ? 'bg-green-500/10 text-green-600' : state.unlocked ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
+                  }`}>
+                    {state.passed ? '✓' : state.module.order_index}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{s.module.summary}</p>
-                  <Progress value={s.percent} className="mt-2.5 h-1.5" />
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold truncate">{state.module.title}</h4>
+                    <p className="text-xs text-muted-foreground">
+                      {state.lessons.length} aulas • {state.percent}% concluído
+                    </p>
+                  </div>
+                  {!state.unlocked && <Clock className="size-5 text-muted-foreground" />}
                 </div>
-                <span className="shrink-0 text-sm font-bold text-muted-foreground">{s.percent}%</span>
               </Link>
             ))}
           </div>
         </section>
 
-        <div className="space-y-6">
-          {/* Dica do dia */}
-          <section className="rounded-3xl border border-primary/20 bg-accent p-6">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-foreground">
-              <Lightbulb className="size-4" /> Dica do dia
-            </p>
-            {tip ? (
-              <>
-                <h3 className="mt-3 text-lg font-extrabold text-foreground">{tip.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/80">{tip.body}</p>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">Nenhuma dica ativa no momento.</p>
+        <section className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-black tracking-tight">Certificados</h2>
+            {certificates && certificates.length > 0 && (
+              <Link to="/certificados" className="text-sm font-bold text-primary flex items-center gap-1">
+                Ver todos <ChevronRight className="size-4" />
+              </Link>
             )}
-          </section>
+          </div>
 
-          {/* Busca */}
-          <section className="soft-card border border-border p-6">
-            <h3 className="text-base font-extrabold">Procurando algo específico?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Busque em módulos, aulas, vídeos, PDFs e consulta rápida.</p>
-            <Button asChild variant="outline" className="mt-4 w-full justify-start rounded-full text-muted-foreground">
-              <Link to="/busca" search={{ q: "" }}><Search className="mr-2 size-4" /> O que você quer aprender ou consultar?</Link>
-            </Button>
-          </section>
+          <div className="space-y-4">
+            {certificates && certificates.length > 0 ? (
+              certificates.slice(0, 3).map((cert) => (
+                <CertificateCard 
+                  key={cert.id}
+                  title={cert.module_title || 'Módulo'}
+                  date={cert.issued_at}
+                  score={cert.score}
+                  moduleId={cert.module_id || ''}
+                  slug={cert.id}
+                />
+              ))
+            ) : (
+              <div className="soft-card p-8 border-dashed border-2 flex flex-col items-center justify-center text-center gap-4">
+                <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                  <Trophy className="size-6" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-bold">Nenhum certificado ainda</p>
+                  <p className="text-xs text-muted-foreground">Conclua um módulo com 85% de acerto para ganhar seu primeiro certificado.</p>
+                </div>
+                <Button variant="outline" size="sm" className="rounded-full" asChild>
+                  <Link to="/modulos">Começar a estudar</Link>
+                </Button>
+              </div>
+            )}
+          </div>
 
-          <section className="soft-card border border-border p-6">
-            <h3 className="text-base font-extrabold">Visão geral</h3>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Progresso geral</dt><dd className="font-bold">{overallPercent}%</dd></div>
-              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Tempo de estudo</dt><dd className="font-bold">{formatDuration(totalSeconds)}</dd></div>
-              <div className="flex items-center justify-between"><dt className="text-muted-foreground">Módulos concluídos</dt><dd className="font-bold">{states.filter((s) => s.passed).length}/{states.length}</dd></div>
-            </dl>
-          </section>
-        </div>
+          {/* Daily Tip / Quick Tip */}
+          <div className="mt-8 relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground">
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="size-5" />
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-80">Dica de Ouro</span>
+              </div>
+              <p className="text-sm font-bold leading-relaxed">
+                "Mantenha sempre a calma ao prestar os primeiros socorros. Sua tranquilidade ajuda a vítima a se sentir segura."
+              </p>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] opacity-60 flex items-center gap-1">
+                  <Calendar className="size-3" /> Hoje
+                </span>
+                <Button variant="link" size="sm" className="text-primary-foreground h-auto p-0 text-[10px] font-bold uppercase tracking-widest opacity-70 hover:opacity-100">
+                  Ver mais dicas
+                </Button>
+              </div>
+            </div>
+            <div className="absolute -right-4 -bottom-4 size-24 rounded-full bg-white/10 blur-2xl" />
+          </div>
+        </section>
       </div>
     </div>
   );

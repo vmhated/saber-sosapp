@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
+  Achievement,
 } from "./platform";
 
 // bridge to untyped platform tables while schema generation is pending
@@ -35,6 +36,7 @@ export const qk = {
   reviews: () => ["content-reviews"] as const,
   adminStats: () => ["admin-stats"] as const,
   people: () => ["platform-people"] as const,
+  achievements: (userId?: string) => ["user-achievements", userId ?? "anon"] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -129,9 +131,23 @@ export async function fetchTips(includeInactive = false): Promise<Tip[]> {
   return unwrap<Tip[]>(await query);
 }
 
-export async function fetchCertificates(userId: string): Promise<Certificate[]> {
-  return unwrap<Certificate[]>(
-    await db.from("certificates").select("*").eq("user_id", userId).order("issued_at", { ascending: false }),
+export async function fetchCertificates(userId: string): Promise<(Certificate & { module_title?: string })[]> {
+  const res = await db.from("certificates")
+    .select("*, modules(title)")
+    .eq("user_id", userId)
+    .order("issued_at", { ascending: false });
+  
+  if (res.error) throw new Error(res.error.message);
+  
+  return (res.data ?? []).map((cert: any) => ({
+    ...cert,
+    module_title: cert.modules?.title
+  }));
+}
+
+export async function fetchAchievements(userId: string): Promise<Achievement[]> {
+  return unwrap<Achievement[]>(
+    await db.from("user_achievements").select("*").eq("user_id", userId).order("unlocked_at", { ascending: false }),
   );
 }
 
@@ -150,9 +166,9 @@ export async function issueCertificate(input: {
 }
 
 export async function fetchProfile(userId: string) {
-  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city").eq("id", userId).maybeSingle();
+  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city, xp, level").eq("id", userId).maybeSingle();
   if (res.error) throw new Error(res.error.message);
-  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null } | null;
+  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null; xp: number; level: number } | null;
 }
 
 export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {

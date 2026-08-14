@@ -960,11 +960,13 @@ export type Database = {
           department: string | null
           full_name: string | null
           id: string
+          level: number | null
           manager_id: string | null
           phone: string | null
           phone_country: string | null
           reference_city: string | null
           updated_at: string
+          xp: number | null
         }
         Insert: {
           avatar_url?: string | null
@@ -972,11 +974,13 @@ export type Database = {
           department?: string | null
           full_name?: string | null
           id: string
+          level?: number | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
           updated_at?: string
+          xp?: number | null
         }
         Update: {
           avatar_url?: string | null
@@ -984,11 +988,13 @@ export type Database = {
           department?: string | null
           full_name?: string | null
           id?: string
+          level?: number | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
           updated_at?: string
+          xp?: number | null
         }
         Relationships: [
           {
@@ -1256,6 +1262,36 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_achievements: {
+        Row: {
+          achievement_key: string
+          description: string | null
+          icon: string | null
+          id: string
+          title: string
+          unlocked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achievement_key: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          title: string
+          unlocked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achievement_key?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          title?: string
+          unlocked_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }
