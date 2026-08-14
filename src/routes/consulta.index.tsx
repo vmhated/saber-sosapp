@@ -308,7 +308,7 @@ function ConsultationPage() {
                         <Badge variant="secondary" className="w-fit mb-3 bg-primary/5 text-primary border-none font-bold text-[10px] uppercase tracking-widest px-2.5 py-0.5">
                           {ref.category}
                         </Badge>
-                        <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors">
+                        <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors text-foreground">
                           {ref.title}
                         </CardTitle>
                       </CardHeader>
