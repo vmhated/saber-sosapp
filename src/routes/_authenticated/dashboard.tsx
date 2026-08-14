@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
+import { AlertCircle, Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLearningPath, useProfile, useTips } from "@/hooks/use-platform";
 import { Button } from "@/components/ui/button";
