@@ -67,7 +67,7 @@ function Landing() {
           <div className="relative flex items-center justify-center lg:justify-end">
             <div className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-tr from-primary/10 to-accent/20 shadow-premium ring-1 ring-border/50">
                <img 
-                 src="https://images.unsplash.com/photo-1576091160550-2173bdb999ef?auto=format&fit=crop&q=80&w=2000" 
+                 src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
                  alt="Profissionais de saúde em treinamento"
                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
                  loading="eager"
