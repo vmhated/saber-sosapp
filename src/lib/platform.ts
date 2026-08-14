@@ -9,8 +9,8 @@ export type EmergencyService = {
   type: "hospital" | "upa" | "health_center" | "other";
   address: string;
   phone: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   reference_city: string | null;
   verified: boolean;
   status: "active" | "inactive";
