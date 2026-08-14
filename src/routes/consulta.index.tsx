@@ -62,10 +62,10 @@ function EmergencyCentral() {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-primary flex items-center gap-2">
-              🚨 Central de Emergência
+              🚑 Unidades e Emergência
             </h1>
             <p className="mt-2 text-muted-foreground">
-              Acesso rápido aos serviços de urgência e localização de atendimento.
+              Números de urgência e localização de hospitais e pronto-atendimento.
             </p>
           </div>
         </div>
