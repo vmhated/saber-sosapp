@@ -24,6 +24,24 @@ function ModulesPage() {
     <AppShell>
       <PageHeader title="Módulos" description="Avance na trilha concluindo as aulas e atingindo 85% no simulado de cada módulo." />
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <Link 
+          to="/consulta" 
+          className="soft-card lift-on-hover border border-primary/20 bg-primary/5 p-5 flex flex-col justify-center gap-2 group sm:col-span-2"
+        >
+          <div className="flex items-center gap-3">
+             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+               <AlertCircle className="size-5" />
+             </span>
+             <span className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wider animate-pulse">
+               Prioridade
+             </span>
+          </div>
+          <div>
+            <h2 className="text-lg font-extrabold text-primary group-hover:underline underline-offset-4">Central de Emergência</h2>
+            <p className="text-sm text-muted-foreground">Números oficiais de urgência e localização de atendimento próximo.</p>
+          </div>
+        </Link>
+
         {states.map((s, i) => {
           const locked = !s.unlocked && !isStaff;
           const cardContent = (
