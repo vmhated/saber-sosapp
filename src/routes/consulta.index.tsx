@@ -1,12 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Phone, MapPin, Navigation, Info, Shield, Search, ChevronRight, BookOpen, Video, FileText, AlertTriangle, ArrowRight, X } from "lucide-react";
-import { useState, useEffect, useMemo } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Info, Search, ChevronRight, BookOpen, Video, FileText, AlertTriangle, ArrowRight, X, Shield, MapPin } from "lucide-react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
-import { fetchEmergencyServices, fetchProfile, qk, globalSearch, SearchResult, fetchQuickReference } from "@/lib/queries";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { qk, globalSearch, SearchResult, fetchQuickReference } from "@/lib/queries";
+import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -37,8 +36,6 @@ const CATEGORIES = [
 ];
 
 function ConsultationPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<string>("all");
 
@@ -295,15 +292,16 @@ function SearchResultCard({ result }: { result: SearchResult }) {
     PDF: "bg-orange-100 text-orange-700",
   }[result.type] || "bg-muted text-muted-foreground";
 
+  // Safely cast to string for Link params
+  const lessonLinkProps = (result.type === 'LESSON' || result.type === 'PDF' || result.type === 'SITUATION') 
+    ? { to: "/modulos/$slug/aula/$lessonSlug" as const, params: { slug: result.moduleSlug!, lessonSlug: result.lessonSlug! } }
+    : result.type === 'MODULE' 
+      ? { to: "/modulos/$slug" as const, params: { slug: result.slug! } }
+      : { to: result.url as any };
+
   return (
     <Link 
-      to={result.url as any}
-      params={result.type === 'LESSON' || result.type === 'PDF' || result.type === 'SITUATION' 
-        ? { slug: result.moduleSlug!, lessonSlug: result.lessonSlug! } 
-        : result.type === 'MODULE' 
-          ? { slug: result.slug! } 
-          : undefined
-      }
+      {...lessonLinkProps}
       className="flex items-start gap-5 p-5 rounded-2xl border border-border bg-white hover:border-primary/20 hover:shadow-soft transition-all group"
     >
       <div className={cn("size-12 rounded-xl flex items-center justify-center shrink-0", typeColors)}>
