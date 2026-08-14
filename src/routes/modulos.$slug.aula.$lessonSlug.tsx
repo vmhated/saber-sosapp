@@ -17,7 +17,7 @@ import { formatDuration } from "@/lib/platform";
 import {
   fetchLessonSituations, fetchLessonActivities, fetchModuleReview,
   fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
-  upsertProgress
+  upsertProgress, checkLessonActivity
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
@@ -885,6 +885,8 @@ function InteractionStep({
 }) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // Answer key arrives only after the server checks the submission.
+  const [revealed, setRevealed] = useState<{ correct: boolean; correct_index: number; explanation: string | null } | null>(null);
 
   const mockActivities = [
     {
@@ -903,13 +905,29 @@ function InteractionStep({
 
   const activities = databaseActivities && databaseActivities.length > 0 ? databaseActivities : mockActivities;
   const activeActivity = activities[0];
+  const isMock = !(databaseActivities && databaseActivities.length > 0);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (selectedIdx === null) return;
     setSubmitted(true);
-    if (selectedIdx === activeActivity.correct_index) {
-      onComplete();
+
+    let result: { correct: boolean; correct_index: number; explanation: string | null };
+    if (isMock) {
+      result = {
+        correct: selectedIdx === activeActivity.correct_index,
+        correct_index: activeActivity.correct_index,
+        explanation: activeActivity.explanation ?? null,
+      };
+    } else {
+      try {
+        result = await checkLessonActivity(activeActivity.id, selectedIdx);
+      } catch {
+        result = { correct: false, correct_index: -1, explanation: null };
+      }
     }
+
+    setRevealed(result);
+    if (result.correct) onComplete();
   };
 
   return (
@@ -931,7 +949,7 @@ function InteractionStep({
       <div className="space-y-3">
         {activeActivity.options.map((option: string, idx: number) => {
           const isSelected = selectedIdx === idx;
-          const isCorrect = idx === activeActivity.correct_index;
+          const isCorrect = revealed ? idx === revealed.correct_index : false;
           
           let btnStyle = "border-border hover:bg-muted/30 text-foreground";
           if (submitted) {
@@ -962,16 +980,16 @@ function InteractionStep({
         })}
       </div>
 
-      {submitted && (
+      {submitted && revealed && (
         <div className={`p-4 rounded-2xl border ${
-          selectedIdx === activeActivity.correct_index 
+          revealed.correct
             ? "border-success/20 bg-success/5 text-success-foreground" 
             : "border-destructive/20 bg-destructive/5 text-destructive-foreground"
         }`}>
           <p className="text-xs font-bold uppercase tracking-wider">
-            {selectedIdx === activeActivity.correct_index ? "✓ Resposta Correta!" : "❌ Resposta Incorreta"}
+            {revealed.correct ? "✓ Resposta Correta!" : "❌ Resposta Incorreta"}
           </p>
-          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{activeActivity.explanation}</p>
+          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{revealed.explanation}</p>
         </div>
       )}
 
@@ -987,7 +1005,7 @@ function InteractionStep({
         ) : (
           <Button
             onClick={onNext}
-            disabled={selectedIdx !== activeActivity.correct_index && !status.isCompleted}
+            disabled={!revealed?.correct && !status.isCompleted}
             className="rounded-full"
           >
             Avançar para PDF <ChevronRight className="size-4 ml-1" />

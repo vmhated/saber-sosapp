@@ -1376,7 +1376,48 @@ export type Database = {
         Args: { _expense_id: string; _violations: Json }
         Returns: undefined
       }
+      check_lesson_activity: {
+        Args: { _activity_id: string; _chosen: number }
+        Returns: {
+          correct: boolean
+          correct_index: number
+          explanation: string
+        }[]
+      }
       get_app_setting: { Args: { _key: string }; Returns: string }
+      get_invite_by_token: {
+        Args: { _token: string }
+        Returns: {
+          email: string
+          expires_at: string
+          full_name: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+        }[]
+      }
+      get_lesson_activities: {
+        Args: { _lesson_id: string }
+        Returns: {
+          context: string
+          id: string
+          lesson_id: string
+          options: Json
+          order_index: number
+          prompt: string
+        }[]
+      }
+      get_module_questions: {
+        Args: { _module_id: string }
+        Returns: {
+          category: string
+          context: string
+          difficulty: string
+          id: string
+          module_id: string
+          options: Json
+          prompt: string
+        }[]
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -1400,6 +1441,25 @@ export type Database = {
       }
       is_content_staff: { Args: never; Returns: boolean }
       is_publisher: { Args: never; Returns: boolean }
+      issue_module_certificate: {
+        Args: { _module_id: string }
+        Returns: {
+          code: string
+          hours: number
+          id: string
+          issued_at: string
+          kind: string
+          module_id: string | null
+          score: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "certificates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       manages: { Args: { _target: string }; Returns: boolean }
       record_audit: {
         Args: {
@@ -1413,6 +1473,27 @@ export type Database = {
       set_app_setting: {
         Args: { _key: string; _value: string }
         Returns: undefined
+      }
+      submit_quiz_attempt: {
+        Args: { _answers: Json; _module_id: string }
+        Returns: {
+          answers: Json
+          attempt_number: number
+          correct_count: number
+          created_at: string
+          id: string
+          module_id: string
+          passed: boolean
+          score: number
+          total_count: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "quiz_attempts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

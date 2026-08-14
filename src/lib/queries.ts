@@ -100,9 +100,10 @@ export async function upsertProgress(input: {
 }
 
 export async function fetchQuestions(moduleId: string, includeInactive = false): Promise<Question[]> {
-  let query = db.from("questions").select("*").eq("module_id", moduleId).order("created_at");
-  if (!includeInactive) query = query.eq("active", true);
-  return unwrap<Question[]>(await query);
+  // Students receive questions WITHOUT the answer key (correct_index/explanation).
+  const res = await (db as any).rpc("get_module_questions", { _module_id: moduleId });
+  if (res.error) throw new Error(res.error.message);
+  return (res.data ?? []) as Question[];
 }
 
 export async function fetchAllQuestions(): Promise<Question[]> {
@@ -115,8 +116,9 @@ export async function fetchAttempts(userId: string): Promise<QuizAttempt[]> {
   );
 }
 
-export async function saveAttempt(attempt: Omit<QuizAttempt, "id" | "created_at">) {
-  const res = await db.from("quiz_attempts").insert(attempt).select().single();
+/** Grading happens server-side; the client only submits the chosen option per question. */
+export async function submitQuizAttempt(moduleId: string, answers: { question_id: string; chosen: number }[]) {
+  const res = await (db as any).rpc("submit_quiz_attempt", { _module_id: moduleId, _answers: answers });
   if (res.error) throw new Error(res.error.message);
   return res.data as QuizAttempt;
 }
@@ -153,18 +155,14 @@ export async function fetchAchievements(userId: string): Promise<Achievement[]> 
   );
 }
 
+/** Certificates are validated and issued server-side (completion + passing score). */
 export async function issueCertificate(input: {
   userId: string; moduleId: string | null; kind: "module" | "general"; score: number; hours: number;
 }) {
-  const res = await db
-    .from("certificates")
-    .upsert(
-      { user_id: input.userId, module_id: input.moduleId, kind: input.kind, score: input.score, hours: input.hours },
-      { onConflict: "user_id,module_id,kind", ignoreDuplicates: true },
-    )
-    .select();
+  if (!input.moduleId) return [] as Certificate[];
+  const res = await (db as any).rpc("issue_module_certificate", { _module_id: input.moduleId });
   if (res.error) throw new Error(res.error.message);
-  return res.data as Certificate[];
+  return (res.data ? [res.data] : []) as Certificate[];
 }
 
 export async function fetchProfile(userId: string) {
@@ -282,9 +280,11 @@ export async function createInvite(email: string, fullName: string, role: Platfo
 }
 
 export async function fetchInviteByToken(token: string) {
-  const res = await db.from("admin_invites").select("*").eq("token", token).maybeSingle();
+  // Invites are no longer publicly readable; a secure server function validates the token.
+  const res = await (db as any).rpc("get_invite_by_token", { _token: token });
   if (res.error) throw new Error(res.error.message);
-  return res.data as AdminInvite | null;
+  const row = Array.isArray(res.data) ? res.data[0] : res.data;
+  return (row ?? null) as AdminInvite | null;
 }
 
 
@@ -296,8 +296,20 @@ export async function fetchLessonSituations(lessonId: string): Promise<LessonSit
 }
 
 export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
-  const res = await db.from("lesson_activities").select("*").eq("lesson_id", lessonId).order("order_index");
-  return unwrap<LessonActivity[]>(res);
+  // Answer key is never sent to the client; it is checked server-side after submission.
+  const res = await (db as any).rpc("get_lesson_activities", { _lesson_id: lessonId });
+  if (res.error) throw new Error(res.error.message);
+  return (res.data ?? []) as LessonActivity[];
+}
+
+/** Server-side answer check for a lesson activity. */
+export async function checkLessonActivity(activityId: string, chosen: number) {
+  const res = await (db as any).rpc("check_lesson_activity", { _activity_id: activityId, _chosen: chosen });
+  if (res.error) throw new Error(res.error.message);
+  const row = Array.isArray(res.data) ? res.data[0] : res.data;
+  return (row ?? { correct: false, correct_index: -1, explanation: null }) as {
+    correct: boolean; correct_index: number; explanation: string | null;
+  };
 }
 
 export async function fetchModuleReview(moduleId: string): Promise<ModuleReview | null> {

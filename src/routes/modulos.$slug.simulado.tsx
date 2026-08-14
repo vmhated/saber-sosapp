@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchQuestions, saveAttempt, issueCertificate } from "@/lib/queries";
+import { fetchQuestions, submitQuizAttempt, issueCertificate } from "@/lib/queries";
 import { shuffle } from "@/lib/platform";
 
 export const Route = createFileRoute("/modulos/$slug/simulado")({
@@ -60,6 +60,9 @@ function SimuladoPage() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizPassed, setQuizPassed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Graded answer key returned by the server after submission (never available before).
+  const [gradedAnswers, setGradedAnswers] = useState<any[]>([]);
+  const gradedById = Object.fromEntries(gradedAnswers.map((a: any) => [a.question_id, a]));
 
   // Shuffled questions when loaded
   useEffect(() => {
@@ -174,52 +177,41 @@ function SimuladoPage() {
     if (!user || isSubmitting || questions.length === 0) return;
     setIsSubmitting(true);
 
-    let correctCount = 0;
-    const formattedAnswers = questions.map((q) => {
-      const chosen = answers[q.id] ?? -1;
-      const isCorrect = chosen === q.correct_index;
-      if (isCorrect) correctCount++;
-      return {
-        question_id: q.id,
-        prompt: q.prompt,
-        options: q.options,
-        chosen,
-        correct_index: q.correct_index,
-        explanation: q.explanation ?? ""
-      };
-    });
+    try {
+      // The server grades the attempt: the client never sees the answer key beforehand.
+      const attempt = await submitQuizAttempt(
+        state.module.id,
+        questions.map((q) => ({ question_id: q.id, chosen: answers[q.id] ?? -1 })),
+      );
 
-    const score = Math.round((correctCount / questions.length) * 100);
-    const passed = score >= 85;
+      const graded = (attempt?.answers ?? []) as any[];
+      setGradedAnswers(graded);
 
-    // Save attempt to database
-    await saveAttempt({
-      user_id: user.id,
-      module_id: state.module.id,
-      attempt_number: (state.bestScore > 0 ? 2 : 1), // simplified attempt tracker
-      score,
-      correct_count: correctCount,
-      total_count: questions.length,
-      passed,
-      answers: formattedAnswers
-    });
+      const score = Number(attempt?.score ?? 0);
+      const passed = !!attempt?.passed;
 
-    if (passed) {
-      // Issue certificate (estimated hours = module estimated minutes converted to hours)
-      const hours = Number((state.module.estimated_minutes / 60).toFixed(1)) || 2;
-      await issueCertificate({
-        userId: user.id,
-        moduleId: state.module.id,
-        kind: "module",
-        score,
-        hours
-      });
+      if (passed) {
+        try {
+          await issueCertificate({
+            userId: user.id,
+            moduleId: state.module.id,
+            kind: "module",
+            score,
+            hours: 0,
+          });
+        } catch {
+          toast.info("Certificado será emitido após a conclusão de todas as aulas do módulo.");
+        }
+      }
+
+      setQuizScore(score);
+      setQuizPassed(passed);
+      setQuizFinished(true);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Não foi possível registrar o simulado.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setQuizScore(score);
-    setQuizPassed(passed);
-    setQuizFinished(true);
-    setIsSubmitting(false);
 
     // Invalidate react query cache
     qc.invalidateQueries({ queryKey: ["quiz-attempts", user.id] });
@@ -319,8 +311,10 @@ function SimuladoPage() {
             </h2>
             <div className="space-y-4">
               {questions.map((q, idx) => {
-                const chosenIdx = answers[q.id] ?? -1;
-                const isCorrect = chosenIdx === q.correct_index;
+                const graded = gradedById[q.id];
+                const chosenIdx = graded?.chosen ?? answers[q.id] ?? -1;
+                const correctIdx = graded?.correct_index ?? q.correct_index ?? -1;
+                const explanation = graded?.explanation ?? q.explanation;
 
                 return (
                   <div key={q.id} className="soft-card border border-border p-5 bg-card/40 space-y-3">
@@ -334,7 +328,7 @@ function SimuladoPage() {
                     <div className="pl-8 space-y-2">
                       {q.options.map((opt: string, optIdx: number) => {
                         const isChosen = chosenIdx === optIdx;
-                        const isCorrectOpt = optIdx === q.correct_index;
+                        const isCorrectOpt = optIdx === correctIdx;
 
                         let style = "text-muted-foreground border-transparent";
                         if (isCorrectOpt) {
@@ -354,10 +348,10 @@ function SimuladoPage() {
                       })}
                     </div>
 
-                    {q.explanation && (
+                    {explanation && (
                       <div className="pl-8 text-xs text-muted-foreground/90 border-l-2 border-primary/20 bg-muted/20 p-3 rounded-r-xl">
                         <strong className="text-foreground/80 block mb-0.5">Explicação:</strong>
-                        {q.explanation}
+                        {explanation}
                       </div>
                     )}
                   </div>
