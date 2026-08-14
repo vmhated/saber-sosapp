@@ -251,7 +251,7 @@ function ConsultationPage() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-0.5">{n.desc}</p>
-                      <p className="text-lg font-black leading-tight">{n.name}</p>
+                      <p className="text-lg font-black leading-tight text-foreground">{n.name}</p>
                     </div>
                   </div>
                   <div className="text-2xl font-black text-primary tracking-tighter">{n.number}</div>
