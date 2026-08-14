@@ -120,74 +120,114 @@ function ConsultationPage() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 -mt-8">
-        {searchQuery.length >= 2 ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Search Results */}
-            <div className="bg-white rounded-3xl shadow-premium border border-border p-6 sm:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                <div className="flex items-center gap-4">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => setSearchQuery("")}
-                    className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors"
-                  >
-                    <ArrowLeft className="size-5" />
-                  </Button>
-                  <div>
-                    <h2 className="text-2xl font-bold">Resultados para "{searchQuery}"</h2>
-                    <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
-                  </div>
-                </div>
-                
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { id: "all", label: "Todos" },
-                    { id: "MODULE", label: "Módulos" },
-                    { id: "LESSON", label: "Aulas" },
-                    { id: "SITUATION", label: "Situações" },
-                  ].map(f => (
-                    <Button
-                      key={f.id}
-                      variant={activeFilter === f.id ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setActiveFilter(f.id)}
-                      className="rounded-full h-8 px-4"
+        <AnimatePresence mode="wait">
+          {searchQuery.length >= 2 ? (
+            <motion.div 
+              key="search-results"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="space-y-8"
+            >
+              {/* Search Results */}
+              <div className="bg-white rounded-3xl shadow-premium border border-border p-6 sm:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                  <div className="flex items-center gap-4">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => setSearchQuery("")}
+                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors"
                     >
-                      {f.label}
+                      <ArrowLeft className="size-5" />
                     </Button>
-                  ))}
-                </div>
-              </div>
-
-              {isSearching ? (
-                <div className="space-y-4">
-                  {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
-                </div>
-              ) : filteredResults.length > 0 ? (
-                <div className="grid gap-4">
-                  {filteredResults.map((result) => (
-                    <SearchResultCard key={`${result.type}-${result.id}`} result={result} />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-16">
-                  <div className="size-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Search className="size-10 text-muted-foreground/50" />
+                    <div>
+                      <h2 className="text-2xl font-bold tracking-tight">Resultados para "{searchQuery}"</h2>
+                      <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold mb-2">Não encontramos conteúdos para essa busca</h3>
-                  <p className="text-muted-foreground max-w-md mx-auto mb-8">
-                    Tente usar termos mais genéricos ou explore as categorias abaixo.
-                  </p>
-                  <Button variant="outline" onClick={() => setSearchQuery("")} className="rounded-full">
-                    Ver todas as categorias
-                  </Button>
+                  
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: "all", label: "Todos" },
+                      { id: "MODULE", label: "Módulos" },
+                      { id: "LESSON", label: "Aulas" },
+                      { id: "SITUATION", label: "Situações" },
+                    ].map(f => (
+                      <Button
+                        key={f.id}
+                        variant={activeFilter === f.id ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setActiveFilter(f.id)}
+                        className="rounded-full h-8 px-4 transition-all active:scale-95"
+                      >
+                        {f.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-8">
+
+                <AnimatePresence mode="wait">
+                  {isSearching ? (
+                    <motion.div 
+                      key="searching"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="space-y-4"
+                    >
+                      {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+                    </motion.div>
+                  ) : filteredResults.length > 0 ? (
+                    <motion.div 
+                      key="results-grid"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="grid gap-4"
+                    >
+                      {filteredResults.map((result, idx) => (
+                        <motion.div
+                          key={`${result.type}-${result.id}`}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                        >
+                          <SearchResultCard result={result} />
+                        </motion.div>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.div 
+                      key="no-results"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="text-center py-16"
+                    >
+                      <div className="size-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Search className="size-10 text-muted-foreground/50" />
+                      </div>
+                      <h3 className="text-xl font-bold mb-2">Não encontramos conteúdos para essa busca</h3>
+                      <p className="text-muted-foreground max-w-md mx-auto mb-8 leading-relaxed">
+                        Tente usar termos mais genéricos ou explore as categorias abaixo.
+                      </p>
+                      <Button variant="outline" onClick={() => setSearchQuery("")} className="rounded-full px-8">
+                        Ver todas as categorias
+                      </Button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div 
+              key="categories-grid"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="grid gap-8"
+            >
             {/* Standard Emergency Numbers (Fixed) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {EMERGENCY_NUMBERS.map((n) => (
