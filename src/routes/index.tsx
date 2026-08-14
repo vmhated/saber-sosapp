@@ -144,7 +144,7 @@ function Landing() {
           </p>
           <div className="mt-10 flex gap-4">
             <Button asChild variant="secondary" size="lg" className="rounded-full">
-              <Link to="/consulta">Acessar Central de Emergência</Link>
+              <Link to="/consulta">Acessar Unidades e Emergência</Link>
             </Button>
           </div>
         </div>
