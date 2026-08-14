@@ -311,6 +311,8 @@ function ConsultationPage() {
               <p className="text-muted-foreground max-w-xl mx-auto mb-10 text-lg">
                 Precisa encontrar um hospital ou posto de saúde agora? Utilize nossa ferramenta de localização de unidades verificadas.
               </p>
+              <Button asChild size="lg" className="rounded-full px-10 h-14 text-lg">
+                <Link to="/consulta">Consultar Unidades Próximas</Link>
               </Button>
             </div>
           </motion.div>
