@@ -136,6 +136,12 @@ export async function fetchCertificates(userId: string): Promise<Certificate[]> 
   );
 }
 
+export async function fetchAchievements(userId: string): Promise<Achievement[]> {
+  return unwrap<Achievement[]>(
+    await db.from("user_achievements").select("*").eq("user_id", userId).order("unlocked_at", { ascending: false }),
+  );
+}
+
 export async function issueCertificate(input: {
   userId: string; moduleId: string | null; kind: "module" | "general"; score: number; hours: number;
 }) {
