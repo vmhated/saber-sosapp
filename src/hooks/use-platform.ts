@@ -123,7 +123,32 @@ export function useLearningPath() {
       const unlocked = previousPassed;
       previousPassed = passed;
       const nextLesson = moduleLessons.find((l) => !progressByLesson.get(l.id)?.completed_at) ?? null;
-      return { module, lessons: moduleLessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson };
+      
+      let smartRecommendation: ModuleState["smartRecommendation"] = null;
+      if (nextLesson) {
+        smartRecommendation = {
+          type: nextLesson.kind === "pdf" ? "pdf" : "lesson",
+          label: nextLesson.title,
+          description: nextLesson.kind === "pdf" ? "Leia o material complementar" : "Continue de onde parou",
+          actionLabel: nextLesson.kind === "pdf" ? "Ler PDF" : "Assistir aula",
+          path: "/modulos/$slug/aula/$lessonSlug",
+          params: { slug: module.slug, lessonSlug: nextLesson.slug }
+        };
+      } else if (!passed) {
+        smartRecommendation = {
+          type: "quiz",
+          label: "Simulado Final",
+          description: "Você concluiu todas as aulas deste módulo.",
+          actionLabel: "Fazer simulado",
+          path: "/modulos/$slug/simulado",
+          params: { slug: module.slug }
+        };
+      } else if (passed && unlocked) {
+         // Recommend next module if current is passed
+         // This is handled in the final hook return if needed, but per-module we can say "Module Concluded"
+      }
+
+      return { module, lessons: moduleLessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson, smartRecommendation };
     });
   }, [modulesQuery.data, lessonsQuery.data, progressQuery.data, attemptsQuery.data]);
 
