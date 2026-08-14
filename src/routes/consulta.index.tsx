@@ -38,7 +38,7 @@ function EmergencyCentral() {
     enabled: !!user,
   });
 
-  const cityToFetch = locationMode === "reference" ? profile?.department || CITIES[0] : selectedCity;
+  const cityToFetch = locationMode === "reference" ? profile?.reference_city || profile?.department || CITIES[0] : selectedCity;
 
   const { data: services, isLoading } = useQuery({
     queryKey: ["emergency-services", cityToFetch],
