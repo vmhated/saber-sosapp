@@ -155,18 +155,14 @@ export async function fetchAchievements(userId: string): Promise<Achievement[]> 
   );
 }
 
+/** Certificates are validated and issued server-side (completion + passing score). */
 export async function issueCertificate(input: {
   userId: string; moduleId: string | null; kind: "module" | "general"; score: number; hours: number;
 }) {
-  const res = await db
-    .from("certificates")
-    .upsert(
-      { user_id: input.userId, module_id: input.moduleId, kind: input.kind, score: input.score, hours: input.hours },
-      { onConflict: "user_id,module_id,kind", ignoreDuplicates: true },
-    )
-    .select();
+  if (!input.moduleId) return [] as Certificate[];
+  const res = await (db as any).rpc("issue_module_certificate", { _module_id: input.moduleId });
   if (res.error) throw new Error(res.error.message);
-  return res.data as Certificate[];
+  return (res.data ? [res.data] : []) as Certificate[];
 }
 
 export async function fetchProfile(userId: string) {
