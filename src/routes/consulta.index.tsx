@@ -77,7 +77,7 @@ function ConsultationPage() {
           <Badge variant="outline" className="mb-4 border-primary/20 text-primary bg-primary/5 px-3 py-1">
             Biblioteca Inteligente
           </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4 text-foreground">
             Consulte o que você precisa
           </h1>
           <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
