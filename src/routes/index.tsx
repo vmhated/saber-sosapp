@@ -35,7 +35,8 @@ function Landing() {
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm"><Link to="/consulta">Consulta rápida</Link></Button>
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link to="/consulta">Consulta rápida</Link></Button>
+          <Button asChild variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary/5 hidden sm:inline-flex"><Link to="/consulta">🚨 Emergência</Link></Button>
           {user ? (
             <Button asChild size="sm" className="rounded-full"><Link to="/dashboard">Ir para o Dashboard</Link></Button>
           ) : (
