@@ -59,6 +59,7 @@ export interface Lesson {
   objectives: string[];
   required_steps: string[];
   pdf_pages: number | null;
+  tags?: string[];
 }
 
 export interface LessonSituation {
