@@ -85,13 +85,28 @@ function StudyPage() {
   const handleStepComplete = async (step: string, payload = {}) => {
     if (!user || !lesson || !state) return;
     
+    // Only count seconds for video and pdf steps
+    const isTimeRelevant = step === "video" || step === "pdf";
+    const secondsSpent = isTimeRelevant ? (step === "video" ? lesson.video_duration_seconds : 60) : 0;
+
     await upsertLessonStepProgress({
       userId: user.id,
       lessonId: lesson.id,
       moduleId: state.module.id,
       step,
       completed: true,
+      secondsSpent, // Add time tracking to the step progress
       payload
+    });
+
+    // Also update main lesson progress with the new accumulated time
+    const totalStepSeconds = (stepProgress?.reduce((acc, sp) => acc + (sp.seconds_spent || 0), 0) || 0) + secondsSpent;
+    
+    await upsertProgress({
+      userId: user.id,
+      lessonId: lesson.id,
+      moduleId: state.module.id,
+      secondsSpent: totalStepSeconds,
     });
 
     await refetchStepProgress();
@@ -447,6 +462,7 @@ function StudyPage() {
                 // Mark step completed
                 await handleStepComplete("pdf");
                 // Complete entire lesson in global progress
+                // Total seconds already calculated and sent in handleStepComplete("pdf")
                 await upsertProgress({
                   userId: user!.id,
                   lessonId: lesson.id,
