@@ -65,11 +65,12 @@ function Landing() {
           </div>
           
           <div className="relative flex items-center justify-center lg:justify-end">
-            <div className="aspect-square w-full max-w-md rounded-3xl bg-gradient-to-tr from-primary/10 to-accent/20 p-8 shadow-premium ring-1 ring-border/50">
-               {/* Decorative Placeholder for Illustration */}
-               <div className="h-full w-full rounded-2xl bg-white shadow-soft flex items-center justify-center text-muted-foreground/30">
-                  <ShieldCheck className="size-32" />
-               </div>
+            <div className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-tr from-primary/10 to-accent/20 shadow-premium ring-1 ring-border/50">
+               <img 
+                 src="https://images.unsplash.com/photo-1576091160550-2173bdb999ef?q=80&w=2070&auto=format&fit=crop" 
+                 alt="Profissionais de saúde em treinamento"
+                 className="h-full w-full object-cover opacity-90 transition-opacity hover:opacity-100"
+               />
             </div>
           </div>
         </div>
