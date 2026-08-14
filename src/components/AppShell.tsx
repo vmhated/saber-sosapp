@@ -278,13 +278,13 @@ export function PageHeader({
   title, description, actions, eyebrow,
 }: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+    <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow}
-        <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        {eyebrow && <div className="mb-2">{eyebrow}</div>}
+        <h1 className="text-3xl font-black tracking-tighter sm:text-4xl text-foreground">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-base text-muted-foreground leading-relaxed">{description}</p>}
       </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
     </div>
   );
 }
