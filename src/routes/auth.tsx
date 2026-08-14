@@ -1,14 +1,20 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/use-auth";
 import { ModernAuth } from "@/components/ui/modern-login-signup";
+import { fetchInviteByToken, qk } from "@/lib/queries";
+
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({ mode: z.enum(["login", "signup"]).optional() }),
+  validateSearch: z.object({
+    mode: z.enum(["login", "signup"]).optional(),
+    invite: z.string().optional(),
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — S.O.S Saber" },
@@ -21,13 +27,20 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode } = Route.useSearch();
+  const { mode, invite: inviteToken } = Route.useSearch();
   const navigate = useNavigate();
   const { user, ready } = useAuth();
-  const [tab, setTab] = useState<"login" | "signup">(mode ?? "login");
+  const [tab, setTab] = useState<"login" | "signup">(mode ?? (inviteToken ? "signup" : "login"));
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
+
+  const { data: invite } = useQuery({
+    queryKey: qk.invite(inviteToken ?? ""),
+    queryFn: () => fetchInviteByToken(inviteToken!),
+    enabled: !!inviteToken,
+  });
+
 
   useEffect(() => {
     if (ready && user) navigate({ to: "/dashboard", replace: true });
@@ -77,6 +90,9 @@ function AuthPage() {
         sent={sent}
         sentEmail={sentEmail}
         onBackToLogin={() => { setSent(false); setTab("login"); }}
+        initialEmail={invite?.email}
+        initialName={invite?.full_name}
+        inviteRole={invite?.role}
       />
       {/* "Explore without account" hint — rendered below the card on small screens */}
       <p className="fixed bottom-4 left-0 right-0 z-10 text-center text-xs text-muted-foreground">
