@@ -86,6 +86,14 @@ export interface ModuleState {
   bestScore: number;
   secondsSpent: number;
   nextLesson: Lesson | null;
+  smartRecommendation: {
+    type: "lesson" | "pdf" | "quiz" | "next_module" | "review";
+    label: string;
+    description: string;
+    actionLabel: string;
+    path: string;
+    params?: Record<string, string>;
+  } | null;
 }
 
 /** Combines modules, lessons, progress and attempts into the linear learning path. */
