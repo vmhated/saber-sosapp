@@ -44,7 +44,7 @@ function ConsultationPage() {
   const { data: searchResults, isLoading: isSearching } = useQuery({
     queryKey: ["global-search", searchQuery],
     queryFn: () => globalSearch(searchQuery),
-    enabled: searchQuery.length >= 2,
+    enabled: searchQuery.length >= 1,
   });
 
   const { data: quickRefs } = useQuery({
