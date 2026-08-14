@@ -357,9 +357,6 @@ function SimuladoPage() {
                   </div>
                 );
               })}
-                  </div>
-                );
-              })}
             </div>
           </section>
         </div>
