@@ -44,14 +44,14 @@ function DashboardPage() {
     
     const totalLessonsCompleted = states.reduce((sum, s) => sum + s.completedCount, 0);
     const totalSecondsSpent = states.reduce((sum, s) => sum + s.secondsSpent, 0);
-    const hoursSpent = Math.max(1, Math.round(totalSecondsSpent / 3600));
+    const hoursSpent = (totalSecondsSpent / 3600).toFixed(1).replace('.', ',');
     const modulesCompleted = states.filter(s => s.passed).length;
     
     return [
       { label: "Aulas Concluídas", value: totalLessonsCompleted, icon: BookOpen },
-      { label: "Horas de Estudo", value: hoursSpent, icon: Clock, color: "bg-blue-500/10 text-blue-500" },
+      { label: "Horas de Estudo", value: `${hoursSpent}h`, icon: Clock, color: "bg-blue-500/10 text-blue-500" },
       { label: "Módulos Finalizados", value: modulesCompleted, icon: Trophy, color: "bg-amber-500/10 text-amber-500" },
-      { label: "Ofensiva Atual", value: "3 Dias", icon: Flame, color: "bg-orange-500/10 text-orange-500" },
+      { label: "Ofensiva Atual", value: `${profile.current_streak || 0} ${profile.current_streak === 1 ? 'Dia' : 'Dias'}`, icon: Flame, color: "bg-orange-500/10 text-orange-500" },
     ];
   }, [states, profile]);
 
