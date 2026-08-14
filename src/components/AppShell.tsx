@@ -81,13 +81,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              item.priority && !active && "text-primary font-bold bg-primary/5",
-              item.priority && active && "bg-primary text-primary-foreground font-bold",
             )}
           >
-            <item.icon className={cn("size-[18px] shrink-0", active ? (item.priority ? "text-primary-foreground" : "text-primary") : (item.priority ? "text-primary" : "text-muted-foreground"))} />
+            <item.icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
             <span className="truncate">{item.label}</span>
-            {active && !item.priority && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
+            {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
           </Link>
         );
       })}
