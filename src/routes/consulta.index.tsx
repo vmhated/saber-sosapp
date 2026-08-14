@@ -139,7 +139,7 @@ function ConsultationPage() {
                       variant="ghost" 
                       size="icon" 
                       onClick={() => setSearchQuery("")}
-                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors"
+                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground"
                     >
                       <ArrowLeft className="size-5" />
                     </Button>
