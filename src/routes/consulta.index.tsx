@@ -90,7 +90,7 @@ function ConsultationPage() {
             <Input
               type="text"
               placeholder="Pesquise por assunto, situação ou palavra-chave..."
-              className="h-16 pl-12 pr-12 text-lg rounded-2xl shadow-premium border-primary/10 focus-visible:ring-primary focus-visible:border-primary transition-all bg-white"
+              className="h-16 pl-12 pr-12 text-lg rounded-2xl shadow-premium border-primary/10 focus-visible:ring-primary focus-visible:border-primary transition-all bg-white dark:bg-card dark:text-foreground"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -110,7 +110,7 @@ function ConsultationPage() {
               <button 
                 key={tag}
                 onClick={() => setSearchQuery(tag)}
-                className="text-xs bg-white border border-border px-3 py-1 rounded-full hover:border-primary/30 hover:text-primary transition-colors"
+                className="text-xs bg-white dark:bg-card border border-border px-3 py-1 rounded-full hover:border-primary/30 hover:text-primary transition-colors text-foreground"
               >
                 {tag}
               </button>
@@ -131,7 +131,7 @@ function ConsultationPage() {
               className="space-y-8"
             >
               {/* Search Results */}
-              <div className="bg-white rounded-3xl shadow-premium border border-border p-6 sm:p-8">
+              <div className="bg-white dark:bg-card rounded-3xl shadow-premium border border-border p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <div className="flex items-center gap-4">
                     <Button 
@@ -242,7 +242,7 @@ function ConsultationPage() {
                   transition={{ delay: idx * 0.1 }}
                   whileHover={{ y: -5, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-white p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
+                  className="bg-white dark:bg-card p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
                     <div className="size-14 rounded-2xl bg-primary/5 flex items-center justify-center text-3xl transition-transform group-hover:scale-110">
@@ -273,7 +273,7 @@ function ConsultationPage() {
                     whileHover={{ y: -5, scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleCategoryClick(cat.query)}
-                    className="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft transition-all group"
+                    className="flex flex-col items-center justify-center p-6 bg-white dark:bg-card rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft transition-all group"
                   >
                     <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center text-4xl mb-4 group-hover:bg-primary/5 group-hover:scale-110 transition-all">
                       {cat.icon}
