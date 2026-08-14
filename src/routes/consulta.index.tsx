@@ -93,7 +93,10 @@ function ConsultationPage() {
               placeholder="Pesquise por assunto, situação ou palavra-chave..."
               className="h-16 pl-12 pr-12 text-lg rounded-2xl shadow-premium border-primary/10 focus-visible:ring-primary focus-visible:border-primary transition-all bg-white dark:bg-card dark:text-foreground"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                console.log("Search input changed:", e.target.value);
+                setSearchQuery(e.target.value);
+              }}
             />
             {searchQuery && (
               <button 
