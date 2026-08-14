@@ -87,7 +87,7 @@ function StudyPage() {
     
     // Only count seconds for video and pdf steps
     const isTimeRelevant = step === "video" || step === "pdf";
-    const secondsSpent = isTimeRelevant ? (step === "video" ? lesson.video_duration_seconds : 60) : 0;
+    const secondsSpent: number = isTimeRelevant ? (Number(lesson.video_duration_seconds) || 300) : 0;
 
     await upsertLessonStepProgress({
       userId: user.id,
@@ -95,12 +95,12 @@ function StudyPage() {
       moduleId: state.module.id,
       step,
       completed: true,
-      secondsSpent, // Add time tracking to the step progress
+      secondsSpent, // Now strictly a number
       payload
     });
 
     // Also update main lesson progress with the new accumulated time
-    const totalStepSeconds = (stepProgress?.reduce((acc, sp) => acc + (Number(sp.seconds_spent) || 0), 0) || 0) + secondsSpent;
+    const totalStepSeconds = (stepProgress?.reduce((acc: number, sp) => acc + (Number(sp.seconds_spent) || 0), 0) || 0) + secondsSpent;
     
     await upsertProgress({
       userId: user.id,
