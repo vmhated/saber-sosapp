@@ -279,7 +279,7 @@ function ConsultationPage() {
                     <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center text-4xl mb-4 group-hover:bg-primary/5 group-hover:scale-110 transition-all">
                       {cat.icon}
                     </div>
-                    <span className="text-sm font-black tracking-tight text-center">{cat.name}</span>
+                    <span className="text-sm font-black tracking-tight text-center text-foreground">{cat.name}</span>
                   </motion.button>
                 ))}
               </div>
