@@ -48,7 +48,7 @@ export function SearchResultCard({ result }: { result: SearchResult }) {
             </span>
           )}
         </div>
-        <h3 className="text-lg font-bold group-hover:text-primary transition-colors leading-snug">{result.title}</h3>
+        <h3 className="text-lg font-bold group-hover:text-primary transition-colors leading-snug text-foreground">{result.title}</h3>
         <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{result.description}</p>
       </div>
       <ChevronRight className="size-5 text-muted-foreground self-center group-hover:text-primary group-hover:translate-x-1 transition-all" />
