@@ -46,9 +46,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <Link to="/" className="group flex items-center gap-3">
       <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-soft transition-transform group-hover:scale-105 overflow-hidden">
         <img 
-          src="/apple-touch-icon.png" 
+          src="/logo.png" 
           alt="S.O.S SABER"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain p-1"
         />
 
       </div>
