@@ -242,7 +242,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-[280px] flex-col bg-sidebar p-0">
+        <SheetContent side="left" className="flex w-[280px] flex-col bg-sidebar p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex items-center justify-between px-4 py-5">
             <Logo />
