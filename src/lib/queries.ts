@@ -158,9 +158,9 @@ export async function issueCertificate(input: {
 }
 
 export async function fetchProfile(userId: string) {
-  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city").eq("id", userId).maybeSingle();
+  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city, xp, level").eq("id", userId).maybeSingle();
   if (res.error) throw new Error(res.error.message);
-  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null } | null;
+  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null; xp: number; level: number } | null;
 }
 
 export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {
