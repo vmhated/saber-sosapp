@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
-  Achievement,
+  Achievement, AdminInvite,
 } from "./platform";
 
 // bridge to untyped platform tables while schema generation is pending
@@ -37,6 +37,8 @@ export const qk = {
   adminStats: () => ["admin-stats"] as const,
   people: () => ["platform-people"] as const,
   achievements: (userId?: string) => ["user-achievements", userId ?? "anon"] as const,
+  invites: () => ["admin-invites"] as const,
+  invite: (token: string) => ["admin-invite", token] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -256,6 +258,35 @@ export async function setUserRole(userId: string, role: PlatformRole) {
   const res = await db.from("platform_user_roles").insert({ user_id: userId, role });
   if (res.error) throw new Error(res.error.message);
 }
+
+/* ---------- invite system ---------- */
+
+export async function fetchInvites() {
+  const res = await db.from("admin_invites").select("*").order("created_at", { ascending: false });
+  return unwrap<AdminInvite[]>(res);
+}
+
+export async function createInvite(email: string, fullName: string, role: PlatformRole, invitedBy: string) {
+  const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  const res = await db.from("admin_invites").insert({
+    email,
+    full_name: fullName,
+    role,
+    invited_by: invitedBy,
+    token,
+    status: "pending",
+  }).select().single();
+  
+  if (res.error) throw new Error(res.error.message);
+  return res.data as AdminInvite;
+}
+
+export async function fetchInviteByToken(token: string) {
+  const res = await db.from("admin_invites").select("*").eq("token", token).maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data as AdminInvite | null;
+}
+
 
 /* ---------- educational structure queries ---------- */
 
