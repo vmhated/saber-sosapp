@@ -327,7 +327,7 @@ function ConsultationPage() {
             {/* Units & Support Section */}
             <div className="bg-primary/5 rounded-3xl p-8 sm:p-12 text-center border border-primary/10">
               <MapPin className="size-12 text-primary mx-auto mb-6" />
-              <h2 className="text-3xl font-bold mb-4">Unidades & Suporte Local</h2>
+              <h2 className="text-3xl font-bold mb-4 text-foreground">Unidades & Suporte Local</h2>
               <p className="text-muted-foreground max-w-xl mx-auto mb-10 text-lg">
                 Precisa encontrar um hospital ou posto de saúde agora? Utilize nossa ferramenta de localização de unidades verificadas.
               </p>
