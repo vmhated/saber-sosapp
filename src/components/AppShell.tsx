@@ -44,17 +44,17 @@ const MOBILE_NAV = [
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+    <Link to="/" className="group flex items-center gap-3">
+      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft transition-transform group-hover:scale-105">
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
-      </span>
+      </div>
       {!compact && (
-        <span className="min-w-0">
-          <span className="block text-[15px] font-extrabold leading-none tracking-tight">S.O.S Saber</span>
-          <span className="block text-[11px] font-medium leading-tight text-muted-foreground">Primeiros socorros</span>
-        </span>
+        <div className="flex flex-col">
+          <span className="text-base font-black leading-tight tracking-tighter text-foreground">S.O.S SABER</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Educação e Vida</span>
+        </div>
       )}
     </Link>
   );
