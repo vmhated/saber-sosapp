@@ -80,16 +80,21 @@ function Landing() {
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Uma jornada estruturada</h2>
         <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           {[
-            { step: "01", title: "Aprenda", text: "Teoria clara e objetiva" },
-            { step: "02", title: "Assista", text: "Vídeos demonstrativos" },
-            { step: "03", title: "Pratique", text: "Situações interativas" },
-            { step: "04", title: "Avalie", text: "Simulados contextualizados" },
-            { step: "05", title: "Conclua", text: "Certificado de conclusão" },
+            { step: "01", title: "Aprenda", text: "Teoria clara e objetiva", icon: BookOpen },
+            { step: "02", title: "Assista", text: "Vídeos demonstrativos", icon: LifeBuoy },
+            { step: "03", title: "Pratique", text: "Situações interativas", icon: Search },
+            { step: "04", title: "Avalie", text: "Simulados contextualizados", icon: TrendingUp },
+            { step: "05", title: "Conclua", text: "Certificado de conclusão", icon: Award },
           ].map((item) => (
-            <div key={item.step} className="group relative flex flex-col gap-3 rounded-2xl p-6 transition-all hover:bg-accent/50">
-              <span className="text-sm font-bold text-primary">{item.step}</span>
-              <h3 className="text-xl font-bold">{item.title}</h3>
-              <p className="text-sm text-muted-foreground">{item.text}</p>
+            <div key={item.step} className="group relative flex flex-col gap-4 rounded-3xl p-8 transition-all hover:bg-accent/50 border border-transparent hover:border-border/50">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-primary/60">{item.step}</span>
+                <item.icon className="size-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">{item.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.text}</p>
+              </div>
             </div>
           ))}
         </div>
