@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useAuth } from '@/hooks/use-auth';
-import { useProfile, useCertificates } from '@/lib/queries';
-import { useLearningPath, useAchievements } from '@/hooks/use-platform';
+import { useProfile, useCertificates, useLearningPath, useAchievements } from '@/hooks/use-platform';
 import { ContinuarAprendendoCard } from '@/components/dashboard/ContinuarAprendendoCard';
 import { GamificationCard } from '@/components/dashboard/GamificationCard';
 import { SmartNextStep } from '@/components/dashboard/SmartNextStep';
@@ -27,10 +26,10 @@ export const Route = createFileRoute('/_authenticated/dashboard')({
 
 function DashboardPage() {
   const { user } = useAuth();
-  const { data: profile, isLoading: isLoadingProfile } = useProfile(user?.id);
+  const { data: profile, isLoading: isLoadingProfile } = useProfile();
   const { states, isLoading: isLoadingPath } = useLearningPath();
-  const { data: achievements } = useAchievements(user?.id);
-  const { data: certificates } = useCertificates(user?.id);
+  const { data: achievements } = useAchievements();
+  const { data: certificates } = useCertificates();
 
   // Calculate current/active learning state
   const activeState = useMemo(() => {
@@ -184,10 +183,10 @@ function DashboardPage() {
 
           <div className="space-y-4">
             {certificates && certificates.length > 0 ? (
-              certificates.slice(0, 3).map((cert) => (
+              certificates.slice(0, 3).map((cert: any) => (
                 <CertificateCard 
                   key={cert.id}
-                  title={cert.module_title}
+                  title={cert.module_title || 'Certificado'}
                   date={cert.issued_at}
                   score={cert.score}
                   moduleId={cert.module_id}
