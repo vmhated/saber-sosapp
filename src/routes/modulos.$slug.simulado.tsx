@@ -311,8 +311,10 @@ function SimuladoPage() {
             </h2>
             <div className="space-y-4">
               {questions.map((q, idx) => {
-                const chosenIdx = answers[q.id] ?? -1;
-                const isCorrect = chosenIdx === q.correct_index;
+                const graded = gradedById[q.id];
+                const chosenIdx = graded?.chosen ?? answers[q.id] ?? -1;
+                const correctIdx = graded?.correct_index ?? q.correct_index ?? -1;
+                const explanation = graded?.explanation ?? q.explanation;
 
                 return (
                   <div key={q.id} className="soft-card border border-border p-5 bg-card/40 space-y-3">
@@ -326,7 +328,7 @@ function SimuladoPage() {
                     <div className="pl-8 space-y-2">
                       {q.options.map((opt: string, optIdx: number) => {
                         const isChosen = chosenIdx === optIdx;
-                        const isCorrectOpt = optIdx === q.correct_index;
+                        const isCorrectOpt = optIdx === correctIdx;
 
                         let style = "text-muted-foreground border-transparent";
                         if (isCorrectOpt) {
@@ -346,12 +348,15 @@ function SimuladoPage() {
                       })}
                     </div>
 
-                    {q.explanation && (
+                    {explanation && (
                       <div className="pl-8 text-xs text-muted-foreground/90 border-l-2 border-primary/20 bg-muted/20 p-3 rounded-r-xl">
                         <strong className="text-foreground/80 block mb-0.5">Explicação:</strong>
-                        {q.explanation}
+                        {explanation}
                       </div>
                     )}
+                  </div>
+                );
+              })}
                   </div>
                 );
               })}
