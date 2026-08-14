@@ -1369,68 +1369,7 @@ export type Database = {
       }
     }
     Views: {
-      lesson_activities_public: {
-        Row: {
-          context: string | null
-          created_at: string | null
-          id: string | null
-          lesson_id: string | null
-          options: Json | null
-          order_index: number | null
-          prompt: string | null
-          updated_at: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lesson_activities_lesson_id_fkey"
-            columns: ["lesson_id"]
-            isOneToOne: false
-            referencedRelation: "lessons"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      questions_student: {
-        Row: {
-          category: string | null
-          context: string | null
-          created_at: string | null
-          difficulty: string | null
-          id: string | null
-          module_id: string | null
-          options: Json | null
-          prompt: string | null
-        }
-        Insert: {
-          category?: string | null
-          context?: string | null
-          created_at?: string | null
-          difficulty?: string | null
-          id?: string | null
-          module_id?: string | null
-          options?: Json | null
-          prompt?: string | null
-        }
-        Update: {
-          category?: string | null
-          context?: string | null
-          created_at?: string | null
-          difficulty?: string | null
-          id?: string | null
-          module_id?: string | null
-          options?: Json | null
-          prompt?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "questions_module_id_fkey"
-            columns: ["module_id"]
-            isOneToOne: false
-            referencedRelation: "modules"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       apply_policy_violations: {
@@ -1454,6 +1393,29 @@ export type Database = {
           full_name: string
           role: Database["public"]["Enums"]["app_role"]
           status: string
+        }[]
+      }
+      get_lesson_activities: {
+        Args: { _lesson_id: string }
+        Returns: {
+          context: string
+          id: string
+          lesson_id: string
+          options: Json
+          order_index: number
+          prompt: string
+        }[]
+      }
+      get_module_questions: {
+        Args: { _module_id: string }
+        Returns: {
+          category: string
+          context: string
+          difficulty: string
+          id: string
+          module_id: string
+          options: Json
+          prompt: string
         }[]
       }
       has_any_role: {
