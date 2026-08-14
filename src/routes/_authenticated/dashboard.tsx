@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
+import { AlertCircle, Award, BookOpen, ChevronRight, LifeBuoy, Lightbulb, PlayCircle, Search, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLearningPath, useProfile, useTips } from "@/hooks/use-platform";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/AppShell";
@@ -22,9 +23,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 const SHORTCUTS = [
   { to: "/modulos", label: "Módulos", desc: "Sua trilha completa", icon: BookOpen },
+  { to: "/consulta", label: "Central S.O.S", desc: "Emergência e Locais", icon: AlertCircle, priority: true },
   { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de emergência", icon: LifeBuoy },
   { to: "/progresso", label: "Meu Progresso", desc: "Estatísticas pessoais", icon: TrendingUp },
-  { to: "/certificados", label: "Certificados", desc: "Conquistas emitidas", icon: Award },
 ] as const;
 
 function Dashboard() {
@@ -121,12 +122,15 @@ function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SHORTCUTS.map((s) => (
             <Link
-              key={s.to}
+              key={s.label}
               to={s.to}
-              className="soft-card lift-on-hover border border-border p-5 focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "soft-card lift-on-hover border p-5 focus-visible:ring-2 focus-visible:ring-ring",
+                "priority" in s && s.priority ? "border-primary/30 bg-primary/5 shadow-sm" : "border-border"
+              )}
             >
-              <s.icon className="size-6 text-primary" />
-              <p className="mt-4 text-base font-bold">{s.label}</p>
+              <s.icon className={cn("size-6", "priority" in s && s.priority ? "text-primary" : "text-primary")} />
+              <p className={cn("mt-4 text-base font-bold", "priority" in s && s.priority && "text-primary")}>{s.label}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{s.desc}</p>
             </Link>
           ))}

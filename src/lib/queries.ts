@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
-  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress,
+  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
 } from "./platform";
 
 // The generated Supabase types do not yet include the platform tables.
@@ -139,12 +139,12 @@ export async function issueCertificate(input: {
 }
 
 export async function fetchProfile(userId: string) {
-  const res = await db.from("profiles").select("id, full_name, avatar_url, department").eq("id", userId).maybeSingle();
+  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city").eq("id", userId).maybeSingle();
   if (res.error) throw new Error(res.error.message);
-  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null } | null;
+  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null } | null;
 }
 
-export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null }) {
+export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {
   const res = await db.from("profiles").upsert({ id: userId, ...values }).select().maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data;
@@ -285,4 +285,18 @@ export async function upsertLessonStepProgress(input: {
   const res = await db.from("lesson_step_progress").upsert(payload, { onConflict: "user_id,lesson_id,step" }).select().maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data as LessonStepProgress;
+}
+
+export async function fetchEmergencyServices(city?: string): Promise<EmergencyService[]> {
+  let query = db.from("emergency_services").select("*").eq("status", "active");
+  if (city) query = query.eq("reference_city", city);
+  const res = await query.order("verified", { ascending: false }).order("name");
+  return unwrap<EmergencyService[]>(res);
+}
+
+export async function searchNearbyServices(lat: number, lng: number, radiusKm: number = 20): Promise<EmergencyService[]> {
+  // In a real Google Maps integration, this would call a server function.
+  // For now, we fetch verified services and could potentially filter by distance.
+  const res = await db.from("emergency_services").select("*").eq("status", "active");
+  return unwrap<EmergencyService[]>(res);
 }

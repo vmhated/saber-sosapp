@@ -238,6 +238,51 @@ export type Database = {
         }
         Relationships: []
       }
+      emergency_services: {
+        Row: {
+          address: string
+          created_at: string | null
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+          phone: string | null
+          reference_city: string | null
+          status: string | null
+          type: string
+          updated_at: string | null
+          verified: boolean | null
+        }
+        Insert: {
+          address: string
+          created_at?: string | null
+          id?: string
+          latitude: number
+          longitude: number
+          name: string
+          phone?: string | null
+          reference_city?: string | null
+          status?: string | null
+          type: string
+          updated_at?: string | null
+          verified?: boolean | null
+        }
+        Update: {
+          address?: string
+          created_at?: string | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          name?: string
+          phone?: string | null
+          reference_city?: string | null
+          status?: string | null
+          type?: string
+          updated_at?: string | null
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
       expense_comments: {
         Row: {
           body: string
@@ -918,6 +963,7 @@ export type Database = {
           manager_id: string | null
           phone: string | null
           phone_country: string | null
+          reference_city: string | null
           updated_at: string
         }
         Insert: {
@@ -929,6 +975,7 @@ export type Database = {
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
+          reference_city?: string | null
           updated_at?: string
         }
         Update: {
@@ -940,6 +987,7 @@ export type Database = {
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
+          reference_city?: string | null
           updated_at?: string
         }
         Relationships: [

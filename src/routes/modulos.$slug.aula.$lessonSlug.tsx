@@ -833,7 +833,24 @@ Primeiros socorros são as providências iniciais aplicadas à vítima em caso d
         <Markdown source={contentText} />
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
+        <div className="flex gap-2.5">
+          <Shield className="size-5 mt-0.5 shrink-0 text-primary" />
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold">⚠️ Em uma emergência real</p>
+            <p className="text-xs text-muted-foreground">
+              Este conteúdo possui finalidade educacional e não substitui atendimento profissional.
+            </p>
+          </div>
+        </div>
+        <Button asChild variant="outline" size="sm" className="rounded-full border-primary/30 text-primary hover:bg-primary/5">
+          <Link to="/consulta">
+            🚨 Central de Emergência
+          </Link>
+        </Button>
+      </div>
+
+      <div className="flex justify-end pt-4">
         <Button onClick={onNext} className="rounded-full">
           Ir para Atividade <ChevronRight className="size-4 ml-1" />
         </Button>

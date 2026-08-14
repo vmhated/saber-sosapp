@@ -35,7 +35,8 @@ function Landing() {
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm"><Link to="/consulta">Consulta rápida</Link></Button>
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link to="/consulta">Consulta rápida</Link></Button>
+          <Button asChild variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary/5 hidden sm:inline-flex"><Link to="/consulta">🚨 Emergência</Link></Button>
           {user ? (
             <Button asChild size="sm" className="rounded-full"><Link to="/dashboard">Ir para o Dashboard</Link></Button>
           ) : (
@@ -58,7 +59,7 @@ function Landing() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               O S.O.S Saber ensina primeiros socorros para o público geral com módulos progressivos, simulados
-              contextualizados e uma consulta rápida para momentos de emergência.
+              contextualizados e uma <Link to="/consulta" className="text-primary font-bold underline underline-offset-4 decoration-primary/30">Central de Emergência</Link> para momentos críticos.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 rounded-full px-7 text-base font-semibold">

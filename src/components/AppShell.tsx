@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X,
+  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,14 +16,23 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const NAV = [
+type NavItem = {
+  to: string;
+  label: string;
+  icon: React.ElementType;
+  auth: boolean;
+  priority?: boolean;
+};
+
+const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: Home, auth: true },
   { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
   { to: "/consulta", label: "Consulta Rápida", icon: LifeBuoy, auth: false },
+  { to: "/consulta", label: "Emergência", icon: AlertCircle, auth: false, priority: true },
   { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
   { to: "/certificados", label: "Certificados", icon: Award, auth: true },
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
-] as const;
+];
 
 const MOBILE_NAV = [
   { to: "/dashboard", label: "Início", icon: Home },
@@ -73,11 +82,13 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              item.priority && !active && "text-primary font-bold bg-primary/5",
+              item.priority && active && "bg-primary text-primary-foreground font-bold",
             )}
           >
-            <item.icon className={cn("size-[18px] shrink-0", active && "text-primary")} />
+            <item.icon className={cn("size-[18px] shrink-0", active ? (item.priority ? "text-primary-foreground" : "text-primary") : (item.priority ? "text-primary" : "text-muted-foreground"))} />
             <span className="truncate">{item.label}</span>
-            {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
+            {active && !item.priority && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
           </Link>
         );
       })}
