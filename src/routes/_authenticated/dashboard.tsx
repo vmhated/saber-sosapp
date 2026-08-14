@@ -183,10 +183,10 @@ function DashboardPage() {
 
           <div className="space-y-4">
             {certificates && certificates.length > 0 ? (
-              certificates.slice(0, 3).map((cert: any) => (
+              certificates.slice(0, 3).map((cert) => (
                 <CertificateCard 
                   key={cert.id}
-                  title={cert.module_title || 'Certificado'}
+                  title={cert.module_title || 'Módulo'}
                   date={cert.issued_at}
                   score={cert.score}
                   moduleId={cert.module_id}

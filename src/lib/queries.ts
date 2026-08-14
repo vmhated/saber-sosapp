@@ -131,10 +131,18 @@ export async function fetchTips(includeInactive = false): Promise<Tip[]> {
   return unwrap<Tip[]>(await query);
 }
 
-export async function fetchCertificates(userId: string): Promise<Certificate[]> {
-  return unwrap<Certificate[]>(
-    await db.from("certificates").select("*").eq("user_id", userId).order("issued_at", { ascending: false }),
-  );
+export async function fetchCertificates(userId: string): Promise<(Certificate & { module_title?: string })[]> {
+  const res = await db.from("certificates")
+    .select("*, modules(title)")
+    .eq("user_id", userId)
+    .order("issued_at", { ascending: false });
+  
+  if (res.error) throw new Error(res.error.message);
+  
+  return (res.data ?? []).map((cert: any) => ({
+    ...cert,
+    module_title: cert.modules?.title
+  }));
 }
 
 export async function fetchAchievements(userId: string): Promise<Achievement[]> {
