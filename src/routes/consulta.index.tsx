@@ -292,16 +292,16 @@ function SearchResultCard({ result }: { result: SearchResult }) {
     PDF: "bg-orange-100 text-orange-700",
   }[result.type] || "bg-muted text-muted-foreground";
 
-  // Safely cast to string for Link params
-  const lessonLinkProps = (result.type === 'LESSON' || result.type === 'PDF' || result.type === 'SITUATION') 
-    ? { to: "/modulos/$slug/aula/$lessonSlug" as const, params: { slug: result.moduleSlug!, lessonSlug: result.lessonSlug! } }
-    : result.type === 'MODULE' 
-      ? { to: "/modulos/$slug" as const, params: { slug: result.slug! } }
-      : { to: result.url as any };
-
   return (
     <Link 
-      {...lessonLinkProps}
+      to={result.url as any}
+      params={
+        (result.type === 'LESSON' || result.type === 'PDF' || result.type === 'SITUATION') 
+          ? { slug: result.moduleSlug!, lessonSlug: result.lessonSlug! } 
+          : result.type === 'MODULE' 
+            ? { slug: result.slug! } 
+            : undefined
+      }
       className="flex items-start gap-5 p-5 rounded-2xl border border-border bg-white hover:border-primary/20 hover:shadow-soft transition-all group"
     >
       <div className={cn("size-12 rounded-xl flex items-center justify-center shrink-0", typeColors)}>
