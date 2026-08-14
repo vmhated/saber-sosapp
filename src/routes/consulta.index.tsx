@@ -289,20 +289,25 @@ function ConsultationPage() {
                 </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {quickRefs?.slice(0, 4).map((ref) => (
-                  <Card 
-                    key={ref.id} 
-                    className="overflow-hidden border-border transition-all cursor-pointer group hover:border-primary/20 hover:shadow-soft rounded-3xl" 
-                    onClick={() => handleCategoryClick(ref.title)}
+                {quickRefs?.slice(0, 4).map((ref, idx) => (
+                  <motion.div
+                    key={ref.id}
+                    initial={{ opacity: 0, x: idx % 2 === 0 ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 + idx * 0.1 }}
                   >
-                    <CardHeader className="pb-3">
-                      <Badge variant="secondary" className="w-fit mb-3 bg-primary/5 text-primary border-none font-bold text-[10px] uppercase tracking-widest px-2.5 py-0.5">
-                        {ref.category}
-                      </Badge>
-                      <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors">
-                        {ref.title}
-                      </CardTitle>
-                    </CardHeader>
+                    <Card 
+                      className="overflow-hidden border-border transition-all cursor-pointer group hover:border-primary/20 hover:shadow-soft rounded-3xl" 
+                      onClick={() => handleCategoryClick(ref.title)}
+                    >
+                      <CardHeader className="pb-3">
+                        <Badge variant="secondary" className="w-fit mb-3 bg-primary/5 text-primary border-none font-bold text-[10px] uppercase tracking-widest px-2.5 py-0.5">
+                          {ref.category}
+                        </Badge>
+                        <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors">
+                          {ref.title}
+                        </CardTitle>
+                      </CardHeader>
                     <CardContent>
                       <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-6">{ref.summary}</p>
                       <div className="flex items-center text-[11px] font-black text-primary uppercase tracking-widest group-hover:gap-2 transition-all">
