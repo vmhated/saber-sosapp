@@ -230,10 +230,15 @@ function ConsultationPage() {
             >
             {/* Standard Emergency Numbers (Fixed) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              {EMERGENCY_NUMBERS.map((n) => (
-                <a 
+               {EMERGENCY_NUMBERS.map((n, idx) => (
+                <motion.a 
                   key={n.number} 
                   href={`tel:${n.number}`}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: idx * 0.1 }}
+                  whileHover={{ y: -5, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   className="bg-white p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
@@ -246,7 +251,7 @@ function ConsultationPage() {
                     </div>
                   </div>
                   <div className="text-2xl font-black text-primary tracking-tighter">{n.number}</div>
-                </a>
+                </motion.a>
               ))}
             </div>
 
