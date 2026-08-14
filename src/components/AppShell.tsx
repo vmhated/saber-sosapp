@@ -44,17 +44,17 @@ const MOBILE_NAV = [
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+    <Link to="/" className="group flex items-center gap-3">
+      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft transition-transform group-hover:scale-105">
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
-      </span>
+      </div>
       {!compact && (
-        <span className="min-w-0">
-          <span className="block text-[15px] font-extrabold leading-none tracking-tight">S.O.S Saber</span>
-          <span className="block text-[11px] font-medium leading-tight text-muted-foreground">Primeiros socorros</span>
-        </span>
+        <div className="flex flex-col">
+          <span className="text-base font-black leading-tight tracking-tighter text-foreground">S.O.S SABER</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Educação e Vida</span>
+        </div>
       )}
     </Link>
   );
@@ -278,13 +278,13 @@ export function PageHeader({
   title, description, actions, eyebrow,
 }: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+    <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow}
-        <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        {eyebrow && <div className="mb-2">{eyebrow}</div>}
+        <h1 className="text-3xl font-black tracking-tighter sm:text-4xl text-foreground">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-base text-muted-foreground leading-relaxed">{description}</p>}
       </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
     </div>
   );
 }
