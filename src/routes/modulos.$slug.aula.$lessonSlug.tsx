@@ -949,7 +949,7 @@ function InteractionStep({
       <div className="space-y-3">
         {activeActivity.options.map((option: string, idx: number) => {
           const isSelected = selectedIdx === idx;
-          const isCorrect = idx === activeActivity.correct_index;
+          const isCorrect = revealed ? idx === revealed.correct_index : false;
           
           let btnStyle = "border-border hover:bg-muted/30 text-foreground";
           if (submitted) {
