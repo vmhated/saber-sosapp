@@ -286,3 +286,17 @@ export async function upsertLessonStepProgress(input: {
   if (res.error) throw new Error(res.error.message);
   return res.data as LessonStepProgress;
 }
+
+export async function fetchEmergencyServices(city?: string): Promise<EmergencyService[]> {
+  let query = db.from("emergency_services").select("*").eq("status", "active");
+  if (city) query = query.eq("reference_city", city);
+  const res = await query.order("verified", { ascending: false }).order("name");
+  return unwrap<EmergencyService[]>(res);
+}
+
+export async function searchNearbyServices(lat: number, lng: number, radiusKm: number = 20): Promise<EmergencyService[]> {
+  // In a real Google Maps integration, this would call a server function.
+  // For now, we fetch verified services and could potentially filter by distance.
+  const res = await db.from("emergency_services").select("*").eq("status", "active");
+  return unwrap<EmergencyService[]>(res);
+}
