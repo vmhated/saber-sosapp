@@ -128,8 +128,8 @@ function Landing() {
           <div className="md:col-span-2 soft-card p-8 border border-border flex flex-col justify-between h-[300px]">
              <Phone className="size-8 text-primary" />
              <div>
-              <h3 className="text-2xl font-bold">Central de Emergência</h3>
-              <p className="mt-2 text-muted-foreground">Acesso rápido a números de emergência (192/190/193) e unidades de saúde próximas baseadas em sua localização.</p>
+              <h3 className="text-2xl font-bold">Unidades & Emergência</h3>
+              <p className="mt-2 text-muted-foreground">Acesso rápido a números de emergência (192/190/193) e unidades de saúde próximas.</p>
             </div>
           </div>
         </div>
@@ -140,11 +140,11 @@ function Landing() {
         <div className="soft-card bg-primary text-primary-foreground p-12 rounded-3xl">
           <h2 className="text-3xl font-extrabold tracking-tight">Sempre disponível quando precisar</h2>
           <p className="mt-4 text-primary-foreground/90 max-w-xl text-lg leading-relaxed">
-            Nossa Central de Emergência fornece acesso direto a números de socorro e localização de serviços de saúde próximos em momentos críticos.
+            Nossa seção de Unidades e Emergência fornece acesso direto a números de socorro e localização de serviços de saúde próximos em momentos críticos.
           </p>
           <div className="mt-10 flex gap-4">
             <Button asChild variant="secondary" size="lg" className="rounded-full">
-              <Link to="/consulta">Acessar Central de Emergência</Link>
+              <Link to="/consulta">Acessar Unidades e Emergência</Link>
             </Button>
           </div>
         </div>

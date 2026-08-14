@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 const SHORTCUTS = [
   { to: "/modulos", label: "Módulos", desc: "Sua trilha completa", icon: BookOpen },
-  { to: "/consulta", label: "Central S.O.S", desc: "Emergência e Locais", icon: AlertCircle, priority: true },
-  { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de emergência", icon: LifeBuoy },
+  { to: "/consulta", label: "Unidades & Emergência", desc: "Hospitais e Telefones SOS", icon: AlertCircle, priority: true },
+  { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de primeiros socorros", icon: LifeBuoy },
   { to: "/progresso", label: "Meu Progresso", desc: "Estatísticas pessoais", icon: TrendingUp },
 ] as const;
 

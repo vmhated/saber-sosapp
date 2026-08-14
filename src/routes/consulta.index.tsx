@@ -11,8 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/consulta/")({
   head: () => ({
     meta: [
-      { title: "Central de Emergência — S.O.S Saber" },
-      { name: "description", content: "Números de emergência (SAMU, Polícia, Bombeiros) e localização de hospitais e pronto-socorros próximos." },
+      { title: "Unidades e Emergência — S.O.S Saber" },
+      { name: "description", content: "Acesso rápido a números de emergência (SAMU, Polícia, Bombeiros) e localização de unidades de saúde próximas." },
     ],
   }),
   component: EmergencyCentral,
@@ -62,10 +62,10 @@ function EmergencyCentral() {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-primary flex items-center gap-2">
-              🚨 Central de Emergência
+              🚑 Unidades e Emergência
             </h1>
             <p className="mt-2 text-muted-foreground">
-              Acesso rápido aos serviços de urgência e localização de atendimento.
+              Números de urgência e localização de hospitais e pronto-atendimento.
             </p>
           </div>
         </div>
