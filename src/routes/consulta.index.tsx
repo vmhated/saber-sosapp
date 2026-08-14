@@ -261,17 +261,22 @@ function ConsultationPage() {
                 <BookOpen className="size-6 text-primary" /> Categorias
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                {CATEGORIES.map((cat) => (
-                  <button
+                {CATEGORIES.map((cat, idx) => (
+                  <motion.button
                     key={cat.name}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.1 + idx * 0.05 }}
+                    whileHover={{ y: -5, scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => handleCategoryClick(cat.query)}
-                    className="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft hover:-translate-y-1 transition-all group"
+                    className="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft transition-all group"
                   >
                     <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center text-4xl mb-4 group-hover:bg-primary/5 group-hover:scale-110 transition-all">
                       {cat.icon}
                     </div>
                     <span className="text-sm font-black tracking-tight text-center">{cat.name}</span>
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </div>
