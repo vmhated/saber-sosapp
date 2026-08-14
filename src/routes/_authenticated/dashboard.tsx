@@ -121,12 +121,15 @@ function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SHORTCUTS.map((s) => (
             <Link
-              key={s.to}
+              key={s.label}
               to={s.to}
-              className="soft-card lift-on-hover border border-border p-5 focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "soft-card lift-on-hover border p-5 focus-visible:ring-2 focus-visible:ring-ring",
+                "priority" in s && s.priority ? "border-primary/30 bg-primary/5 shadow-sm" : "border-border"
+              )}
             >
-              <s.icon className="size-6 text-primary" />
-              <p className="mt-4 text-base font-bold">{s.label}</p>
+              <s.icon className={cn("size-6", "priority" in s && s.priority ? "text-primary" : "text-primary")} />
+              <p className={cn("mt-4 text-base font-bold", "priority" in s && s.priority && "text-primary")}>{s.label}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{s.desc}</p>
             </Link>
           ))}
