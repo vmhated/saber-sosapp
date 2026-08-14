@@ -121,7 +121,7 @@ function ConsultationPage() {
 
       <div className="mx-auto max-w-6xl px-4 -mt-8">
         <AnimatePresence mode="wait">
-          {searchQuery.length >= 2 ? (
+          {searchQuery.length >= 1 ? (
             <motion.div 
               key="search-results"
               initial={{ opacity: 0, y: 20 }}
