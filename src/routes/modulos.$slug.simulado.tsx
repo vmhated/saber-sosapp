@@ -174,52 +174,41 @@ function SimuladoPage() {
     if (!user || isSubmitting || questions.length === 0) return;
     setIsSubmitting(true);
 
-    let correctCount = 0;
-    const formattedAnswers = questions.map((q) => {
-      const chosen = answers[q.id] ?? -1;
-      const isCorrect = chosen === q.correct_index;
-      if (isCorrect) correctCount++;
-      return {
-        question_id: q.id,
-        prompt: q.prompt,
-        options: q.options,
-        chosen,
-        correct_index: q.correct_index,
-        explanation: q.explanation ?? ""
-      };
-    });
+    try {
+      // The server grades the attempt: the client never sees the answer key beforehand.
+      const attempt = await submitQuizAttempt(
+        state.module.id,
+        questions.map((q) => ({ question_id: q.id, chosen: answers[q.id] ?? -1 })),
+      );
 
-    const score = Math.round((correctCount / questions.length) * 100);
-    const passed = score >= 85;
+      const graded = (attempt?.answers ?? []) as any[];
+      setGradedAnswers(graded);
 
-    // Save attempt to database
-    await saveAttempt({
-      user_id: user.id,
-      module_id: state.module.id,
-      attempt_number: (state.bestScore > 0 ? 2 : 1), // simplified attempt tracker
-      score,
-      correct_count: correctCount,
-      total_count: questions.length,
-      passed,
-      answers: formattedAnswers
-    });
+      const score = Number(attempt?.score ?? 0);
+      const passed = !!attempt?.passed;
 
-    if (passed) {
-      // Issue certificate (estimated hours = module estimated minutes converted to hours)
-      const hours = Number((state.module.estimated_minutes / 60).toFixed(1)) || 2;
-      await issueCertificate({
-        userId: user.id,
-        moduleId: state.module.id,
-        kind: "module",
-        score,
-        hours
-      });
+      if (passed) {
+        try {
+          await issueCertificate({
+            userId: user.id,
+            moduleId: state.module.id,
+            kind: "module",
+            score,
+            hours: 0,
+          });
+        } catch {
+          toast.info("Certificado será emitido após a conclusão de todas as aulas do módulo.");
+        }
+      }
+
+      setQuizScore(score);
+      setQuizPassed(passed);
+      setQuizFinished(true);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Não foi possível registrar o simulado.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setQuizScore(score);
-    setQuizPassed(passed);
-    setQuizFinished(true);
-    setIsSubmitting(false);
 
     // Invalidate react query cache
     qc.invalidateQueries({ queryKey: ["quiz-attempts", user.id] });
