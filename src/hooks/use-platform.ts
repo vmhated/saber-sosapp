@@ -3,9 +3,9 @@ import { useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   fetchAttempts, fetchCertificates, fetchLessons, fetchModules, fetchProgress, fetchProfile, fetchQuickReference,
-  fetchRoles, fetchTips, qk,
+  fetchRoles, fetchTips, qk, fetchAchievements,
 } from "@/lib/queries";
-import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt } from "@/lib/platform";
+import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt, Achievement } from "@/lib/platform";
 
 export function useRole() {
   const { user, ready } = useAuth();
