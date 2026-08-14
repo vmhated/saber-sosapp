@@ -46,8 +46,8 @@ function EmergencyCentral() {
   });
 
   useEffect(() => {
-    if (profile?.department) {
-      setSelectedCity(profile.department);
+    if (profile?.reference_city || profile?.department) {
+      setSelectedCity(profile.reference_city || profile.department || "");
     }
   }, [profile]);
 
