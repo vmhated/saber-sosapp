@@ -4,9 +4,20 @@ import type {
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
 } from "./platform";
 
-// The generated Supabase types do not yet include the platform tables.
+// bridge to untyped platform tables while schema generation is pending
 const db = supabase as unknown as {
-  from: (table: string) => any;
+  from: <T = any>(table: string) => {
+    select: (columns?: string) => any;
+    insert: (values: any) => any;
+    update: (values: any) => any;
+    upsert: (values: any, options?: any) => any;
+    delete: () => any;
+    eq: (column: string, value: any) => any;
+    order: (column: string, options?: any) => any;
+    limit: (count: number) => any;
+    single: () => any;
+    maybeSingle: () => any;
+  };
 };
 
 export const qk = {
