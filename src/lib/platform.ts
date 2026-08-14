@@ -3,6 +3,21 @@ export type EmergencyLevel = "critical" | "emergency" | "attention" | "basic";
 export type LessonKind = "text" | "video" | "pdf";
 export type PlatformRole = "student" | "editor" | "moderator" | "super_admin";
 
+export type EmergencyService = {
+  id: string;
+  name: string;
+  type: "hospital" | "upa" | "health_center" | "other";
+  address: string;
+  phone: string | null;
+  latitude: number;
+  longitude: number;
+  reference_city: string | null;
+  verified: boolean;
+  status: "active" | "inactive";
+  created_at: string;
+  updated_at: string;
+};
+
 export const PASS_SCORE = 85;
 
 export interface Module {
