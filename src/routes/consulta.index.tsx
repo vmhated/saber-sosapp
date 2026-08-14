@@ -292,16 +292,10 @@ function SearchResultCard({ result }: { result: SearchResult }) {
     PDF: "bg-orange-100 text-orange-700",
   }[result.type] || "bg-muted text-muted-foreground";
 
+  // Use a simple Link for all results, using the URL property
   return (
     <Link 
       to={result.url as any}
-      params={
-        (result.type === 'LESSON' || result.type === 'PDF' || result.type === 'SITUATION') 
-          ? { slug: result.moduleSlug!, lessonSlug: result.lessonSlug! } 
-          : result.type === 'MODULE' 
-            ? { slug: result.slug! } 
-            : undefined
-      }
       className="flex items-start gap-5 p-5 rounded-2xl border border-border bg-white hover:border-primary/20 hover:shadow-soft transition-all group"
     >
       <div className={cn("size-12 rounded-xl flex items-center justify-center shrink-0", typeColors)}>
