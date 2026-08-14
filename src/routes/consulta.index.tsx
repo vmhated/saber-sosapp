@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Info, Search, ChevronRight, BookOpen, Video, FileText, AlertTriangle, ArrowRight, X, Shield, MapPin } from "lucide-react";
+import { Info, Search, ChevronRight, BookOpen, Video, FileText, AlertTriangle, ArrowRight, X, Shield, MapPin, ArrowLeft } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,9 +124,19 @@ function ConsultationPage() {
             {/* Search Results */}
             <div className="bg-white rounded-3xl shadow-premium border border-border p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                <div>
-                  <h2 className="text-2xl font-bold">Resultados para "{searchQuery}"</h2>
-                  <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
+                <div className="flex items-center gap-4">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => setSearchQuery("")}
+                    className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors"
+                  >
+                    <ArrowLeft className="size-5" />
+                  </Button>
+                  <div>
+                    <h2 className="text-2xl font-bold">Resultados para "{searchQuery}"</h2>
+                    <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
+                  </div>
                 </div>
                 
                 <div className="flex flex-wrap gap-2">
@@ -178,21 +188,23 @@ function ConsultationPage() {
         ) : (
           <div className="grid gap-8">
             {/* Standard Emergency Numbers (Fixed) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {EMERGENCY_NUMBERS.map((n) => (
                 <a 
                   key={n.number} 
                   href={`tel:${n.number}`}
-                  className="bg-white p-5 rounded-2xl border border-primary/10 shadow-sm hover:shadow-md transition-all group flex items-center justify-between"
+                  className="bg-white p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-3xl grayscale group-hover:grayscale-0 transition-all">{n.icon}</span>
+                    <div className="size-14 rounded-2xl bg-primary/5 flex items-center justify-center text-3xl transition-transform group-hover:scale-110">
+                      {n.icon}
+                    </div>
                     <div>
-                      <p className="text-xs font-bold text-primary uppercase tracking-wider">{n.desc}</p>
-                      <p className="text-xl font-black">{n.name}</p>
+                      <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-0.5">{n.desc}</p>
+                      <p className="text-lg font-black leading-tight">{n.name}</p>
                     </div>
                   </div>
-                  <div className="text-2xl font-black text-primary group-hover:scale-110 transition-transform">{n.number}</div>
+                  <div className="text-2xl font-black text-primary tracking-tighter">{n.number}</div>
                 </a>
               ))}
             </div>
@@ -207,10 +219,12 @@ function ConsultationPage() {
                   <button
                     key={cat.name}
                     onClick={() => handleCategoryClick(cat.query)}
-                    className="flex flex-col items-center justify-center p-6 bg-white rounded-2xl border border-border hover:border-primary/30 hover:shadow-soft transition-all group"
+                    className="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft hover:-translate-y-1 transition-all group"
                   >
-                    <span className="text-4xl mb-3 group-hover:scale-110 transition-transform">{cat.icon}</span>
-                    <span className="text-sm font-bold text-center">{cat.name}</span>
+                    <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center text-4xl mb-4 group-hover:bg-primary/5 group-hover:scale-110 transition-all">
+                      {cat.icon}
+                    </div>
+                    <span className="text-sm font-black tracking-tight text-center">{cat.name}</span>
                   </button>
                 ))}
               </div>
@@ -223,17 +237,25 @@ function ConsultationPage() {
                   <AlertTriangle className="size-6 text-primary" /> E se acontecesse com você?
                 </h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {quickRefs?.slice(0, 4).map((ref) => (
-                  <Card key={ref.id} className="overflow-hidden border-border hover:border-primary/20 transition-colors cursor-pointer group" onClick={() => handleCategoryClick(ref.title)}>
-                    <CardHeader className="pb-2">
-                      <Badge variant="secondary" className="w-fit mb-2">{ref.category}</Badge>
-                      <CardTitle className="text-lg group-hover:text-primary transition-colors">{ref.title}</CardTitle>
+                  <Card 
+                    key={ref.id} 
+                    className="overflow-hidden border-border transition-all cursor-pointer group hover:border-primary/20 hover:shadow-soft rounded-3xl" 
+                    onClick={() => handleCategoryClick(ref.title)}
+                  >
+                    <CardHeader className="pb-3">
+                      <Badge variant="secondary" className="w-fit mb-3 bg-primary/5 text-primary border-none font-bold text-[10px] uppercase tracking-widest px-2.5 py-0.5">
+                        {ref.category}
+                      </Badge>
+                      <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors">
+                        {ref.title}
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-sm text-muted-foreground line-clamp-2">{ref.summary}</p>
-                      <div className="mt-4 flex items-center text-xs font-bold text-primary">
-                        VER CONDUTA <ArrowRight className="size-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-6">{ref.summary}</p>
+                      <div className="flex items-center text-[11px] font-black text-primary uppercase tracking-widest group-hover:gap-2 transition-all">
+                        VER CONDUTA <ArrowRight className="size-3.5 ml-1 transition-transform group-hover:translate-x-1" />
                       </div>
                     </CardContent>
                   </Card>
