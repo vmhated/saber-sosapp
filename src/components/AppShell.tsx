@@ -248,7 +248,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo />
             <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></Button>
           </div>
-          <div className="px-4"><NavList onNavigate={() => setOpen(false)} /></div>
+          <div className="flex flex-1 flex-col overflow-y-auto px-4">
+            <NavList onNavigate={() => setOpen(false)} />
+          </div>
+          
+          <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
+            <Link
+              to="/consulta"
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-[#D32F2F] group"
+            >
+              <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
+              <span className="tracking-tighter uppercase">Central S.O.S</span>
+            </Link>
+            <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
+              Acesso Rápido de Emergência
+            </p>
+          </div>
         </SheetContent>
       </Sheet>
 
