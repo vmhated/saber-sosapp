@@ -680,6 +680,7 @@ export type Database = {
           required_steps: Json
           slug: string
           status: Database["public"]["Enums"]["content_status"]
+          tags: string[] | null
           title: string
           updated_at: string
           video_duration_seconds: number | null
@@ -703,6 +704,7 @@ export type Database = {
           required_steps?: Json
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
+          tags?: string[] | null
           title: string
           updated_at?: string
           video_duration_seconds?: number | null
@@ -726,6 +728,7 @@ export type Database = {
           required_steps?: Json
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
+          tags?: string[] | null
           title?: string
           updated_at?: string
           video_duration_seconds?: number | null
@@ -803,6 +806,7 @@ export type Database = {
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           summary: string | null
+          tags: string[] | null
           title: string
           updated_at: string
         }
@@ -823,6 +827,7 @@ export type Database = {
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           summary?: string | null
+          tags?: string[] | null
           title: string
           updated_at?: string
         }
@@ -843,6 +848,7 @@ export type Database = {
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           summary?: string | null
+          tags?: string[] | null
           title?: string
           updated_at?: string
         }
