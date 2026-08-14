@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
+  Achievement,
 } from "./platform";
 
 // bridge to untyped platform tables while schema generation is pending
