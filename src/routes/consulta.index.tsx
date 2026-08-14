@@ -65,6 +65,7 @@ function ConsultationPage() {
 
   const handleCategoryClick = (query: string) => {
     setSearchQuery(query);
+    setActiveFilter("all");
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
