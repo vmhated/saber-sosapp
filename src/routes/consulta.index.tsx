@@ -149,22 +149,25 @@ function ConsultationPage() {
                   </div>
                   
                   <div className="flex flex-wrap gap-2">
-                    {[
-                      { id: "all", label: "Todos" },
-                      { id: "MODULE", label: "Módulos" },
-                      { id: "LESSON", label: "Aulas" },
-                      { id: "SITUATION", label: "Situações" },
-                    ].map(f => (
-                      <Button
-                        key={f.id}
-                        variant={activeFilter === f.id ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setActiveFilter(f.id)}
-                        className="rounded-full h-8 px-4 transition-all active:scale-95"
-                      >
-                        {f.label}
-                      </Button>
-                    ))}
+                  {[
+                    { id: "all", label: "Todos" },
+                    { id: "MODULE", label: "Módulos" },
+                    { id: "LESSON", label: "Aulas" },
+                    { id: "SITUATION", label: "Situações" },
+                  ].map(f => (
+                    <Button
+                      key={f.id}
+                      variant={activeFilter === f.id ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setActiveFilter(f.id)}
+                      className={cn(
+                        "rounded-full h-8 px-4 transition-all active:scale-95",
+                        activeFilter === f.id ? "shadow-md bg-primary text-primary-foreground" : "hover:bg-primary/5 hover:text-primary"
+                      )}
+                    >
+                      {f.label}
+                    </Button>
+                  ))}
                   </div>
                 </div>
 
