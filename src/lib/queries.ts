@@ -296,8 +296,20 @@ export async function fetchLessonSituations(lessonId: string): Promise<LessonSit
 }
 
 export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
-  const res = await db.from("lesson_activities").select("*").eq("lesson_id", lessonId).order("order_index");
-  return unwrap<LessonActivity[]>(res);
+  // Answer key is never sent to the client; it is checked server-side after submission.
+  const res = await (db as any).rpc("get_lesson_activities", { _lesson_id: lessonId });
+  if (res.error) throw new Error(res.error.message);
+  return (res.data ?? []) as LessonActivity[];
+}
+
+/** Server-side answer check for a lesson activity. */
+export async function checkLessonActivity(activityId: string, chosen: number) {
+  const res = await (db as any).rpc("check_lesson_activity", { _activity_id: activityId, _chosen: chosen });
+  if (res.error) throw new Error(res.error.message);
+  const row = Array.isArray(res.data) ? res.data[0] : res.data;
+  return (row ?? { correct: false, correct_index: -1, explanation: null }) as {
+    correct: boolean; correct_index: number; explanation: string | null;
+  };
 }
 
 export async function fetchModuleReview(moduleId: string): Promise<ModuleReview | null> {
