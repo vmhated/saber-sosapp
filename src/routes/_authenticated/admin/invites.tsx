@@ -228,10 +228,9 @@ function AdminInvitesPage() {
             <ShieldAlert className="size-5" />
           </div>
           <div className="space-y-1">
-            <h4 className="font-bold text-sm">Como funciona o convite?</h4>
+            <h4 className="font-bold text-sm">Segurança e Processo</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Ao criar um convite, um token único é gerado. Você deve enviar o link de ativação para o novo administrador.
-              Assim que ele realizar o cadastro usando o e-mail convidado através desse link, o papel administrativo será atribuído automaticamente pela plataforma.
+              O sistema de convites garante que apenas pessoas autorizadas recebam privilégios administrativos. Cada link é único e vinculado ao e-mail informado.
             </p>
           </div>
         </div>
