@@ -147,7 +147,7 @@ function EmergencyCentral() {
                   onClick={() => setLocationMode("reference")}
                 >
                   <Shield className="size-4" />
-                  {profile?.department || "Cidade de referência"}
+                  {profile?.reference_city || profile?.department || "Cidade de referência"}
                 </Button>
                 <div className="relative">
                   <select
