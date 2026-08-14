@@ -44,7 +44,7 @@ function ConsultationPage() {
   const { data: searchResults, isLoading: isSearching } = useQuery({
     queryKey: ["global-search", searchQuery],
     queryFn: () => globalSearch(searchQuery),
-    enabled: searchQuery.length >= 2,
+    enabled: searchQuery.length >= 1,
   });
 
   const { data: quickRefs } = useQuery({
@@ -65,6 +65,7 @@ function ConsultationPage() {
 
   const handleCategoryClick = (query: string) => {
     setSearchQuery(query);
+    setActiveFilter("all");
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -76,7 +77,7 @@ function ConsultationPage() {
           <Badge variant="outline" className="mb-4 border-primary/20 text-primary bg-primary/5 px-3 py-1">
             Biblioteca Inteligente
           </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4 text-foreground">
             Consulte o que você precisa
           </h1>
           <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
@@ -90,7 +91,7 @@ function ConsultationPage() {
             <Input
               type="text"
               placeholder="Pesquise por assunto, situação ou palavra-chave..."
-              className="h-16 pl-12 pr-12 text-lg rounded-2xl shadow-premium border-primary/10 focus-visible:ring-primary focus-visible:border-primary transition-all bg-white"
+              className="h-16 pl-12 pr-12 text-lg rounded-2xl shadow-premium border-primary/10 focus-visible:ring-primary focus-visible:border-primary transition-all bg-white dark:bg-card dark:text-foreground"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -110,7 +111,7 @@ function ConsultationPage() {
               <button 
                 key={tag}
                 onClick={() => setSearchQuery(tag)}
-                className="text-xs bg-white border border-border px-3 py-1 rounded-full hover:border-primary/30 hover:text-primary transition-colors"
+                className="text-xs bg-white dark:bg-card border border-border px-3 py-1 rounded-full hover:border-primary/30 hover:text-primary transition-colors text-foreground"
               >
                 {tag}
               </button>
@@ -121,7 +122,7 @@ function ConsultationPage() {
 
       <div className="mx-auto max-w-6xl px-4 -mt-8">
         <AnimatePresence mode="wait">
-          {searchQuery.length >= 2 ? (
+          {searchQuery.length >= 1 ? (
             <motion.div 
               key="search-results"
               initial={{ opacity: 0, y: 20 }}
@@ -131,18 +132,18 @@ function ConsultationPage() {
               className="space-y-8"
             >
               {/* Search Results */}
-              <div className="bg-white rounded-3xl shadow-premium border border-border p-6 sm:p-8">
+              <div className="bg-white dark:bg-card rounded-3xl shadow-premium border border-border p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <div className="flex items-center gap-4">
                     <Button 
                       variant="ghost" 
                       size="icon" 
                       onClick={() => setSearchQuery("")}
-                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors"
+                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground"
                     >
                       <ArrowLeft className="size-5" />
                     </Button>
-                    <div>
+                    <div className="text-foreground">
                       <h2 className="text-2xl font-bold tracking-tight">Resultados para "{searchQuery}"</h2>
                       <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
                     </div>
@@ -242,7 +243,7 @@ function ConsultationPage() {
                   transition={{ delay: idx * 0.1 }}
                   whileHover={{ y: -5, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-white p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
+                  className="bg-white dark:bg-card p-6 rounded-3xl border border-primary/10 shadow-soft hover:shadow-premium transition-all group flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
                     <div className="size-14 rounded-2xl bg-primary/5 flex items-center justify-center text-3xl transition-transform group-hover:scale-110">
@@ -250,7 +251,7 @@ function ConsultationPage() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-0.5">{n.desc}</p>
-                      <p className="text-lg font-black leading-tight">{n.name}</p>
+                      <p className="text-lg font-black leading-tight text-foreground">{n.name}</p>
                     </div>
                   </div>
                   <div className="text-2xl font-black text-primary tracking-tighter">{n.number}</div>
@@ -260,7 +261,7 @@ function ConsultationPage() {
 
             {/* Categories Grid */}
             <div>
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-foreground">
                 <BookOpen className="size-6 text-primary" /> Categorias
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -273,12 +274,12 @@ function ConsultationPage() {
                     whileHover={{ y: -5, scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleCategoryClick(cat.query)}
-                    className="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft transition-all group"
+                    className="flex flex-col items-center justify-center p-6 bg-white dark:bg-card rounded-3xl border border-border shadow-sm hover:border-primary/30 hover:shadow-soft transition-all group"
                   >
                     <div className="size-16 rounded-2xl bg-muted/30 flex items-center justify-center text-4xl mb-4 group-hover:bg-primary/5 group-hover:scale-110 transition-all">
                       {cat.icon}
                     </div>
-                    <span className="text-sm font-black tracking-tight text-center">{cat.name}</span>
+                    <span className="text-sm font-black tracking-tight text-center text-foreground">{cat.name}</span>
                   </motion.button>
                 ))}
               </div>
@@ -287,7 +288,7 @@ function ConsultationPage() {
             {/* Quick Situations */}
             <div>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-2xl font-bold flex items-center gap-2 text-foreground">
                   <AlertTriangle className="size-6 text-primary" /> E se acontecesse com você?
                 </h2>
               </div>
@@ -307,7 +308,7 @@ function ConsultationPage() {
                         <Badge variant="secondary" className="w-fit mb-3 bg-primary/5 text-primary border-none font-bold text-[10px] uppercase tracking-widest px-2.5 py-0.5">
                           {ref.category}
                         </Badge>
-                        <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors">
+                        <CardTitle className="text-xl font-black tracking-tight group-hover:text-primary transition-colors text-foreground">
                           {ref.title}
                         </CardTitle>
                       </CardHeader>
@@ -326,7 +327,7 @@ function ConsultationPage() {
             {/* Units & Support Section */}
             <div className="bg-primary/5 rounded-3xl p-8 sm:p-12 text-center border border-primary/10">
               <MapPin className="size-12 text-primary mx-auto mb-6" />
-              <h2 className="text-3xl font-bold mb-4">Unidades & Suporte Local</h2>
+              <h2 className="text-3xl font-bold mb-4 text-foreground">Unidades & Suporte Local</h2>
               <p className="text-muted-foreground max-w-xl mx-auto mb-10 text-lg">
                 Precisa encontrar um hospital ou posto de saúde agora? Utilize nossa ferramenta de localização de unidades verificadas.
               </p>
