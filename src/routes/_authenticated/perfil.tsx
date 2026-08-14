@@ -48,23 +48,14 @@ function ProfilePage() {
 
     setIsSaving(true);
     try {
-      // Using department as reference_city since the migration added the column but queries.ts was using department
-      // Let's check queries.ts to see if I should update it or use department mapping
       await saveProfile(user.id, { 
         full_name: fullName,
-        // The profiles table has reference_city now, but queries.ts saveProfile was just spreading.
-        // I need to ensure saveProfile supports reference_city.
+        reference_city: referenceCity,
+        department: referenceCity
       });
       
-      // Update specifically reference_city if we can
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { error } = await supabase.from("profiles").update({ 
-        full_name: fullName,
-        reference_city: referenceCity,
-        department: referenceCity // sync with department for existing logic if any
-      }).eq("id", user.id);
-      
-      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["profile", user.id] });
+      toast.success("Perfil atualizado com sucesso!");
 
       await qc.invalidateQueries({ queryKey: ["profile", user.id] });
       toast.success("Perfil atualizado com sucesso!");
