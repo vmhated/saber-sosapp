@@ -60,6 +60,9 @@ function SimuladoPage() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizPassed, setQuizPassed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Graded answer key returned by the server after submission (never available before).
+  const [gradedAnswers, setGradedAnswers] = useState<any[]>([]);
+  const gradedById = Object.fromEntries(gradedAnswers.map((a: any) => [a.question_id, a]));
 
   // Shuffled questions when loaded
   useEffect(() => {
