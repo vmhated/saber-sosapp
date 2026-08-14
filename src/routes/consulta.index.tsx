@@ -308,13 +308,14 @@ function ConsultationPage() {
                           {ref.title}
                         </CardTitle>
                       </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-6">{ref.summary}</p>
-                      <div className="flex items-center text-[11px] font-black text-primary uppercase tracking-widest group-hover:gap-2 transition-all">
-                        VER CONDUTA <ArrowRight className="size-3.5 ml-1 transition-transform group-hover:translate-x-1" />
-                      </div>
-                    </CardContent>
-                  </Card>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed mb-6">{ref.summary}</p>
+                        <div className="flex items-center text-[11px] font-black text-primary uppercase tracking-widest group-hover:gap-2 transition-all">
+                          VER CONDUTA <ArrowRight className="size-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 ))}
               </div>
             </div>
