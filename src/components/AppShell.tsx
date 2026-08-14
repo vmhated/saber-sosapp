@@ -44,7 +44,7 @@ const MOBILE_NAV = [
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="group flex items-center gap-3">
-      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-soft transition-transform group-hover:scale-105 overflow-hidden">
+      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-transparent transition-transform group-hover:scale-105 overflow-hidden">
         <img 
           src="/logo.png" 
           alt="S.O.S SABER"
