@@ -143,7 +143,7 @@ function ConsultationPage() {
                     >
                       <ArrowLeft className="size-5" />
                     </Button>
-                    <div>
+                    <div className="text-foreground">
                       <h2 className="text-2xl font-bold tracking-tight">Resultados para "{searchQuery}"</h2>
                       <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
                     </div>
