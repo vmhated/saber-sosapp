@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   fetchAttempts, fetchCertificates, fetchLessons, fetchModules, fetchProgress, fetchProfile, fetchQuickReference,
-  fetchRoles, fetchTips, qk, fetchAchievements,
+  fetchRoles, fetchTips, qk, fetchAchievements, fetchInvites,
 } from "@/lib/queries";
 import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt, Achievement } from "@/lib/platform";
 
@@ -75,6 +75,16 @@ export function useProfile() {
   const { user } = useAuth();
   return useQuery({ queryKey: ["profile", user?.id], queryFn: () => fetchProfile(user!.id), enabled: !!user, staleTime: 30_000 });
 }
+
+export function useInvites() {
+  const { isSuperAdmin } = useRole();
+  return useQuery({
+    queryKey: qk.invites(),
+    queryFn: () => fetchInvites(),
+    enabled: isSuperAdmin,
+  });
+}
+
 
 export interface ModuleState {
   module: Module;

@@ -14,6 +14,9 @@ export interface ModernAuthProps {
   onBackToLogin?: () => void;
   tab?: "login" | "signup";
   onTabChange?: (tab: "login" | "signup") => void;
+  initialEmail?: string;
+  initialName?: string;
+  inviteRole?: string;
 }
 
 export function ModernAuth({
@@ -27,6 +30,9 @@ export function ModernAuth({
   onBackToLogin,
   tab: controlledTab,
   onTabChange,
+  initialEmail = "",
+  initialName = "",
+  inviteRole,
 }: ModernAuthProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [internalTab, setInternalTab] = useState<"login" | "signup">(defaultTab);
@@ -37,9 +43,15 @@ export function ModernAuth({
     onTabChange?.(t);
   };
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(initialName);
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (initialEmail) setEmail(initialEmail);
+    if (initialName) setName(initialName);
+  }, [initialEmail, initialName]);
+
 
   // ─── WebGL animated dot-matrix background ───────────────────────────────────
   useEffect(() => {
@@ -230,11 +242,14 @@ export function ModernAuth({
           <p className="mt-1.5 text-sm text-muted-foreground">
             {sent
               ? `Enviamos um link para ${sentEmail}`
+              : inviteRole
+              ? `Você foi convidado como ${inviteRole}.`
               : tab === "login"
               ? "Continue de onde você parou."
               : "Leva menos de um minuto."}
           </p>
         </div>
+
 
         {sent ? (
           <div className="space-y-4 text-center">

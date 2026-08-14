@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_invites: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string
+          id: string
+          invited_by: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at?: string
+          full_name: string
+          id?: string
+          invited_by: string
+          role: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          full_name?: string
+          id?: string
+          invited_by?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           key: string
@@ -1380,7 +1416,16 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "employee" | "manager" | "finance" | "admin" | "contractor"
+      app_role:
+        | "employee"
+        | "manager"
+        | "finance"
+        | "admin"
+        | "contractor"
+        | "student"
+        | "editor"
+        | "moderator"
+        | "super_admin"
       content_status:
         | "draft"
         | "in_review"
@@ -1531,7 +1576,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["employee", "manager", "finance", "admin", "contractor"],
+      app_role: [
+        "employee",
+        "manager",
+        "finance",
+        "admin",
+        "contractor",
+        "student",
+        "editor",
+        "moderator",
+        "super_admin",
+      ],
       content_status: [
         "draft",
         "in_review",

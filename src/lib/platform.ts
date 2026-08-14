@@ -211,6 +211,18 @@ export interface Certificate {
   code: string;
 }
 
+export interface AdminInvite {
+  id: string;
+  email: string;
+  full_name: string;
+  role: PlatformRole;
+  invited_by: string;
+  token: string;
+  status: "pending" | "accepted" | "expired";
+  created_at: string;
+  expires_at: string;
+}
+
 export const LEVEL_META: Record<EmergencyLevel, { label: string; dot: string; chip: string; icon: string }> = {
   critical: { label: "Emergência crítica", dot: "bg-destructive", chip: "bg-destructive/10 text-destructive border-destructive/25", icon: "🔴" },
   emergency: { label: "Emergência", dot: "bg-warning", chip: "bg-warning/15 text-warning-foreground border-warning/30", icon: "🟠" },

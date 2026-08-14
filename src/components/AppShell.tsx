@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X,
+  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -91,9 +91,25 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       })}
       {isStaff && (
         <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Gestão em breve
+          Gestão
         </div>
       )}
+      {isStaff && (
+        <Link
+          to={"/_authenticated/admin/invites" as any}
+          onClick={onNavigate}
+          className={cn(
+            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites")
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          <UserPlus className={cn("size-[18px] shrink-0", (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites") ? "text-primary" : "text-muted-foreground")} />
+          <span className="truncate">Convites Admin</span>
+        </Link>
+      )}
+
     </nav>
   );
 }

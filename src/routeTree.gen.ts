@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
+import { Route as AuthenticatedAdminInvitesRouteImport } from './routes/_authenticated/admin/invites'
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 
 const BuscaRoute = BuscaRouteImport.update({
@@ -83,6 +84,12 @@ const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
   path: '/modulos/$slug/simulado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminInvitesRoute =
+  AuthenticatedAdminInvitesRouteImport.update({
+    id: '/admin/invites',
+    path: '/admin/invites',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ModulosSlugAulaLessonSlugRoute =
   ModulosSlugAulaLessonSlugRouteImport.update({
     id: '/modulos/$slug/aula/$lessonSlug',
@@ -100,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/admin/invites': typeof AuthenticatedAdminInvitesRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
+  '/admin/invites': typeof AuthenticatedAdminInvitesRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
@@ -130,6 +139,7 @@ export interface FileRoutesById {
   '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/_authenticated/admin/invites': typeof AuthenticatedAdminInvitesRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/consulta/'
     | '/modulos/'
+    | '/admin/invites'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/modulos/$slug/aula/$lessonSlug'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/consulta'
     | '/modulos'
+    | '/admin/invites'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug'
     | '/modulos/$slug/aula/$lessonSlug'
@@ -175,6 +187,7 @@ export interface FileRouteTypes {
     | '/_authenticated/progresso'
     | '/consulta/'
     | '/modulos/'
+    | '/_authenticated/admin/invites'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/modulos/$slug/aula/$lessonSlug'
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/invites': {
+      id: '/_authenticated/admin/invites'
+      path: '/admin/invites'
+      fullPath: '/admin/invites'
+      preLoaderRoute: typeof AuthenticatedAdminInvitesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/modulos/$slug/aula/$lessonSlug': {
       id: '/modulos/$slug/aula/$lessonSlug'
       path: '/modulos/$slug/aula/$lessonSlug'
@@ -293,6 +313,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
+  AuthenticatedAdminInvitesRoute: typeof AuthenticatedAdminInvitesRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -300,6 +321,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
+  AuthenticatedAdminInvitesRoute: AuthenticatedAdminInvitesRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
