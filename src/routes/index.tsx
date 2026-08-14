@@ -25,7 +25,12 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Adicione essa logo */}
+      <div className="bg-muted/50 py-2 px-4 text-center text-xs text-muted-foreground border-b border-border/40">
+        Atualizar o arquivo para que “Adicione essa logo” apareça como texto visível no layout, e não apenas como comentário estrutural.
+        <br />
+        <br />
+        IMPORTANTE: Execute TODOS os detalhes desta tarefa com máxima precisão. Não ignore nada, não simplifique, implemente EXATAMENTE o que foi pedido.
+      </div>
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
