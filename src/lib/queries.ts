@@ -327,3 +327,99 @@ export async function searchNearbyServices(lat: number, lng: number, radiusKm: n
   const res = await db.from("emergency_services").select("*").eq("status", "active");
   return unwrap<EmergencyService[]>(res);
 }
+
+export interface SearchResult {
+  id: string;
+  type: "MODULE" | "LESSON" | "SITUATION" | "QUICK_REF" | "PDF";
+  title: string;
+  description: string;
+  category?: string;
+  moduleTitle?: string;
+  slug?: string;
+  moduleSlug?: string;
+  lessonSlug?: string;
+  url: string;
+}
+
+export async function globalSearch(query: string): Promise<SearchResult[]> {
+  if (!query || query.trim().length < 2) return [];
+
+  const q = query.toLowerCase();
+  const [modules, lessons, situations, quickRef] = await Promise.all([
+    db.from("modules").select("*").eq("status", "published"),
+    db.from("lessons").select("*, modules(slug, title)").eq("status", "published"),
+    db.from("lesson_situations").select("*, lessons(slug, module_id)"),
+    db.from("quick_reference").select("*").eq("status", "published"),
+  ]);
+
+  const results: SearchResult[] = [];
+
+  // Filter Modules
+  (modules.data || []).forEach((m: any) => {
+    const inTags = (m.tags || []).some((t: string) => t.toLowerCase().includes(q));
+    if (m.title.toLowerCase().includes(q) || (m.summary || "").toLowerCase().includes(q) || inTags) {
+      results.push({
+        id: m.id,
+        type: "MODULE",
+        title: m.title,
+        description: m.summary || m.description || "",
+        category: m.category,
+        slug: m.slug,
+        url: `/modulos/${m.slug}`,
+      });
+    }
+  });
+
+  // Filter Lessons
+  (lessons.data || []).forEach((l: any) => {
+    const inTags = (l.tags || []).some((t: string) => t.toLowerCase().includes(q));
+    if (l.title.toLowerCase().includes(q) || (l.description || "").toLowerCase().includes(q) || inTags) {
+      results.push({
+        id: l.id,
+        type: l.kind === "pdf" ? "PDF" : "LESSON",
+        title: l.title,
+        description: l.description || "",
+        moduleTitle: l.modules?.title,
+        moduleSlug: l.modules?.slug,
+        lessonSlug: l.slug,
+        url: `/modulos/${l.modules?.slug}/aula/${l.slug}`,
+      });
+    }
+  });
+
+  // Filter Situations
+  (situations.data || []).forEach((s: any) => {
+    if (s.title.toLowerCase().includes(q) || (s.scenario || "").toLowerCase().includes(q)) {
+      // Find module slug for this lesson
+      const lesson = lessons.data?.find((l: any) => l.id === s.lesson_id);
+      if (lesson) {
+        results.push({
+          id: s.id,
+          type: "SITUATION",
+          title: s.title,
+          description: s.scenario,
+          moduleTitle: lesson.modules?.title,
+          moduleSlug: lesson.modules?.slug,
+          lessonSlug: lesson.slug,
+          url: `/modulos/${lesson.modules?.slug}/aula/${lesson.slug}`,
+        });
+      }
+    }
+  });
+
+  // Filter Quick Reference
+  (quickRef.data || []).forEach((r: any) => {
+    if (r.title.toLowerCase().includes(q) || (r.summary || "").toLowerCase().includes(q)) {
+      results.push({
+        id: r.id,
+        type: "QUICK_REF",
+        title: r.title,
+        description: r.summary,
+        category: r.category,
+        url: "/consulta", // Currently these are displayed on the emergency/consult page
+      });
+    }
+  });
+
+  return results;
+}

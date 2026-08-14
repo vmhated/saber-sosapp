@@ -37,6 +37,7 @@ export interface Module {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  tags?: string[];
 }
 
 export interface Lesson {
@@ -58,6 +59,7 @@ export interface Lesson {
   objectives: string[];
   required_steps: string[];
   pdf_pages: number | null;
+  tags?: string[];
 }
 
 export interface LessonSituation {
