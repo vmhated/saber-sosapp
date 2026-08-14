@@ -137,11 +137,12 @@ function ConsultationPage() {
                   <div className="flex items-center gap-4">
                     <Button 
                       variant="ghost" 
-                      size="icon" 
+                      size="default" 
                       onClick={() => setSearchQuery("")}
-                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground"
+                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border sm:border-transparent"
                     >
                       <ArrowLeft className="size-5" />
+                      <span className="font-bold text-sm">Voltar</span>
                     </Button>
                     <div className="text-foreground">
                       <h2 className="text-2xl font-bold tracking-tight">Resultados para "{searchQuery}"</h2>
