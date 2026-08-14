@@ -288,7 +288,7 @@ function ConsultationPage() {
             {/* Quick Situations */}
             <div>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-2xl font-bold flex items-center gap-2 text-foreground">
                   <AlertTriangle className="size-6 text-primary" /> E se acontecesse com você?
                 </h2>
               </div>
