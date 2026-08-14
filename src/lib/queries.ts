@@ -144,7 +144,7 @@ export async function fetchProfile(userId: string) {
   return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null } | null;
 }
 
-export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null }) {
+export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {
   const res = await db.from("profiles").upsert({ id: userId, ...values }).select().maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data;
