@@ -58,6 +58,11 @@ export function useTips(includeInactive = false) {
   return useQuery({ queryKey: qk.tips(includeInactive), queryFn: () => fetchTips(includeInactive), staleTime: 60_000 });
 }
 
+export function useAchievements() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: qk.achievements(user?.id), queryFn: () => fetchAchievements(user!.id), enabled: !!user, staleTime: 60_000 });
+}
+
 export function useQuickReference(includeUnpublished = false) {
   return useQuery({
     queryKey: [...qk.quickRef(), includeUnpublished],
