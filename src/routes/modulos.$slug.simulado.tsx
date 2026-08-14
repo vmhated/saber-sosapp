@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchQuestions, saveAttempt, issueCertificate } from "@/lib/queries";
+import { fetchQuestions, submitQuizAttempt, issueCertificate } from "@/lib/queries";
 import { shuffle } from "@/lib/platform";
 
 export const Route = createFileRoute("/modulos/$slug/simulado")({
