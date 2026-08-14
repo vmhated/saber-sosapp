@@ -261,7 +261,7 @@ function ConsultationPage() {
 
             {/* Categories Grid */}
             <div>
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-foreground">
                 <BookOpen className="size-6 text-primary" /> Categorias
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
