@@ -36,7 +36,7 @@ const NAV: NavItem[] = [
 const MOBILE_NAV = [
   { to: "/dashboard", label: "Início", icon: Home },
   { to: "/modulos", label: "Módulos", icon: BookOpen },
-  { to: "/consulta", label: "Consulta", icon: LifeBuoy },
+  { to: "/consulta", label: "Unidades", icon: LifeBuoy },
   { to: "/busca", label: "Buscar", icon: Search },
   { to: "/progresso", label: "Progresso", icon: TrendingUp },
 ] as const;
