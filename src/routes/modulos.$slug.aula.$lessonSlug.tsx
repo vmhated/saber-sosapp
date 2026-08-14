@@ -17,7 +17,7 @@ import { formatDuration } from "@/lib/platform";
 import {
   fetchLessonSituations, fetchLessonActivities, fetchModuleReview,
   fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
-  upsertProgress
+  upsertProgress, checkLessonActivity
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
