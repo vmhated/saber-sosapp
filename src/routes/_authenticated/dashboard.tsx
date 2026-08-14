@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 const SHORTCUTS = [
   { to: "/modulos", label: "Módulos", desc: "Sua trilha completa", icon: BookOpen },
+  { to: "/consulta", label: "Central S.O.S", desc: "Emergência e Locais", icon: AlertCircle, priority: true },
   { to: "/consulta", label: "Consulta Rápida", desc: "Resumos de emergência", icon: LifeBuoy },
   { to: "/progresso", label: "Meu Progresso", desc: "Estatísticas pessoais", icon: TrendingUp },
-  { to: "/certificados", label: "Certificados", desc: "Conquistas emitidas", icon: Award },
 ] as const;
 
 function Dashboard() {
