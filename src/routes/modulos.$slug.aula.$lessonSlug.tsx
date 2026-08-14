@@ -100,7 +100,7 @@ function StudyPage() {
     });
 
     // Also update main lesson progress with the new accumulated time
-    const totalStepSeconds = (stepProgress?.reduce((acc, sp) => acc + (sp.seconds_spent || 0), 0) || 0) + secondsSpent;
+    const totalStepSeconds = (stepProgress?.reduce((acc, sp) => acc + (Number(sp.seconds_spent) || 0), 0) || 0) + secondsSpent;
     
     await upsertProgress({
       userId: user.id,
