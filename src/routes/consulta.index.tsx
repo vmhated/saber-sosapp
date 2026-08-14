@@ -73,16 +73,33 @@ function ConsultationPage() {
     <div className="min-h-screen bg-background pb-24">
       {/* Hero Search Section */}
       <section className="bg-primary/5 border-b border-primary/10 pt-12 pb-16">
-        <div className="mx-auto max-w-4xl px-4 text-center">
-          <Badge variant="outline" className="mb-4 border-primary/20 text-primary bg-primary/5 px-3 py-1">
-            Biblioteca Inteligente
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4 text-foreground">
-            Consulte o que você precisa
-          </h1>
-          <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
-            Encontre rapidamente conteúdos de primeiros socorros disponíveis no S.O.S Saber.
-          </p>
+        <div className="mx-auto max-w-4xl px-4">
+          <div className="mb-6 flex justify-start">
+            <Button 
+              variant="ghost" 
+              size="default" 
+              asChild
+              className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border sm:border-transparent"
+            >
+              <Link to="/dashboard">
+                <ArrowLeft className="size-5" />
+                <span className="font-bold text-sm">Voltar ao Início</span>
+              </Link>
+            </Button>
+          </div>
+
+          <div className="text-center">
+            <Badge variant="outline" className="mb-4 border-primary/20 text-primary bg-primary/5 px-3 py-1">
+              Biblioteca Inteligente
+            </Badge>
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4 text-foreground">
+              Consulte o que você precisa
+            </h1>
+            <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
+              Encontre rapidamente conteúdos de primeiros socorros disponíveis no S.O.S Saber.
+            </p>
+          </div>
+
 
           <div className="relative max-w-2xl mx-auto group">
             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
@@ -138,18 +155,6 @@ function ConsultationPage() {
               <div className="bg-white dark:bg-card rounded-3xl shadow-premium border border-border p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                   <div className="flex items-center gap-4">
-                    <Button 
-                      variant="ghost" 
-                      size="default" 
-                      onClick={() => {
-                        setSearchQuery("");
-                        setActiveFilter("all");
-                      }}
-                      className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border sm:border-transparent"
-                    >
-                      <ArrowLeft className="size-5" />
-                      <span className="font-bold text-sm">Voltar</span>
-                    </Button>
                     <div className="text-foreground">
                       <h2 className="text-2xl font-bold tracking-tight">Resultados para "{searchQuery}"</h2>
                       <p className="text-sm text-muted-foreground">{filteredResults.length} itens encontrados</p>
@@ -157,6 +162,7 @@ function ConsultationPage() {
                   </div>
                   
                   <div className="flex flex-wrap gap-2">
+
                   {[
                     { id: "all", label: "Todos" },
                     { id: "MODULE", label: "Módulos" },
