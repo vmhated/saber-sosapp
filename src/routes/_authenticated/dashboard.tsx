@@ -189,7 +189,7 @@ function DashboardPage() {
                   title={cert.module_title || 'Módulo'}
                   date={cert.issued_at}
                   score={cert.score}
-                  moduleId={cert.module_id}
+                  moduleId={cert.module_id || ''}
                   slug={cert.id}
                 />
               ))
