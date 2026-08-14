@@ -27,7 +27,7 @@ type NavItem = {
 const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: Home, auth: true },
   { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
-  { to: "/consulta", label: "Consulta Rápida", icon: LifeBuoy, auth: false },
+  { to: "/consulta", label: "Consultar Unidades", icon: LifeBuoy, auth: false },
   { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
   { to: "/certificados", label: "Certificados", icon: Award, auth: true },
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
