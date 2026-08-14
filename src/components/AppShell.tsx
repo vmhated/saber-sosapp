@@ -202,14 +202,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 lg:flex">
         <Logo />
-        <div className="mt-7 flex-1 overflow-y-auto"><NavList /></div>
-        <Link
-          to="/consulta"
-          className="mt-4 rounded-2xl bg-accent p-4 text-accent-foreground transition-colors hover:bg-accent/80"
-        >
-          <p className="text-sm font-semibold">Emergência agora?</p>
-          <p className="mt-1 text-xs leading-snug opacity-80">Abra a Consulta Rápida e veja o passo a passo resumido.</p>
-        </Link>
+        <div className="mt-7 flex-1 overflow-y-auto">
+          <NavList />
+        </div>
+        
+        <div className="mt-auto pt-4 border-t border-sidebar-border/50">
+          <Link
+            to="/consulta"
+            className="flex items-center justify-center gap-2 w-full rounded-2xl bg-primary px-4 py-3.5 text-sm font-bold text-primary-foreground shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift"
+          >
+            <AlertCircle className="size-4.5" />
+            <span>CENTRAL S.O.S</span>
+          </Link>
+          <p className="mt-3 text-[10px] text-center font-medium uppercase tracking-widest text-muted-foreground opacity-60">
+            Acesso Rápido de Emergência
+          </p>
+        </div>
       </aside>
 
       <div className="lg:pl-[252px]">
