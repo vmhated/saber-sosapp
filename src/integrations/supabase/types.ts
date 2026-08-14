@@ -1369,14 +1369,93 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      lesson_activities_public: {
+        Row: {
+          context: string | null
+          created_at: string | null
+          id: string | null
+          lesson_id: string | null
+          options: Json | null
+          order_index: number | null
+          prompt: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_activities_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questions_student: {
+        Row: {
+          category: string | null
+          context: string | null
+          created_at: string | null
+          difficulty: string | null
+          id: string | null
+          module_id: string | null
+          options: Json | null
+          prompt: string | null
+        }
+        Insert: {
+          category?: string | null
+          context?: string | null
+          created_at?: string | null
+          difficulty?: string | null
+          id?: string | null
+          module_id?: string | null
+          options?: Json | null
+          prompt?: string | null
+        }
+        Update: {
+          category?: string | null
+          context?: string | null
+          created_at?: string | null
+          difficulty?: string | null
+          id?: string | null
+          module_id?: string | null
+          options?: Json | null
+          prompt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       apply_policy_violations: {
         Args: { _expense_id: string; _violations: Json }
         Returns: undefined
       }
+      check_lesson_activity: {
+        Args: { _activity_id: string; _chosen: number }
+        Returns: {
+          correct: boolean
+          correct_index: number
+          explanation: string
+        }[]
+      }
       get_app_setting: { Args: { _key: string }; Returns: string }
+      get_invite_by_token: {
+        Args: { _token: string }
+        Returns: {
+          email: string
+          expires_at: string
+          full_name: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+        }[]
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -1400,6 +1479,25 @@ export type Database = {
       }
       is_content_staff: { Args: never; Returns: boolean }
       is_publisher: { Args: never; Returns: boolean }
+      issue_module_certificate: {
+        Args: { _module_id: string }
+        Returns: {
+          code: string
+          hours: number
+          id: string
+          issued_at: string
+          kind: string
+          module_id: string | null
+          score: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "certificates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       manages: { Args: { _target: string }; Returns: boolean }
       record_audit: {
         Args: {
@@ -1413,6 +1511,27 @@ export type Database = {
       set_app_setting: {
         Args: { _key: string; _value: string }
         Returns: undefined
+      }
+      submit_quiz_attempt: {
+        Args: { _answers: Json; _module_id: string }
+        Returns: {
+          answers: Json
+          attempt_number: number
+          correct_count: number
+          created_at: string
+          id: string
+          module_id: string
+          passed: boolean
+          score: number
+          total_count: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "quiz_attempts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
