@@ -8,7 +8,7 @@ import { fetchEmergencyServices, fetchProfile, qk } from "@/lib/queries";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const Route = createFileRoute("/consulta/index")({
+export const Route = createFileRoute("/consulta/")({
   head: () => ({
     meta: [
       { title: "Central de Emergência — S.O.S Saber" },
