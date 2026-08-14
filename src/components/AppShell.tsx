@@ -204,15 +204,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <NavList />
         </div>
         
-        <div className="mt-auto pt-4 border-t border-sidebar-border/50">
+        <div className="mt-auto pt-6 border-t border-sidebar-border/50">
           <Link
             to="/consulta"
-            className="flex items-center justify-center gap-2 w-full rounded-2xl bg-primary px-4 py-3.5 text-sm font-bold text-primary-foreground shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift"
+            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-destructive px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-destructive/90"
           >
-            <AlertCircle className="size-4.5" />
-            <span>CENTRAL S.O.S</span>
+            <AlertCircle className="size-5 shrink-0" />
+            <span className="tracking-tighter">CENTRAL S.O.S</span>
           </Link>
-          <p className="mt-3 text-[10px] text-center font-medium uppercase tracking-widest text-muted-foreground opacity-60">
+          <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
             Acesso Rápido de Emergência
           </p>
         </div>
