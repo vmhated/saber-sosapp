@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
-  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress,
+  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
 } from "./platform";
 
 // The generated Supabase types do not yet include the platform tables.
