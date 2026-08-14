@@ -44,10 +44,13 @@ const MOBILE_NAV = [
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="group flex items-center gap-3">
-      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft transition-transform group-hover:scale-105">
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+      <div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-soft transition-transform group-hover:scale-105 overflow-hidden">
+        <img 
+          src="/apple-touch-icon.png" 
+          alt="S.O.S SABER"
+          className="h-full w-full object-cover"
+        />
+
       </div>
       {!compact && (
         <div className="flex flex-col">
