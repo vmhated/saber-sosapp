@@ -28,7 +28,6 @@ const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: Home, auth: true },
   { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
   { to: "/consulta", label: "Consulta Rápida", icon: LifeBuoy, auth: false },
-  { to: "/consulta", label: "Emergência", icon: AlertCircle, auth: false, priority: true },
   { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
   { to: "/certificados", label: "Certificados", icon: Award, auth: true },
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
@@ -82,13 +81,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              item.priority && !active && "text-primary font-bold bg-primary/5",
-              item.priority && active && "bg-primary text-primary-foreground font-bold",
             )}
           >
-            <item.icon className={cn("size-[18px] shrink-0", active ? (item.priority ? "text-primary-foreground" : "text-primary") : (item.priority ? "text-primary" : "text-muted-foreground"))} />
+            <item.icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
             <span className="truncate">{item.label}</span>
-            {active && !item.priority && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
+            {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
           </Link>
         );
       })}
@@ -201,16 +198,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 lg:flex">
-        <Logo />
-        <div className="mt-7 flex-1 overflow-y-auto"><NavList /></div>
-        <Link
-          to="/consulta"
-          className="mt-4 rounded-2xl bg-accent p-4 text-accent-foreground transition-colors hover:bg-accent/80"
-        >
-          <p className="text-sm font-semibold">Emergência agora?</p>
-          <p className="mt-1 text-xs leading-snug opacity-80">Abra a Consulta Rápida e veja o passo a passo resumido.</p>
-        </Link>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <div className="px-4 py-5">
+          <Logo />
+        </div>
+        <div className="mt-2 flex-1 overflow-y-auto px-4">
+          <NavList />
+        </div>
+        
+        <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
+          <Link
+            to="/consulta"
+            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-[#D32F2F] group"
+          >
+            <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
+            <span className="tracking-tighter uppercase">Central S.O.S</span>
+          </Link>
+          <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
+            Acesso Rápido de Emergência
+          </p>
+        </div>
       </aside>
 
       <div className="lg:pl-[252px]">
