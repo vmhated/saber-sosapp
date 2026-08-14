@@ -100,9 +100,10 @@ export async function upsertProgress(input: {
 }
 
 export async function fetchQuestions(moduleId: string, includeInactive = false): Promise<Question[]> {
-  let query = db.from("questions").select("*").eq("module_id", moduleId).order("created_at");
-  if (!includeInactive) query = query.eq("active", true);
-  return unwrap<Question[]>(await query);
+  // Students receive questions WITHOUT the answer key (correct_index/explanation).
+  const res = await (db as any).rpc("get_module_questions", { _module_id: moduleId });
+  if (res.error) throw new Error(res.error.message);
+  return (res.data ?? []) as Question[];
 }
 
 export async function fetchAllQuestions(): Promise<Question[]> {
@@ -115,8 +116,9 @@ export async function fetchAttempts(userId: string): Promise<QuizAttempt[]> {
   );
 }
 
-export async function saveAttempt(attempt: Omit<QuizAttempt, "id" | "created_at">) {
-  const res = await db.from("quiz_attempts").insert(attempt).select().single();
+/** Grading happens server-side; the client only submits the chosen option per question. */
+export async function submitQuizAttempt(moduleId: string, answers: { question_id: string; chosen: number }[]) {
+  const res = await (db as any).rpc("submit_quiz_attempt", { _module_id: moduleId, _answers: answers });
   if (res.error) throw new Error(res.error.message);
   return res.data as QuizAttempt;
 }
