@@ -141,7 +141,10 @@ function ConsultationPage() {
                     <Button 
                       variant="ghost" 
                       size="default" 
-                      onClick={() => setSearchQuery("")}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setActiveFilter("all");
+                      }}
                       className="rounded-full hover:bg-primary/5 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border sm:border-transparent"
                     >
                       <ArrowLeft className="size-5" />
