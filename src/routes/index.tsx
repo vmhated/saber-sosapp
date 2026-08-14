@@ -25,6 +25,7 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Adicione essa logo */}
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
