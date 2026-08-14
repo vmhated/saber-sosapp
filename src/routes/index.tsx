@@ -59,7 +59,7 @@ function Landing() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               O S.O.S Saber ensina primeiros socorros para o público geral com módulos progressivos, simulados
-              contextualizados e uma consulta rápida para momentos de emergência.
+              contextualizados e uma <Link to="/consulta" className="text-primary font-bold underline underline-offset-4 decoration-primary/30">Central de Emergência</Link> para momentos críticos.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 rounded-full px-7 text-base font-semibold">
