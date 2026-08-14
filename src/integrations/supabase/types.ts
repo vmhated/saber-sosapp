@@ -963,10 +963,13 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          current_streak: number | null
           department: string | null
           full_name: string | null
           id: string
+          last_activity_date: string | null
           level: number | null
+          longest_streak: number | null
           manager_id: string | null
           phone: string | null
           phone_country: string | null
@@ -977,10 +980,13 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          current_streak?: number | null
           department?: string | null
           full_name?: string | null
           id: string
+          last_activity_date?: string | null
           level?: number | null
+          longest_streak?: number | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
@@ -991,10 +997,13 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          current_streak?: number | null
           department?: string | null
           full_name?: string | null
           id?: string
+          last_activity_date?: string | null
           level?: number | null
+          longest_streak?: number | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
