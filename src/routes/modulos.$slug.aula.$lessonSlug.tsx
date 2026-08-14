@@ -980,16 +980,16 @@ function InteractionStep({
         })}
       </div>
 
-      {submitted && (
+      {submitted && revealed && (
         <div className={`p-4 rounded-2xl border ${
-          selectedIdx === activeActivity.correct_index 
+          revealed.correct
             ? "border-success/20 bg-success/5 text-success-foreground" 
             : "border-destructive/20 bg-destructive/5 text-destructive-foreground"
         }`}>
           <p className="text-xs font-bold uppercase tracking-wider">
-            {selectedIdx === activeActivity.correct_index ? "✓ Resposta Correta!" : "❌ Resposta Incorreta"}
+            {revealed.correct ? "✓ Resposta Correta!" : "❌ Resposta Incorreta"}
           </p>
-          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{activeActivity.explanation}</p>
+          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{revealed.explanation}</p>
         </div>
       )}
 
@@ -1005,7 +1005,7 @@ function InteractionStep({
         ) : (
           <Button
             onClick={onNext}
-            disabled={selectedIdx !== activeActivity.correct_index && !status.isCompleted}
+            disabled={!revealed?.correct && !status.isCompleted}
             className="rounded-full"
           >
             Avançar para PDF <ChevronRight className="size-4 ml-1" />
