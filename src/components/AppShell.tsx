@@ -281,7 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 to={item.to}
                 search={item.to === "/busca" ? { q: "" } : undefined}
                 className={cn(
-                  "flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                  "flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
                 aria-current={active ? "page" : undefined}
