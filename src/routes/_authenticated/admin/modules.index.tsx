@@ -98,7 +98,15 @@ function AdminModulesList() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem>Duplicar</DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive">Arquivar</DropdownMenuItem>
+                    <DropdownMenuItem 
+                      className="text-destructive" 
+                      onClick={() => handleArchive(module.id)}
+                      disabled={isArchiving === module.id}
+                    >
+                      {isArchiving === module.id ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Archive className="size-4 mr-2" />}
+                      Arquivar
+                    </DropdownMenuItem>
+
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
