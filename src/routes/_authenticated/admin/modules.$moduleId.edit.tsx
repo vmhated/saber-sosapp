@@ -5,8 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { 
   Save, Eye, ArrowLeft, Plus, Trash2, GripVertical, 
-  Video, FileText, CheckCircle2, AlertCircle, Trash, Pencil 
+  Video, FileText, CheckCircle2, AlertCircle, Trash, Pencil, Archive 
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
