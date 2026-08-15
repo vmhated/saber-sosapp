@@ -60,14 +60,15 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
       }
 
       lenis = new Lenis({
-        duration: 0.8,
+        duration: 0.5,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
         gestureOrientation: "vertical",
         smoothWheel: true,
-        wheelMultiplier: 1.1,
+        wheelMultiplier: 1.2,
         touchMultiplier: 1.5,
         infinite: false,
+        lerp: 0.15,
       });
       lenisRef.current = lenis;
 
