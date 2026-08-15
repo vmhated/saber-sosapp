@@ -7,8 +7,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
   FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus,
-  Image as ImageIcon
+  Image as ImageIcon, Pencil
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
