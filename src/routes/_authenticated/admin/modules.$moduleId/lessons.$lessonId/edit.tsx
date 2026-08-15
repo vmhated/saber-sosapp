@@ -18,7 +18,14 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
+import { 
+  updateLesson, 
+  getYoutubeMetadata, 
+  createLessonSituation, 
+  updateLessonSituation, 
+  deleteLessonSituation 
+} from "@/lib/cms.functions";
+
 import { Markdown } from "@/components/Markdown";
 import { qk, fetchLessonSituations } from "@/lib/queries";
 import { cn } from "@/lib/utils";
