@@ -626,9 +626,11 @@ function AdminLessonEditPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label>Descrição do Cenário</Label>
-                  <Textarea 
-                    value={editingSituation.scenario} 
-                    onChange={e => setEditingSituation({...editingSituation, scenario: e.target.value})} 
+                  <RichTextEditor 
+                    content={editingSituation.scenario} 
+                    onChange={html => setEditingSituation({...editingSituation, scenario: html})} 
+                    minHeight="150px"
+                    placeholder="Descreva o cenário da situação prática..."
                   />
                 </div>
               </div>
@@ -707,13 +709,13 @@ function AdminLessonEditPage() {
                             setEditingSituation({...editingSituation, elements: newElements});
                           }}
                         />
-                        <Textarea 
+                        <RichTextEditor 
+                          content={el.info}
+                          minHeight="100px"
                           placeholder="Informação detalhada da conduta"
-                          value={el.info}
-                          className="text-xs min-h-[60px]"
-                          onChange={e => {
+                          onChange={html => {
                             const newElements = [...editingSituation.elements];
-                            newElements[idx].info = e.target.value;
+                            newElements[idx].info = html;
                             setEditingSituation({...editingSituation, elements: newElements});
                           }}
                         />
@@ -779,9 +781,10 @@ function AdminLessonEditPage() {
               
               <div className="grid gap-2">
                 <Label>Descrição (Opcional)</Label>
-                <Textarea 
-                  value={editingIllustration.description || ""} 
-                  onChange={e => setEditingIllustration({...editingIllustration, description: e.target.value})}
+                <RichTextEditor 
+                  content={editingIllustration.description || ""} 
+                  onChange={html => setEditingIllustration({...editingIllustration, description: html})}
+                  minHeight="120px"
                   placeholder="Uma breve explicação do que a imagem mostra..."
                 />
               </div>
