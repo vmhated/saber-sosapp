@@ -347,7 +347,7 @@ function AdminLessonEditPage() {
                       </div>
                       <div className="flex gap-2">
                         <Button variant="ghost" size="icon" className="size-8 rounded-full"><Pencil className="size-3" /></Button>
-                        <Button variant="ghost" size="icon" className="size-8 rounded-full text-destructive"><Trash2 className="size-3" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 rounded-full text-destructive" onClick={() => handleDeleteSituation(sit.id)}><Trash2 className="size-3" /></Button>
                       </div>
                     </div>
                   ))}
