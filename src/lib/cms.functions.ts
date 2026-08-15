@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ensureSuperAdmin } from "./cms.server";
+import { supabase } from "@/integrations/supabase/client";
+
 
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ url: z.string() }).parse(data))
