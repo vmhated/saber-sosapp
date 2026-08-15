@@ -8,7 +8,7 @@ import {
   ArrowLeft, Save, Eye, Video, FileText, Layout, 
   Settings, CheckCircle2, AlertCircle, Plus, Trash2, 
   Image as ImageIcon, ListChecks, HelpCircle, ExternalLink,
-  ChevronRight, Pencil, Loader2
+  ChevronRight, Pencil, Loader2, Play
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,10 +32,5 @@ import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
-  // Note: O arquivo físico correto para a aula será criado no próximo passo.
-  // Por enquanto, vou garantir que este arquivo seja válido para a rota de módulo se necessário,
-  // mas o foco é o editor de aula.
-  component: () => <div className="p-10 text-center">Rota de edição de aula sendo inicializada...</div>,
+  component: () => <div className="p-20 text-center font-bold">Por favor, acesse a aula através da lista de aulas no editor de módulo.</div>,
 });
-
-// A ROTA REAL DE EDIÇÃO DE AULA SERÁ CRIADA COM O NOME CORRETO NO PRÓXIMO PASSO
