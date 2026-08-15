@@ -43,19 +43,23 @@ const MOBILE_NAV = [
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-3">
-      <div className="relative flex size-20 shrink-0 items-center justify-center rounded-xl bg-transparent transition-transform group-hover:scale-105 overflow-hidden">
+    <Link to="/" className="group flex items-center gap-3.5 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-1">
+      <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/5 transition-all duration-500 group-hover:scale-105 group-hover:bg-primary/10 overflow-hidden shadow-soft group-hover:shadow-lift border border-primary/10">
         <img 
           src="/logo.png" 
           alt="S.O.S SABER"
-          className="h-full w-full object-contain p-1"
+          className="h-full w-full object-contain p-2.5 transition-transform duration-700 group-hover:rotate-[5deg]"
         />
-
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       {!compact && (
         <div className="flex flex-col">
-          <span className="text-base font-black leading-tight tracking-tighter text-foreground">S.O.S SABER</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Educação e Vida</span>
+          <span className="text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
+            S.O.S <span className="text-primary italic group-hover:text-foreground transition-colors">SABER</span>
+          </span>
+          <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1.5 transition-colors group-hover:text-primary/60">
+            EDUCAÇÃO DE ELITE
+          </span>
         </div>
       )}
     </Link>
