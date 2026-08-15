@@ -229,7 +229,7 @@ function Landing() {
       {/* Bento Grid Features Section */}
       <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
         <div className="mb-20 text-center max-w-3xl mx-auto">
-          <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-[-0.06em] leading-[0.85] text-premium-gradient uppercase">
+          <h2 className="reveal-item text-balance font-black tracking-[-0.06em] leading-[0.85] text-premium-gradient uppercase" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
             Capacidades de Elite
           </h2>
           <p className="reveal-item mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
@@ -298,7 +298,7 @@ function Landing() {
           <div className="flex flex-col lg:flex-row gap-20 items-center">
             <div className="lg:w-1/2">
               <span className="reveal-item text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-6 block">O PROCESSO</span>
-              <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-[-0.06em] leading-[0.85] mb-12 uppercase text-premium-gradient">
+              <h2 className="reveal-item text-balance font-black tracking-[-0.06em] leading-[0.85] mb-12 uppercase text-premium-gradient" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
                 A Jornada da <br /><span className="text-primary">Maestria</span>
               </h2>
 
