@@ -17,7 +17,7 @@ import { formatDuration } from "@/lib/platform";
 import {
   fetchLessonSituations, fetchLessonActivities, fetchModuleReview,
   fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
-  upsertProgress, checkLessonActivity
+  upsertProgress, checkLessonActivity, fetchLessonSections, fetchLessonSubtopics, qk
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
 
