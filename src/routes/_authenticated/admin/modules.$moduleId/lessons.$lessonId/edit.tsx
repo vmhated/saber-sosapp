@@ -153,6 +153,26 @@ function AdminLessonEditPage() {
               </div>
             </section>
 
+            {/* Section 02: Content MD */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <h2 className="text-xl font-extrabold mb-6">02 — Conteúdo textual</h2>
+              <Textarea 
+                value={formData.content_md} 
+                onChange={e => {setFormData({...formData, content_md: e.target.value}); setIsDirty(true)}}
+                className="min-h-[300px] font-mono"
+              />
+            </section>
+
+            {/* Section 06: PDF */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <h2 className="text-xl font-extrabold mb-6">06 — Material PDF</h2>
+              <div className="grid gap-2">
+                <Label>URL do PDF</Label>
+                <Input value={formData.pdf_url} onChange={e => {setFormData({...formData, pdf_url: e.target.value}); setIsDirty(true)}} />
+              </div>
+            </section>
+
+
             {/* Section 03: Video */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
               <h2 className="text-xl font-extrabold mb-6">03 — Vídeo da aula</h2>
