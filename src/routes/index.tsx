@@ -108,17 +108,25 @@ function Landing() {
         <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
           {/* Main Video Background */}
           <div className="absolute inset-0 z-0">
-            <video
-              src="/videos/background-video-desktop.mp4"
-              poster="/images/hero-poster.png"
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="h-full w-full object-cover opacity-30"
-            />
+            {!prefersReducedMotion ? (
+              <video
+                src="/videos/background-video-desktop.mp4"
+                poster="/images/hero-poster.png"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="h-full w-full object-cover opacity-30"
+              />
+            ) : (
+              <div 
+                className="h-full w-full bg-cover bg-center opacity-30"
+                style={{ backgroundImage: 'url(/images/hero-poster.png)' }}
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
           </div>
+
 
         <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
