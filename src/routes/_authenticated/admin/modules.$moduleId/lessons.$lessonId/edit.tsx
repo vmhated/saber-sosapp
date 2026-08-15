@@ -423,21 +423,36 @@ function AdminLessonEditPage() {
           {/* Sticky Sidebar */}
           <aside className="space-y-6">
             <div className="sticky top-24 bg-card rounded-3xl p-8 border border-border/50">
-              <h3 className="font-extrabold mb-6">Configurações</h3>
-              <div className="space-y-4">
+              <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">Configurações da Aula</h3>
+              <div className="space-y-6">
                 <div className="grid gap-2">
-                   <Label>Status</Label>
-                   <Select value={formData.status} onValueChange={v => {setFormData({...formData, status: v}); setIsDirty(true)}}>
-                     <SelectTrigger><SelectValue /></SelectTrigger>
-                     <SelectContent>
-                       <SelectItem value="draft">🟡 Rascunho</SelectItem>
-                       <SelectItem value="published">🟢 Publicado</SelectItem>
-                     </SelectContent>
-                   </Select>
+                  <Label>Tipo de Aula</Label>
+                  <Select value={formData.kind} onValueChange={val => {setFormData({...formData, kind: val}); setIsDirty(true)}}>
+                    <SelectTrigger className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="video">🎥 Vídeo</SelectItem>
+                      <SelectItem value="text">📄 Texto</SelectItem>
+                      <SelectItem value="pdf">📂 PDF</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground">
-                  <History className="mr-2 size-4" /> Ver Histórico
-                </Button>
+                <div className="grid gap-2">
+                  <Label>Ordem na Grade</Label>
+                  <Input 
+                    type="number" 
+                    value={formData.order_index} 
+                    onChange={e => {setFormData({...formData, order_index: parseInt(e.target.value)}); setIsDirty(true)}} 
+                  />
+                </div>
+                <div className="pt-4 border-t border-border">
+                  <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-foreground h-9 text-xs" asChild>
+                    <Link to="/admin/content/history" search={{ entityId: lessonId } as any}>
+                      <History className="mr-2 size-4" /> Ver Histórico de Versões
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </aside>
@@ -447,7 +462,7 @@ function AdminLessonEditPage() {
       {/* Footer Actions */}
       <footer className="sticky bottom-0 z-50 bg-background/95 backdrop-blur border-t border-border/50 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Button variant="ghost" onClick={() => navigate({ to: `/admin/modules/${moduleId}/edit` as any })}>
+          <Button variant="ghost" onClick={() => setShowExitConfirm(true)}>
             <Trash2 className="size-4 mr-2" /> Descartar alterações
           </Button>
           <div className="flex items-center gap-2">
@@ -472,6 +487,180 @@ function AdminLessonEditPage() {
           </Button>
         </div>
       </footer>
+
+      {/* Situation Editor Modal */}
+      {editingSituation && (
+        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card w-full max-w-4xl max-h-[90vh] rounded-3xl border border-border shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-border flex items-center justify-between bg-accent/5">
+              <div>
+                <h3 className="text-xl font-extrabold">Editar Situação Prática</h3>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Cenário e Pontos de Interação</p>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => {setEditingSituation(null); setIsEditingHotspots(false);}}>
+                <X className="size-5" />
+              </Button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-8 space-y-8">
+              <div className="grid gap-6">
+                <div className="grid gap-2">
+                  <Label>Título do Cenário</Label>
+                  <Input 
+                    value={editingSituation.title} 
+                    onChange={e => setEditingSituation({...editingSituation, title: e.target.value})} 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Descrição do Cenário</Label>
+                  <Textarea 
+                    value={editingSituation.scenario} 
+                    onChange={e => setEditingSituation({...editingSituation, scenario: e.target.value})} 
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base font-bold">Hotspots Interativos ({editingSituation.elements?.length || 0})</Label>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      const newEl = { 
+                        id: `el-${Date.now()}`, 
+                        name: "Novo Ponto", 
+                        info: "Descrição da ação...", 
+                        x: 50, 
+                        y: 50 
+                      };
+                      setEditingSituation({
+                        ...editingSituation,
+                        elements: [...(editingSituation.elements || []), newEl]
+                      });
+                    }}
+                  >
+                    <Plus className="size-4 mr-2" /> Novo Ponto
+                  </Button>
+                </div>
+
+                <div className="relative aspect-[2/1] bg-muted rounded-2xl border-2 border-dashed border-border overflow-hidden cursor-crosshair group"
+                  onClick={(e) => {
+                    if (!isEditingHotspots) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    
+                    if (editingSituation.elements?.length > 0) {
+                      const newElements = [...editingSituation.elements];
+                      newElements[newElements.length - 1] = { ...newElements[newElements.length - 1], x, y };
+                      setEditingSituation({ ...editingSituation, elements: newElements });
+                    }
+                  }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center opacity-50">
+                    <ImageIcon className="size-12 text-muted-foreground/20" />
+                  </div>
+                  
+                  {editingSituation.elements?.map((el: any, idx: number) => (
+                    <div 
+                      key={el.id}
+                      style={{ left: `${el.x}%`, top: `${el.y}%` }}
+                      className="absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground font-bold text-xs shadow-lg"
+                    >
+                      {idx + 1}
+                    </div>
+                  ))}
+                  
+                  <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/50 text-white text-[10px] rounded-full backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                    {isEditingHotspots ? "Clique no mapa para posicionar" : "Clique em 'Editar Posição' no item abaixo"}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {editingSituation.elements?.map((el: any, idx: number) => (
+                    <div key={el.id} className="p-4 rounded-xl border border-border bg-accent/5 grid grid-cols-[auto_1fr_auto] gap-4 items-start">
+                      <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-xs mt-1">
+                        {idx + 1}
+                      </div>
+                      <div className="grid gap-3">
+                        <Input 
+                          placeholder="Nome do elemento (ex: Gaze)" 
+                          value={el.name}
+                          className="h-8 text-xs font-bold"
+                          onChange={e => {
+                            const newElements = [...editingSituation.elements];
+                            newElements[idx].name = e.target.value;
+                            setEditingSituation({...editingSituation, elements: newElements});
+                          }}
+                        />
+                        <Textarea 
+                          placeholder="Informação detalhada da conduta"
+                          value={el.info}
+                          className="text-xs min-h-[60px]"
+                          onChange={e => {
+                            const newElements = [...editingSituation.elements];
+                            newElements[idx].info = e.target.value;
+                            setEditingSituation({...editingSituation, elements: newElements});
+                          }}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Button 
+                          variant={isEditingHotspots ? "default" : "outline"} 
+                          size="icon" 
+                          className="size-8 rounded-full"
+                          onClick={() => setIsEditingHotspots(!isEditingHotspots)}
+                        >
+                          <Pencil className="size-3" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="size-8 rounded-full text-destructive"
+                          onClick={() => {
+                            const newElements = editingSituation.elements.filter((_: any, i: number) => i !== idx);
+                            setEditingSituation({...editingSituation, elements: newElements});
+                          }}
+                        >
+                          <Trash2 className="size-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-border bg-accent/5 flex justify-end gap-3">
+              <Button variant="ghost" className="rounded-full" onClick={() => {setEditingSituation(null); setIsEditingHotspots(false);}}>Cancelar</Button>
+              <Button className="rounded-full px-8 bg-primary font-bold" onClick={handleSaveSituation}>
+                <SaveIcon className="size-4 mr-2" /> Salvar Situação
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Exit confirmation */}
+      {showExitConfirm && (
+        <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card w-full max-w-sm rounded-3xl border border-border shadow-2xl p-6 text-center space-y-6">
+            <div className="size-16 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
+              <AlertCircle className="size-8" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-xl font-extrabold">Alterações não salvas</h3>
+              <p className="text-sm text-muted-foreground">Você deseja descartar as alterações feitas nesta aula?</p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1 rounded-full" onClick={() => setShowExitConfirm(false)}>Continuar Editando</Button>
+              <Button variant="destructive" className="flex-1 rounded-full" onClick={() => navigate({ to: `/admin/modules/${moduleId}/edit` as any })}>Descartar</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
 
     </div>
   );
