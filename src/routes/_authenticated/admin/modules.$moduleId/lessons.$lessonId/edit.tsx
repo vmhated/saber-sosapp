@@ -54,6 +54,10 @@ function AdminLessonEditPage() {
   const updateSituationFn = useServerFn(updateLessonSituation);
   const deleteSituationFn = useServerFn(deleteLessonSituation);
 
+  const createIllustrationFn = useServerFn(createLessonIllustration);
+  const updateIllustrationFn = useServerFn(updateLessonIllustration);
+  const deleteIllustrationFn = useServerFn(deleteLessonIllustration);
+
   const module = modules?.find(m => m.id === moduleId);
   const lesson = lessons?.find(l => l.id === lessonId);
 
@@ -61,6 +65,13 @@ function AdminLessonEditPage() {
   const { data: situations, isLoading: loadingSituations } = useQuery({
     queryKey: ["admin-lesson-situations", lessonId],
     queryFn: () => fetchLessonSituations(lessonId),
+    enabled: !!lessonId
+  });
+
+  // Illustrations query
+  const { data: illustrations, isLoading: loadingIllustrations } = useQuery({
+    queryKey: qk.illustrations(lessonId),
+    queryFn: () => fetchLessonIllustrations(lessonId),
     enabled: !!lessonId
   });
 
@@ -75,6 +86,10 @@ function AdminLessonEditPage() {
   // Situation editing state
   const [editingSituation, setEditingSituation] = useState<any>(null);
   const [isEditingHotspots, setIsEditingHotspots] = useState(false);
+  
+  // Illustration editing state
+  const [editingIllustration, setEditingIllustration] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleAddSituation = async () => {
     try {
