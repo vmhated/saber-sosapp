@@ -23,6 +23,31 @@ export const Route = createFileRoute("/_authenticated/admin/modules/")({
 
 function AdminModulesList() {
   const { data: modules, isLoading } = useModules(true);
+  const updateFn = useServerFn(updateModule);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [isArchiving, setIsArchiving] = useState<string | null>(null);
+
+  const handleArchive = async (id: string) => {
+    setIsArchiving(id);
+    try {
+      await updateFn({ 
+        data: { 
+          id, 
+          updates: { status: 'archived' },
+          summary: "Arquivou módulo" 
+        } 
+      });
+      toast.success("Módulo arquivado.");
+      qc.invalidateQueries({ queryKey: qk.modules(true) });
+      qc.invalidateQueries({ queryKey: qk.history() });
+    } catch (err: any) {
+      toast.error("Erro ao arquivar.");
+    } finally {
+      setIsArchiving(null);
+    }
+  };
+
 
   return (
     <div className="space-y-8">
