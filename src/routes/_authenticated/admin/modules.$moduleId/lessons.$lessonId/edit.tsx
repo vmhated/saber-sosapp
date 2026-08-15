@@ -148,7 +148,7 @@ function AdminLessonEditPage() {
             <div className="text-xs font-bold uppercase tracking-widest">{isDirty ? "● Alterações não salvas" : "✓ Salvo"}</div>
             <div className="text-xs text-muted-foreground">Última edição: hoje</div>
           </div>
-          <Button variant="outline" onClick={() => window.open(`/modulos/${module.slug}/aula/${lesson.slug}`, "_blank")}>
+          <Button variant="outline" onClick={() => window.open(`/modulos/${module.slug}/aula/${lesson.slug}?admin_preview=true`, "_blank")}>
             <Eye className="size-4 mr-2" /> Visualizar como Aluno
           </Button>
           <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" onClick={() => handleSave(true)}>
