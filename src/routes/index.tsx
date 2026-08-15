@@ -65,7 +65,7 @@ function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-2xl transition-all duration-500">
         <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
@@ -94,7 +94,7 @@ function Landing() {
 
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
-        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-visible">
+        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
         <section className="relative mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
           {/* Parallax Background Layers */}
@@ -145,7 +145,7 @@ function Landing() {
 
           {/* Floating Hero Visual Indicator */}
           <div className="reveal-item mt-24 w-full max-w-6xl">
-            <div className="relative aspect-[21/9] w-full overflow-hidden rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
+            <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
               <img 
                 src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
                 alt="Elite Medical Training"
