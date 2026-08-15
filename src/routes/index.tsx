@@ -68,7 +68,7 @@ function Landing() {
     <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-2xl transition-all duration-500">
-        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
+        <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
           <Logo />
           <nav className="flex items-center gap-6">
             <div className="hidden items-center gap-6 lg:flex">
@@ -95,7 +95,7 @@ function Landing() {
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
         <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
-        <section className="relative mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
+        <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
           {/* Parallax Background Layers */}
           <ParallaxLayer layer={1} className="z-0 opacity-[0.05]">
@@ -181,7 +181,7 @@ function Landing() {
       </Suspense>
 
       {/* Bento Grid Features Section */}
-      <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-32 sm:px-8">
+      <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
         <div className="mb-20 text-center max-w-3xl mx-auto">
           <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-tighter text-premium-gradient uppercase">
             Capacidades de Elite
@@ -247,7 +247,7 @@ function Landing() {
       </section>
 
       {/* Methodology Section: The 8pt Grid & Visual Rhythm */}
-      <section className="reveal-section bg-surface/50 py-32 border-y border-border/50">
+      <section className="reveal-section bg-surface/50 py-[clamp(4rem,10vh,10rem)] border-y border-border/50">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <div className="flex flex-col lg:flex-row gap-20 items-center">
             <div className="lg:w-1/2">
@@ -290,7 +290,7 @@ function Landing() {
       </section>
 
       {/* Final CTA Section */}
-      <section className="reveal-section relative mx-auto max-w-7xl px-6 py-40 sm:px-8 text-center">
+      <section className="reveal-section relative mx-auto max-w-7xl px-6 py-[clamp(6rem,15vh,15rem)] sm:px-8 text-center">
         <div className="relative z-10">
           <h2 className="reveal-item text-[var(--text-fluid-hero)] font-black tracking-tighter text-premium-gradient uppercase mb-12">
             Esteja <span className="text-primary italic">Pronto</span>.
