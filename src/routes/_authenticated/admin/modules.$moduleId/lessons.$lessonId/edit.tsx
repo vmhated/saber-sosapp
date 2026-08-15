@@ -372,8 +372,13 @@ function AdminLessonEditPage() {
                   <Input value={formData.title} onChange={e => {setFormData({...formData, title: e.target.value}); setIsDirty(true)}} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Descrição</Label>
-                  <Textarea value={formData.description} onChange={e => {setFormData({...formData, description: e.target.value}); setIsDirty(true)}} />
+                  <Label>Descrição Curta (Editor Visual)</Label>
+                  <RichTextEditor 
+                    content={formData.description} 
+                    onChange={html => {setFormData({...formData, description: html}); setIsDirty(true)}}
+                    minHeight="120px"
+                    placeholder="Uma breve introdução sobre a aula..."
+                  />
                 </div>
               </div>
             </section>
