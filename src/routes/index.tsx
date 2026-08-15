@@ -65,10 +65,10 @@ function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary">
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-2xl transition-all duration-500">
-        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
+        <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
           <Logo />
           <nav className="flex items-center gap-6">
             <div className="hidden items-center gap-6 lg:flex">
@@ -94,8 +94,8 @@ function Landing() {
 
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
-        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-visible">
-        <section className="relative mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
+        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
+        <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
           {/* Parallax Background Layers */}
           <ParallaxLayer layer={1} className="z-0 opacity-[0.05]">
@@ -122,13 +122,14 @@ function Landing() {
               <Star className="size-3 fill-primary" /> Excelência em Treinamento
             </div>
             
-            <h1 className="reveal-item text-balance text-6xl font-black leading-[1.1] tracking-[-0.04em] sm:text-8xl lg:text-9xl text-premium-gradient py-2">
+            <h1 className="reveal-item text-balance text-[var(--text-fluid-hero)] font-black leading-[1.1] tracking-[-0.04em] text-premium-gradient py-2">
               Conhecimento que <span className="text-primary italic text-reset-gradient">salva</span> vidas.
             </h1>
             
-            <p className="reveal-item mt-10 text-balance text-xl font-medium leading-relaxed text-muted-foreground sm:text-2xl max-w-3xl mx-auto">
+            <p className="reveal-item mt-10 text-balance text-[var(--text-fluid-xl)] font-medium leading-relaxed text-muted-foreground max-w-3xl mx-auto">
               A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com precisão cirúrgica e clareza absoluta.
             </p>
+
             
             <div className="reveal-item mt-12 flex flex-col sm:flex-row items-center justify-center gap-6">
               <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform hover:scale-105 active:scale-95 group">
@@ -144,7 +145,7 @@ function Landing() {
 
           {/* Floating Hero Visual Indicator */}
           <div className="reveal-item mt-24 w-full max-w-6xl">
-            <div className="relative aspect-[21/9] w-full overflow-hidden rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
+            <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
               <img 
                 src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
                 alt="Elite Medical Training"
@@ -180,14 +181,15 @@ function Landing() {
       </Suspense>
 
       {/* Bento Grid Features Section */}
-      <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-32 sm:px-8">
+      <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
         <div className="mb-20 text-center max-w-3xl mx-auto">
-          <h2 className="reveal-item text-4xl font-black tracking-tighter sm:text-6xl text-premium-gradient uppercase">
+          <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-tighter text-premium-gradient uppercase">
             Capacidades de Elite
           </h2>
-          <p className="reveal-item mt-6 text-lg text-muted-foreground font-medium">
+          <p className="reveal-item mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
             Desenvolvido para profissionais e cidadãos que exigem o melhor em formação técnica.
           </p>
+
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[320px]">
@@ -245,14 +247,15 @@ function Landing() {
       </section>
 
       {/* Methodology Section: The 8pt Grid & Visual Rhythm */}
-      <section className="reveal-section bg-surface/50 py-32 border-y border-border/50">
+      <section className="reveal-section bg-surface/50 py-[clamp(4rem,10vh,10rem)] border-y border-border/50">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <div className="flex flex-col lg:flex-row gap-20 items-center">
             <div className="lg:w-1/2">
               <span className="reveal-item text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-6 block">O PROCESSO</span>
-              <h2 className="reveal-item text-5xl font-black tracking-tighter mb-12 sm:text-7xl uppercase text-premium-gradient">
+              <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-tighter mb-12 uppercase text-premium-gradient">
                 A Jornada da <br /><span className="text-primary">Maestria</span>
               </h2>
+
               <div className="space-y-12">
                 {[
                   { step: "01", title: "Absorção", desc: "Teoria de alta densidade apresentada de forma minimalista.", icon: BookOpen },
@@ -287,14 +290,15 @@ function Landing() {
       </section>
 
       {/* Final CTA Section */}
-      <section className="reveal-section relative mx-auto max-w-7xl px-6 py-40 sm:px-8 text-center">
+      <section className="reveal-section relative mx-auto max-w-7xl px-6 py-[clamp(6rem,15vh,15rem)] sm:px-8 text-center">
         <div className="relative z-10">
-          <h2 className="reveal-item text-5xl font-black tracking-tighter sm:text-8xl lg:text-9xl text-premium-gradient uppercase mb-12">
+          <h2 className="reveal-item text-[var(--text-fluid-hero)] font-black tracking-tighter text-premium-gradient uppercase mb-12">
             Esteja <span className="text-primary italic">Pronto</span>.
           </h2>
-          <p className="reveal-item text-xl sm:text-2xl text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
+          <p className="reveal-item text-[var(--text-fluid-xl)] text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
             A diferença entre o hesitar e o agir com precisão é o seu treinamento.
           </p>
+
           <div className="reveal-item">
             <Button asChild size="lg" className="h-20 rounded-full px-16 text-xl font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform hover:scale-105 active:scale-95">
               <Link to="/auth" search={{ mode: "signup" }}>INICIAR AGORA</Link>
