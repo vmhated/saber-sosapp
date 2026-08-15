@@ -45,6 +45,9 @@ function AdminLessonEditPage() {
   const updateLessonFn = useServerFn(updateLesson);
   const getYoutubeFn = useServerFn(getYoutubeMetadata);
 
+  const createSituationFn = useServerFn(createLessonSituation);
+  const deleteSituationFn = useServerFn(deleteLessonSituation);
+
   const module = modules?.find(m => m.id === moduleId);
   const lesson = lessons?.find(l => l.id === lessonId);
 
@@ -62,6 +65,40 @@ function AdminLessonEditPage() {
   const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  const handleAddSituation = async () => {
+    try {
+      await createSituationFn({
+        data: {
+          lesson_id: lessonId,
+          situation: {
+            title: "Nova Situação Prática",
+            scenario: "Descreva o cenário aqui...",
+            elements: [],
+            order_index: (situations?.length || 0) + 1
+          }
+        }
+      });
+      toast.success("Situação criada.");
+      qc.invalidateQueries({ queryKey: ["admin-lesson-situations", lessonId] });
+      qc.invalidateQueries({ queryKey: qk.history() });
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleDeleteSituation = async (id: string) => {
+    if (!confirm("Tem certeza que deseja excluir esta situação?")) return;
+    try {
+      await deleteSituationFn({ data: { id } });
+      toast.success("Situação removida.");
+      qc.invalidateQueries({ queryKey: ["admin-lesson-situations", lessonId] });
+      qc.invalidateQueries({ queryKey: qk.history() });
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
 
 
   // Prevenção de saída com alterações não salvas
