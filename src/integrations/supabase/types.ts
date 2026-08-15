@@ -169,6 +169,39 @@ export type Database = {
           },
         ]
       }
+      content_history: {
+        Row: {
+          change_type: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          snapshot: Json
+          summary: string | null
+          user_id: string
+        }
+        Insert: {
+          change_type: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          snapshot: Json
+          summary?: string | null
+          user_id: string
+        }
+        Update: {
+          change_type?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          snapshot?: Json
+          summary?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       content_references: {
         Row: {
           created_at: string

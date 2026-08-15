@@ -19,6 +19,7 @@ import {
   fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
   upsertProgress, checkLessonActivity
 } from "@/lib/queries";
+import { EditContentButton } from "@/components/admin/EditContentButton";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
   head: () => ({
@@ -337,6 +338,7 @@ function StudyPage() {
   return (
     <AppShell>
       <div className="space-y-6">
+        <EditContentButton type="lesson" id={lesson.id} moduleId={state.module.id} />
         {/* Voltar e Título */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link

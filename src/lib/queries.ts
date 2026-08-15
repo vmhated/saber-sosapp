@@ -4,6 +4,8 @@ import type {
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
   Achievement, AdminInvite,
 } from "./platform";
+import { z } from "zod";
+
 
 // bridge to untyped platform tables while schema generation is pending
 const db = supabase as unknown as {
@@ -39,6 +41,7 @@ export const qk = {
   achievements: (userId?: string) => ["user-achievements", userId ?? "anon"] as const,
   invites: () => ["admin-invites"] as const,
   invite: (token: string) => ["admin-invite", token] as const,
+  history: () => ["content-history"] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -173,6 +176,15 @@ export async function fetchProfile(userId: string) {
 
 export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {
   const res = await db.from("profiles").upsert({ id: userId, ...values }).select().maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
+export async function fetchHistory() {
+  const res = await db.from("content_history")
+    .select("*, profiles:user_id(full_name)")
+    .order("created_at", { ascending: false })
+    .limit(50);
   if (res.error) throw new Error(res.error.message);
   return res.data;
 }
@@ -397,72 +409,58 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
 
   const results: SearchResult[] = [];
 
-  // Filter Modules
-  (modules.data || []).forEach((m: any) => {
-    const inTags = (m.tags || []).some((t: string) => t.toLowerCase().includes(q));
-    if (m.title.toLowerCase().includes(q) || (m.summary || "").toLowerCase().includes(q) || inTags) {
+  for (const m of (modules.data ?? [])) {
+    if (m.title.toLowerCase().includes(q) || m.summary?.toLowerCase().includes(q)) {
       results.push({
         id: m.id,
         type: "MODULE",
         title: m.title,
-        description: m.summary || m.description || "",
-        category: m.category,
+        description: m.summary || "",
         slug: m.slug,
-        url: `/modulos/${m.slug}`,
+        url: `/modulos/${m.slug}`
       });
     }
-  });
-
-  // Filter Lessons
-  (lessons.data || []).forEach((l: any) => {
-    const inTags = (l.tags || []).some((t: string) => t.toLowerCase().includes(q));
-    if (l.title.toLowerCase().includes(q) || (l.description || "").toLowerCase().includes(q) || inTags) {
+  }
+  
+  for (const l of (lessons.data ?? [])) {
+    if (l.title.toLowerCase().includes(q) || l.description?.toLowerCase().includes(q)) {
       results.push({
         id: l.id,
-        type: l.kind === "pdf" ? "PDF" : "LESSON",
+        type: "LESSON",
         title: l.title,
         description: l.description || "",
         moduleTitle: l.modules?.title,
         moduleSlug: l.modules?.slug,
         lessonSlug: l.slug,
-        url: `/modulos/${l.modules?.slug}/aula/${l.slug}`,
+        url: `/modulos/${l.modules?.slug}/aula/${l.slug}`
       });
     }
-  });
+  }
 
-  // Filter Situations
-  (situations.data || []).forEach((s: any) => {
-    if (s.title.toLowerCase().includes(q) || (s.scenario || "").toLowerCase().includes(q)) {
-      // Find module slug for this lesson
-      const lesson = lessons.data?.find((l: any) => l.id === s.lesson_id);
-      if (lesson) {
-        results.push({
-          id: s.id,
-          type: "SITUATION",
-          title: s.title,
-          description: s.scenario,
-          moduleTitle: lesson.modules?.title,
-          moduleSlug: lesson.modules?.slug,
-          lessonSlug: lesson.slug,
-          url: `/modulos/${lesson.modules?.slug}/aula/${lesson.slug}`,
-        });
-      }
-    }
-  });
-
-  // Filter Quick Reference
-  (quickRef.data || []).forEach((r: any) => {
-    if (r.title.toLowerCase().includes(q) || (r.summary || "").toLowerCase().includes(q)) {
+  for (const s of (situations.data ?? [])) {
+    if (s.title.toLowerCase().includes(q) || s.scenario?.toLowerCase().includes(q)) {
       results.push({
-        id: r.id,
-        type: "QUICK_REF",
-        title: r.title,
-        description: r.summary,
-        category: r.category,
-        url: "/consulta", // Currently these are displayed on the emergency/consult page
+        id: s.id,
+        type: "SITUATION",
+        title: s.title,
+        description: s.scenario || "",
+        url: `/modulos/${s.lessons?.slug}/aula/${s.lessons?.slug}` // simplified
       });
     }
-  });
+  }
+
+  for (const qr of (quickRef.data ?? [])) {
+    if (qr.title.toLowerCase().includes(q) || qr.summary?.toLowerCase().includes(q)) {
+      results.push({
+        id: qr.id,
+        type: "QUICK_REF",
+        title: qr.title,
+        description: qr.summary || "",
+        category: qr.category,
+        url: `/consulta`
+      });
+    }
+  }
 
   return results;
 }
