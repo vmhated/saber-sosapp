@@ -112,26 +112,6 @@ function AdminLessonEditPage() {
   };
 
 
-  const handleAddSituation = async () => {
-    try {
-      await createSituationFn({
-        data: {
-          lesson_id: lessonId,
-          situation: {
-            title: "Nova Situação Prática",
-            scenario: "Descreva o cenário aqui...",
-            elements: [],
-            order_index: (situations?.length || 0) + 1
-          }
-        }
-      });
-      toast.success("Situação criada.");
-      qc.invalidateQueries({ queryKey: ["admin-lesson-situations", lessonId] });
-      qc.invalidateQueries({ queryKey: qk.history() });
-    } catch (err: any) {
-      toast.error(err.message);
-    }
-  };
 
   const handleDeleteSituation = async (id: string) => {
     if (!confirm("Tem certeza que deseja excluir esta situação?")) return;
