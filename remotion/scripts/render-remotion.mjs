@@ -38,6 +38,10 @@ await renderMedia({
   puppeteerInstance: browser,
   muted: true,
   concurrency: 1,
+  onProgress: ({ progress }) => {
+    console.log(`Render progress: ${Math.round(progress * 100)}%`);
+  },
 });
+
 
 await browser.close({ silent: false });
