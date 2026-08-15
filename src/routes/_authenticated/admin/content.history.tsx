@@ -1,8 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useHistory } from "@/hooks/use-platform";
-import { History, User, Clock, FileEdit, ArrowLeftRight } from "lucide-react";
+import { History, User, Clock, FileEdit, ArrowLeftRight, RotateCcw, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/platform";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useServerFn } from "@tanstack/react-start";
+
+import { restoreContentVersion } from "@/lib/cms.functions";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/queries";
+
 
 export const Route = createFileRoute("/_authenticated/admin/content/history")({
   component: AdminHistoryPage,
@@ -10,6 +19,23 @@ export const Route = createFileRoute("/_authenticated/admin/content/history")({
 
 function AdminHistoryPage() {
   const { data: history, isLoading } = useHistory();
+  const restoreFn = useServerFn(restoreContentVersion);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const qc = useQueryClient();
+
+  const handleRestore = async (id: string) => {
+    setRestoringId(id);
+    try {
+      await restoreFn({ data: { historyId: id } });
+      toast.success("Versão restaurada com sucesso!");
+      qc.invalidateQueries({ queryKey: qk.history() });
+      qc.invalidateQueries({ queryKey: qk.modules(true) });
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao restaurar versão");
+    } finally {
+      setRestoringId(null);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -33,7 +59,9 @@ function AdminHistoryPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <div className="size-10 rounded-xl bg-accent flex items-center justify-center text-primary">
-                        {event.change_type === 'update' ? <FileEdit className="size-5" /> : <ArrowLeftRight className="size-5" />}
+                        {event.change_type === 'update' ? <FileEdit className="size-5" /> : 
+                         event.change_type === 'restore' ? <RotateCcw className="size-5" /> :
+                         <ArrowLeftRight className="size-5" />}
                       </div>
                       <div>
                         <h4 className="font-bold text-sm">
@@ -46,14 +74,30 @@ function AdminHistoryPage() {
                         </p>
                       </div>
                     </div>
-                    <Button variant="outline" size="sm" className="rounded-full text-xs font-bold">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-full text-xs font-bold"
+                      onClick={() => handleRestore(event.id)}
+                      disabled={restoringId === event.id}
+                    >
+                      {restoringId === event.id ? (
+                        <Loader2 className="size-3 mr-2 animate-spin" />
+                      ) : (
+                        <RotateCcw className="size-3 mr-2" />
+                      )}
                       Restaurar Versão
                     </Button>
                   </div>
                   
                   {event.entity_id && (
-                    <div className="mt-4 pt-4 border-t border-border/40">
-                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Entidade ID: {event.entity_id}</p>
+                    <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
+                        {event.entity_type}: {event.entity_id}
+                      </p>
+                      <Badge variant="outline" className="text-[9px] uppercase font-bold px-2">
+                        {event.change_type}
+                      </Badge>
                     </div>
                   )}
                 </div>
@@ -67,3 +111,4 @@ function AdminHistoryPage() {
     </div>
   );
 }
+

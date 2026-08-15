@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useModules } from "@/hooks/use-platform";
-import { BookOpen, Plus, MoreVertical, Pencil, Archive, Eye } from "lucide-react";
+import { BookOpen, Plus, MoreVertical, Pencil, Archive, Eye, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,6 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useServerFn } from "@tanstack/react-start";
+import { updateModule } from "@/lib/cms.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/queries";
+import { toast } from "sonner";
+import { useState } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/admin/modules/")({
   component: AdminModulesList,
@@ -16,6 +23,31 @@ export const Route = createFileRoute("/_authenticated/admin/modules/")({
 
 function AdminModulesList() {
   const { data: modules, isLoading } = useModules(true);
+  const updateFn = useServerFn(updateModule);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [isArchiving, setIsArchiving] = useState<string | null>(null);
+
+  const handleArchive = async (id: string) => {
+    setIsArchiving(id);
+    try {
+      await updateFn({ 
+        data: { 
+          id, 
+          updates: { status: 'archived' },
+          summary: "Arquivou módulo" 
+        } 
+      });
+      toast.success("Módulo arquivado.");
+      qc.invalidateQueries({ queryKey: qk.modules(true) });
+      qc.invalidateQueries({ queryKey: qk.history() });
+    } catch (err: any) {
+      toast.error("Erro ao arquivar.");
+    } finally {
+      setIsArchiving(null);
+    }
+  };
+
 
   return (
     <div className="space-y-8">
@@ -66,7 +98,15 @@ function AdminModulesList() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem>Duplicar</DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive">Arquivar</DropdownMenuItem>
+                    <DropdownMenuItem 
+                      className="text-destructive" 
+                      onClick={() => handleArchive(module.id)}
+                      disabled={isArchiving === module.id}
+                    >
+                      {isArchiving === module.id ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Archive className="size-4 mr-2" />}
+                      Arquivar
+                    </DropdownMenuItem>
+
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
