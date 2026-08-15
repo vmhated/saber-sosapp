@@ -241,7 +241,7 @@ function AdminLessonEditPage() {
               <div className="mt-6 p-6 rounded-2xl bg-accent/30 border border-border/30">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">Preview do Conteúdo</p>
                 <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <Markdown content={formData.content_md} />
+                  <Markdown source={formData.content_md} />
                 </div>
               </div>
             </section>
