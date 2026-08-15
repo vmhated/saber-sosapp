@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { 
   Save, Eye, ArrowLeft, Plus, Trash2, GripVertical, 
-  Video, FileText, CheckCircle2, AlertCircle, Trash 
+  Video, FileText, CheckCircle2, AlertCircle, Trash, Pencil 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/select";
 import { updateModule, updateLesson, createLesson } from "@/lib/cms.functions";
 import { qk } from "@/lib/queries";
+import { useServerFn } from "@tanstack/react-start";
+
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
   component: AdminModuleEditPage,
@@ -32,6 +34,11 @@ function AdminModuleEditPage() {
   const qc = useQueryClient();
   const { data: modules } = useModules(true);
   const { data: lessons, refetch: refetchLessons } = useLessons(moduleId, true);
+  
+  const updateModuleFn = useServerFn(updateModule);
+  const updateLessonFn = useServerFn(updateLesson);
+  const createLessonFn = useServerFn(createLesson);
+
   
   const module = modules?.find(m => m.id === moduleId);
   
@@ -62,11 +69,14 @@ function AdminModuleEditPage() {
   async function handleSaveModule() {
     setIsSaving(true);
     try {
-      await updateModule({
-        id: moduleId,
-        updates: formData,
-        summary: "Atualização geral do módulo"
+      await updateModuleFn({
+        data: {
+          id: moduleId,
+          updates: formData,
+          summary: "Atualização geral do módulo"
+        }
       });
+
       toast.success("Módulo salvo com sucesso!");
       qc.invalidateQueries({ queryKey: qk.modules(true) });
     } catch (err: any) {
@@ -79,11 +89,14 @@ function AdminModuleEditPage() {
   async function handleToggleLessonStatus(lessonId: string, currentStatus: string) {
     const newStatus = currentStatus === 'published' ? 'draft' : 'published';
     try {
-      await updateLesson({
-        id: lessonId,
-        updates: { status: newStatus },
-        summary: `Alterou status da aula para ${newStatus}`
+      await updateLessonFn({
+        data: {
+          id: lessonId,
+          updates: { status: newStatus },
+          summary: `Alterou status da aula para ${newStatus}`
+        }
       });
+
       toast.success(`Aula ${newStatus === 'published' ? 'publicada' : 'despublicada'}`);
       refetchLessons();
     } catch (err: any) {
