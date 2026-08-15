@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useHistory } from "@/hooks/use-platform";
-import { History, User, Clock, FileEdit, ArrowLeftRight } from "lucide-react";
+import { History, User, Clock, FileEdit, ArrowLeftRight, RotateCcw, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/platform";
 import { Button } from "@/components/ui/button";
+import { useServerFn } from "@tanstack/react-start";
+import { restoreContentVersion } from "@/lib/cms.functions";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/queries";
+
 
 export const Route = createFileRoute("/_authenticated/admin/content/history")({
   component: AdminHistoryPage,
