@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useModules } from "@/hooks/use-platform";
-import { BookOpen, Plus, MoreVertical, Pencil, Archive, Eye } from "lucide-react";
+import { BookOpen, Plus, MoreVertical, Pencil, Archive, Eye, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -9,6 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useServerFn } from "@tanstack/react-start";
+import { updateModule } from "@/lib/cms.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/queries";
+import { toast } from "sonner";
+import { useState } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/admin/modules/")({
   component: AdminModulesList,
