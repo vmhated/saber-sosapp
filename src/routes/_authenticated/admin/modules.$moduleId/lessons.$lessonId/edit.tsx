@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
-  FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History
+  FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
