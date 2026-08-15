@@ -1,6 +1,6 @@
 import React from 'react';
 import parse, { domToReact, HTMLReactParserOptions, Element } from 'html-react-parser';
-import DOMPurify from 'dompurify';
+import DOMPurify from 'isomorphic-dompurify';
 import { cn } from '@/lib/utils';
 import { Lightbulb, AlertCircle, ShieldAlert } from 'lucide-react';
 
@@ -28,12 +28,13 @@ export function Markdown({ source, className }: MarkdownProps) {
       .join('');
   }
 
-  const cleanHtml = typeof window !== 'undefined' 
-    ? DOMPurify.sanitize(html, {
-        ADD_TAGS: ['mark'],
-        ADD_ATTR: ['style']
-      }) 
-    : html;
+  // Sanitize on both server (SSR) and client to prevent stored XSS.
+  const cleanHtml = DOMPurify.sanitize(html, {
+    ADD_TAGS: ['mark'],
+    ADD_ATTR: ['style'],
+    FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick'],
+  });
 
   const options: HTMLReactParserOptions = {
     replace: (domNode) => {
