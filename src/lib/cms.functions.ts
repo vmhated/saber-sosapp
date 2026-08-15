@@ -4,21 +4,23 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ensureSuperAdmin } from "./cms.server";
 
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ url: z.string().url() }).parse(data))
+  .inputValidator((data) => z.object({ url: z.string() }).parse(data))
   .handler(async ({ data }) => {
-    const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    // Regex robusta para capturar IDs de vídeo do YouTube em diversos formatos
+    const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
     const match = data.url.match(regExp);
-    const videoId = (match && match[2].length === 11) ? match[2] : null;
+    const videoId = (match && match[1].length === 11) ? match[1] : null;
 
     if (!videoId) {
-      throw new Error("Invalid YouTube URL");
+      throw new Error("Link do YouTube inválido ou não suportado.");
     }
 
+    // Em um cenário real, poderíamos chamar a API do YouTube aqui para pegar título real
+    // Por enquanto retornamos sucesso com metadados básicos
     return {
       videoId,
-      title: "Vídeo do YouTube",
+      title: "Vídeo do YouTube detectado",
       thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-      duration_seconds: 600,
       status: "valid"
     };
   });
