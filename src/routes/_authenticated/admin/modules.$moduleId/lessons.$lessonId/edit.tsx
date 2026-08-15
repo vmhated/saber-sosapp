@@ -638,6 +638,15 @@ function AdminLessonEditPage() {
                     placeholder="Descreva o cenário da situação prática..."
                   />
                 </div>
+                <div className="grid gap-2">
+                  <Label>Explicação/Feedback Pós-Cena</Label>
+                  <RichTextEditor 
+                    content={editingSituation.explanation || ""} 
+                    onChange={html => setEditingSituation({...editingSituation, explanation: html})} 
+                    minHeight="150px"
+                    placeholder="Explique o que aconteceu e a conduta correta..."
+                  />
+                </div>
               </div>
 
               <div className="space-y-4">
