@@ -26,6 +26,17 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { user } = useAuth();
+  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handler = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
 
   useEffect(() => {
     let ctx: gsap.Context;
@@ -95,6 +106,28 @@ function Landing() {
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
         <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
+          {/* Main Video Background */}
+          <div className="absolute inset-0 z-0">
+            {!prefersReducedMotion ? (
+              <video
+                src="/videos/background-video-desktop.mp4"
+                poster="/images/hero-poster.png"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="h-full w-full object-cover opacity-30"
+              />
+            ) : (
+              <div 
+                className="h-full w-full bg-cover bg-center opacity-30"
+                style={{ backgroundImage: 'url(/images/hero-poster.png)' }}
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+          </div>
+
+
         <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
           {/* Parallax Background Layers */}
@@ -143,18 +176,31 @@ function Landing() {
             </div>
           </div>
 
-          {/* Floating Hero Visual Indicator */}
+          {/* Hero Video Background Placeholder/Preview */}
           <div className="reveal-item mt-24 w-full max-w-6xl">
             <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
-              <img 
-                src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
-                alt="Elite Medical Training"
-                className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
-                loading="eager"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-              <div className="absolute bottom-10 left-10 right-10 flex flex-wrap items-end justify-between gap-6">
-                <div className="glass-card p-6 rounded-2xl flex items-center gap-4">
+              {!prefersReducedMotion ? (
+                <video
+                  src="/videos/background-video-desktop.mp4"
+                  poster="/images/hero-poster.png"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
+                />
+              ) : (
+                <img 
+                  src="/images/hero-poster.png" 
+                  alt="Elite Medical Training"
+                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
+                  loading="eager"
+                />
+              )}
+
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-10 left-10 right-10 flex flex-wrap items-end justify-between gap-6 pointer-events-none">
+                <div className="glass-card p-6 rounded-2xl flex items-center gap-4 pointer-events-auto">
                   <div className="size-12 rounded-full bg-primary flex items-center justify-center text-white shadow-lift">
                     <TrendingUp className="size-6" />
                   </div>
@@ -163,7 +209,7 @@ function Landing() {
                     <p className="text-xl font-black">98.4% de Precisão Técnica</p>
                   </div>
                 </div>
-                <div className="flex -space-x-4">
+                <div className="flex -space-x-4 pointer-events-auto">
                   {[1,2,3,4].map(i => (
                     <div key={i} className="size-12 rounded-full border-4 border-background bg-muted flex items-center justify-center text-[10px] font-bold overflow-hidden">
                       <img src={`https://i.pravatar.cc/100?img=${i+10}`} alt="" />
