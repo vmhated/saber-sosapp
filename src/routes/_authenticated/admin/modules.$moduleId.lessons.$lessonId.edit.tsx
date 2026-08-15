@@ -218,7 +218,7 @@ function AdminLessonEditPage() {
                   />
                   <div className="mt-4 p-6 border rounded-2xl bg-card/30">
                     <Label className="mb-4 block text-xs uppercase tracking-widest opacity-50">Preview do Conteúdo</Label>
-                    <Markdown content={formData.content_md || "_Nenhum conteúdo definido._"} />
+                    <Markdown source={formData.content_md || "_Nenhum conteúdo definido._"} />
                   </div>
                 </div>
               </Card>
