@@ -29,27 +29,33 @@ function Landing() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Staggered animations for content sections
-    const sections = document.querySelectorAll(".reveal-section");
-    
-    sections.forEach((section) => {
-      gsap.fromTo(
-        section.querySelectorAll(".reveal-item"),
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          stagger: 0.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+    // GSAP context for better cleanup and performance
+    const ctx = gsap.context(() => {
+      // Staggered animations for content sections
+      const sections = document.querySelectorAll(".reveal-section");
+      
+      sections.forEach((section) => {
+        gsap.fromTo(
+          section.querySelectorAll(".reveal-item"),
+          { opacity: 0, y: 20 }, // Reduced y distance for less layout movement
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8, // Faster duration for snappier feel
+            stagger: 0.1,  // Faster stagger
+            ease: "power2.out",
+            force3D: true, // GPU acceleration
+            scrollTrigger: {
+              trigger: section,
+              start: "top 85%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      });
     });
+
+    return () => ctx.revert();
   }, []);
 
   return (
