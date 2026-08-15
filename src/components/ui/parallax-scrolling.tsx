@@ -20,7 +20,7 @@ const ParallaxLayer: React.FC<ParallaxLayerProps> = ({ layer, children, classNam
       ref={layerRef}
       data-parallax-layer={layer}
       data-speed={speed}
-      className={`absolute inset-0 pointer-events-none ${className}`}
+      className={`absolute inset-0 pointer-events-none will-change-transform ${className}`}
     >
       {children}
     </div>
@@ -52,13 +52,13 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
 
       if (!lenis) {
         lenis = new Lenis({
-          duration: 1.2,
+          duration: 0.8, // Reduced for faster response
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           orientation: "vertical",
           gestureOrientation: "vertical",
           smoothWheel: true,
-          wheelMultiplier: 1,
-          touchMultiplier: 2,
+          wheelMultiplier: 1.1,
+          touchMultiplier: 1.5,
           infinite: false,
         });
         lenisRef.current = lenis;
@@ -119,12 +119,12 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
         gsap.to(layer, {
           y: yMove,
           ease: "none",
-          force3D: true, // Enable GPU acceleration for smoother transforms
+          force3D: true, 
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.5, // Added slight smoothing to scrub to reduce jitters
+            scrub: true, // 1:1 response for desktop
           },
         });
       });
