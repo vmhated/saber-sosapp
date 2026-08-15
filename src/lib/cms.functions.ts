@@ -320,4 +320,114 @@ export const deleteLessonSituation = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+export const createLessonIllustration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    lesson_id: z.string().uuid(),
+    illustration: z.object({
+      title: z.string(),
+      description: z.string().optional(),
+      image_url: z.string(),
+      order_index: z.number().optional()
+    })
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: created, error } = await sb
+      .from("lesson_illustrations")
+      .insert({
+        ...data.illustration,
+        lesson_id: data.lesson_id
+      } as any)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await sb.from("content_history").insert({
+      entity_type: "lesson_illustration",
+      entity_id: created.id,
+      user_id: userId,
+      change_type: "create",
+      snapshot: created as any,
+      summary: `Adicionou ilustração à aula ${data.lesson_id}`
+    });
+
+    return created;
+  });
+
+export const updateLessonIllustration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid(),
+    updates: z.any(),
+    summary: z.string().optional()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: current } = await sb
+      .from("lesson_illustrations")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+
+    const { data: updated, error } = await sb
+      .from("lesson_illustrations")
+      .update(data.updates as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await sb.from("content_history").insert({
+      entity_type: "lesson_illustration",
+      entity_id: data.id,
+      user_id: userId,
+      change_type: "update",
+      snapshot: current as any,
+      summary: data.summary || "Atualizou ilustração"
+    });
+
+    return updated;
+  });
+
+export const deleteLessonIllustration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: current } = await sb
+      .from("lesson_illustrations")
+      .select("*")
+      .eq("id", data.id)
+      .single();
+
+    const { error } = await sb
+      .from("lesson_illustrations")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw error;
+
+    await sb.from("content_history").insert({
+      entity_type: "lesson_illustration",
+      entity_id: data.id,
+      user_id: userId,
+      change_type: "delete",
+      snapshot: current as any,
+      summary: "Removeu ilustração"
+    });
+
+    return { success: true };
+  });
+
 

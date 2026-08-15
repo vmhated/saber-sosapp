@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
   FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus,
-  Image as ImageIcon, Pencil, X, Save as SaveIcon
+  Image as ImageIcon, Pencil, X, Save as SaveIcon, Upload
 } from "lucide-react";
 
 
@@ -24,12 +24,16 @@ import {
   getYoutubeMetadata, 
   createLessonSituation, 
   updateLessonSituation, 
-  deleteLessonSituation 
+  deleteLessonSituation,
+  createLessonIllustration,
+  updateLessonIllustration,
+  deleteLessonIllustration
 } from "@/lib/cms.functions";
 
 import { Markdown } from "@/components/Markdown";
-import { qk, fetchLessonSituations } from "@/lib/queries";
+import { qk, fetchLessonSituations, fetchLessonIllustrations } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
@@ -50,6 +54,10 @@ function AdminLessonEditPage() {
   const updateSituationFn = useServerFn(updateLessonSituation);
   const deleteSituationFn = useServerFn(deleteLessonSituation);
 
+  const createIllustrationFn = useServerFn(createLessonIllustration);
+  const updateIllustrationFn = useServerFn(updateLessonIllustration);
+  const deleteIllustrationFn = useServerFn(deleteLessonIllustration);
+
   const module = modules?.find(m => m.id === moduleId);
   const lesson = lessons?.find(l => l.id === lessonId);
 
@@ -57,6 +65,13 @@ function AdminLessonEditPage() {
   const { data: situations, isLoading: loadingSituations } = useQuery({
     queryKey: ["admin-lesson-situations", lessonId],
     queryFn: () => fetchLessonSituations(lessonId),
+    enabled: !!lessonId
+  });
+
+  // Illustrations query
+  const { data: illustrations, isLoading: loadingIllustrations } = useQuery({
+    queryKey: qk.illustrations(lessonId),
+    queryFn: () => fetchLessonIllustrations(lessonId),
     enabled: !!lessonId
   });
 
@@ -71,6 +86,10 @@ function AdminLessonEditPage() {
   // Situation editing state
   const [editingSituation, setEditingSituation] = useState<any>(null);
   const [isEditingHotspots, setIsEditingHotspots] = useState(false);
+  
+  // Illustration editing state
+  const [editingIllustration, setEditingIllustration] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleAddSituation = async () => {
     try {
@@ -112,6 +131,85 @@ function AdminLessonEditPage() {
   };
 
 
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${lessonId}/${Math.random()}.${fileExt}`;
+
+      const { data, error } = await supabase.storage
+        .from('illustrations')
+        .upload(filePath, file);
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('illustrations')
+        .getPublicUrl(filePath);
+
+      setEditingIllustration((prev: any) => ({ ...prev, image_url: publicUrl }));
+      toast.success("Imagem enviada com sucesso!");
+    } catch (err: any) {
+      toast.error("Erro no upload: " + err.message);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleAddIllustration = () => {
+    setEditingIllustration({
+      title: "",
+      description: "",
+      image_url: "",
+      order_index: (illustrations?.length || 0) + 1
+    });
+  };
+
+  const handleSaveIllustration = async () => {
+    if (!editingIllustration) return;
+    if (!editingIllustration.image_url) {
+      toast.error("A imagem é obrigatória.");
+      return;
+    }
+    
+    try {
+      if (editingIllustration.id) {
+        await updateIllustrationFn({
+          data: {
+            id: editingIllustration.id,
+            updates: editingIllustration
+          }
+        });
+      } else {
+        await createIllustrationFn({
+          data: {
+            lesson_id: lessonId,
+            illustration: editingIllustration
+          }
+        });
+      }
+      toast.success("Ilustração salva!");
+      qc.invalidateQueries({ queryKey: qk.illustrations(lessonId) });
+      setEditingIllustration(null);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleDeleteIllustration = async (id: string) => {
+    if (!confirm("Excluir esta ilustração?")) return;
+    try {
+      await deleteIllustrationFn({ data: { id } });
+      toast.success("Removida.");
+      qc.invalidateQueries({ queryKey: qk.illustrations(lessonId) });
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
 
   const handleDeleteSituation = async (id: string) => {
     if (!confirm("Tem certeza que deseja excluir esta situação?")) return;
@@ -328,19 +426,57 @@ function AdminLessonEditPage() {
             </section>
 
 
-            {/* Section 04: Illustrations (Mocked UI for now) */}
+            {/* Section 04: Illustrations */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
-              <h2 className="text-xl font-extrabold mb-2">04 — Ilustrações</h2>
-              <p className="text-xs text-muted-foreground mb-6 font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors group">
-                  <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                    <Plus className="size-4" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase">Adicionar Imagem</span>
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <h2 className="text-xl font-extrabold">04 — Ilustrações</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
                 </div>
+                <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary" onClick={handleAddIllustration}>
+                  <Plus className="size-4 mr-2" /> Adicionar Ilustração
+                </Button>
               </div>
+              
+              {loadingIllustrations ? (
+                <div className="flex justify-center p-8"><Loader2 className="animate-spin size-6 text-muted-foreground" /></div>
+              ) : illustrations && illustrations.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+                  {illustrations.map((ill: any) => (
+                    <div key={ill.id} className="group relative aspect-square rounded-2xl overflow-hidden border border-border/50 bg-accent/10">
+                      <img src={ill.image_url} alt={ill.title} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2 text-center">
+                        <p className="text-[10px] font-bold text-white uppercase truncate w-full px-2">{ill.title}</p>
+                        <div className="flex gap-2">
+                          <Button variant="secondary" size="icon" className="size-7 rounded-full" onClick={() => setEditingIllustration(ill)}>
+                            <Pencil className="size-3" />
+                          </Button>
+                          <Button variant="destructive" size="icon" className="size-7 rounded-full" onClick={() => handleDeleteIllustration(ill.id)}>
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <div 
+                    className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors group"
+                    onClick={handleAddIllustration}
+                  >
+                    <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                      <Plus className="size-4" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase">Nova Imagem</span>
+                  </div>
+                </div>
+              ) : (
+                <div 
+                  className="mt-6 p-12 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5 cursor-pointer hover:bg-accent/10 transition-colors"
+                  onClick={handleAddIllustration}
+                >
+                  <ImageIcon className="size-12 text-muted-foreground/20 mx-auto" />
+                  <p className="text-sm text-muted-foreground max-w-xs mx-auto">Nenhuma ilustração cadastrada. Clique para adicionar.</p>
+                </div>
+              )}
             </section>
 
             {/* Section 05: Practical Situations */}
@@ -636,6 +772,121 @@ function AdminLessonEditPage() {
               <Button variant="ghost" className="rounded-full" onClick={() => {setEditingSituation(null); setIsEditingHotspots(false);}}>Cancelar</Button>
               <Button className="rounded-full px-8 bg-primary font-bold" onClick={handleSaveSituation}>
                 <SaveIcon className="size-4 mr-2" /> Salvar Situação
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {/* Illustration Modal */}
+      {editingIllustration && (
+        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card w-full max-w-lg rounded-3xl border border-border shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-border/50 flex items-center justify-between">
+              <h3 className="font-extrabold text-lg">{editingIllustration.id ? "Editar Ilustração" : "Nova Ilustração"}</h3>
+              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setEditingIllustration(null)}>
+                <X className="size-5" />
+              </Button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              <div className="grid gap-2">
+                <Label>Título</Label>
+                <Input 
+                  value={editingIllustration.title} 
+                  onChange={e => setEditingIllustration({...editingIllustration, title: e.target.value})}
+                  placeholder="Ex: Posição Lateral de Segurança"
+                />
+              </div>
+              
+              <div className="grid gap-2">
+                <Label>Descrição (Opcional)</Label>
+                <Textarea 
+                  value={editingIllustration.description || ""} 
+                  onChange={e => setEditingIllustration({...editingIllustration, description: e.target.value})}
+                  placeholder="Uma breve explicação do que a imagem mostra..."
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Imagem</Label>
+                <div className="space-y-4">
+                  {editingIllustration.image_url ? (
+                    <div className="relative aspect-video rounded-2xl overflow-hidden border border-border/50 bg-accent/10">
+                      <img src={editingIllustration.image_url} className="w-full h-full object-contain" />
+                      <Button 
+                        variant="destructive" 
+                        size="sm" 
+                        className="absolute top-2 right-2 rounded-full h-8 px-3"
+                        onClick={() => setEditingIllustration({...editingIllustration, image_url: ""})}
+                      >
+                        <Trash2 className="size-3 mr-2" /> Remover
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <input 
+                        type="file" 
+                        id="ill-upload" 
+                        className="hidden" 
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        disabled={isUploading}
+                      />
+                      <label 
+                        htmlFor="ill-upload"
+                        className={cn(
+                          "flex flex-col items-center justify-center aspect-video rounded-2xl border-2 border-dashed border-border/50 cursor-pointer hover:bg-accent/50 transition-colors gap-3",
+                          isUploading && "opacity-50 cursor-not-allowed"
+                        )}
+                      >
+                        {isUploading ? (
+                          <>
+                            <Loader2 className="size-8 animate-spin text-primary" />
+                            <span className="text-xs font-bold uppercase">Enviando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="size-8 text-muted-foreground" />
+                            <div className="text-center">
+                              <span className="text-xs font-bold uppercase block">Clique para fazer upload</span>
+                              <span className="text-[10px] text-muted-foreground">PNG, JPG ou SVG (Máx 5MB)</span>
+                            </div>
+                          </>
+                        )}
+                      </label>
+                    </div>
+                  )}
+                  <div className="grid gap-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground">Ou insira uma URL</Label>
+                    <Input 
+                      value={editingIllustration.image_url} 
+                      onChange={e => setEditingIllustration({...editingIllustration, image_url: e.target.value})}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Ordem</Label>
+                <Input 
+                  type="number"
+                  value={editingIllustration.order_index} 
+                  onChange={e => setEditingIllustration({...editingIllustration, order_index: parseInt(e.target.value) || 0})}
+                />
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-border bg-accent/5 flex justify-end gap-3">
+              <Button variant="ghost" className="rounded-full" onClick={() => setEditingIllustration(null)}>Cancelar</Button>
+              <Button 
+                className="rounded-full px-8 bg-primary font-bold" 
+                onClick={handleSaveIllustration}
+                disabled={isUploading}
+              >
+                <SaveIcon className="size-4 mr-2" /> Salvar Ilustração
               </Button>
             </div>
           </div>

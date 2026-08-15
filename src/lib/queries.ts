@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
-  Achievement, AdminInvite,
+  Achievement, AdminInvite, LessonIllustration,
 } from "./platform";
 import { z } from "zod";
 
@@ -42,6 +42,7 @@ export const qk = {
   invites: () => ["admin-invites"] as const,
   invite: (token: string) => ["admin-invite", token] as const,
   history: () => ["content-history"] as const,
+  illustrations: (lessonId: string) => ["lesson-illustrations", lessonId] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -305,6 +306,11 @@ export async function fetchInviteByToken(token: string) {
 export async function fetchLessonSituations(lessonId: string): Promise<LessonSituation[]> {
   const res = await db.from("lesson_situations").select("*").eq("lesson_id", lessonId).order("order_index");
   return unwrap<LessonSituation[]>(res);
+}
+
+export async function fetchLessonIllustrations(lessonId: string): Promise<LessonIllustration[]> {
+  const res = await db.from("lesson_illustrations").select("*").eq("lesson_id", lessonId).order("order_index");
+  return unwrap<LessonIllustration[]>(res);
 }
 
 export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
