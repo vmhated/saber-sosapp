@@ -467,6 +467,7 @@ function StudyPage() {
           {activeStep === "content" && (
             <ContentStep
               lesson={lesson}
+              sections={sections}
               onComplete={() => handleStepComplete("content")}
               status={getStepStatus("content")}
               onNext={() => {
