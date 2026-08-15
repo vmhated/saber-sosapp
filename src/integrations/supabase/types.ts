@@ -664,6 +664,53 @@ export type Database = {
           },
         ]
       }
+      lesson_sections: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          is_required: boolean | null
+          lesson_id: string
+          order_index: number | null
+          title: string | null
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_required?: boolean | null
+          lesson_id: string
+          order_index?: number | null
+          title?: string | null
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_required?: boolean | null
+          lesson_id?: string
+          order_index?: number | null
+          title?: string | null
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_sections_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_situations: {
         Row: {
           created_at: string
@@ -771,14 +818,66 @@ export type Database = {
           },
         ]
       }
+      lesson_subtopics: {
+        Row: {
+          content_md: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          order_index: number | null
+          section_id: string
+          slug: string
+          status: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          content_md?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          order_index?: number | null
+          section_id: string
+          slug: string
+          status?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          content_md?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          order_index?: number | null
+          section_id?: string
+          slug?: string
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_subtopics_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "lesson_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
+          availability: string | null
           content_md: string | null
           cover_url: string | null
           created_at: string
           created_by: string | null
           description: string | null
           id: string
+          is_required: boolean | null
           kind: Database["public"]["Enums"]["lesson_kind"]
           materials: Json
           module_id: string
@@ -797,12 +896,14 @@ export type Database = {
           video_url: string | null
         }
         Insert: {
+          availability?: string | null
           content_md?: string | null
           cover_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           id?: string
+          is_required?: boolean | null
           kind?: Database["public"]["Enums"]["lesson_kind"]
           materials?: Json
           module_id: string
@@ -821,12 +922,14 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          availability?: string | null
           content_md?: string | null
           cover_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           id?: string
+          is_required?: boolean | null
           kind?: Database["public"]["Enums"]["lesson_kind"]
           materials?: Json
           module_id?: string
@@ -900,6 +1003,7 @@ export type Database = {
       }
       modules: {
         Row: {
+          additional_info: string | null
           category: string | null
           cover_url: string | null
           created_at: string
@@ -908,9 +1012,11 @@ export type Database = {
           estimated_minutes: number
           icon: string | null
           id: string
+          intro_text: string | null
           level: string
           objectives: Json
           order_index: number
+          prerequisites: Json | null
           published_at: string | null
           reviewed_by: string | null
           slug: string
@@ -921,6 +1027,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          additional_info?: string | null
           category?: string | null
           cover_url?: string | null
           created_at?: string
@@ -929,9 +1036,11 @@ export type Database = {
           estimated_minutes?: number
           icon?: string | null
           id?: string
+          intro_text?: string | null
           level?: string
           objectives?: Json
           order_index?: number
+          prerequisites?: Json | null
           published_at?: string | null
           reviewed_by?: string | null
           slug: string
@@ -942,6 +1051,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          additional_info?: string | null
           category?: string | null
           cover_url?: string | null
           created_at?: string
@@ -950,9 +1060,11 @@ export type Database = {
           estimated_minutes?: number
           icon?: string | null
           id?: string
+          intro_text?: string | null
           level?: string
           objectives?: Json
           order_index?: number
+          prerequisites?: Json | null
           published_at?: string | null
           reviewed_by?: string | null
           slug?: string
@@ -1457,6 +1569,10 @@ export type Database = {
           correct_index: number
           explanation: string
         }[]
+      }
+      duplicate_module: {
+        Args: { _module_id: string; _new_title: string; _user_id: string }
+        Returns: string
       }
       get_app_setting: { Args: { _key: string }; Returns: string }
       get_invite_by_token: {
