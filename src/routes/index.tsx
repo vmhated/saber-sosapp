@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-
-import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, MapPin, CheckCircle2, Heart, Activity, Cross, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { useModules } from "@/hooks/use-platform";
+import { ParallaxScrolling, ParallaxLayer } from "@/components/ui/parallax-scrolling";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,41 +42,89 @@ function Landing() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-        <div className="relative z-10 grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">
-              <ShieldCheck className="size-4" /> Certificado pela nossa metodologia educacional
-            </span>
-            <h1 className="mt-8 text-5xl font-extrabold leading-[1.1] tracking-tighter text-foreground sm:text-7xl">
-              Você saberia o que fazer nos <span className="text-primary">primeiros minutos</span>?
-            </h1>
-            <p className="mt-8 max-w-xl text-xl leading-relaxed text-muted-foreground">
-              O S.O.S Saber transforma o conhecimento em ação. Aprenda primeiros socorros através de uma jornada estruturada, prática e contextualizada para situações reais.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Button asChild size="lg" className="h-14 rounded-full px-8 text-lg font-semibold bg-primary hover:bg-primary/90">
-                <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>Começar a aprender</Link>
-              </Button>
-              <Button asChild variant="ghost" size="lg" className="h-14 rounded-full px-8 text-lg">
-                <Link to="/modulos">Explorar módulos</Link>
-              </Button>
-            </div>
-          </div>
+      {/* Hero with Parallax */}
+      <ParallaxScrolling>
+        <section className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-32 overflow-visible min-h-[85vh] flex items-center">
           
-          <div className="relative flex items-center justify-center lg:justify-end">
-            <div className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-tr from-primary/10 to-accent/20 shadow-premium ring-1 ring-border/50">
-               <img 
-                 src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
-                 alt="Profissionais de saúde em treinamento"
-                 className="h-full w-full object-cover transition-transform duration-700 hover:scale-110"
-                 loading="eager"
-               />
+          {/* Layer 1: Background Elements (Very slow) */}
+          <ParallaxLayer layer={1} className="z-0 opacity-20">
+            <div className="absolute -left-20 top-20 text-primary/10">
+              <Heart className="size-64 rotate-12" />
+            </div>
+            <div className="absolute -right-20 bottom-20 text-primary/10">
+              <Plus className="size-48 -rotate-12" />
+            </div>
+          </ParallaxLayer>
+
+          {/* Layer 2: Environmental Elements (Moderate) */}
+          <ParallaxLayer layer={2} className="z-0 opacity-30">
+            <div className="absolute right-[10%] top-[15%] text-primary/20">
+              <Activity className="size-32" />
+            </div>
+            <div className="absolute left-[5%] bottom-[15%] text-primary/20">
+              <Plus className="size-24" />
+            </div>
+          </ParallaxLayer>
+
+          {/* Layer 3: First Aid Elements (Intermediate) */}
+          <ParallaxLayer layer={3} className="z-0 opacity-40">
+            <div className="absolute right-[25%] bottom-[10%] text-primary/40">
+              <div className="rounded-2xl border-2 border-primary/20 p-6 backdrop-blur-sm">
+                <ShieldCheck className="size-12" />
+              </div>
+            </div>
+          </ParallaxLayer>
+
+          {/* Main Content Grid */}
+          <div className="relative z-20 grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center w-full">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">
+                <ShieldCheck className="size-4" /> APRENDA. PREVINA. AJA.
+              </span>
+              <h1 className="mt-8 text-5xl font-extrabold leading-[1.1] tracking-tighter text-foreground sm:text-7xl">
+                Conhecimento que pode fazer a <span className="text-primary">diferença</span> quando mais importa.
+              </h1>
+              <p className="mt-8 max-w-xl text-xl leading-relaxed text-muted-foreground">
+                Aprenda primeiros socorros de forma clara, prática e acessível. O S.O.S Saber transforma o conhecimento em ação.
+              </p>
+              <div className="mt-10 flex flex-wrap gap-4">
+                <Button asChild size="lg" className="h-14 rounded-full px-8 text-lg font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20">
+                  <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>Começar a aprender</Link>
+                </Button>
+                <Button asChild variant="ghost" size="lg" className="h-14 rounded-full px-8 text-lg border border-border hover:bg-accent">
+                  <Link to="/modulos">Explorar módulos</Link>
+                </Button>
+              </div>
+            </div>
+            
+            {/* Layer 4: Main Element (Closer/Faster) */}
+            <div className="relative flex items-center justify-center lg:justify-end">
+              <ParallaxLayer layer={4} className="relative z-30 flex items-center justify-center lg:justify-end">
+                <div className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-tr from-primary/10 to-accent/20 shadow-2xl ring-1 ring-border/50">
+                  <img 
+                    src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=2000" 
+                    alt="Profissionais de saúde em treinamento"
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                  />
+                  {/* Floating indicator */}
+                  <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-background/80 backdrop-blur-md border border-border shadow-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <TrendingUp className="size-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Aproveitamento</p>
+                        <p className="text-lg font-bold">85% Média Global</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ParallaxLayer>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </ParallaxScrolling>
 
       {/* How it Works */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
