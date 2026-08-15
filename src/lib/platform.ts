@@ -62,6 +62,17 @@ export interface Lesson {
   tags?: string[];
 }
 
+export interface LessonIllustration {
+  id: string;
+  lesson_id: string;
+  title: string;
+  description: string | null;
+  image_url: string;
+  order_index: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface LessonSituation {
   id: string;
   lesson_id: string;
