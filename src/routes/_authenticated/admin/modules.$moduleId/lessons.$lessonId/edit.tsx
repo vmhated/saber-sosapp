@@ -324,9 +324,10 @@ function AdminLessonEditPage() {
                   <h2 className="text-xl font-extrabold">05 — Situações práticas</h2>
                   <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Cenários interativos para tomada de decisão</p>
                 </div>
-                <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary">
+                <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary" onClick={handleAddSituation}>
                   <Plus className="size-4 mr-2" /> Adicionar Situação
                 </Button>
+
               </div>
 
               {loadingSituations ? (
