@@ -30,6 +30,7 @@ import {
 } from "@/lib/queries";
 import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
   component: AdminLessonEditPage,
@@ -54,6 +55,9 @@ function AdminLessonEditPage() {
   const [formData, setFormData] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("geral");
+  const [isValidatingYoutube, setIsValidatingYoutube] = useState(false);
+  const [youtubeMetadata, setYoutubeMetadata] = useState<any>(null);
+  const [youtubeError, setYoutubeError] = useState<string | null>(null);
 
   useEffect(() => {
     if (lesson && !formData) {
@@ -70,6 +74,31 @@ function AdminLessonEditPage() {
       });
     }
   }, [lesson, formData]);
+
+  // Debounce validation for YouTube URL
+  useEffect(() => {
+    if (!formData?.video_url) {
+      setYoutubeMetadata(null);
+      setYoutubeError(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsValidatingYoutube(true);
+      setYoutubeError(null);
+      try {
+        const meta = await getYoutubeFn({ data: { url: formData.video_url } });
+        setYoutubeMetadata(meta);
+      } catch (err: any) {
+        setYoutubeError(err.message || "Link inválido");
+        setYoutubeMetadata(null);
+      } finally {
+        setIsValidatingYoutube(false);
+      }
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [formData?.video_url]);
 
   const handleSave = async (isPublish = false) => {
     if (!formData) return;
@@ -135,7 +164,7 @@ function AdminLessonEditPage() {
           <Button 
             variant="outline" 
             onClick={() => handleSave(false)} 
-            disabled={isSaving}
+            disabled={isSaving || isValidatingYoutube}
             className="rounded-full font-bold border-primary/20 text-primary"
           >
             {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Save className="mr-2 size-4" />}
@@ -143,7 +172,7 @@ function AdminLessonEditPage() {
           </Button>
           <Button 
             onClick={() => handleSave(true)} 
-            disabled={isSaving}
+            disabled={isSaving || isValidatingYoutube}
             className="rounded-full font-bold bg-primary"
           >
             Publicar Aula
@@ -228,37 +257,78 @@ function AdminLessonEditPage() {
               <Card title="Vídeo Principal (YouTube)">
                 <div className="grid gap-6">
                   <div className="grid gap-2">
-                    <Label>URL do Vídeo</Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={formData.video_url} 
-                        onChange={e => setFormData({...formData, video_url: e.target.value})} 
-                        placeholder="https://www.youtube.com/watch?v=..."
-                      />
-                      <Button variant="secondary" onClick={async () => {
-                        try {
-                          const meta = await getYoutubeFn({ data: { url: formData.video_url } });
-                          toast.success("Metadados recuperados!");
-                          console.log(meta);
-                        } catch (err) {
-                          toast.error("URL inválida");
-                        }
-                      }}>
-                        Validar
-                      </Button>
+                    <div className="flex items-center justify-between">
+                      <Label>URL do Vídeo (YouTube)</Label>
+                      {isValidatingYoutube && (
+                        <span className="text-[10px] text-primary animate-pulse font-bold flex items-center gap-1">
+                          <Loader2 className="size-3 animate-spin" /> VALIDANDO...
+                        </span>
+                      )}
+                      {!isValidatingYoutube && youtubeMetadata && (
+                        <span className="text-[10px] text-success font-bold flex items-center gap-1">
+                          <CheckCircle2 className="size-3" /> LINK VÁLIDO
+                        </span>
+                      )}
+                      {!isValidatingYoutube && youtubeError && (
+                        <span className="text-[10px] text-destructive font-bold flex items-center gap-1">
+                          <AlertCircle className="size-3" /> {youtubeError.toUpperCase()}
+                        </span>
+                      )}
                     </div>
+                    <Input 
+                      value={formData.video_url} 
+                      onChange={e => setFormData({...formData, video_url: e.target.value})} 
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      className={cn(
+                        "transition-all",
+                        youtubeError ? "border-destructive ring-destructive/20" : 
+                        youtubeMetadata ? "border-success ring-success/20" : ""
+                      )}
+                    />
+                    <p className="text-[10px] text-muted-foreground italic">
+                      Formatos aceitos: youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...
+                    </p>
                   </div>
                   
-                  {formData.video_url && (
-                    <div className="aspect-video rounded-2xl bg-black overflow-hidden border shadow-lg group relative">
-                      <iframe 
-                        className="w-full h-full"
-                        src={formData.video_url.replace("watch?v=", "embed/")} 
-                        title="YouTube video player" 
-                        frameBorder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                        allowFullScreen
-                      />
+                  {formData.video_url && !youtubeError && (
+                    <div className="space-y-4">
+                      <div className="aspect-video rounded-2xl bg-black overflow-hidden border shadow-lg group relative ring-1 ring-border/50">
+                        {youtubeMetadata?.videoId ? (
+                          <iframe 
+                            className="w-full h-full"
+                            src={`https://www.youtube.com/embed/${youtubeMetadata.videoId}`} 
+                            title="YouTube video player" 
+                            frameBorder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowFullScreen
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-accent/10">
+                            <Video className="size-12 text-muted-foreground/20" />
+                            <p className="text-xs text-muted-foreground mt-4">Aguardando validação do vídeo...</p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {youtubeMetadata && (
+                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 flex items-center gap-4">
+                          <div className="size-12 rounded-lg overflow-hidden shrink-0 border border-primary/10">
+                            <img src={youtubeMetadata.thumbnail} alt="Thumbnail" className="w-full h-full object-cover" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-primary uppercase tracking-widest">Vídeo Confirmado</p>
+                            <h4 className="text-sm font-bold truncate max-w-[200px]">{youtubeMetadata.title}</h4>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {youtubeError && (
+                    <div className="p-8 border-2 border-dashed border-destructive/20 rounded-2xl bg-destructive/5 text-center space-y-2">
+                      <AlertCircle className="size-8 text-destructive mx-auto opacity-50" />
+                      <p className="text-sm font-bold text-destructive">O link informado não parece ser um vídeo válido.</p>
+                      <p className="text-xs text-muted-foreground">Verifique a URL e tente novamente.</p>
                     </div>
                   )}
                 </div>
