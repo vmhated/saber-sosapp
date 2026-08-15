@@ -263,9 +263,31 @@ function AdminModuleEditPage() {
             <p className="text-xs mt-2 opacity-80 leading-relaxed">
               Excluir um módulo removerá todas as aulas e progresso associados. Use o arquivamento se quiser apenas ocultar o conteúdo.
             </p>
-            <Button variant="destructive" size="sm" className="w-full mt-4 rounded-full font-bold">
-              <Trash className="mr-2 size-4" /> Excluir Módulo
+            <Button 
+              variant="destructive" 
+              size="sm" 
+              className="w-full mt-4 rounded-full font-bold"
+              onClick={async () => {
+                if (!confirm("Tem certeza que deseja arquivar este módulo? Ele será ocultado dos alunos.")) return;
+                try {
+                  await updateModuleFn({
+                    data: {
+                      id: moduleId,
+                      updates: { status: 'archived' },
+                      summary: "Arquivou módulo via painel de edição"
+                    }
+                  });
+                  toast.success("Módulo arquivado.");
+                  qc.invalidateQueries({ queryKey: qk.modules(true) });
+                  navigate({ to: '/admin/modules' });
+                } catch (err) {
+                  toast.error("Erro ao arquivar.");
+                }
+              }}
+            >
+              <Archive className="mr-2 size-4" /> Arquivar Módulo
             </Button>
+
           </div>
         </div>
       </div>
