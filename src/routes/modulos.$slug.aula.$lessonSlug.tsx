@@ -339,6 +339,24 @@ function StudyPage() {
     <AppShell>
       <div className="space-y-6">
         <EditContentButton type="lesson" id={lesson.id} moduleId={state.module.id} />
+        {/* Admin Preview Banner */}
+        {window.location.search.includes('admin_preview=true') && (
+          <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-center justify-between animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="flex items-center gap-3">
+              <div className="size-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
+                <Shield className="size-4" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-primary">Modo de visualização administrativa</p>
+                <p className="text-xs text-muted-foreground">Você está visualizando esta aula como um aluno. O progresso não será salvo.</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary" onClick={() => window.close()}>
+              Fechar Preview
+            </Button>
+          </div>
+        )}
+
         {/* Voltar e Título */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
@@ -352,6 +370,7 @@ function StudyPage() {
             {state.module.title}
           </div>
         </div>
+
 
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{lesson.title}</h1>
