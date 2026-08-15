@@ -179,15 +179,25 @@ function Landing() {
           {/* Hero Video Background Placeholder/Preview */}
           <div className="reveal-item mt-24 w-full max-w-6xl">
             <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
-              <video
-                src="/videos/background-video-desktop.mp4"
-                poster="/images/hero-poster.png"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
-              />
+              {!prefersReducedMotion ? (
+                <video
+                  src="/videos/background-video-desktop.mp4"
+                  poster="/images/hero-poster.png"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
+                />
+              ) : (
+                <img 
+                  src="/images/hero-poster.png" 
+                  alt="Elite Medical Training"
+                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
+                  loading="eager"
+                />
+              )}
+
               <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-10 left-10 right-10 flex flex-wrap items-end justify-between gap-6 pointer-events-none">
                 <div className="glass-card p-6 rounded-2xl flex items-center gap-4 pointer-events-auto">
