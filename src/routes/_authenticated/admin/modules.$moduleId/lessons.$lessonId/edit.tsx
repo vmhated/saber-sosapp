@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
   FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus,
-  Image as ImageIcon, Pencil, X, Save as SaveIcon
+  Image as ImageIcon, Pencil, X, Save as SaveIcon, Upload
 } from "lucide-react";
 
 
@@ -24,7 +24,10 @@ import {
   getYoutubeMetadata, 
   createLessonSituation, 
   updateLessonSituation, 
-  deleteLessonSituation 
+  deleteLessonSituation,
+  createLessonIllustration,
+  updateLessonIllustration,
+  deleteLessonIllustration
 } from "@/lib/cms.functions";
 
 import { Markdown } from "@/components/Markdown";
