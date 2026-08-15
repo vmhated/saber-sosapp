@@ -426,19 +426,57 @@ function AdminLessonEditPage() {
             </section>
 
 
-            {/* Section 04: Illustrations (Mocked UI for now) */}
+            {/* Section 04: Illustrations */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
-              <h2 className="text-xl font-extrabold mb-2">04 — Ilustrações</h2>
-              <p className="text-xs text-muted-foreground mb-6 font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors group">
-                  <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
-                    <Plus className="size-4" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase">Adicionar Imagem</span>
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <h2 className="text-xl font-extrabold">04 — Ilustrações</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
                 </div>
+                <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary" onClick={handleAddIllustration}>
+                  <Plus className="size-4 mr-2" /> Adicionar Ilustração
+                </Button>
               </div>
+              
+              {loadingIllustrations ? (
+                <div className="flex justify-center p-8"><Loader2 className="animate-spin size-6 text-muted-foreground" /></div>
+              ) : illustrations && illustrations.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+                  {illustrations.map((ill: any) => (
+                    <div key={ill.id} className="group relative aspect-square rounded-2xl overflow-hidden border border-border/50 bg-accent/10">
+                      <img src={ill.image_url} alt={ill.title} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2 text-center">
+                        <p className="text-[10px] font-bold text-white uppercase truncate w-full px-2">{ill.title}</p>
+                        <div className="flex gap-2">
+                          <Button variant="secondary" size="icon" className="size-7 rounded-full" onClick={() => setEditingIllustration(ill)}>
+                            <Pencil className="size-3" />
+                          </Button>
+                          <Button variant="destructive" size="icon" className="size-7 rounded-full" onClick={() => handleDeleteIllustration(ill.id)}>
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <div 
+                    className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors group"
+                    onClick={handleAddIllustration}
+                  >
+                    <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                      <Plus className="size-4" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase">Nova Imagem</span>
+                  </div>
+                </div>
+              ) : (
+                <div 
+                  className="mt-6 p-12 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5 cursor-pointer hover:bg-accent/10 transition-colors"
+                  onClick={handleAddIllustration}
+                >
+                  <ImageIcon className="size-12 text-muted-foreground/20 mx-auto" />
+                  <p className="text-sm text-muted-foreground max-w-xs mx-auto">Nenhuma ilustração cadastrada. Clique para adicionar.</p>
+                </div>
+              )}
             </section>
 
             {/* Section 05: Practical Situations */}
