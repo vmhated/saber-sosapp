@@ -3,13 +3,12 @@ import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp,
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { useModules } from "@/hooks/use-platform";
-import { ParallaxScrolling, ParallaxLayer } from "@/components/ui/parallax-scrolling";
-import React, { useEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useEffect, Suspense, lazy } from "react";
 
-gsap.registerPlugin(ScrollTrigger);
+// Lazy load heavy components and animations
+const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
+const ParallaxLayer = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxLayer })));
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,33 +28,40 @@ function Landing() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // GSAP context for better cleanup and performance
-    const ctx = gsap.context(() => {
-      // Staggered animations for content sections
-      const sections = document.querySelectorAll(".reveal-section");
-      
-      sections.forEach((section) => {
-        gsap.fromTo(
-          section.querySelectorAll(".reveal-item"),
-          { opacity: 0, y: 20 }, // Reduced y distance for less layout movement
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8, // Faster duration for snappier feel
-            stagger: 0.1,  // Faster stagger
-            ease: "power2.out",
-            force3D: true, // GPU acceleration
-            scrollTrigger: {
-              trigger: section,
-              start: "top 85%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      });
-    });
+    let ctx: gsap.Context;
+    
+    // Dynamically import GSAP to reduce initial bundle size
+    const initAnimations = async () => {
+      const { gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
 
-    return () => ctx.revert();
+      ctx = gsap.context(() => {
+        const sections = document.querySelectorAll(".reveal-section");
+        sections.forEach((section) => {
+          gsap.fromTo(
+            section.querySelectorAll(".reveal-item"),
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+              stagger: 0.1,
+              ease: "power2.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: "top 85%",
+                toggleActions: "play none none reverse",
+              },
+            }
+          );
+        });
+      });
+    };
+
+    initAnimations();
+    return () => ctx?.revert();
   }, []);
 
   return (
@@ -87,7 +93,8 @@ function Landing() {
       </header>
 
       {/* Hero Section: Full Height & Impact */}
-      <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-visible">
+      <Suspense fallback={<div className="min-h-screen pt-24" />}>
+        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-visible">
         <section className="relative mx-auto max-w-7xl px-6 py-20 sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
           {/* Parallax Background Layers */}
@@ -169,7 +176,8 @@ function Landing() {
             </div>
           </div>
         </section>
-      </ParallaxScrolling>
+        </ParallaxScrolling>
+      </Suspense>
 
       {/* Bento Grid Features Section */}
       <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-32 sm:px-8">
