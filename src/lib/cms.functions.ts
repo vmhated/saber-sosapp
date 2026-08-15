@@ -165,8 +165,14 @@ export const restoreContentVersion = createServerFn({ method: "POST" })
 
     if (!snapshot) throw new Error("Snapshot inválido para restauração.");
 
-    // Remove metadata fields before restoration to avoid conflicts
-    const { id, created_at, updated_at, ...updates } = snapshot;
+    // Filter out metadata fields manually to be safe with TypeScript
+    const updates: Record<string, any> = {};
+    Object.keys(snapshot).forEach(key => {
+      if (!['id', 'created_at', 'updated_at'].includes(key)) {
+        updates[key] = snapshot[key];
+      }
+    });
+
 
     let table = entityType === 'lesson' ? 'lessons' : 'modules';
     
