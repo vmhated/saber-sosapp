@@ -31,8 +31,9 @@ import {
 } from "@/lib/cms.functions";
 
 import { Markdown } from "@/components/Markdown";
-import { qk, fetchLessonSituations } from "@/lib/queries";
+import { qk, fetchLessonSituations, fetchLessonIllustrations } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
