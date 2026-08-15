@@ -31,7 +31,7 @@ import {
 import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
 
-export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
+export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
   component: AdminLessonEditPage,
 });
 
