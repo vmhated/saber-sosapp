@@ -40,6 +40,13 @@ function AdminLessonEditPage() {
   const module = modules?.find(m => m.id === moduleId);
   const lesson = lessons?.find(l => l.id === lessonId);
 
+  // Situations query
+  const { data: situations, isLoading: loadingSituations } = useQuery({
+    queryKey: ["admin-lesson-situations", lessonId],
+    queryFn: () => fetchLessonSituations(lessonId),
+    enabled: !!lessonId
+  });
+
   const [formData, setFormData] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -47,6 +54,7 @@ function AdminLessonEditPage() {
   const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+
 
   // Prevenção de saída com alterações não salvas
   useEffect(() => {
