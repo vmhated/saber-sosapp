@@ -5,10 +5,10 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Underline from '@tiptap/extension-underline';
 import Placeholder from '@tiptap/extension-placeholder';
-import Table from '@tiptap/extension-table';
-import TableRow from '@tiptap/extension-table-row';
-import TableCell from '@tiptap/extension-table-cell';
-import TableHeader from '@tiptap/extension-table-header';
+import { Table } from '@tiptap/extension-table';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableCell } from '@tiptap/extension-table-cell';
+import { TableHeader } from '@tiptap/extension-table-header';
 import Highlight from '@tiptap/extension-highlight';
 import { 
   Bold, Italic, Underline as UnderlineIcon, 
@@ -260,7 +260,7 @@ export function RichTextEditor({ content, onChange, placeholder = 'Comece a escr
 
       <div className="flex items-center justify-between px-3 py-1 bg-muted/10 border-t border-border/50">
         <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
-          {editor.storage.starterKit?.words || 0} palavras
+          {editor.getText().split(/\s+/).filter(Boolean).length} palavras
         </span>
         <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
           Editor Visual S.O.S Saber
