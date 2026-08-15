@@ -34,11 +34,15 @@ export interface Module {
   level: string;
   category: string | null;
   cover_url: string | null;
+  intro_text: string | null;
+  additional_info: string | null;
+  prerequisites: string[];
   published_at: string | null;
   created_at: string;
   updated_at: string;
   tags?: string[];
 }
+
 
 export interface Lesson {
   id: string;
