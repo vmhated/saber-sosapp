@@ -178,13 +178,74 @@ function AdminLessonEditPage() {
 
             {/* Section 02: Content MD */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
-              <h2 className="text-xl font-extrabold mb-6">02 — Conteúdo textual</h2>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-extrabold">02 — Conteúdo textual</h2>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 px-2 text-xs font-bold"
+                    onClick={() => {
+                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
+                      const start = area.selectionStart;
+                      const end = area.selectionEnd;
+                      const text = formData.content_md;
+                      const newText = text.substring(0, start) + "**" + text.substring(start, end) + "**" + text.substring(end);
+                      setFormData({...formData, content_md: newText});
+                      setIsDirty(true);
+                    }}
+                  >
+                    B
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 px-2 text-xs font-bold italic"
+                    onClick={() => {
+                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
+                      const start = area.selectionStart;
+                      const end = area.selectionEnd;
+                      const text = formData.content_md;
+                      const newText = text.substring(0, start) + "_" + text.substring(start, end) + "_" + text.substring(end);
+                      setFormData({...formData, content_md: newText});
+                      setIsDirty(true);
+                    }}
+                  >
+                    I
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 px-2 text-xs font-bold"
+                    onClick={() => {
+                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
+                      const start = area.selectionStart;
+                      const end = area.selectionEnd;
+                      const text = formData.content_md;
+                      const newText = text.substring(0, start) + "\n### " + text.substring(start, end) + text.substring(end);
+                      setFormData({...formData, content_md: newText});
+                      setIsDirty(true);
+                    }}
+                  >
+                    H3
+                  </Button>
+                </div>
+              </div>
               <Textarea 
+                id="lesson-md"
                 value={formData.content_md} 
                 onChange={e => {setFormData({...formData, content_md: e.target.value}); setIsDirty(true)}}
-                className="min-h-[300px] font-mono"
+                className="min-h-[300px] font-mono resize-y"
+                placeholder="Escreva o conteúdo da aula em Markdown..."
               />
+              <div className="mt-6 p-6 rounded-2xl bg-accent/30 border border-border/30">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">Preview do Conteúdo</p>
+                <div className="prose prose-sm dark:prose-invert max-w-none">
+                  <Markdown content={formData.content_md} />
+                </div>
+              </div>
             </section>
+
 
             {/* Section 04: Illustrations */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
