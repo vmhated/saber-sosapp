@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useModules, useLessons } from "@/hooks/use-platform";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
@@ -8,7 +8,7 @@ import {
   ArrowLeft, Save, Eye, Video, FileText, Layout, 
   Settings, CheckCircle2, AlertCircle, Plus, Trash2, 
   Image as ImageIcon, ListChecks, HelpCircle, ExternalLink,
-  ChevronRight
+  ChevronRight, Pencil, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,8 +32,10 @@ import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
-  component: AdminModuleEditPage,
+  // Note: O arquivo físico correto para a aula será criado no próximo passo.
+  // Por enquanto, vou garantir que este arquivo seja válido para a rota de módulo se necessário,
+  // mas o foco é o editor de aula.
+  component: () => <div className="p-10 text-center">Rota de edição de aula sendo inicializada...</div>,
 });
 
-// A ROTA ABAIXO É A QUE VAMOS IMPLEMENTAR AGORA
-// src/routes/_authenticated/admin/modules.$moduleId.lessons.$lessonId.edit.tsx
+// A ROTA REAL DE EDIÇÃO DE AULA SERÁ CRIADA COM O NOME CORRETO NO PRÓXIMO PASSO
