@@ -159,7 +159,7 @@ function Landing() {
               Conhecimento que <span className="text-primary italic text-reset-gradient">salva</span> vidas.
             </h1>
             
-            <p className="reveal-item mt-10 text-balance text-[var(--text-fluid-xl)] font-medium leading-relaxed text-muted-foreground max-w-3xl mx-auto">
+            <p className="reveal-item mt-10 text-balance text-[var(--text-fluid-2xl)] font-medium leading-relaxed text-muted-foreground max-w-4xl mx-auto">
               A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com precisão cirúrgica e clareza absoluta.
             </p>
 
