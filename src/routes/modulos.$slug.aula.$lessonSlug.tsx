@@ -847,9 +847,9 @@ function SituationsStep({
 // 3. CONTEÚDO STEP COMPONENT
 // ----------------------------------------------------
 function ContentStep({
-  lesson, onComplete, status, onNext
+  lesson, sections, onComplete, status, onNext
 }: {
-  lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+  lesson: any; sections: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
   const contentText = lesson.content_md || `
 <h2>O que é?</h2>
