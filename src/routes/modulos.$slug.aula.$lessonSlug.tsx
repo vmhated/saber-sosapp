@@ -837,17 +837,21 @@ function ContentStep({
   lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
   const contentText = lesson.content_md || `
-## O que é?
-Primeiros socorros são as providências iniciais aplicadas à vítima em caso de acidente ou mal súbito, antes do atendimento médico especializado.
+<h2>O que é?</h2>
+<p>Primeiros socorros são as providências iniciais aplicadas à vítima em caso de acidente ou mal súbito, antes do atendimento médico especializado.</p>
 
-## Como agir no geral?
-1. **Segurança do Local**: Certifique-se de que a cena está segura para você e para os outros.
-2. **Avaliação da Vítima**: Toque e chame para avaliar responsividade.
-3. **Solicitar Apoio**: Ligue para o SAMU 192 se a situação exigir cuidados hospitalares ou suporte de vida.
+<h2>Como agir no geral?</h2>
+<ul>
+<li><strong>Segurança do Local</strong>: Certifique-se de que a cena está segura para você e para os outros.</li>
+<li><strong>Avaliação da Vítima</strong>: Toque e chame para avaliar responsividade.</li>
+<li><strong>Solicitar Apoio</strong>: Ligue para o SAMU 192 se a situação exigir cuidados hospitalares ou suporte de vida.</li>
+</ul>
 
-## O que evitar?
-* Não realize procedimentos sobre os quais você não tenha certeza técnica.
-* Não dê líquidos ou alimentos para pessoas inconscientes ou engasgadas.
+<h2>O que evitar?</h2>
+<ul>
+<li>Não realize procedimentos sobre os quais você não tenha certeza técnica.</li>
+<li>Não dê líquidos ou alimentos para pessoas inconscientes ou engasgadas.</li>
+</ul>
   `;
 
   // Automatically trigger completion of this step upon loading/entering this view
