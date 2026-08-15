@@ -430,4 +430,140 @@ export const deleteLessonIllustration = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+export const createLessonSection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    lesson_id: z.string().uuid(),
+    section: z.object({
+      type: z.string(),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      order_index: z.number().optional(),
+      is_active: z.boolean().optional(),
+      is_required: z.boolean().optional()
+    })
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: created, error } = await sb
+      .from("lesson_sections")
+      .insert({ ...data.section, lesson_id: data.lesson_id } as any)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return created;
+  });
+
+export const updateLessonSection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid(),
+    updates: z.any()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: updated, error } = await sb
+      .from("lesson_sections")
+      .update(data.updates as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return updated;
+  });
+
+export const deleteLessonSection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { error } = await sb
+      .from("lesson_sections")
+      .delete()
+      .eq("id", data.id);
+
+    if (error) throw error;
+    return { success: true };
+  });
+
+export const duplicateModuleFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid(),
+    newTitle: z.string()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: newId, error } = await (sb as any).rpc("duplicate_module", {
+      _module_id: data.id,
+      _new_title: data.newTitle,
+      _user_id: userId
+    });
+
+    if (error) throw error;
+    return { id: newId };
+  });
+
+export const createLessonSubtopic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    section_id: z.string().uuid(),
+    subtopic: z.object({
+      title: z.string(),
+      slug: z.string(),
+      description: z.string().optional(),
+      content_md: z.string().optional(),
+      image_url: z.string().optional(),
+      order_index: z.number().optional(),
+      status: z.string().optional()
+    })
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: created, error } = await sb
+      .from("lesson_subtopics")
+      .insert({ ...data.subtopic, section_id: data.section_id } as any)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return created;
+  });
+
+export const updateLessonSubtopic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    id: z.string().uuid(),
+    updates: z.any()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase: sb, userId } = context;
+    await ensureSuperAdmin(sb, userId);
+
+    const { data: updated, error } = await sb
+      .from("lesson_subtopics")
+      .update(data.updates as any)
+      .eq("id", data.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return updated;
+  });
+
+
 

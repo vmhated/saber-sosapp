@@ -27,11 +27,17 @@ import {
   deleteLessonSituation,
   createLessonIllustration,
   updateLessonIllustration,
-  deleteLessonIllustration
+  deleteLessonIllustration,
+  createLessonSection,
+  updateLessonSection,
+  deleteLessonSection,
+  createLessonSubtopic,
+  updateLessonSubtopic
 } from "@/lib/cms.functions";
 
+
 import { Markdown } from "@/components/Markdown";
-import { qk, fetchLessonSituations, fetchLessonIllustrations } from "@/lib/queries";
+import { qk, fetchLessonSituations, fetchLessonIllustrations, fetchLessonSections, fetchLessonSubtopics } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -57,6 +63,14 @@ function AdminLessonEditPage() {
   const createIllustrationFn = useServerFn(createLessonIllustration);
   const updateIllustrationFn = useServerFn(updateLessonIllustration);
   const deleteIllustrationFn = useServerFn(deleteLessonIllustration);
+  
+  const createSectionFn = useServerFn(createLessonSection);
+  const updateSectionFn = useServerFn(updateLessonSection);
+  const deleteSectionFn = useServerFn(deleteLessonSection);
+
+  const createSubtopicFn = useServerFn(createLessonSubtopic);
+  const updateSubtopicFn = useServerFn(updateLessonSubtopic);
+
 
   const module = modules?.find(m => m.id === moduleId);
   const lesson = lessons?.find(l => l.id === lessonId);
@@ -74,6 +88,14 @@ function AdminLessonEditPage() {
     queryFn: () => fetchLessonIllustrations(lessonId),
     enabled: !!lessonId
   });
+
+  // Sections query
+  const { data: sections, isLoading: loadingSections } = useQuery({
+    queryKey: qk.lessonSections(lessonId),
+    queryFn: () => fetchLessonSections(lessonId),
+    enabled: !!lessonId
+  });
+
 
   const [formData, setFormData] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
