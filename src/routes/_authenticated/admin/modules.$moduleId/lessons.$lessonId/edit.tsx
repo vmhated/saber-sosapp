@@ -151,7 +151,7 @@ function AdminLessonEditPage() {
         .from('illustrations')
         .getPublicUrl(filePath);
 
-      setEditingIllustration(prev => ({ ...prev, image_url: publicUrl }));
+      setEditingIllustration((prev: any) => ({ ...prev, image_url: publicUrl }));
       toast.success("Imagem enviada com sucesso!");
     } catch (err: any) {
       toast.error("Erro no upload: " + err.message);
