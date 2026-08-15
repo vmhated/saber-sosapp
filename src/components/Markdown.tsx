@@ -1,6 +1,6 @@
 import React from 'react';
 import parse, { domToReact, HTMLReactParserOptions, Element } from 'html-react-parser';
-import DOMPurify from 'dompurify';
+import DOMPurify from 'isomorphic-dompurify';
 import { cn } from '@/lib/utils';
 import { Lightbulb, AlertCircle, ShieldAlert } from 'lucide-react';
 
