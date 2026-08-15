@@ -30,6 +30,7 @@ import {
 } from "@/lib/queries";
 import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
   component: AdminLessonEditPage,
@@ -163,9 +164,8 @@ function AdminLessonEditPage() {
           <Button 
             variant="outline" 
             onClick={() => handleSave(false)} 
-            disabled={isSaving}
-            className="rounded-full font-bold border-primary/20 text-primary"
             disabled={isSaving || isValidatingYoutube}
+            className="rounded-full font-bold border-primary/20 text-primary"
           >
             {isSaving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Save className="mr-2 size-4" />}
             Salvar Rascunho
