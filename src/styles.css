@@ -116,8 +116,8 @@
   --text-fluid-xl: clamp(1.25rem, 1.15rem + 1vw, 1.5rem);
   --text-fluid-2xl: clamp(1.5rem, 1.3rem + 1.5vw, 2rem);
   --text-fluid-3xl: clamp(2.5rem, 2rem + 4vw, 5rem);
-  --text-fluid-4xl: clamp(4.5rem, 3.5rem + 10vw, 12rem) !important;
-  --text-fluid-hero: clamp(6rem, 4rem + 18vw, 22rem) !important;
+  --text-fluid-4xl: clamp(2.5rem, 2rem + 6vw, 6rem) !important;
+  --text-fluid-hero: clamp(3.5rem, 2.5rem + 10vw, 9rem) !important;
 }
 
 
