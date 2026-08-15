@@ -7,8 +7,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
   FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus,
-  Image as ImageIcon, Pencil
+  Image as ImageIcon, Pencil, X, Save as SaveIcon
 } from "lucide-react";
+
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,7 @@ function AdminLessonEditPage() {
   const getYoutubeFn = useServerFn(getYoutubeMetadata);
 
   const createSituationFn = useServerFn(createLessonSituation);
+  const updateSituationFn = useServerFn(updateLessonSituation);
   const deleteSituationFn = useServerFn(deleteLessonSituation);
 
   const module = modules?.find(m => m.id === moduleId);
@@ -65,6 +67,50 @@ function AdminLessonEditPage() {
   const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  
+  // Situation editing state
+  const [editingSituation, setEditingSituation] = useState<any>(null);
+  const [isEditingHotspots, setIsEditingHotspots] = useState(false);
+
+  const handleAddSituation = async () => {
+    try {
+      const res = await createSituationFn({
+        data: {
+          lesson_id: lessonId,
+          situation: {
+            title: "Nova Situação Prática",
+            scenario: "Descreva o cenário aqui...",
+            elements: [],
+            order_index: (situations?.length || 0) + 1
+          }
+        }
+      });
+      toast.success("Situação criada.");
+      qc.invalidateQueries({ queryKey: ["admin-lesson-situations", lessonId] });
+      setEditingSituation(res);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleSaveSituation = async () => {
+    if (!editingSituation) return;
+    try {
+      await updateSituationFn({
+        data: {
+          id: editingSituation.id,
+          updates: editingSituation
+        }
+      });
+      toast.success("Situação salva!");
+      qc.invalidateQueries({ queryKey: ["admin-lesson-situations", lessonId] });
+      setEditingSituation(null);
+      setIsEditingHotspots(false);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
 
   const handleAddSituation = async () => {
     try {
@@ -346,8 +392,13 @@ function AdminLessonEditPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="icon" className="size-8 rounded-full"><Pencil className="size-3" /></Button>
-                        <Button variant="ghost" size="icon" className="size-8 rounded-full text-destructive" onClick={() => handleDeleteSituation(sit.id)}><Trash2 className="size-3" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 rounded-full" onClick={() => setEditingSituation(sit)}>
+                          <Pencil className="size-3" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="size-8 rounded-full text-destructive" onClick={() => handleDeleteSituation(sit.id)}>
+                          <Trash2 className="size-3" />
+                        </Button>
+
                       </div>
                     </div>
                   ))}
