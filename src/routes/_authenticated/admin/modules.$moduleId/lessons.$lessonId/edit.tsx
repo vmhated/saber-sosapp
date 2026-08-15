@@ -422,11 +422,13 @@ function AdminLessonEditPage() {
                   onClick={async () => {
                     const nextOrder = sections ? sections.length : 0;
                     await createSectionFn({ 
-                      lesson_id: lessonId, 
-                      section: {
-                        title: "Nova Seção", 
-                        order_index: nextOrder,
-                        type: "default"
+                      data: {
+                        lesson_id: lessonId, 
+                        section: {
+                          title: "Nova Seção", 
+                          order_index: nextOrder,
+                          type: "default"
+                        }
                       }
                     });
                     qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
