@@ -2,15 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
-// This file is a thin wrapper. Runtime logic is in .server.ts or inside the handler.
-// Actually, since I need to use the supabase client and it's already configured with RLS,
-// I can do most things directly in the handler.
-
-/**
- * Middleware to ensure the user is a super_admin.
- * In a real scenario, this would be a TanStack Middleware, but for simplicity
- * we check the role inside each function using context or direct check.
- */
 async function ensureSuperAdmin() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Unauthorized");
@@ -29,7 +20,6 @@ async function ensureSuperAdmin() {
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ url: z.string().url() }).parse(data))
   .handler(async ({ data }) => {
-    // Basic YouTube ID extraction
     const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
     const match = data.url.match(regExp);
     const videoId = (match && match[2].length === 11) ? match[2] : null;
@@ -38,13 +28,11 @@ export const getYoutubeMetadata = createServerFn({ method: "GET" })
       throw new Error("Invalid YouTube URL");
     }
 
-    // In a real app, we'd call the YouTube API here. 
-    // For now, we return mock metadata or just the ID.
     return {
       videoId,
       title: "Vídeo do YouTube",
       thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-      duration_seconds: 600, // Mock 10 mins
+      duration_seconds: 600,
       status: "valid"
     };
   });
@@ -52,36 +40,33 @@ export const getYoutubeMetadata = createServerFn({ method: "GET" })
 export const updateModule = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.record(z.any()),
+    updates: z.any(),
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data }) => {
     const user = await ensureSuperAdmin();
 
-    // 1. Get current snapshot for history
     const { data: current } = await supabase
       .from("modules")
       .select("*")
       .eq("id", data.id)
       .single();
 
-    // 2. Perform update
     const { data: updated, error } = await supabase
       .from("modules")
-      .update(data.updates)
+      .update(data.updates as any)
       .eq("id", data.id)
       .select()
       .single();
 
     if (error) throw error;
 
-    // 3. Record history
     await supabase.from("content_history").insert({
       entity_type: "module",
       entity_id: data.id,
       user_id: user.id,
       change_type: "update",
-      snapshot: current,
+      snapshot: current as any,
       summary: data.summary || "Atualização de módulo"
     });
 
@@ -91,7 +76,7 @@ export const updateModule = createServerFn({ method: "POST" })
 export const updateLesson = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.record(z.any()),
+    updates: z.any(),
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data }) => {
@@ -105,7 +90,7 @@ export const updateLesson = createServerFn({ method: "POST" })
 
     const { data: updated, error } = await supabase
       .from("lessons")
-      .update(data.updates)
+      .update(data.updates as any)
       .eq("id", data.id)
       .select()
       .single();
@@ -117,7 +102,7 @@ export const updateLesson = createServerFn({ method: "POST" })
       entity_id: data.id,
       user_id: user.id,
       change_type: "update",
-      snapshot: current,
+      snapshot: current as any,
       summary: data.summary || "Atualização de aula"
     });
 
@@ -127,7 +112,14 @@ export const updateLesson = createServerFn({ method: "POST" })
 export const createLesson = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({
     module_id: z.string().uuid(),
-    lesson: z.record(z.any())
+    lesson: z.object({
+      title: z.string(),
+      slug: z.string(),
+      kind: z.enum(["text", "video", "pdf"]).optional(),
+      description: z.string().optional(),
+      order_index: z.number().optional(),
+      status: z.enum(["draft", "published"]).optional(),
+    })
   }).parse(data))
   .handler(async ({ data }) => {
     const user = await ensureSuperAdmin();
@@ -138,7 +130,7 @@ export const createLesson = createServerFn({ method: "POST" })
         ...data.lesson,
         module_id: data.module_id,
         created_by: user.id
-      })
+      } as any)
       .select()
       .single();
 
@@ -149,7 +141,7 @@ export const createLesson = createServerFn({ method: "POST" })
       entity_id: created.id,
       user_id: user.id,
       change_type: "create",
-      snapshot: created,
+      snapshot: created as any,
       summary: "Criação de aula"
     });
 
