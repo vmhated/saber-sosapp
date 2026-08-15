@@ -57,8 +57,6 @@ function AdminLessonEditPage() {
         content_md: lesson.content_md || "",
         pdf_url: lesson.pdf_url || "",
         order_index: lesson.order_index || 0,
-        is_mandatory: lesson.is_mandatory ?? true, // This field is technically on the table, but I'll make it optional in the mapping if the type is missing.
-        // Actually, looking at the DB type, it's not even there, but let's remove it to fix the error.
       });
     }
   }, [lesson, formData]);
