@@ -38,81 +38,72 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isMobile = window.matchMedia("(max-width: 768px)");
     let lenis: Lenis | null = null;
+    let ticker: ((time: number) => void) | null = null;
 
     const initLenis = () => {
-      if (prefersReducedMotion.matches) {
-        if (lenis) {
-          lenis.destroy();
-          lenis = null;
-          lenisRef.current = null;
-        }
+      // Cleanup existing if any
+      if (lenis) {
+        lenis.destroy();
+        lenis = null;
+        lenisRef.current = null;
+      }
+      if (ticker) {
+        gsap.ticker.remove(ticker);
+        ticker = null;
+      }
+
+      // No Lenis on mobile or reduced motion
+      if (prefersReducedMotion.matches || isMobile.matches) {
         return;
       }
 
-      if (!lenis) {
-        lenis = new Lenis({
-          duration: 0.8, // Reduced for faster response
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          orientation: "vertical",
-          gestureOrientation: "vertical",
-          smoothWheel: true,
-          wheelMultiplier: 1.1,
-          touchMultiplier: 1.5,
-          infinite: false,
-        });
-        lenisRef.current = lenis;
+      lenis = new Lenis({
+        duration: 0.8,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.1,
+        touchMultiplier: 1.5,
+        infinite: false,
+      });
+      lenisRef.current = lenis;
 
-        lenis.on("scroll", () => {
-          ScrollTrigger.update();
-        });
-      }
+      lenis.on("scroll", () => {
+        ScrollTrigger.update();
+      });
+
+      ticker = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(ticker);
     };
 
     initLenis();
 
-    function update(time: number) {
-      lenis?.raf(time * 1000);
-    }
-    gsap.ticker.add(update);
-
-    const handleMotionPreferenceChange = () => {
+    const handlePreferenceChange = () => {
       initLenis();
-      // Force GSAP context to re-run or revert based on new preference
-      // In this simple implementation, we rely on the component re-mounting or the effect logic below.
+      // Re-run GSAP context to apply/remove parallax
+      ctx.revert();
+      ctx.run();
     };
 
-    prefersReducedMotion.addEventListener("change", handleMotionPreferenceChange);
-
-    const cleanup = () => {
-      prefersReducedMotion.removeEventListener("change", handleMotionPreferenceChange);
-      lenis?.destroy();
-      gsap.ticker.remove(update);
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.vars.trigger === containerRef.current || (containerRef.current && containerRef.current.contains(st.vars.trigger as Node))) {
-          st.kill();
-        }
-      });
-    };
-
-    if (prefersReducedMotion.matches) {
-      return cleanup;
-    }
+    prefersReducedMotion.addEventListener("change", handlePreferenceChange);
+    isMobile.addEventListener("change", handlePreferenceChange);
 
     // GSAP Parallax Logic
     const ctx = gsap.context(() => {
+      // Skip parallax if reduced motion or mobile
+      if (prefersReducedMotion.matches || isMobile.matches) return;
+
       const layers = containerRef.current?.querySelectorAll("[data-parallax-layer]");
       
       layers?.forEach((layer) => {
         const layerNum = parseInt(layer.getAttribute("data-parallax-layer") || "1");
         const speedAttr = layer.getAttribute("data-speed");
         
-        // Define speeds for layers (higher number = faster/closer)
-        // Layer 1 (Background): very slow
-        // Layer 2: moderate
-        // Layer 3: intermediate
-        // Layer 4: fast/closest
-        // Layer 5: text (minimal or none)
         const speeds = [0, 0.05, 0.15, 0.25, 0.4, 0.02];
         const yMove = speedAttr ? parseFloat(speedAttr) : (speeds[layerNum] || 0) * 800;
 
@@ -124,15 +115,25 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true, // 1:1 response for desktop
+            scrub: true,
           },
         });
       });
     }, containerRef);
 
     return () => {
+      prefersReducedMotion.removeEventListener("change", handlePreferenceChange);
+      isMobile.removeEventListener("change", handlePreferenceChange);
+      lenis?.destroy();
+      if (ticker) gsap.ticker.remove(ticker);
       ctx.revert();
-      cleanup();
+      
+      // Target cleanup for this container
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.vars.trigger === containerRef.current) {
+          st.kill();
+        }
+      });
     };
   }, []);
 
