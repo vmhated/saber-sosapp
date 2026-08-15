@@ -13,6 +13,7 @@ import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDuration } from "@/lib/platform";
+import { EditContentButton } from "@/components/admin/EditContentButton";
 
 export const Route = createFileRoute("/modulos/$slug/")({
   head: () => ({
@@ -336,6 +337,7 @@ function ModulePage() {
             </div>
           </section>
         </div>
+        <EditContentButton type="module" id={module.id} />
       </div>
     </AppShell>
   );
