@@ -155,7 +155,7 @@ function Landing() {
               <Star className="size-3 fill-primary" /> Excelência em Treinamento
             </div>
             
-            <h1 className="reveal-item text-balance text-[var(--text-fluid-hero)] font-black leading-[1.1] tracking-[-0.04em] text-premium-gradient py-2">
+            <h1 className="reveal-item text-balance text-[var(--text-fluid-hero)] font-black leading-[0.95] tracking-[-0.05em] text-premium-gradient py-4">
               Conhecimento que <span className="text-primary italic text-reset-gradient">salva</span> vidas.
             </h1>
             
@@ -229,7 +229,7 @@ function Landing() {
       {/* Bento Grid Features Section */}
       <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
         <div className="mb-20 text-center max-w-3xl mx-auto">
-          <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-tighter text-premium-gradient uppercase">
+          <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-[-0.04em] leading-[1.1] text-premium-gradient uppercase">
             Capacidades de Elite
           </h2>
           <p className="reveal-item mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
@@ -298,7 +298,7 @@ function Landing() {
           <div className="flex flex-col lg:flex-row gap-20 items-center">
             <div className="lg:w-1/2">
               <span className="reveal-item text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-6 block">O PROCESSO</span>
-              <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-tighter mb-12 uppercase text-premium-gradient">
+              <h2 className="reveal-item text-[var(--text-fluid-4xl)] font-black tracking-[-0.04em] leading-[1.1] mb-12 uppercase text-premium-gradient">
                 A Jornada da <br /><span className="text-primary">Maestria</span>
               </h2>
 
