@@ -295,7 +295,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur lg:hidden pb-[env(safe-area-inset-bottom)]"
         aria-label="Navegação rápida"
       >
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
+        <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
           {mobileItems.map((item) => {
             const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
             return (
@@ -304,17 +304,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 to={item.to}
                 search={item.to === "/busca" ? { q: "" } : undefined}
                 className={cn(
-                  "flex min-h-[64px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight",
+                  "flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight active:scale-95",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
                 aria-current={active ? "page" : undefined}
               >
-                <item.icon className="size-[19px]" />
-                {item.label}
+                <item.icon className="size-5 sm:size-[19px]" />
+                <span className="truncate w-full px-1">{item.label}</span>
               </Link>
             );
           })}
         </div>
+
       </nav>
     </div>
   );
@@ -327,8 +328,9 @@ export function PageHeader({
     <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-2">{eyebrow}</div>}
-        <h1 className="text-3xl font-black tracking-tighter sm:text-4xl text-foreground">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-base text-muted-foreground leading-relaxed">{description}</p>}
+        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tighter text-foreground">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed">{description}</p>}
+
       </div>
       {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
     </div>
