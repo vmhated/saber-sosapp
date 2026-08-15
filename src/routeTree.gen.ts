@@ -28,7 +28,7 @@ import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_au
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 import { Route as AuthenticatedAdminContentHistoryRouteImport } from './routes/_authenticated/admin/content.history'
 import { Route as AuthenticatedAdminModulesModuleIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId.edit'
-import { Route as AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId.lessons.$lessonId.edit'
+import { Route as AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId/lessons.$lessonId/edit'
 
 const BuscaRoute = BuscaRouteImport.update({
   id: '/busca',
