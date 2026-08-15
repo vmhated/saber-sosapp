@@ -257,17 +257,17 @@ function AdminLessonEditPage() {
             </section>
 
 
-            {/* Section 04: Illustrations */}
+            {/* Section 04: Illustrations (Mocked UI for now) */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
               <h2 className="text-xl font-extrabold mb-2">04 — Ilustrações</h2>
               <p className="text-xs text-muted-foreground mb-6 font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
               
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors">
-                  <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground">
+                <div className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors group">
+                  <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                     <Plus className="size-4" />
                   </div>
-                  <span className="text-[10px] font-bold uppercase">Adicionar</span>
+                  <span className="text-[10px] font-bold uppercase">Adicionar Imagem</span>
                 </div>
               </div>
             </section>
@@ -284,11 +284,36 @@ function AdminLessonEditPage() {
                 </Button>
               </div>
 
-              <div className="p-12 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5">
-                <HelpCircle className="size-12 text-muted-foreground/20 mx-auto" />
-                <p className="text-sm text-muted-foreground max-w-xs mx-auto">Nenhuma situação prática cadastrada para esta aula.</p>
-              </div>
+              {loadingSituations ? (
+                <div className="flex justify-center p-8"><Loader2 className="animate-spin size-6 text-muted-foreground" /></div>
+              ) : situations && situations.length > 0 ? (
+                <div className="space-y-4">
+                  {situations.map((sit: any) => (
+                    <div key={sit.id} className="p-4 rounded-2xl bg-accent/5 border border-border/50 flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                          <HelpCircle className="size-5" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold">{sit.title}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold">{sit.elements?.length || 0} Elementos interativos</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="icon" className="size-8 rounded-full"><Pencil className="size-3" /></Button>
+                        <Button variant="ghost" size="icon" className="size-8 rounded-full text-destructive"><Trash2 className="size-3" /></Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-12 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5">
+                  <HelpCircle className="size-12 text-muted-foreground/20 mx-auto" />
+                  <p className="text-sm text-muted-foreground max-w-xs mx-auto">Nenhuma situação prática cadastrada para esta aula.</p>
+                </div>
+              )}
             </section>
+
 
 
             {/* Section 06: PDF */}
