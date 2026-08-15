@@ -42,6 +42,7 @@ export const qk = {
   invites: () => ["admin-invites"] as const,
   invite: (token: string) => ["admin-invite", token] as const,
   history: () => ["content-history"] as const,
+  illustrations: (lessonId: string) => ["lesson-illustrations", lessonId] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
