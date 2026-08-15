@@ -186,6 +186,40 @@ function AdminLessonEditPage() {
               />
             </section>
 
+            {/* Section 04: Illustrations */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <h2 className="text-xl font-extrabold mb-2">04 — Ilustrações</h2>
+              <p className="text-xs text-muted-foreground mb-6 font-bold uppercase tracking-wider">Gerencie as imagens explicativas da aula</p>
+              
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="aspect-square rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 transition-colors">
+                  <div className="size-8 rounded-full bg-accent flex items-center justify-center text-muted-foreground">
+                    <Plus className="size-4" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase">Adicionar</span>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 05: Practical Situations */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-extrabold">05 — Situações práticas</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Cenários interativos para tomada de decisão</p>
+                </div>
+                <Button variant="outline" size="sm" className="rounded-full border-primary/20 text-primary">
+                  <Plus className="size-4 mr-2" /> Adicionar Situação
+                </Button>
+              </div>
+
+              <div className="p-12 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5">
+                <HelpCircle className="size-12 text-muted-foreground/20 mx-auto" />
+                <p className="text-sm text-muted-foreground max-w-xs mx-auto">Nenhuma situação prática cadastrada para esta aula.</p>
+              </div>
+            </section>
+
+
             {/* Section 06: PDF */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
               <h2 className="text-xl font-extrabold mb-6">06 — Material PDF</h2>
