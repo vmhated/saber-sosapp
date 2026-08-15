@@ -273,6 +273,10 @@
   -webkit-text-fill-color: inherit;
 }
 
+@utility will-change-transform {
+  will-change: transform;
+}
+
 .prose-lesson {
   line-height: 1.8;
   font-size: 1.1rem;

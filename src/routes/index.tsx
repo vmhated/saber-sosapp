@@ -57,12 +57,12 @@ function Landing() {
               opacity: 1,
               y: 0,
               duration: 0.8,
-              stagger: 0.1,
+              stagger: 0.05,
               ease: "power2.out",
               force3D: true,
               scrollTrigger: {
                 trigger: section,
-                start: "top 85%",
+                start: "top 90%",
                 toggleActions: "play none none reverse",
               },
             }
@@ -116,7 +116,7 @@ function Landing() {
                 muted
                 loop
                 playsInline
-                className="h-full w-full object-cover opacity-30"
+                className="h-full w-full object-cover opacity-30 will-change-transform"
               />
             ) : (
               <div 
@@ -187,7 +187,7 @@ function Landing() {
                   muted
                   loop
                   playsInline
-                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105 will-change-transform"
                 />
               ) : (
                 <img 
