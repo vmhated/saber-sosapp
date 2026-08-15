@@ -122,8 +122,8 @@ function Landing() {
               <Star className="size-3 fill-primary" /> Excelência em Treinamento
             </div>
             
-            <h1 className="reveal-item text-balance text-6xl font-black leading-[0.95] tracking-[-0.04em] sm:text-8xl lg:text-9xl text-premium-gradient">
-              Conhecimento que <span className="text-primary italic">salva</span> vidas.
+            <h1 className="reveal-item text-balance text-6xl font-black leading-[1.1] tracking-[-0.04em] sm:text-8xl lg:text-9xl text-premium-gradient py-2">
+              Conhecimento que <span className="text-primary italic text-reset-gradient">salva</span> vidas.
             </h1>
             
             <p className="reveal-item mt-10 text-balance text-xl font-medium leading-relaxed text-muted-foreground sm:text-2xl max-w-3xl mx-auto">
