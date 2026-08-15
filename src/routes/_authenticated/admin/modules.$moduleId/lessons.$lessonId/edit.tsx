@@ -44,6 +44,20 @@ function AdminLessonEditPage() {
   const [youtubeMetadata, setYoutubeMetadata] = useState<any>(null);
   const [youtubeError, setYoutubeError] = useState<string | null>(null);
   const [isValidating, setIsValidating] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  // Prevenção de saída com alterações não salvas
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
 
   useEffect(() => {
     if (lesson && !formData) {
