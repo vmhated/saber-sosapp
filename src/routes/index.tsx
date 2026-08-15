@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-/* adicione a imagem em anexo no local selecionado... */
-/* adicione o usuário com o email "vctrzmk@gmail.com" como super admin */
 import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
@@ -27,13 +25,6 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* 
-        sobre o controle de conteúdo, adição de pdfs, edição de textos em módulos e etc. 
-        Não tem botões específicos nas páginas de módulo para fazer as mudanças certo?
-        
-        IMPORTANTE: Execute TODOS os detalhes desta tarefa com máxima precisão. 
-        Não ignore nada, não simplifique, implemente EXATAMENTE o que foi pedido.
-      */}
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -59,9 +50,6 @@ function Landing() {
             </span>
             <h1 className="mt-8 text-5xl font-extrabold leading-[1.1] tracking-tighter text-foreground sm:text-7xl">
               Você saberia o que fazer nos <span className="text-primary">primeiros minutos</span>?
-              <div className="mt-4 text-xs text-muted-foreground bg-accent/30 p-2 rounded-lg border border-border/50">
-                IMPORTANTE: Execute TODOS os detalhes desta tarefa com máxima precisão. Não ignore nada, não simplifique, implemente EXATAMENTE o que foi pedido.
-              </div>
             </h1>
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-muted-foreground">
               O S.O.S Saber transforma o conhecimento em ação. Aprenda primeiros socorros através de uma jornada estruturada, prática e contextualizada para situações reais.
