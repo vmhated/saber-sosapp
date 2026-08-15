@@ -450,8 +450,7 @@ function AdminLessonEditPage() {
                             className="h-8 font-bold border-none bg-transparent focus-visible:ring-0 px-0 text-base"
                             value={section.title}
                             onChange={(e) => {
-                              // Local update optimistic could be here, for now just call server
-                              updateSectionFn({ id: section.id, title: e.target.value });
+                              updateSectionFn({ id: section.id, updates: { title: e.target.value } });
                             }}
                             onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
                           />
@@ -483,13 +482,13 @@ function AdminLessonEditPage() {
                               <Input 
                                 className="h-7 text-xs font-bold border-none bg-transparent focus-visible:ring-0 px-0 uppercase tracking-wider"
                                 value={subtopic.title}
-                                onChange={(e) => updateSubtopicFn({ id: subtopic.id, title: e.target.value })}
+                                onChange={(e) => updateSubtopicFn({ id: subtopic.id, updates: { title: e.target.value } })}
                                 onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
                               />
                             </div>
                             <RichTextEditor 
                               content={subtopic.content_html || ""}
-                              onChange={(html) => updateSubtopicFn({ id: subtopic.id, content_html: html })}
+                              onChange={(html) => updateSubtopicFn({ id: subtopic.id, updates: { content_html: html } })}
                               minHeight="100px"
                               placeholder="Conteúdo do subtópico..."
                             />
@@ -503,9 +502,12 @@ function AdminLessonEditPage() {
                             const nextOrder = section.subtopics ? section.subtopics.length : 0;
                             await createSubtopicFn({
                               section_id: section.id,
-                              title: "Novo Subtópico",
-                              content_html: "",
-                              order_index: nextOrder
+                              subtopic: {
+                                title: "Novo Subtópico",
+                                slug: `sub-${Date.now()}`,
+                                content_md: "",
+                                order_index: nextOrder
+                              }
                             });
                             qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
                             toast.success("Subtópico adicionado");
