@@ -4,6 +4,8 @@ import type {
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
   Achievement, AdminInvite,
 } from "./platform";
+import { z } from "zod";
+
 
 // bridge to untyped platform tables while schema generation is pending
 const db = supabase as unknown as {

@@ -85,6 +85,16 @@ export function useInvites() {
   });
 }
 
+export function useHistory() {
+  const { isSuperAdmin } = useRole();
+  return useQuery({
+    queryKey: qk.history(),
+    queryFn: () => fetchHistory(),
+    enabled: isSuperAdmin,
+  });
+}
+
+
 
 export interface ModuleState {
   module: Module;
