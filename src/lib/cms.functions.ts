@@ -141,3 +141,63 @@ export const createLesson = createServerFn({ method: "POST" })
 
     return created;
   });
+
+export const restoreContentVersion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    historyId: z.string().uuid()
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdmin(supabase, userId);
+
+    const { data: history, error: hError } = await supabase
+      .from("content_history")
+      .select("*")
+      .eq("id", data.historyId)
+      .single();
+
+    if (hError || !history) throw new Error("Registro de histórico não encontrado.");
+
+    const entityType = history.entity_type;
+    const entityId = history.entity_id;
+    const snapshot = history.snapshot as any;
+
+    if (!snapshot) throw new Error("Snapshot inválido para restauração.");
+
+    // Remove metadata fields before restoration to avoid conflicts
+    const { id, created_at, updated_at, ...updates } = snapshot;
+
+    let table = entityType === 'lesson' ? 'lessons' : 'modules';
+    
+    const { data: updated, error: uError } = await supabase
+      .from(table)
+      .update(updates)
+      .eq("id", entityId)
+      .select()
+      .single();
+
+    if (uError) throw uError;
+
+    await supabase.from("content_history").insert({
+      entity_type: entityType,
+      entity_id: entityId,
+      user_id: userId,
+      change_type: "restore",
+      snapshot: snapshot,
+      summary: `Restaurou versão de ${formatDate(history.created_at)}`
+    });
+
+    return updated;
+  });
+
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
