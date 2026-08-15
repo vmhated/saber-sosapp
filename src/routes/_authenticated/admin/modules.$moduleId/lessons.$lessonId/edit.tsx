@@ -132,6 +132,85 @@ function AdminLessonEditPage() {
 
 
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${lessonId}/${Math.random()}.${fileExt}`;
+
+      const { data, error } = await supabase.storage
+        .from('illustrations')
+        .upload(filePath, file);
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('illustrations')
+        .getPublicUrl(filePath);
+
+      setEditingIllustration(prev => ({ ...prev, image_url: publicUrl }));
+      toast.success("Imagem enviada com sucesso!");
+    } catch (err: any) {
+      toast.error("Erro no upload: " + err.message);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleAddIllustration = () => {
+    setEditingIllustration({
+      title: "",
+      description: "",
+      image_url: "",
+      order_index: (illustrations?.length || 0) + 1
+    });
+  };
+
+  const handleSaveIllustration = async () => {
+    if (!editingIllustration) return;
+    if (!editingIllustration.image_url) {
+      toast.error("A imagem é obrigatória.");
+      return;
+    }
+    
+    try {
+      if (editingIllustration.id) {
+        await updateIllustrationFn({
+          data: {
+            id: editingIllustration.id,
+            updates: editingIllustration
+          }
+        });
+      } else {
+        await createIllustrationFn({
+          data: {
+            lesson_id: lessonId,
+            illustration: editingIllustration
+          }
+        });
+      }
+      toast.success("Ilustração salva!");
+      qc.invalidateQueries({ queryKey: qk.illustrations(lessonId) });
+      setEditingIllustration(null);
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleDeleteIllustration = async (id: string) => {
+    if (!confirm("Excluir esta ilustração?")) return;
+    try {
+      await deleteIllustrationFn({ data: { id } });
+      toast.success("Removida.");
+      qc.invalidateQueries({ queryKey: qk.illustrations(lessonId) });
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
   const handleDeleteSituation = async (id: string) => {
     if (!confirm("Tem certeza que deseja excluir esta situação?")) return;
     try {
