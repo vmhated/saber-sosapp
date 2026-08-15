@@ -119,11 +119,12 @@ export const ParallaxScrolling: React.FC<ParallaxScrollingProps> = ({ children, 
         gsap.to(layer, {
           y: yMove,
           ease: "none",
+          force3D: true, // Enable GPU acceleration for smoother transforms
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.5, // Added slight smoothing to scrub to reduce jitters
           },
         });
       });
