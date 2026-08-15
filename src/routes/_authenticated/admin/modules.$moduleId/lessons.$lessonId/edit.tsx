@@ -452,7 +452,7 @@ function AdminLessonEditPage() {
                             className="h-8 font-bold border-none bg-transparent focus-visible:ring-0 px-0 text-base"
                             value={section.title}
                             onChange={(e) => {
-                              updateSectionFn({ id: section.id, updates: { title: e.target.value } });
+                              updateSectionFn({ data: { id: section.id, updates: { title: e.target.value } } });
                             }}
                             onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
                           />
@@ -464,7 +464,7 @@ function AdminLessonEditPage() {
                             className="size-7 rounded-full text-destructive"
                             onClick={async () => {
                               if(confirm("Deseja excluir esta seção e todos os seus subtópicos?")) {
-                                await deleteSectionFn({ id: section.id });
+                                await deleteSectionFn({ data: { id: section.id } });
                                 qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
                                 toast.success("Seção removida");
                               }
@@ -484,13 +484,13 @@ function AdminLessonEditPage() {
                               <Input 
                                 className="h-7 text-xs font-bold border-none bg-transparent focus-visible:ring-0 px-0 uppercase tracking-wider"
                                 value={subtopic.title}
-                                onChange={(e) => updateSubtopicFn({ id: subtopic.id, updates: { title: e.target.value } })}
+                                onChange={(e) => updateSubtopicFn({ data: { id: subtopic.id, updates: { title: e.target.value } } })}
                                 onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
                               />
                             </div>
                             <RichTextEditor 
                               content={subtopic.content_html || ""}
-                              onChange={(html) => updateSubtopicFn({ id: subtopic.id, updates: { content_html: html } })}
+                              onChange={(html) => updateSubtopicFn({ data: { id: subtopic.id, updates: { content_html: html } } })}
                               minHeight="100px"
                               placeholder="Conteúdo do subtópico..."
                             />
@@ -503,12 +503,14 @@ function AdminLessonEditPage() {
                           onClick={async () => {
                             const nextOrder = section.subtopics ? section.subtopics.length : 0;
                             await createSubtopicFn({
-                              section_id: section.id,
-                              subtopic: {
-                                title: "Novo Subtópico",
-                                slug: `sub-${Date.now()}`,
-                                content_md: "",
-                                order_index: nextOrder
+                              data: {
+                                section_id: section.id,
+                                subtopic: {
+                                  title: "Novo Subtópico",
+                                  slug: `sub-${Date.now()}`,
+                                  content_md: "",
+                                  order_index: nextOrder
+                                }
                               }
                             });
                             qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
