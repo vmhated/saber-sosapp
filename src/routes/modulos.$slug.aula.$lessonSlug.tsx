@@ -65,6 +65,21 @@ function StudyPage() {
     enabled: !isRevisao && !!lesson?.id,
   });
 
+  // Queries for sections and subtopics
+  const { data: sections, isLoading: sectionsLoading } = useQuery({
+    queryKey: qk.lessonSections(lesson?.id || ""),
+    queryFn: async () => {
+      const sects = await fetchLessonSections(lesson!.id);
+      // Fetch subtopics for each section in parallel
+      const sectionsWithSubtopics = await Promise.all(sects.map(async (s) => {
+        const subs = await fetchLessonSubtopics(s.id);
+        return { ...s, subtopics: subs };
+      }));
+      return sectionsWithSubtopics;
+    },
+    enabled: !isRevisao && !!lesson?.id,
+  });
+
   // Queries for activities
   const { data: databaseActivities } = useQuery({
     queryKey: ["lesson-activities", lesson?.id],
