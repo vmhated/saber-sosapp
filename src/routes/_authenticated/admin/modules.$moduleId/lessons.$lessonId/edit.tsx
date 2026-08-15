@@ -778,6 +778,121 @@ function AdminLessonEditPage() {
         </div>
       )}
 
+
+      {/* Illustration Modal */}
+      {editingIllustration && (
+        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card w-full max-w-lg rounded-3xl border border-border shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-border/50 flex items-center justify-between">
+              <h3 className="font-extrabold text-lg">{editingIllustration.id ? "Editar Ilustração" : "Nova Ilustração"}</h3>
+              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setEditingIllustration(null)}>
+                <X className="size-5" />
+              </Button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              <div className="grid gap-2">
+                <Label>Título</Label>
+                <Input 
+                  value={editingIllustration.title} 
+                  onChange={e => setEditingIllustration({...editingIllustration, title: e.target.value})}
+                  placeholder="Ex: Posição Lateral de Segurança"
+                />
+              </div>
+              
+              <div className="grid gap-2">
+                <Label>Descrição (Opcional)</Label>
+                <Textarea 
+                  value={editingIllustration.description || ""} 
+                  onChange={e => setEditingIllustration({...editingIllustration, description: e.target.value})}
+                  placeholder="Uma breve explicação do que a imagem mostra..."
+                />
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Imagem</Label>
+                <div className="space-y-4">
+                  {editingIllustration.image_url ? (
+                    <div className="relative aspect-video rounded-2xl overflow-hidden border border-border/50 bg-accent/10">
+                      <img src={editingIllustration.image_url} className="w-full h-full object-contain" />
+                      <Button 
+                        variant="destructive" 
+                        size="sm" 
+                        className="absolute top-2 right-2 rounded-full h-8 px-3"
+                        onClick={() => setEditingIllustration({...editingIllustration, image_url: ""})}
+                      >
+                        <Trash2 className="size-3 mr-2" /> Remover
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <input 
+                        type="file" 
+                        id="ill-upload" 
+                        className="hidden" 
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        disabled={isUploading}
+                      />
+                      <label 
+                        htmlFor="ill-upload"
+                        className={cn(
+                          "flex flex-col items-center justify-center aspect-video rounded-2xl border-2 border-dashed border-border/50 cursor-pointer hover:bg-accent/50 transition-colors gap-3",
+                          isUploading && "opacity-50 cursor-not-allowed"
+                        )}
+                      >
+                        {isUploading ? (
+                          <>
+                            <Loader2 className="size-8 animate-spin text-primary" />
+                            <span className="text-xs font-bold uppercase">Enviando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="size-8 text-muted-foreground" />
+                            <div className="text-center">
+                              <span className="text-xs font-bold uppercase block">Clique para fazer upload</span>
+                              <span className="text-[10px] text-muted-foreground">PNG, JPG ou SVG (Máx 5MB)</span>
+                            </div>
+                          </>
+                        )}
+                      </label>
+                    </div>
+                  )}
+                  <div className="grid gap-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground">Ou insira uma URL</Label>
+                    <Input 
+                      value={editingIllustration.image_url} 
+                      onChange={e => setEditingIllustration({...editingIllustration, image_url: e.target.value})}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Ordem</Label>
+                <Input 
+                  type="number"
+                  value={editingIllustration.order_index} 
+                  onChange={e => setEditingIllustration({...editingIllustration, order_index: parseInt(e.target.value) || 0})}
+                />
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-border bg-accent/5 flex justify-end gap-3">
+              <Button variant="ghost" className="rounded-full" onClick={() => setEditingIllustration(null)}>Cancelar</Button>
+              <Button 
+                className="rounded-full px-8 bg-primary font-bold" 
+                onClick={handleSaveIllustration}
+                disabled={isUploading}
+              >
+                <SaveIcon className="size-4 mr-2" /> Salvar Ilustração
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Exit confirmation */}
       {showExitConfirm && (
         <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
