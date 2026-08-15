@@ -43,7 +43,6 @@ export interface Module {
   tags?: string[];
 }
 
-
 export interface Lesson {
   id: string;
   module_id: string;
@@ -61,9 +60,38 @@ export interface Lesson {
   order_index: number;
   status: ContentStatus;
   objectives: string[];
+  is_required: boolean;
+  availability: string;
   required_steps: string[];
   pdf_pages: number | null;
   tags?: string[];
+}
+
+export interface LessonSection {
+  id: string;
+  lesson_id: string;
+  type: string;
+  title: string | null;
+  description: string | null;
+  order_index: number;
+  is_active: boolean;
+  is_required: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LessonSubtopic {
+  id: string;
+  section_id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  content_md: string | null;
+  image_url: string | null;
+  order_index: number;
+  status: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface LessonIllustration {
