@@ -225,14 +225,33 @@ function AdminLessonEditPage() {
 
       {/* Footer Actions */}
       <footer className="sticky bottom-0 z-50 bg-background/95 backdrop-blur border-t border-border/50 px-6 py-4 flex items-center justify-between">
-        <Button variant="ghost" onClick={() => navigate({ to: `/admin/modules/${moduleId}/edit` as any })}>
-          <Trash2 className="size-4 mr-2" /> Descartar alterações
-        </Button>
+        <div className="flex items-center gap-6">
+          <Button variant="ghost" onClick={() => navigate({ to: `/admin/modules/${moduleId}/edit` as any })}>
+            <Trash2 className="size-4 mr-2" /> Descartar alterações
+          </Button>
+          <div className="flex items-center gap-2">
+            {isDirty ? (
+              <span className="text-[10px] font-bold text-[#E53935] flex items-center gap-1 animate-pulse">
+                <AlertCircle className="size-3" /> ALTERAÇÕES NÃO SALVAS
+              </span>
+            ) : (
+              <span className="text-[10px] font-bold text-green-500 flex items-center gap-1">
+                <CheckCircle2 className="size-3" /> TODAS AS ALTERAÇÕES SALVAS
+              </span>
+            )}
+          </div>
+        </div>
         <div className="flex gap-4">
-          <Button variant="outline" onClick={() => handleSave(false)}>Salvar rascunho</Button>
-          <Button className="bg-[#E53935] hover:bg-[#E53935]/90" onClick={() => handleSave(true)}>Publicar</Button>
+          <Button variant="outline" className="rounded-full px-6 font-bold" onClick={() => handleSave(false)} disabled={isSaving}>
+            {isSaving ? <Loader2 className="animate-spin size-4 mr-2" /> : <Save className="size-4 mr-2" />}
+            Salvar rascunho
+          </Button>
+          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" onClick={() => handleSave(true)} disabled={isSaving}>
+            Publicar
+          </Button>
         </div>
       </footer>
+
     </div>
   );
 }
