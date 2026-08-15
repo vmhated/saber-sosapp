@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
   LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
-  Achievement, AdminInvite,
+  Achievement, AdminInvite, LessonIllustration,
 } from "./platform";
 import { z } from "zod";
 
