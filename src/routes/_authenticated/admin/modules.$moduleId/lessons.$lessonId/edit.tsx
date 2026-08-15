@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useModules, useLessons } from "@/hooks/use-platform";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { 
   Save, Eye, ArrowLeft, Loader2, Play, AlertCircle, CheckCircle2,
-  FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus
+  FileText, Video, HelpCircle, Layout, Trash2, ChevronRight, History, Plus,
+  Image as ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,8 +19,9 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { updateLesson, getYoutubeMetadata } from "@/lib/cms.functions";
 import { Markdown } from "@/components/Markdown";
-import { qk } from "@/lib/queries";
+import { qk, fetchLessonSituations } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
   component: AdminLessonEditPage,
