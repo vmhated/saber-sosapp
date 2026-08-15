@@ -408,6 +408,121 @@ function AdminLessonEditPage() {
             </section>
 
 
+            {/* Section: Seções e Subtópicos (NOVO) */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-extrabold">03 — Hierarquia de Conteúdo</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Organize a aula em capítulos e subtópicos detalhados</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="rounded-full border-primary/20 text-primary" 
+                  onClick={async () => {
+                    const nextOrder = sections ? sections.length : 0;
+                    await createSectionFn({ 
+                      lesson_id: lessonId, 
+                      title: "Nova Seção", 
+                      order_index: nextOrder 
+                    });
+                    qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                    toast.success("Seção criada");
+                  }}
+                >
+                  <Plus className="size-4 mr-2" /> Adicionar Seção
+                </Button>
+              </div>
+
+              {loadingSections ? (
+                <div className="flex justify-center p-8"><Loader2 className="animate-spin size-6 text-muted-foreground" /></div>
+              ) : sections && sections.length > 0 ? (
+                <div className="space-y-6">
+                  {sections.map((section: any) => (
+                    <div key={section.id} className="p-6 rounded-2xl border border-border/50 bg-accent/5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3 flex-1">
+                          <Layout className="size-4 text-primary" />
+                          <Input 
+                            className="h-8 font-bold border-none bg-transparent focus-visible:ring-0 px-0 text-base"
+                            value={section.title}
+                            onChange={(e) => {
+                              // Local update optimistic could be here, for now just call server
+                              updateSectionFn({ id: section.id, title: e.target.value });
+                            }}
+                            onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="size-7 rounded-full text-destructive"
+                            onClick={async () => {
+                              if(confirm("Deseja excluir esta seção e todos os seus subtópicos?")) {
+                                await deleteSectionFn({ id: section.id });
+                                qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                                toast.success("Seção removida");
+                              }
+                            }}
+                          >
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Subtopics */}
+                      <div className="pl-6 border-l-2 border-primary/10 space-y-4">
+                        {section.subtopics?.map((subtopic: any) => (
+                          <div key={subtopic.id} className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <ChevronRight className="size-3 text-muted-foreground" />
+                              <Input 
+                                className="h-7 text-xs font-bold border-none bg-transparent focus-visible:ring-0 px-0 uppercase tracking-wider"
+                                value={subtopic.title}
+                                onChange={(e) => updateSubtopicFn({ id: subtopic.id, title: e.target.value })}
+                                onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
+                              />
+                            </div>
+                            <RichTextEditor 
+                              content={subtopic.content_html || ""}
+                              onChange={(html) => updateSubtopicFn({ id: subtopic.id, content_html: html })}
+                              minHeight="100px"
+                              placeholder="Conteúdo do subtópico..."
+                            />
+                          </div>
+                        ))}
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 text-[10px] font-bold uppercase text-primary hover:bg-primary/10 rounded-full"
+                          onClick={async () => {
+                            const nextOrder = section.subtopics ? section.subtopics.length : 0;
+                            await createSubtopicFn({
+                              section_id: section.id,
+                              title: "Novo Subtópico",
+                              content_html: "",
+                              order_index: nextOrder
+                            });
+                            qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                            toast.success("Subtópico adicionado");
+                          }}
+                        >
+                          <Plus className="size-3 mr-1" /> Adicionar Subtópico
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5">
+                  <Layout className="size-10 text-muted-foreground/20 mx-auto" />
+                  <p className="text-sm text-muted-foreground">Esta aula ainda não possui seções organizadas.</p>
+                </div>
+              )}
+            </section>
+
+
             {/* Section 04: Illustrations */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
               <div className="flex items-center justify-between mb-2">
