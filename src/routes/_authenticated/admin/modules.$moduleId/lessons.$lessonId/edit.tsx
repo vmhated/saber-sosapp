@@ -37,6 +37,7 @@ import {
 
 
 import { Markdown } from "@/components/Markdown";
+import { RichTextEditor } from "@/components/RichTextEditor";
 import { qk, fetchLessonSituations, fetchLessonIllustrations, fetchLessonSections, fetchLessonSubtopics } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -371,80 +372,163 @@ function AdminLessonEditPage() {
                   <Input value={formData.title} onChange={e => {setFormData({...formData, title: e.target.value}); setIsDirty(true)}} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Descrição</Label>
-                  <Textarea value={formData.description} onChange={e => {setFormData({...formData, description: e.target.value}); setIsDirty(true)}} />
+                  <Label>Descrição Curta (Editor Visual)</Label>
+                  <RichTextEditor 
+                    content={formData.description} 
+                    onChange={html => {setFormData({...formData, description: html}); setIsDirty(true)}}
+                    minHeight="120px"
+                    placeholder="Uma breve introdução sobre a aula..."
+                  />
                 </div>
               </div>
             </section>
 
-            {/* Section 02: Content MD */}
+            {/* Section 02: Content (Rich Text) */}
             <section className="bg-card rounded-3xl p-8 border border-border/50">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-extrabold">02 — Conteúdo textual</h2>
-                <div className="flex gap-2">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 px-2 text-xs font-bold"
-                    onClick={() => {
-                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
-                      const start = area.selectionStart;
-                      const end = area.selectionEnd;
-                      const text = formData.content_md;
-                      const newText = text.substring(0, start) + "**" + text.substring(start, end) + "**" + text.substring(end);
-                      setFormData({...formData, content_md: newText});
-                      setIsDirty(true);
-                    }}
-                  >
-                    B
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 px-2 text-xs font-bold italic"
-                    onClick={() => {
-                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
-                      const start = area.selectionStart;
-                      const end = area.selectionEnd;
-                      const text = formData.content_md;
-                      const newText = text.substring(0, start) + "_" + text.substring(start, end) + "_" + text.substring(end);
-                      setFormData({...formData, content_md: newText});
-                      setIsDirty(true);
-                    }}
-                  >
-                    I
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 px-2 text-xs font-bold"
-                    onClick={() => {
-                      const area = document.getElementById('lesson-md') as HTMLTextAreaElement;
-                      const start = area.selectionStart;
-                      const end = area.selectionEnd;
-                      const text = formData.content_md;
-                      const newText = text.substring(0, start) + "\n### " + text.substring(start, end) + text.substring(end);
-                      setFormData({...formData, content_md: newText});
-                      setIsDirty(true);
-                    }}
-                  >
-                    H3
-                  </Button>
+                <div>
+                  <h2 className="text-xl font-extrabold">02 — Conteúdo textual</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Escreva e formate o conteúdo educacional</p>
                 </div>
               </div>
-              <Textarea 
-                id="lesson-md"
-                value={formData.content_md} 
-                onChange={e => {setFormData({...formData, content_md: e.target.value}); setIsDirty(true)}}
-                className="min-h-[300px] font-mono resize-y"
-                placeholder="Escreva o conteúdo da aula em Markdown..."
+              
+              <RichTextEditor 
+                content={formData.content_md} 
+                onChange={(html) => {
+                  setFormData({...formData, content_md: html});
+                  setIsDirty(true);
+                }}
+                placeholder="Escreva o conteúdo da aula aqui..."
               />
+              
               <div className="mt-6 p-6 rounded-2xl bg-accent/30 border border-border/30">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">Preview do Conteúdo</p>
-                <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <Markdown source={formData.content_md} />
-                </div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4">DICA: O preview abaixo mostra como o aluno verá o conteúdo.</p>
+                <Markdown source={formData.content_md} />
               </div>
+            </section>
+
+
+            {/* Section: Seções e Subtópicos (NOVO) */}
+            <section className="bg-card rounded-3xl p-8 border border-border/50">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-extrabold">03 — Hierarquia de Conteúdo</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Organize a aula em capítulos e subtópicos detalhados</p>
+              </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="rounded-full border-primary/20 text-primary" 
+                  onClick={async () => {
+                    const nextOrder = sections ? sections.length : 0;
+                    await createSectionFn({ 
+                      data: {
+                        lesson_id: lessonId, 
+                        section: {
+                          title: "Nova Seção", 
+                          order_index: nextOrder,
+                          type: "default"
+                        }
+                      }
+                    });
+                    qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                    toast.success("Seção criada");
+                  }}
+                >
+                  <Plus className="size-4 mr-2" /> Adicionar Seção
+                </Button>
+              </div>
+
+              {loadingSections ? (
+                <div className="flex justify-center p-8"><Loader2 className="animate-spin size-6 text-muted-foreground" /></div>
+              ) : sections && sections.length > 0 ? (
+                <div className="space-y-6">
+                  {sections.map((section: any) => (
+                    <div key={section.id} className="p-6 rounded-2xl border border-border/50 bg-accent/5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3 flex-1">
+                          <Layout className="size-4 text-primary" />
+                          <Input 
+                            className="h-8 font-bold border-none bg-transparent focus-visible:ring-0 px-0 text-base"
+                            value={section.title}
+                            onChange={(e) => {
+                              updateSectionFn({ data: { id: section.id, updates: { title: e.target.value } } });
+                            }}
+                            onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="size-7 rounded-full text-destructive"
+                            onClick={async () => {
+                              if(confirm("Deseja excluir esta seção e todos os seus subtópicos?")) {
+                                await deleteSectionFn({ data: { id: section.id } });
+                                qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                                toast.success("Seção removida");
+                              }
+                            }}
+                          >
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Subtopics */}
+                      <div className="pl-6 border-l-2 border-primary/10 space-y-4">
+                        {section.subtopics?.map((subtopic: any) => (
+                          <div key={subtopic.id} className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <ChevronRight className="size-3 text-muted-foreground" />
+                              <Input 
+                                className="h-7 text-xs font-bold border-none bg-transparent focus-visible:ring-0 px-0 uppercase tracking-wider"
+                                value={subtopic.title}
+                                onChange={(e) => updateSubtopicFn({ data: { id: subtopic.id, updates: { title: e.target.value } } })}
+                                onBlur={() => qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) })}
+                              />
+                            </div>
+                            <RichTextEditor 
+                              content={subtopic.content_html || ""}
+                              onChange={(html) => updateSubtopicFn({ data: { id: subtopic.id, updates: { content_html: html } } })}
+                              minHeight="100px"
+                              placeholder="Conteúdo do subtópico..."
+                            />
+                          </div>
+                        ))}
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 text-[10px] font-bold uppercase text-primary hover:bg-primary/10 rounded-full"
+                          onClick={async () => {
+                            const nextOrder = section.subtopics ? section.subtopics.length : 0;
+                            await createSubtopicFn({
+                              data: {
+                                section_id: section.id,
+                                subtopic: {
+                                  title: "Novo Subtópico",
+                                  slug: `sub-${Date.now()}`,
+                                  content_md: "",
+                                  order_index: nextOrder
+                                }
+                              }
+                            });
+                            qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
+                            toast.success("Subtópico adicionado");
+                          }}
+                        >
+                          <Plus className="size-3 mr-1" /> Adicionar Subtópico
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 border-2 border-dashed rounded-3xl text-center space-y-4 bg-accent/5">
+                  <Layout className="size-10 text-muted-foreground/20 mx-auto" />
+                  <p className="text-sm text-muted-foreground">Esta aula ainda não possui seções organizadas.</p>
+                </div>
+              )}
             </section>
 
 
@@ -671,9 +755,20 @@ function AdminLessonEditPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label>Descrição do Cenário</Label>
-                  <Textarea 
-                    value={editingSituation.scenario} 
-                    onChange={e => setEditingSituation({...editingSituation, scenario: e.target.value})} 
+                  <RichTextEditor 
+                    content={editingSituation.scenario} 
+                    onChange={html => setEditingSituation({...editingSituation, scenario: html})} 
+                    minHeight="150px"
+                    placeholder="Descreva o cenário da situação prática..."
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Explicação/Feedback Pós-Cena</Label>
+                  <RichTextEditor 
+                    content={editingSituation.explanation || ""} 
+                    onChange={html => setEditingSituation({...editingSituation, explanation: html})} 
+                    minHeight="150px"
+                    placeholder="Explique o que aconteceu e a conduta correta..."
                   />
                 </div>
               </div>
@@ -752,13 +847,13 @@ function AdminLessonEditPage() {
                             setEditingSituation({...editingSituation, elements: newElements});
                           }}
                         />
-                        <Textarea 
+                        <RichTextEditor 
+                          content={el.info}
+                          minHeight="100px"
                           placeholder="Informação detalhada da conduta"
-                          value={el.info}
-                          className="text-xs min-h-[60px]"
-                          onChange={e => {
+                          onChange={html => {
                             const newElements = [...editingSituation.elements];
-                            newElements[idx].info = e.target.value;
+                            newElements[idx].info = html;
                             setEditingSituation({...editingSituation, elements: newElements});
                           }}
                         />
@@ -824,9 +919,10 @@ function AdminLessonEditPage() {
               
               <div className="grid gap-2">
                 <Label>Descrição (Opcional)</Label>
-                <Textarea 
-                  value={editingIllustration.description || ""} 
-                  onChange={e => setEditingIllustration({...editingIllustration, description: e.target.value})}
+                <RichTextEditor 
+                  content={editingIllustration.description || ""} 
+                  onChange={html => setEditingIllustration({...editingIllustration, description: html})}
+                  minHeight="120px"
                   placeholder="Uma breve explicação do que a imagem mostra..."
                 />
               </div>

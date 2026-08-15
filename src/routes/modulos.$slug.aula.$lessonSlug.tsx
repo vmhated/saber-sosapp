@@ -17,7 +17,7 @@ import { formatDuration } from "@/lib/platform";
 import {
   fetchLessonSituations, fetchLessonActivities, fetchModuleReview,
   fetchContentReferences, fetchLessonStepProgress, upsertLessonStepProgress,
-  upsertProgress, checkLessonActivity
+  upsertProgress, checkLessonActivity, fetchLessonSections, fetchLessonSubtopics, qk
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
 
@@ -62,6 +62,21 @@ function StudyPage() {
   const { data: databaseSituations } = useQuery({
     queryKey: ["lesson-situations", lesson?.id],
     queryFn: () => fetchLessonSituations(lesson!.id),
+    enabled: !isRevisao && !!lesson?.id,
+  });
+
+  // Queries for sections and subtopics
+  const { data: sections, isLoading: sectionsLoading } = useQuery({
+    queryKey: qk.lessonSections(lesson?.id || ""),
+    queryFn: async () => {
+      const sects = await fetchLessonSections(lesson!.id);
+      // Fetch subtopics for each section in parallel
+      const sectionsWithSubtopics = await Promise.all(sects.map(async (s) => {
+        const subs = await fetchLessonSubtopics(s.id);
+        return { ...s, subtopics: subs };
+      }));
+      return sectionsWithSubtopics;
+    },
     enabled: !isRevisao && !!lesson?.id,
   });
 
@@ -452,6 +467,7 @@ function StudyPage() {
           {activeStep === "content" && (
             <ContentStep
               lesson={lesson}
+              sections={sections}
               onComplete={() => handleStepComplete("content")}
               status={getStepStatus("content")}
               onNext={() => {
@@ -832,22 +848,26 @@ function SituationsStep({
 // 3. CONTEÚDO STEP COMPONENT
 // ----------------------------------------------------
 function ContentStep({
-  lesson, onComplete, status, onNext
+  lesson, sections, onComplete, status, onNext
 }: {
-  lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
+  lesson: any; sections: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
   const contentText = lesson.content_md || `
-## O que é?
-Primeiros socorros são as providências iniciais aplicadas à vítima em caso de acidente ou mal súbito, antes do atendimento médico especializado.
+<h2>O que é?</h2>
+<p>Primeiros socorros são as providências iniciais aplicadas à vítima em caso de acidente ou mal súbito, antes do atendimento médico especializado.</p>
 
-## Como agir no geral?
-1. **Segurança do Local**: Certifique-se de que a cena está segura para você e para os outros.
-2. **Avaliação da Vítima**: Toque e chame para avaliar responsividade.
-3. **Solicitar Apoio**: Ligue para o SAMU 192 se a situação exigir cuidados hospitalares ou suporte de vida.
+<h2>Como agir no geral?</h2>
+<ul>
+<li><strong>Segurança do Local</strong>: Certifique-se de que a cena está segura para você e para os outros.</li>
+<li><strong>Avaliação da Vítima</strong>: Toque e chame para avaliar responsividade.</li>
+<li><strong>Solicitar Apoio</strong>: Ligue para o SAMU 192 se a situação exigir cuidados hospitalares ou suporte de vida.</li>
+</ul>
 
-## O que evitar?
-* Não realize procedimentos sobre os quais você não tenha certeza técnica.
-* Não dê líquidos ou alimentos para pessoas inconscientes ou engasgadas.
+<h2>O que evitar?</h2>
+<ul>
+<li>Não realize procedimentos sobre os quais você não tenha certeza técnica.</li>
+<li>Não dê líquidos ou alimentos para pessoas inconscientes ou engasgadas.</li>
+</ul>
   `;
 
   // Automatically trigger completion of this step upon loading/entering this view
@@ -858,16 +878,68 @@ Primeiros socorros são as providências iniciais aplicadas à vítima em caso d
   }, [lesson.id, status.isCompleted]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold">Conteúdo Complementar</h3>
-        <span className="text-xs text-success font-medium flex items-center gap-0.5">
-          <Check className="size-3.5" /> Lido
+        <h3 className="text-xl font-extrabold tracking-tight">Material de Estudo</h3>
+        <span className="text-xs text-success font-bold flex items-center gap-1 bg-success/10 px-3 py-1 rounded-full uppercase">
+          <Check className="size-3.5" /> Conteúdo Lido
         </span>
       </div>
 
-      <div className="prose-lesson max-w-none border-b border-border pb-6">
-        <Markdown source={contentText} />
+      <div className="space-y-12">
+        {/* Intro Section */}
+        <div className="prose-lesson max-w-none">
+          <Markdown source={contentText} />
+        </div>
+
+        {/* Dynamic Sections Hierarchy */}
+        {sections && sections.length > 0 && (
+          <div className="space-y-16">
+            {sections.map((section: any, sIdx: number) => (
+              <div key={section.id} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${sIdx * 100}ms` }}>
+                <div className="relative">
+                   <div className="absolute -left-4 top-0 bottom-0 w-1 bg-primary/20 rounded-full" />
+                   <h4 className="text-2xl font-black tracking-tighter uppercase text-primary/80">
+                     {String(sIdx + 1).padStart(2, '0')} — {section.title}
+                   </h4>
+                   {section.description && (
+                     <p className="mt-2 text-muted-foreground font-medium">{section.description}</p>
+                   )}
+                </div>
+
+                <div className="space-y-12 pl-4">
+                  {section.subtopics?.map((subtopic: any, subIdx: number) => (
+                    <div key={subtopic.id} className="group space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
+                          {subIdx + 1}
+                        </div>
+                        <h5 className="text-lg font-bold tracking-tight group-hover:text-primary transition-colors">
+                          {subtopic.title}
+                        </h5>
+                      </div>
+                      
+                      {subtopic.image_url && (
+                        <div className="rounded-3xl overflow-hidden border border-border/50 bg-accent/5 aspect-video md:aspect-[21/9] relative group/img">
+                          <img 
+                            src={subtopic.image_url} 
+                            alt={subtopic.title} 
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105" 
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity" />
+                        </div>
+                      )}
+
+                      <div className="prose-lesson max-w-none bg-card/50 p-6 rounded-3xl border border-border/40 shadow-sm">
+                        <Markdown source={subtopic.content_html || subtopic.content_md || ""} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">

@@ -22,6 +22,7 @@ import {
 import { updateModule, updateLesson, createLesson } from "@/lib/cms.functions";
 import { qk } from "@/lib/queries";
 import { useServerFn } from "@tanstack/react-start";
+import { RichTextEditor } from "@/components/RichTextEditor";
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
   component: AdminModuleEditPage,
@@ -162,12 +163,21 @@ function AdminModuleEditPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="summary">Resumo Curto</Label>
+                <Label htmlFor="summary">Resumo Curto (Texto Simples)</Label>
                 <Textarea 
                   id="summary" 
                   value={formData.summary} 
                   onChange={e => setFormData({...formData, summary: e.target.value})} 
                   placeholder="Aparece na lista de módulos..."
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label>Descrição Detalhada (Editor Visual)</Label>
+                <RichTextEditor 
+                  content={formData.description} 
+                  onChange={html => setFormData({...formData, description: html})}
+                  placeholder="Introdução e detalhes do módulo..."
+                  minHeight="200px"
                 />
               </div>
             </div>
