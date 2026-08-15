@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, Lock } from "lucide-react";
+import { AlertCircle, Lock, ArrowRight } from "lucide-react";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
