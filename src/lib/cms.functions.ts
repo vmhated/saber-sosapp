@@ -174,14 +174,14 @@ export const restoreContentVersion = createServerFn({ method: "POST" })
     });
 
 
-    let table = entityType === 'lesson' ? 'lessons' : 'modules';
+    const table = entityType === 'lesson' ? 'lessons' : 'modules';
     
-    const { data: updated, error: uError } = await supabase
-      .from(table)
+    const { data: updated, error: uError } = await (supabase.from(table as any) as any)
       .update(updates)
       .eq("id", entityId)
       .select()
       .single();
+
 
     if (uError) throw uError;
 
