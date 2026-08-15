@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { 
   Select, 
   SelectContent, 
@@ -22,7 +21,6 @@ import {
 import { updateModule, updateLesson, createLesson } from "@/lib/cms.functions";
 import { qk } from "@/lib/queries";
 import { useServerFn } from "@tanstack/react-start";
-
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/edit")({
   component: AdminModuleEditPage,
@@ -38,7 +36,6 @@ function AdminModuleEditPage() {
   const updateModuleFn = useServerFn(updateModule);
   const updateLessonFn = useServerFn(updateLesson);
   const createLessonFn = useServerFn(createLesson);
-
   
   const module = modules?.find(m => m.id === moduleId);
   
@@ -76,7 +73,6 @@ function AdminModuleEditPage() {
           summary: "Atualização geral do módulo"
         }
       });
-
       toast.success("Módulo salvo com sucesso!");
       qc.invalidateQueries({ queryKey: qk.modules(true) });
     } catch (err: any) {
@@ -96,7 +92,6 @@ function AdminModuleEditPage() {
           summary: `Alterou status da aula para ${newStatus}`
         }
       });
-
       toast.success(`Aula ${newStatus === 'published' ? 'publicada' : 'despublicada'}`);
       refetchLessons();
     } catch (err: any) {
@@ -106,14 +101,16 @@ function AdminModuleEditPage() {
 
   async function handleAddLesson() {
     try {
-      await createLesson({
-        module_id: moduleId,
-        lesson: {
-          title: "Nova Aula",
-          slug: `nova-aula-${Date.now()}`,
-          kind: "video",
-          order_index: (lessons?.length || 0) + 1,
-          status: "draft"
+      await createLessonFn({
+        data: {
+          module_id: moduleId,
+          lesson: {
+            title: "Nova Aula",
+            slug: `nova-aula-${Date.now()}`,
+            kind: "video",
+            order_index: (lessons?.length || 0) + 1,
+            status: "draft"
+          }
         }
       });
       toast.success("Nova aula criada!");
@@ -144,7 +141,6 @@ function AdminModuleEditPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_0.4fr]">
-        {/* Editor Principal */}
         <div className="space-y-6">
           <Card sectionTitle="Dados do Módulo">
             <div className="grid gap-4">
@@ -222,7 +218,6 @@ function AdminModuleEditPage() {
           </div>
         </div>
 
-        {/* Configurações Laterais */}
         <div className="space-y-6">
           <Card sectionTitle="Status e Nível">
             <div className="space-y-4">
