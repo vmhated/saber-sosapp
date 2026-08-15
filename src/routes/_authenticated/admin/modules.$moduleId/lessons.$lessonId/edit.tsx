@@ -414,7 +414,7 @@ function AdminLessonEditPage() {
                 <div>
                   <h2 className="text-xl font-extrabold">03 — Hierarquia de Conteúdo</h2>
                   <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Organize a aula em capítulos e subtópicos detalhados</p>
-                </div>
+              </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
@@ -423,8 +423,11 @@ function AdminLessonEditPage() {
                     const nextOrder = sections ? sections.length : 0;
                     await createSectionFn({ 
                       lesson_id: lessonId, 
-                      title: "Nova Seção", 
-                      order_index: nextOrder 
+                      section: {
+                        title: "Nova Seção", 
+                        order_index: nextOrder,
+                        type: "default"
+                      }
                     });
                     qc.invalidateQueries({ queryKey: qk.lessonSections(lessonId) });
                     toast.success("Seção criada");
