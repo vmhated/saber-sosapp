@@ -3,7 +3,7 @@ import { useModules, useLearningPath } from "@/hooks/use-platform";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen, FileText, CheckCircle2, Clock, Play, AlertCircle } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/content")({
+export const Route = createFileRoute("/_authenticated/admin/content/")({
   component: AdminContentDashboard,
 });
 

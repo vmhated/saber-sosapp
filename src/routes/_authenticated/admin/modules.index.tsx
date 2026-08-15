@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export const Route = createFileRoute("/_authenticated/admin/modules")({
+export const Route = createFileRoute("/_authenticated/admin/modules/")({
   component: AdminModulesList,
 });
 
