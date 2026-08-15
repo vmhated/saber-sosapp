@@ -117,9 +117,18 @@ function AdminLessonEditPage() {
             <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1">
               CMS Educacional <ChevronRight className="size-3" /> {module.title}
             </div>
-            <h1 className="font-extrabold text-lg tracking-tight">Editando: {formData.title || "Aula sem título"}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="font-extrabold text-lg tracking-tight">{formData.title || "Aula sem título"}</h1>
+              <Badge variant={formData.status === 'published' ? 'default' : 'secondary'} className="uppercase text-[10px]">
+                {formData.status === 'published' ? 'Publicado' : 'Rascunho'}
+              </Badge>
+            </div>
           </div>
         </div>
+        <div className="absolute left-1/2 -translate-x-1/2 hidden md:block">
+           <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-muted-foreground/50">Editando aula</span>
+        </div>
+
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
             <div className="text-xs font-bold uppercase tracking-widest">{isDirty ? "● Alterações não salvas" : "✓ Salvo"}</div>
