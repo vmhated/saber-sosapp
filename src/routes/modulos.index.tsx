@@ -23,22 +23,27 @@ function ModulesPage() {
   return (
     <AppShell>
       <PageHeader title="Módulos" description="Avance na trilha concluindo as aulas e atingindo 85% no simulado de cada módulo." />
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-12 grid gap-6 sm:grid-cols-2">
         <Link 
           to="/consulta" 
-          className="soft-card lift-on-hover border border-primary/20 bg-primary/5 p-5 flex flex-col justify-center gap-2 group sm:col-span-2"
+          className="premium-card lift-on-hover border border-primary/20 bg-primary/5 p-8 flex flex-col justify-center gap-4 group sm:col-span-2 overflow-hidden relative"
         >
-          <div className="flex items-center gap-3">
-             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-               <AlertCircle className="size-5" />
-             </span>
-             <span className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wider animate-pulse">
-               Prioridade
-             </span>
+          <div className="absolute top-0 right-0 p-8 opacity-10 transition-transform group-hover:scale-110 duration-700">
+            <AlertCircle className="size-48" strokeWidth={0.5} />
           </div>
-          <div>
-            <h2 className="text-lg font-extrabold text-primary group-hover:underline underline-offset-4">Central de Emergência</h2>
-            <p className="text-sm text-muted-foreground">Números oficiais de urgência e localização de atendimento próximo.</p>
+          <div className="relative z-10">
+            <div className="flex items-center gap-4">
+               <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lift">
+                 <AlertCircle className="size-6" />
+               </span>
+               <span className="rounded-full bg-primary/10 border border-primary/20 px-4 py-1 text-[10px] font-black text-primary uppercase tracking-[0.2em] animate-pulse">
+                 Prioridade de Acesso
+               </span>
+            </div>
+            <div className="mt-6">
+              <h2 className="text-2xl font-black text-primary uppercase tracking-tighter group-hover:underline underline-offset-8 transition-all">Central de Emergência</h2>
+              <p className="mt-2 text-base text-muted-foreground font-medium max-w-xl">Números oficiais de urgência geolocalizados e mapa de unidades de atendimento imediato.</p>
+            </div>
           </div>
         </Link>
 
@@ -46,27 +51,39 @@ function ModulesPage() {
           const locked = !s.unlocked && !isStaff;
           const cardContent = (
             <>
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-accent text-sm font-extrabold text-accent-foreground">
+              <div className="flex items-center justify-between">
+                <span className="grid size-12 place-items-center rounded-2xl bg-accent text-sm font-black text-accent-foreground shadow-soft">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                {locked && (
-                  <span className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                {locked ? (
+                  <span className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                     <Lock className="size-3" /> Bloqueado
                   </span>
-                )}
-                {!locked && s.passed && (
-                  <span className="rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">✓ Concluído</span>
-                )}
+                ) : s.passed ? (
+                  <span className="rounded-full border border-success/25 bg-success/10 px-3 py-1 text-[10px] font-bold text-success uppercase tracking-widest">✓ Concluído</span>
+                ) : s.percent > 0 ? (
+                  <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[10px] font-bold text-primary uppercase tracking-widest">Em Progresso</span>
+                ) : null}
               </div>
-              <h2 className="mt-4 text-lg font-extrabold">{s.module.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{s.module.summary}</p>
-              <Progress value={s.percent} className="mt-4 h-1.5" />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {locked
-                  ? "Conclua o módulo anterior para desbloquear."
-                  : `${s.completedCount}/${s.lessons.length} aulas · ${s.percent}%`}
-              </p>
+              <h2 className="mt-8 text-xl font-black uppercase tracking-tighter">{s.module.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground font-medium line-clamp-2">{s.module.summary}</p>
+              
+              <div className="mt-8 space-y-3">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                  <span>Progresso da Trilha</span>
+                  <span>{s.percent}%</span>
+                </div>
+                <Progress value={s.percent} className="h-1.5 bg-muted/30" />
+              </div>
+
+              <div className="mt-6 flex items-center justify-between">
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                  {locked
+                    ? "Requer Módulo Anterior"
+                    : `${s.completedCount}/${s.lessons.length} Aulas Técnicas`}
+                </p>
+                {!locked && <ArrowRight className="size-4 text-primary opacity-0 -translate-x-2 transition-all group-hover:opacity-100 group-hover:translate-x-0" />}
+              </div>
             </>
           );
 
@@ -74,7 +91,7 @@ function ModulesPage() {
             return (
               <div
                 key={s.module.id}
-                className="soft-card border border-border p-5 opacity-50 cursor-not-allowed select-none"
+                className="premium-card p-8 opacity-60 grayscale cursor-not-allowed select-none bg-surface/50"
                 title="Complete o módulo anterior para desbloquear"
               >
                 {cardContent}
@@ -87,7 +104,7 @@ function ModulesPage() {
               key={s.module.id}
               to="/modulos/$slug"
               params={{ slug: s.module.slug }}
-              className="soft-card lift-on-hover border border-border p-5"
+              className="premium-card lift-on-hover p-8 group border-transparent hover:border-primary/20"
             >
               {cardContent}
             </Link>
