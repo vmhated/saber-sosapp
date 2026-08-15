@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   fetchAttempts, fetchCertificates, fetchLessons, fetchModules, fetchProgress, fetchProfile, fetchQuickReference,
-  fetchRoles, fetchTips, qk, fetchAchievements, fetchInvites,
+  fetchRoles, fetchTips, qk, fetchAchievements, fetchInvites, fetchHistory,
 } from "@/lib/queries";
 import type { Lesson, LessonProgress, Module, PlatformRole, QuizAttempt, Achievement } from "@/lib/platform";
 
