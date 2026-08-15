@@ -3,7 +3,9 @@ import { useHistory } from "@/hooks/use-platform";
 import { History, User, Clock, FileEdit, ArrowLeftRight, RotateCcw, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/platform";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useServerFn } from "@tanstack/react-start";
+
 import { restoreContentVersion } from "@/lib/cms.functions";
 import { useState } from "react";
 import { toast } from "sonner";
