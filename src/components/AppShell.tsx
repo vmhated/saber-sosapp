@@ -169,7 +169,6 @@ function UserMenu() {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link to="/perfil">Meu perfil</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/certificados">Certificados</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="text-destructive">
           <LogOut className="mr-2 size-4" /> Sair
