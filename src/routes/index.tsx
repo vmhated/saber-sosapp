@@ -258,7 +258,7 @@ function Landing() {
                   </div>
                 </div>
               </motion.div>
-            </div>
+            </motion.div>
           </motion.div>
         </section>
         </div>
