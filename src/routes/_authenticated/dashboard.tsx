@@ -14,7 +14,9 @@ import {
   ChevronRight,
   Medal,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  Zap,
+  Activity
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
