@@ -348,19 +348,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {mobileItems.map((item) => {
             const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
             return (
-              <Link
+              <MotionLink
                 key={item.to}
                 to={item.to}
                 search={item.to === "/busca" ? { q: "" } : undefined}
                 className={cn(
-                  "flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight active:scale-95 touch-manipulation",
+                  "relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-inset rounded-none",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
                 aria-current={active ? "page" : undefined}
+                whileHover={{ scale: 1.08, y: -2 }}
+                whileTap={{ scale: 0.92 }}
+                animate={active ? { scale: 1.05 } : { scale: 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
                 <item.icon className="size-5 sm:size-[19px]" />
                 <span className="truncate w-full px-1">{item.label}</span>
-              </Link>
+                {active && (
+                  <motion.span
+                    layoutId="mobileActiveIndicator"
+                    className="absolute -top-px left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    aria-hidden
+                  />
+                )}
+              </MotionLink>
             );
           })}
         </div>
