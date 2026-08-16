@@ -266,13 +266,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         
         <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
-          <Link
+          <MotionLink
             to="/consulta"
-            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-[#D32F2F] group"
+            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar transition-colors hover:bg-[#D32F2F] group"
+            whileHover={{ scale: 1.03, y: -2, boxShadow: "0 12px 28px -8px rgba(229, 57, 53, 0.35)" }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
             <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
             <span className="tracking-tighter uppercase">Central S.O.S</span>
-          </Link>
+          </MotionLink>
           <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
             Acesso Rápido de Emergência
           </p>
