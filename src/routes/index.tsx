@@ -5,7 +5,7 @@ import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import heroImage from "@/assets/imagem_para_tela_inicial_v2.png.asset.json";
+import heroImage from "@/assets/imagem_para_tela_inicial-4.png.asset.json";
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
