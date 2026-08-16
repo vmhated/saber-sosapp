@@ -173,7 +173,8 @@ function Landing() {
               transition={{ delay: 0.3, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
             >
               Conhecimento que <br /> <motion.span 
-                className="text-primary italic text-reset-gradient inline-block"
+                className="text-primary italic inline-block"
+                style={{ backgroundImage: 'none', WebkitBackgroundClip: 'initial', WebkitTextFillColor: 'initial', color: 'var(--primary)' }}
                 whileHover={{ scale: 1.05, rotate: -1 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >salva</motion.span> vidas.
