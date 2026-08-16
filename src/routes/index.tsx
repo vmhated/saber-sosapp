@@ -1,11 +1,42 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, CheckCircle2, Heart, Activity, Plus, Zap, Star } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import heroImage from "@/assets/chatgpt_doctor.png.asset.json";
+
+const MotionLink = motion(Link);
+
+function HeaderNavLink({ to, children }: { to: string; children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const active = pathname === to || pathname.startsWith(`${to}/`);
+  return (
+    <MotionLink
+      to={to}
+      className={cn(
+        "relative px-3 py-1.5 text-sm font-black uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full",
+        active ? "text-primary" : "text-muted-foreground hover:text-primary",
+      )}
+      whileHover={{ scale: 1.05, y: -1 }}
+      whileTap={{ scale: 0.95 }}
+      animate={active ? { scale: 1.02 } : { scale: 1 }}
+      transition={{ type: "spring", stiffness: 400, damping: 22 }}
+    >
+      {children}
+      {active && (
+        <motion.span
+          layoutId="landingActiveIndicator"
+          className="pointer-events-none absolute inset-0 rounded-full bg-primary/10 -z-10"
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          aria-hidden
+        />
+      )}
+    </MotionLink>
+  );
+}
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
@@ -108,10 +139,10 @@ function Landing() {
           </motion.div>
           
           <nav className="hidden lg:flex items-center bg-surface/40 backdrop-blur-md border border-border/10 rounded-full px-8 py-2.5 gap-10">
-            <Link to="/modulos" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Módulos</Link>
-            <Link to="/consulta" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Unidades</Link>
+            <HeaderNavLink to="/modulos">Módulos</HeaderNavLink>
+            <HeaderNavLink to="/consulta">Unidades</HeaderNavLink>
             <div className="h-4 w-px bg-border/20" />
-            <Link to="/dashboard" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Dashboard</Link>
+            <HeaderNavLink to="/dashboard">Dashboard</HeaderNavLink>
           </nav>
 
           <div className="flex items-center gap-4">

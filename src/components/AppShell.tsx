@@ -42,6 +42,8 @@ const MOBILE_NAV = [
   { to: "/progresso", label: "Progresso", icon: TrendingUp },
 ] as const;
 
+const MotionLink = motion(Link);
+
 export function Logo({ compact = false }: { compact?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isActive = pathname === "/";
@@ -106,22 +108,25 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       {items.map((item) => {
         const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
-          <Link
+          <MotionLink
             key={item.to}
             to={item.to}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
             <item.icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
             <span className="truncate">{item.label}</span>
             {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
-          </Link>
+          </MotionLink>
         );
       })}
       {isStaff && (
@@ -130,19 +135,22 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       )}
       {isStaff && (
-        <Link
+        <MotionLink
           to={"/_authenticated/admin/invites" as any}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
             (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites")
               ? "bg-accent text-accent-foreground"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
+          whileHover={{ scale: 1.02, x: 3 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
           <UserPlus className={cn("size-[18px] shrink-0", (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites") ? "text-primary" : "text-muted-foreground")} />
           <span className="truncate">Convites Admin</span>
-        </Link>
+        </MotionLink>
       )}
 
     </nav>
@@ -258,13 +266,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         
         <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
-          <Link
+          <MotionLink
             to="/consulta"
-            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-[#D32F2F] group"
+            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar transition-colors hover:bg-[#D32F2F] group"
+            whileHover={{ scale: 1.03, y: -2, boxShadow: "0 12px 28px -8px rgba(229, 57, 53, 0.35)" }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
             <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
             <span className="tracking-tighter uppercase">Central S.O.S</span>
-          </Link>
+          </MotionLink>
           <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
             Acesso Rápido de Emergência
           </p>
@@ -311,14 +322,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           
           <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
-            <Link
+            <MotionLink
               to="/consulta"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-lift hover:bg-[#D32F2F] group"
+              className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar transition-colors hover:bg-[#D32F2F] group"
+              whileHover={{ scale: 1.03, y: -2, boxShadow: "0 12px 28px -8px rgba(229, 57, 53, 0.35)" }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
             >
               <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
               <span className="tracking-tighter uppercase">Central S.O.S</span>
-            </Link>
+            </MotionLink>
             <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
               Acesso Rápido de Emergência
             </p>
@@ -334,19 +348,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {mobileItems.map((item) => {
             const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
             return (
-              <Link
+              <motion.div
                 key={item.to}
-                to={item.to}
-                search={item.to === "/busca" ? { q: "" } : undefined}
-                className={cn(
-                  "flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight active:scale-95 touch-manipulation",
-                  active ? "text-primary" : "text-muted-foreground",
-                )}
-                aria-current={active ? "page" : undefined}
+                className="relative flex min-h-[48px] flex-col items-center justify-center"
+                whileHover={{ scale: 1.08, y: -2 }}
+                whileTap={{ scale: 0.92 }}
+                animate={active ? { scale: 1.05 } : { scale: 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
-                <item.icon className="size-5 sm:size-[19px]" />
-                <span className="truncate w-full px-1">{item.label}</span>
-              </Link>
+                <Link
+                  to={item.to}
+                  search={item.to === "/busca" ? { q: "" } : undefined}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-inset rounded-none w-full h-full",
+                    active ? "text-primary" : "text-muted-foreground",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <item.icon className="size-5 sm:size-[19px]" />
+                  <span className="truncate w-full px-1">{item.label}</span>
+                </Link>
+                {active && (
+                  <motion.span
+                    layoutId="mobileActiveIndicator"
+                    className="pointer-events-none absolute -top-px left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    aria-hidden
+                  />
+                )}
+              </motion.div>
             );
           })}
         </div>
