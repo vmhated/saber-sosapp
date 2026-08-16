@@ -258,8 +258,8 @@ function Landing() {
                     <ShieldCheck className="size-7 animate-pulse" />
                   </div>
                   <div className="text-left">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1">Padrão Ouro APH</p>
-                    <p className="text-xl font-black text-foreground">Plataforma Certificada</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1">Metodologia de Elite</p>
+                    <p className="text-xl font-black text-foreground">Domínio Técnico APH</p>
                   </div>
                 </div>
               </motion.div>
