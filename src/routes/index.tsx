@@ -32,9 +32,10 @@ function Landing() {
   const { scrollY } = useScroll();
   const springConfig = { stiffness: 100, damping: 30, restDelta: 0.001 };
   
-  const h1Y = useSpring(useTransform(scrollY, [0, 500], [0, -100]), springConfig);
-  const textOpacity = useSpring(useTransform(scrollY, [0, 300], [1, 0]), springConfig);
-  const heroScale = useSpring(useTransform(scrollY, [0, 500], [1, 0.95]), springConfig);
+  // Refined transitions for entry only, removing scroll-based parallax/scale
+  const textOpacity = useSpring(useTransform(scrollY, [0, 200], [1, 0.8]), springConfig);
+  const heroScale = 1; // Removed scroll scale for better stability
+  const h1Y = 0; // Removed scroll Y movement
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -113,7 +114,7 @@ function Landing() {
 
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
-        <ParallaxScrolling className="relative min-h-[100vh] pt-24 overflow-x-hidden">
+        <div className="relative min-h-[100vh] pt-24 overflow-x-hidden">
           {/* Main Video Background */}
           <div className="absolute inset-0 z-0">
             {!prefersReducedMotion ? (
@@ -124,7 +125,7 @@ function Landing() {
                 muted
                 loop
                 playsInline
-                className="h-full w-full object-cover opacity-30 will-change-transform"
+                className="h-full w-full object-cover opacity-30"
               />
             ) : (
               <div 
@@ -138,24 +139,24 @@ function Landing() {
 
         <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center text-center justify-center min-h-[calc(100vh-6rem)]">
           
-          {/* Parallax Background Layers */}
-          <ParallaxLayer layer={1} className="z-0 opacity-[0.05]">
+          {/* Static Decorative Elements (Parallax layers removed) */}
+          <div className="absolute inset-0 pointer-events-none z-0 opacity-[0.05]">
             <div className="absolute -left-[10%] top-[10%] text-primary animate-float">
               <Heart className="size-96" strokeWidth={0.5} />
             </div>
             <div className="absolute -right-[15%] bottom-[10%] text-primary animate-float" style={{ animationDelay: "-3s" }}>
               <Plus className="size-80" strokeWidth={0.5} />
             </div>
-          </ParallaxLayer>
+          </div>
 
-          <ParallaxLayer layer={2} className="z-0 opacity-[0.08]">
+          <div className="absolute inset-0 pointer-events-none z-0 opacity-[0.08]">
             <div className="absolute right-[5%] top-[20%] text-primary">
               <Activity className="size-48" strokeWidth={1} />
             </div>
             <div className="absolute left-[15%] bottom-[20%] text-primary">
               <Zap className="size-32" strokeWidth={1} />
             </div>
-          </ParallaxLayer>
+          </div>
 
           <motion.div 
             className="relative z-20 max-w-4xl"
@@ -257,7 +258,7 @@ function Landing() {
             </div>
           </div>
         </section>
-        </ParallaxScrolling>
+        </div>
       </Suspense>
 
       {/* Bento Grid Features Section */}
