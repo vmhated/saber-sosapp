@@ -5,7 +5,7 @@ import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import heroImage from "@/assets/imagem_para_tela_inicial-4.png.asset.json";
+import heroImage from "@/assets/chatgpt_doctor.png.asset.json";
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
@@ -204,12 +204,12 @@ function Landing() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.8, duration: 1 }}
           >
-            <div className="relative group overflow-hidden rounded-[2.5rem] bg-black">
-              <div className="absolute inset-0 bg-gradient-to-t from-background/20 via-transparent to-transparent z-10" />
+            <div className="relative group overflow-hidden rounded-[2.5rem] bg-transparent">
+              <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent z-10 pointer-events-none" />
               <img 
                 src={heroImage.url} 
                 alt="S.O.S Saber - Domine Primeiros Socorros" 
-                className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                className="w-full h-auto object-contain transition-all duration-700 group-hover:scale-[1.03] drop-shadow-[0_20px_50px_rgba(229,57,53,0.3)]"
               />
               
               {/* Floating Badge */}
