@@ -156,7 +156,7 @@ function Landing() {
               </motion.div>
               
               <motion.h1 
-                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30" 
+                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30 break-normal whitespace-nowrap overflow-visible" 
                 style={{ fontSize: 'var(--text-fluid-hero)' }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
