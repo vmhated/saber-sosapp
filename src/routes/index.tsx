@@ -420,11 +420,11 @@ function Landing() {
                 </ul>
               </div>
               <div>
-                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Legal</h5>
+                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Suporte</h5>
                 <ul className="space-y-4 text-sm font-bold text-muted-foreground">
                   <li>Privacidade</li>
                   <li>Termos</li>
-                  <li>Certificação</li>
+                  <li>Contato</li>
                 </ul>
               </div>
             </div>
