@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import {
-  Award, CheckCircle2, AlertCircle, RefreshCw, ChevronRight, HelpCircle,
+  Zap, CheckCircle2, AlertCircle, RefreshCw, ChevronRight, HelpCircle,
   Clock, ArrowLeft, BookOpen, FileText, Check, ListChecks
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,9 +19,9 @@ export const Route = createFileRoute("/modulos/$slug/simulado")({
   head: () => ({
     meta: [
       { title: "Simulado do módulo — S.O.S Saber" },
-      { name: "description", content: "Simulado final do módulo: acerte 85% para liberar o próximo módulo da trilha." },
+      { name: "description", content: "Simulado final do módulo: acerte 85% de score para liberar o próximo módulo da trilha." },
       { property: "og:title", content: "Simulado do módulo — S.O.S Saber" },
-      { property: "og:description", content: "Acerte 85% para liberar o próximo módulo." },
+      { property: "og:description", content: "Acerte 85% de score para liberar o próximo módulo." },
     ],
   }),
   component: SimuladoPage,
@@ -200,7 +200,7 @@ function SimuladoPage() {
             hours: 0,
           });
         } catch {
-          toast.info("Certificado será emitido após a conclusão de todas as aulas do módulo.");
+          toast.info("Módulo concluído no sistema. O progresso será refletido no seu dashboard.");
         }
       }
 
@@ -270,8 +270,8 @@ function SimuladoPage() {
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                 <Button asChild size="lg" className="rounded-full px-6">
-                  <Link to="/certificados">
-                    <Award className="size-4 mr-2" /> Acessar Certificado
+                  <Link to="/perfil">
+                    <Zap className="size-4 mr-2" /> Ver Meu Desempenho
                   </Link>
                 </Button>
                 {nextModule && (
@@ -292,7 +292,7 @@ function SimuladoPage() {
               <div className="space-y-1">
                 <h1 className="text-2xl font-extrabold text-foreground">Aproveitamento Insuficiente</h1>
                 <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                  Você obteve **{quizScore}%** no simulado. É necessário atingir pelo menos **85%** de acertos para concluir o módulo e emitir o certificado.
+                  Você obteve **{quizScore}%** no simulado. É necessário atingir pelo menos **85%** de acertos para concluir o módulo com êxito.
                 </p>
               </div>
 

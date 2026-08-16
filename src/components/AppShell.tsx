@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus,
+  AlertCircle, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus, Zap
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,7 +29,6 @@ const NAV: NavItem[] = [
   { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
   { to: "/consulta", label: "Consultar Unidades", icon: LifeBuoy, auth: false },
   { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
-  { to: "/certificados", label: "Certificados", icon: Award, auth: true },
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
 ];
 
@@ -170,7 +169,6 @@ function UserMenu() {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link to="/perfil">Meu perfil</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/certificados">Certificados</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="text-destructive">
           <LogOut className="mr-2 size-4" /> Sair
