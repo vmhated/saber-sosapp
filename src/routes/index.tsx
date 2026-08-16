@@ -213,7 +213,7 @@ function Landing() {
               {[
                 { label: "Módulos de Elite", val: "12+", icon: BookOpen },
                 { label: "Vidas Salvas", val: "50k+", icon: Activity },
-                { label: "Certificação APH", val: "100%", icon: Award },
+                { label: "Metodologia APH", val: "100%", icon: Zap },
               ].map((stat, i) => (
                 <motion.div 
                   key={stat.label}
