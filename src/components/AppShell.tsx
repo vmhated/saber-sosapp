@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus,
+  AlertCircle, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus, Zap
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
