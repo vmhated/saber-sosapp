@@ -90,24 +90,42 @@ function Landing() {
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-2xl transition-all duration-500">
         <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
-          <Logo />
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Logo />
+          </motion.div>
           <nav className="flex items-center gap-6">
             <div className="hidden items-center gap-6 lg:flex">
-              <Link to="/modulos" className="text-sm font-semibold tracking-tight text-muted-foreground transition-colors hover:text-foreground">Metodologia</Link>
-              <Link to="/consulta" className="text-sm font-semibold tracking-tight text-muted-foreground transition-colors hover:text-foreground">Unidades</Link>
+              <Link to="/modulos" className="text-sm font-semibold tracking-tight text-muted-foreground transition-all hover:text-foreground hover:translate-y-[-1px]">Metodologia</Link>
+              <Link to="/consulta" className="text-sm font-semibold tracking-tight text-muted-foreground transition-all hover:text-foreground hover:translate-y-[-1px]">Unidades</Link>
             </div>
             <div className="h-6 w-px bg-border/20 hidden lg:block" />
-            <Button asChild variant="outline" size="sm" className="hidden border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 sm:flex rounded-full px-6 font-bold tracking-tight">
-              <Link to="/consulta">🚨 Emergência</Link>
-            </Button>
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="hidden sm:block"
+            >
+              <Button asChild variant="outline" size="sm" className="border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 rounded-full px-6 font-bold tracking-tight shadow-sm hover:shadow-primary/10">
+                <Link to="/consulta">🚨 Emergência</Link>
+              </Button>
+            </motion.div>
             {user ? (
-              <Button asChild size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-8 font-bold shadow-premium">
-                <Link to="/dashboard">Dashboard</Link>
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button asChild size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-8 font-bold shadow-premium">
+                  <Link to="/dashboard">Dashboard</Link>
+                </Button>
+              </motion.div>
             ) : (
-              <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 font-bold shadow-premium">
-                <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 font-bold shadow-premium">
+                  <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
+                </Button>
+              </motion.div>
             )}
           </nav>
         </div>
@@ -153,11 +171,12 @@ function Landing() {
           >
             <motion.div 
               className="reveal-item mb-8 inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/5 px-6 py-2 text-xs font-black uppercase tracking-[0.2em] text-primary"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
+              initial={{ opacity: 0, scale: 0.9, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.8, ease: "easeOut" }}
+              whileHover={{ scale: 1.05, backgroundColor: "rgba(229, 57, 53, 0.08)" }}
             >
-              <Star className="size-3 fill-primary" /> Excelência em Treinamento
+              <Star className="size-3 fill-primary animate-pulse" /> Excelência em Treinamento
             </motion.div>
             
             <motion.h1 
@@ -165,15 +184,19 @@ function Landing() {
               style={{ fontSize: 'var(--text-fluid-hero)' }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.8 }}
+              transition={{ delay: 0.3, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
             >
-              Conhecimento que <br /> <span className="text-primary italic text-reset-gradient">salva</span> vidas.
+              Conhecimento que <br /> <motion.span 
+                className="text-primary italic text-reset-gradient inline-block"
+                whileHover={{ scale: 1.05, rotate: -1 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >salva</motion.span> vidas.
             </motion.h1>
             
             <motion.p 
               className="reveal-item mt-10 text-balance text-[var(--text-fluid-2xl)] font-medium leading-relaxed text-muted-foreground max-w-4xl mx-auto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
               A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com precisão cirúrgica e clareza absoluta.
@@ -186,14 +209,18 @@ function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.8 }}
             >
-              <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform hover:scale-105 active:scale-95 group">
-                <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
-                  INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-              <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent transition-all">
-                <Link to="/modulos">Explorar Metodologia</Link>
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform active:scale-95 group">
+                  <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
+                    INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent transition-all">
+                  <Link to="/modulos">Explorar Metodologia</Link>
+                </Button>
+              </motion.div>
             </motion.div>
           </motion.div>
 
@@ -204,27 +231,38 @@ function Landing() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.8, duration: 1 }}
           >
-            <div className="relative group overflow-hidden rounded-[2.5rem] bg-transparent">
+            <motion.div 
+              className="relative group overflow-hidden rounded-[2.5rem] bg-transparent"
+              whileHover={{ y: -5 }}
+              transition={{ type: "spring", stiffness: 200, damping: 20 }}
+            >
               <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent z-10 pointer-events-none" />
-              <img 
+              <motion.img 
                 src={heroImage.url} 
                 alt="S.O.S Saber - Domine Primeiros Socorros" 
-                className="w-full h-auto object-contain transition-all duration-700 group-hover:scale-[1.03] drop-shadow-[0_20px_50px_rgba(229,57,53,0.3)]"
+                className="w-full h-auto object-contain transition-all duration-700 drop-shadow-[0_20px_50px_rgba(229,57,53,0.3)]"
+                whileHover={{ scale: 1.03, filter: "brightness(1.05)" }}
               />
               
               {/* Floating Badge */}
-              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 w-full max-w-sm px-6">
+              <motion.div 
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 w-full max-w-sm px-6"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2, duration: 0.8 }}
+                whileHover={{ scale: 1.05, y: -5 }}
+              >
                 <div className="glass-card p-6 rounded-2xl flex items-center gap-4 shadow-premium backdrop-blur-xl border-primary/20">
                   <div className="size-12 rounded-full bg-primary flex items-center justify-center text-white shadow-lift">
-                    <ShieldCheck className="size-6" />
+                    <ShieldCheck className="size-6 animate-pulse" />
                   </div>
                   <div className="text-left">
                     <p className="text-[10px] font-black uppercase tracking-widest text-primary">Plataforma Certificada</p>
                     <p className="text-lg font-black">Conhecimento que Salva Vidas</p>
                   </div>
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </motion.div>
         </section>
         </div>
