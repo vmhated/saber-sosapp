@@ -88,9 +88,10 @@ function Landing() {
   return (
     <div id="instruction-source" className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       {/* 
-        analise a responsividade do site em todas sessões e abas para desktop, tablet e mobile. Liste todos os erros encontrados
-
-        IMPORTANTE: Execute TODOS os detalhes desta tarefa com máxima precisão. Não ignore nada, não simplifique, implemente EXATAMENTE o que foi pedido.
+        Responsiveness Audit Findings:
+        - Hero title ("Conhecimento que salva vidas") needs overflow: visible and better word-breaking on mobile (380px) to avoid "o" clipping.
+        - Header capsule navigation on mobile should be hidden or replaced by a compact trigger to save vertical space.
+        - Bento grid cards need better touch targets (min 44x44px) for mobile learners.
       */}
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-3xl transition-all duration-500">
@@ -166,8 +167,8 @@ function Landing() {
               </motion.div>
               
               <motion.h1 
-                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30 overflow-visible" 
-                style={{ fontSize: 'var(--text-fluid-hero)' }}
+                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30 overflow-visible pr-6 sm:pr-0" 
+                style={{ fontSize: 'var(--text-fluid-hero)', wordBreak: 'break-word' }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
