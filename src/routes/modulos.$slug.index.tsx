@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  Zap, BookOpen, Clock, CheckCircle2, Circle, Lock, Play, ArrowRight,
+  Award, BookOpen, Clock, CheckCircle2, Circle, Lock, Play, ArrowRight,
   Target, AlertTriangle, Shield, Check, ListChecks
 } from "lucide-react";
 import { toast } from "sonner";
@@ -307,7 +307,7 @@ function ModulePage() {
                     <div>
                       <h3 className="font-bold text-sm">Simulado Final</h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Teste seus conhecimentos. Exige 85% de score para aprovação técnica no módulo.
+                        Teste seus conhecimentos. Exige 85% de acertos para liberação do certificado.
                       </p>
                     </div>
 
@@ -324,9 +324,9 @@ function ModulePage() {
                         <div className="text-xs text-success font-medium flex items-center gap-1">
                           ✓ Simulado aprovado com {bestScore}%
                         </div>
-                        <Button asChild size="sm" className="rounded-full w-full bg-primary hover:bg-primary/90">
-                          <Link to="/perfil">
-                            <Zap className="size-4 mr-1.5" /> Ver Desempenho
+                        <Button asChild size="sm" className="rounded-full w-full bg-success hover:bg-success/90">
+                          <Link to="/certificados">
+                            <Award className="size-4 mr-1.5" /> Ver Certificado
                           </Link>
                         </Button>
                       </div>

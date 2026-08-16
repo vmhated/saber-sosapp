@@ -16,9 +16,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "S.O.S Saber — Domine os Primeiros Socorros com Excelência" },
-      { name: "description", content: "A plataforma definitiva para aprendizado de primeiros socorros com módulos imersivos e simulados de elite." },
+      { name: "description", content: "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificação profissional." },
       { property: "og:title", content: "S.O.S Saber — Excelência em Primeiros Socorros" },
-      { property: "og:description", content: "Transforme conhecimento em ação imediata com nossa metodologia de elite." },
+      { property: "og:description", content: "Transforme conhecimento em ação imediata com nossa metodologia premiada." },
       { name: "twitter:title", content: "S.O.S Saber Premium" },
       { name: "twitter:description", content: "Aprenda com os melhores, salve vidas com precisão." },
     ],
@@ -213,7 +213,7 @@ function Landing() {
               {[
                 { label: "Módulos de Elite", val: "12+", icon: BookOpen },
                 { label: "Vidas Salvas", val: "50k+", icon: Activity },
-                { label: "Metodologia APH", val: "100%", icon: Zap },
+                { label: "Certificação APH", val: "100%", icon: Award },
               ].map((stat, i) => (
                 <motion.div 
                   key={stat.label}
@@ -319,12 +319,12 @@ function Landing() {
             </div>
           </div>
 
-          {/* Methodology */}
+          {/* Certificates */}
           <div className="reveal-item premium-card p-8 flex flex-col justify-between group">
-            <Zap className="size-10 text-primary transition-transform group-hover:rotate-12" />
+            <Award className="size-10 text-primary transition-transform group-hover:rotate-12" />
             <div>
-              <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">Metodologia</h3>
-              <p className="text-muted-foreground text-sm font-medium">Excelência técnica e rigor em cada procedimento.</p>
+              <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">Certificação</h3>
+              <p className="text-muted-foreground text-sm font-medium">Reconhecimento técnico por excelência em formação.</p>
             </div>
           </div>
 
@@ -374,8 +374,8 @@ function Landing() {
                 />
               </div>
               <div className="absolute -bottom-10 -left-10 glass-card p-8 rounded-3xl -rotate-6 hidden sm:block shadow-premium">
-                <Heart className="size-10 text-primary mb-4" />
-                <p className="text-2xl font-black">Prontidão <br />Total</p>
+                <CheckCircle2 className="size-10 text-primary mb-4" />
+                <p className="text-2xl font-black">Certificado <br />Válido</p>
               </div>
             </div>
           </div>
@@ -420,11 +420,11 @@ function Landing() {
                 </ul>
               </div>
               <div>
-                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Suporte</h5>
+                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Legal</h5>
                 <ul className="space-y-4 text-sm font-bold text-muted-foreground">
                   <li>Privacidade</li>
                   <li>Termos</li>
-                  <li>Contato</li>
+                  <li>Certificação</li>
                 </ul>
               </div>
             </div>

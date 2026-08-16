@@ -14,9 +14,7 @@ import {
   ChevronRight,
   Medal,
   Calendar,
-  AlertCircle,
-  Zap,
-  Activity
+  AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -175,10 +173,10 @@ function DashboardPage() {
 
         <section className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-black tracking-tight">Avaliações</h2>
+            <h2 className="text-2xl font-black tracking-tight">Certificados</h2>
             {certificates && certificates.length > 0 && (
-              <Link to="/perfil" className="text-sm font-bold text-primary flex items-center gap-1">
-                Ver histórico <ChevronRight className="size-4" />
+              <Link to="/certificados" className="text-sm font-bold text-primary flex items-center gap-1">
+                Ver todos <ChevronRight className="size-4" />
               </Link>
             )}
           </div>
@@ -186,30 +184,23 @@ function DashboardPage() {
           <div className="space-y-4">
             {certificates && certificates.length > 0 ? (
               certificates.slice(0, 3).map((cert) => (
-                <div key={cert.id} className="soft-card p-4 border border-border/50 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                      <Zap className="size-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold">{cert.module_title}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(cert.issued_at).toLocaleDateString()}</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-black text-primary">{cert.score}%</p>
-                    <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Score</p>
-                  </div>
-                </div>
+                <CertificateCard 
+                  key={cert.id}
+                  title={cert.module_title || 'Módulo'}
+                  date={cert.issued_at}
+                  score={cert.score}
+                  moduleId={cert.module_id || ''}
+                  slug={cert.id}
+                />
               ))
             ) : (
               <div className="soft-card p-8 border-dashed border-2 flex flex-col items-center justify-center text-center gap-4">
                 <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                  <Activity className="size-6" />
+                  <Trophy className="size-6" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-bold">Nenhuma avaliação ainda</p>
-                  <p className="text-xs text-muted-foreground">Conclua um módulo para ver seu desempenho técnico aqui.</p>
+                  <p className="text-sm font-bold">Nenhum certificado ainda</p>
+                  <p className="text-xs text-muted-foreground">Conclua um módulo com 85% de acerto para ganhar seu primeiro certificado.</p>
                 </div>
                 <Button variant="outline" size="sm" className="rounded-full" asChild>
                   <Link to="/modulos">Começar a estudar</Link>

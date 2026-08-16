@@ -22,7 +22,7 @@ function ModulesPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Módulos" description="Avance na trilha concluindo as aulas e atingindo 85% de score no simulado de cada módulo." />
+      <PageHeader title="Módulos" description="Avance na trilha concluindo as aulas e atingindo 85% no simulado de cada módulo." />
       <div className="mt-12 grid gap-6 sm:grid-cols-2">
         <Link 
           to="/consulta" 

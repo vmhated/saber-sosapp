@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
-import { useProfile, useCertificates } from "@/hooks/use-platform";
+import { useProfile } from "@/hooks/use-platform";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveProfile } from "@/lib/queries";
 import { toast } from "sonner";
-import { ChevronRight, MapPin, User, Shield, Zap, TrendingUp } from "lucide-react";
+import { ChevronRight, MapPin, User, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => ({
@@ -29,7 +29,6 @@ const CITIES = ["Graça - CE", "Mucambo - CE", "Pacujá - CE"];
 function ProfilePage() {
   const { user } = useAuth();
   const { data: profile, isLoading } = useProfile();
-  const { data: profileCertificates } = useCertificates();
   const qc = useQueryClient();
 
   const [fullName, setFullName] = useState("");
@@ -151,56 +150,6 @@ function ProfilePage() {
               </form>
             </CardContent>
           </Card>
-          
-          <div className="mt-8 space-y-6">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="size-5 text-primary" />
-              <h2 className="text-xl font-bold">Histórico de Desempenho</h2>
-            </div>
-            
-            <div className="grid gap-4 sm:grid-cols-2">
-              {profileCertificates && profileCertificates.length > 0 ? (
-                profileCertificates.map((cert) => (
-                  <Card key={cert.id} className="overflow-hidden border-primary/10 hover:border-primary/30 transition-all group">
-                    <CardHeader className="pb-3 bg-primary/5">
-                      <div className="flex items-center justify-between">
-                        <Zap className="size-5 text-primary" />
-                        <span className="text-[10px] font-bold text-success uppercase tracking-wider">Módulo Concluído</span>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="pt-4">
-                      <h4 className="font-bold text-sm truncate">{cert.module_title || "Módulo"}</h4>
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Score Final</p>
-                          <p className="text-lg font-black text-primary">{cert.score}%</p>
-                        </div>
-                        <div className="text-right space-y-0.5">
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">Data</p>
-                          <p className="text-xs font-semibold">{new Date(cert.issued_at).toLocaleDateString('pt-BR')}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
-              ) : (
-                <Card className="col-span-full border-dashed">
-                  <CardContent className="py-12 flex flex-col items-center justify-center text-center">
-                    <div className="size-12 rounded-full bg-muted flex items-center justify-center mb-4">
-                      <Zap className="size-6 text-muted-foreground opacity-20" />
-                    </div>
-                    <h3 className="font-bold text-muted-foreground">Nenhuma avaliação concluída</h3>
-                    <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
-                      Conclua os simulados dos módulos para visualizar seu histórico de desempenho aqui.
-                    </p>
-                    <Button asChild variant="outline" size="sm" className="mt-6 rounded-full">
-                      <Link to="/modulos">Ir para Módulos</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </div>
         </main>
       </div>
     </div>
