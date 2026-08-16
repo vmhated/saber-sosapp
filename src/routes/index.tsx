@@ -242,7 +242,7 @@ function Landing() {
               <motion.img 
                 src={heroImage.url} 
                 alt="S.O.S Saber Instructor" 
-                className="w-full h-full object-cover mix-blend-multiply opacity-90 transition-all duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
               
