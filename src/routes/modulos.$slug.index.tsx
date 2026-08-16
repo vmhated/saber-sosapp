@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  Award, BookOpen, Clock, CheckCircle2, Circle, Lock, Play, ArrowRight,
+  Zap, BookOpen, Clock, CheckCircle2, Circle, Lock, Play, ArrowRight,
   Target, AlertTriangle, Shield, Check, ListChecks
 } from "lucide-react";
 import { toast } from "sonner";
