@@ -374,8 +374,8 @@ function Landing() {
                 />
               </div>
               <div className="absolute -bottom-10 -left-10 glass-card p-8 rounded-3xl -rotate-6 hidden sm:block shadow-premium">
-                <CheckCircle2 className="size-10 text-primary mb-4" />
-                <p className="text-2xl font-black">Certificado <br />Válido</p>
+                <Heart className="size-10 text-primary mb-4" />
+                <p className="text-2xl font-black">Prontidão <br />Total</p>
               </div>
             </div>
           </div>
