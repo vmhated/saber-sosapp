@@ -135,19 +135,22 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       )}
       {isStaff && (
-        <Link
+        <MotionLink
           to={"/_authenticated/admin/invites" as any}
           onClick={onNavigate}
           className={cn(
-            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
             (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites")
               ? "bg-accent text-accent-foreground"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
+          whileHover={{ scale: 1.02, x: 3 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
           <UserPlus className={cn("size-[18px] shrink-0", (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites") ? "text-primary" : "text-muted-foreground")} />
           <span className="truncate">Convites Admin</span>
-        </Link>
+        </MotionLink>
       )}
 
     </nav>
