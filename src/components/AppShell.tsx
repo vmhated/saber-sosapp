@@ -108,22 +108,25 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       {items.map((item) => {
         const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
-          <Link
+          <MotionLink
             key={item.to}
             to={item.to}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
             <item.icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
             <span className="truncate">{item.label}</span>
             {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
-          </Link>
+          </MotionLink>
         );
       })}
       {isStaff && (
