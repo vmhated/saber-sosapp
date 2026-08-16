@@ -43,14 +43,13 @@ const MOBILE_NAV = [
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-3.5 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-1">
-      <div className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/5 transition-all duration-500 group-hover:scale-105 group-hover:bg-primary/10 overflow-hidden shadow-soft group-hover:shadow-lift border border-primary/10">
+    <Link to="/" className="group flex items-center gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-1">
+      <div className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl transition-all duration-500 group-hover:scale-105 overflow-hidden group-hover:shadow-lift">
         <img 
           src="/logo.png" 
           alt="S.O.S SABER"
-          className="h-full w-full object-contain p-2.5 transition-transform duration-700 group-hover:rotate-[5deg]"
+          className="h-full w-full object-contain p-1 transition-transform duration-700 group-hover:rotate-[5deg]"
         />
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       {!compact && (
         <div className="flex flex-col">
