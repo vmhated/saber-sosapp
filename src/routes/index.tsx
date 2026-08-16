@@ -139,10 +139,10 @@ function Landing() {
           </motion.div>
           
           <nav className="hidden lg:flex items-center bg-surface/40 backdrop-blur-md border border-border/10 rounded-full px-8 py-2.5 gap-10">
-            <Link to="/modulos" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Módulos</Link>
-            <Link to="/consulta" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Unidades</Link>
+            <HeaderNavLink to="/modulos">Módulos</HeaderNavLink>
+            <HeaderNavLink to="/consulta">Unidades</HeaderNavLink>
             <div className="h-4 w-px bg-border/20" />
-            <Link to="/dashboard" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Dashboard</Link>
+            <HeaderNavLink to="/dashboard">Dashboard</HeaderNavLink>
           </nav>
 
           <div className="flex items-center gap-4">
