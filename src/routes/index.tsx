@@ -1,11 +1,42 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, CheckCircle2, Heart, Activity, Plus, Zap, Star } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import heroImage from "@/assets/chatgpt_doctor.png.asset.json";
+
+const MotionLink = motion(Link);
+
+function HeaderNavLink({ to, children }: { to: string; children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const active = pathname === to || pathname.startsWith(`${to}/`);
+  return (
+    <MotionLink
+      to={to}
+      className={cn(
+        "relative px-3 py-1.5 text-sm font-black uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full",
+        active ? "text-primary" : "text-muted-foreground hover:text-primary",
+      )}
+      whileHover={{ scale: 1.05, y: -1 }}
+      whileTap={{ scale: 0.95 }}
+      animate={active ? { scale: 1.02 } : { scale: 1 }}
+      transition={{ type: "spring", stiffness: 400, damping: 22 }}
+    >
+      {children}
+      {active && (
+        <motion.span
+          layoutId="landingActiveIndicator"
+          className="pointer-events-none absolute inset-0 rounded-full bg-primary/10 -z-10"
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          aria-hidden
+        />
+      )}
+    </MotionLink>
+  );
+}
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
