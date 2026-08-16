@@ -3,6 +3,7 @@ import {
   AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -42,24 +43,52 @@ const MOBILE_NAV = [
 ] as const;
 
 export function Logo({ compact = false }: { compact?: boolean }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isActive = pathname === "/";
+
   return (
     <Link to="/" className="group flex items-center gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-1">
-      <div className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl transition-all duration-500 group-hover:scale-105 overflow-hidden group-hover:shadow-lift">
-        <img 
-          src="/logo.png" 
+      <motion.div
+        className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl overflow-hidden"
+        initial={false}
+        animate={isActive ? { scale: 1.02, y: -1 } : { scale: 1, y: 0 }}
+        whileHover={{ scale: 1.08, y: -3, boxShadow: "0 12px 28px -8px hsl(var(--primary) / 0.25)" }}
+        whileTap={{ scale: 0.94, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 18 }}
+      >
+        <motion.img
+          src="/logo.png"
           alt="S.O.S SABER"
-          className="h-full w-full object-contain p-1 transition-transform duration-700 group-hover:rotate-[5deg]"
+          className="h-full w-full object-contain p-1"
+          whileHover={{ rotate: 8, scale: 1.05 }}
+          whileTap={{ rotate: -4, scale: 0.95 }}
+          transition={{ type: "spring", stiffness: 260, damping: 16 }}
         />
-      </div>
+        {isActive && (
+          <motion.span
+            className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-primary/30 ring-offset-2 ring-offset-background"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            aria-hidden
+          />
+        )}
+      </motion.div>
       {!compact && (
-        <div className="flex flex-col">
+        <motion.div
+          className="flex flex-col"
+          initial={false}
+          animate={isActive ? { x: 2 } : { x: 0 }}
+          whileHover={{ x: 4 }}
+          transition={{ type: "spring", stiffness: 300, damping: 22 }}
+        >
           <span className="text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
             S.O.S <span className="text-primary italic group-hover:text-foreground transition-colors">SABER</span>
           </span>
           <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1.5 transition-colors group-hover:text-primary/60">
             EDUCAÇÃO DE ELITE
           </span>
-        </div>
+        </motion.div>
       )}
     </Link>
   );
