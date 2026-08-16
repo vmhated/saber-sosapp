@@ -244,18 +244,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="lg:pl-[252px]">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex h-24 max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu">
-              <Menu className="size-5" />
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
+          <div className="mx-auto flex h-28 max-w-7xl items-center gap-4 px-6 sm:px-10">
+            <Button variant="ghost" size="icon" className="lg:hidden shrink-0" onClick={() => setOpen(true)} aria-label="Abrir menu">
+              <Menu className="size-6" />
             </Button>
-            <div className="lg:hidden"><Logo compact /></div>
-            <SearchBar />
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="lg:hidden shrink-0"><Logo compact /></div>
+            
+            <div className="flex-1 flex justify-center max-w-2xl mx-auto">
+              <SearchBar />
+            </div>
+
+            <div className="flex items-center gap-3">
               <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Buscar">
-                <Link to="/busca" search={{ q: "" }}><Search className="size-[18px]" /></Link>
+                <Link to="/busca" search={{ q: "" }}><Search className="size-5" /></Link>
               </Button>
-              <ThemeToggle />
+              <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
+                <ThemeToggle />
+              </div>
+              <div className="h-8 w-px bg-border/20 hidden sm:block" />
               <UserMenu />
             </div>
           </div>

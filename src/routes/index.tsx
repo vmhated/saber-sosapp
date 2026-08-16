@@ -88,46 +88,51 @@ function Landing() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
       {/* Premium Header */}
-      <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-2xl transition-all duration-500">
-        <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-6 sm:px-8">
+      <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-3xl transition-all duration-500">
+        <div className="mx-auto flex h-20 sm:h-28 max-w-[90rem] items-center justify-between px-6 sm:px-12">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
+            className="flex-shrink-0"
           >
             <Logo />
           </motion.div>
-          <nav className="flex items-center gap-6">
-            <div className="hidden items-center gap-6 lg:flex">
-              <Link to="/modulos" className="text-sm font-semibold tracking-tight text-muted-foreground transition-all hover:text-foreground hover:translate-y-[-1px]">Metodologia</Link>
-              <Link to="/consulta" className="text-sm font-semibold tracking-tight text-muted-foreground transition-all hover:text-foreground hover:translate-y-[-1px]">Unidades</Link>
-            </div>
-            <div className="h-6 w-px bg-border/20 hidden lg:block" />
+          
+          <nav className="hidden lg:flex items-center bg-surface/40 backdrop-blur-md border border-border/10 rounded-full px-8 py-2.5 gap-10">
+            <Link to="/modulos" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Módulos</Link>
+            <Link to="/consulta" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Unidades</Link>
+            <div className="h-4 w-px bg-border/20" />
+            <Link to="/dashboard" className="text-sm font-black uppercase tracking-widest text-muted-foreground transition-all hover:text-primary hover:translate-y-[-1px]">Dashboard</Link>
+          </nav>
+
+          <div className="flex items-center gap-4">
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="hidden sm:block"
             >
-              <Button asChild variant="outline" size="sm" className="border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 rounded-full px-6 font-bold tracking-tight shadow-sm hover:shadow-primary/10">
+              <Button asChild variant="ghost" size="sm" className="text-primary hover:bg-primary/5 rounded-full px-6 font-black uppercase tracking-widest text-[10px]">
                 <Link to="/consulta">🚨 Emergência</Link>
               </Button>
             </motion.div>
+            
             {user ? (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90 px-8 font-bold shadow-premium">
-                  <Link to="/dashboard">Dashboard</Link>
+                <Button asChild size="lg" className="h-12 rounded-full bg-foreground text-background hover:bg-foreground/90 px-8 font-black uppercase tracking-widest text-xs shadow-premium">
+                  <Link to="/dashboard">Área do Aluno</Link>
                 </Button>
               </motion.div>
             ) : (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 font-bold shadow-premium">
+                <Button asChild size="lg" className="h-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 font-black uppercase tracking-widest text-xs shadow-premium">
                   <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
                 </Button>
               </motion.div>
             )}
-          </nav>
+          </div>
         </div>
       </header>
 
