@@ -153,9 +153,9 @@ function Landing() {
 
 
         <section className="relative mx-auto max-w-7xl px-6 py-[clamp(3rem,8vh,8rem)] sm:px-8 lg:py-32 flex flex-col items-center justify-center min-h-[calc(100vh-6rem)]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full items-stretch relative z-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 w-full items-center relative z-20">
             {/* Main Content Column (Bento Left) */}
-            <div className="lg:col-span-7 flex flex-col justify-center text-left">
+            <div className="lg:col-span-7 flex flex-col justify-center text-left relative z-30">
               <motion.div 
                 className="mb-8 inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/5 px-6 py-2 text-xs font-black uppercase tracking-[0.2em] text-primary w-fit"
                 initial={{ opacity: 0, scale: 0.9, y: 10 }}
@@ -167,8 +167,8 @@ function Landing() {
               </motion.div>
               
               <motion.h1 
-                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30 overflow-visible pr-12 sm:pr-0" 
-                style={{ fontSize: 'var(--text-fluid-hero)', wordBreak: 'break-word', width: 'auto', display: 'block' }}
+                className="text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2 relative z-30 overflow-visible pr-4 sm:pr-8" 
+                style={{ fontSize: 'var(--text-fluid-hero)', width: 'auto', display: 'block' }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
