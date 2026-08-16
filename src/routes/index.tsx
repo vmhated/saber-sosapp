@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, Suspense, lazy } from "react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
@@ -27,6 +28,13 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const { user } = useAuth();
   const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
+
+  const { scrollY } = useScroll();
+  const springConfig = { stiffness: 100, damping: 30, restDelta: 0.001 };
+  
+  const h1Y = useSpring(useTransform(scrollY, [0, 500], [0, -100]), springConfig);
+  const textOpacity = useSpring(useTransform(scrollY, [0, 300], [1, 0]), springConfig);
+  const heroScale = useSpring(useTransform(scrollY, [0, 500], [1, 0.95]), springConfig);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -149,22 +157,48 @@ function Landing() {
             </div>
           </ParallaxLayer>
 
-          {/* Hero Content */}
-          <div className="relative z-20 max-w-4xl">
-            <div className="reveal-item mb-8 inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/5 px-6 py-2 text-xs font-black uppercase tracking-[0.2em] text-primary">
+          <motion.div 
+            className="relative z-20 max-w-4xl"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
+            style={{ y: h1Y, opacity: textOpacity, scale: heroScale }}
+          >
+            <motion.div 
+              className="reveal-item mb-8 inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/5 px-6 py-2 text-xs font-black uppercase tracking-[0.2em] text-primary"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+            >
               <Star className="size-3 fill-primary" /> Excelência em Treinamento
-            </div>
+            </motion.div>
             
-            <h1 className="reveal-item text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2" style={{ fontSize: 'var(--text-fluid-hero)' }}>
+            <motion.h1 
+              className="reveal-item text-balance font-black leading-[1.05] tracking-tight text-premium-gradient py-2" 
+              style={{ fontSize: 'var(--text-fluid-hero)' }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+            >
               Conhecimento que <br /> <span className="text-primary italic text-reset-gradient">salva</span> vidas.
-            </h1>
+            </motion.h1>
             
-            <p className="reveal-item mt-10 text-balance text-[var(--text-fluid-2xl)] font-medium leading-relaxed text-muted-foreground max-w-4xl mx-auto">
+            <motion.p 
+              className="reveal-item mt-10 text-balance text-[var(--text-fluid-2xl)] font-medium leading-relaxed text-muted-foreground max-w-4xl mx-auto"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
+            >
               A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com precisão cirúrgica e clareza absoluta.
-            </p>
+            </motion.p>
 
             
-            <div className="reveal-item mt-12 flex flex-col sm:flex-row items-center justify-center gap-6">
+            <motion.div 
+              className="reveal-item mt-12 flex flex-col sm:flex-row items-center justify-center gap-6"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7, duration: 0.8 }}
+            >
               <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform hover:scale-105 active:scale-95 group">
                 <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
                   INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
@@ -173,8 +207,8 @@ function Landing() {
               <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent transition-all">
                 <Link to="/modulos">Explorar Metodologia</Link>
               </Button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Hero Video Background Placeholder/Preview */}
           <div className="reveal-item mt-24 w-full max-w-6xl">
