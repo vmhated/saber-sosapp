@@ -16,9 +16,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "S.O.S Saber — Domine os Primeiros Socorros com Excelência" },
-      { name: "description", content: "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificação profissional." },
+      { name: "description", content: "A plataforma definitiva para aprendizado de primeiros socorros com módulos imersivos e simulados de elite." },
       { property: "og:title", content: "S.O.S Saber — Excelência em Primeiros Socorros" },
-      { property: "og:description", content: "Transforme conhecimento em ação imediata com nossa metodologia premiada." },
+      { property: "og:description", content: "Transforme conhecimento em ação imediata com nossa metodologia de elite." },
       { name: "twitter:title", content: "S.O.S Saber Premium" },
       { name: "twitter:description", content: "Aprenda com os melhores, salve vidas com precisão." },
     ],
