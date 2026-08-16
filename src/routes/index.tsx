@@ -5,7 +5,7 @@ import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import doctorImage from "@/assets/imagem_para_tela_inicial.png.asset.json";
+import heroImage from "@/assets/imagem_para_tela_inicial_v2.png.asset.json";
 
 // Lazy load heavy components and animations
 const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
@@ -116,25 +116,10 @@ function Landing() {
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
         <div className="relative min-h-[100vh] pt-24 overflow-x-hidden">
-          {/* Main Video Background */}
+          {/* Hero Background Gradient */}
           <div className="absolute inset-0 z-0">
-            {!prefersReducedMotion ? (
-              <video
-                src="/videos/background-video-desktop.mp4"
-                poster="/images/hero-poster.png"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover opacity-30"
-              />
-            ) : (
-              <div 
-                className="h-full w-full bg-cover bg-center opacity-30"
-                style={{ backgroundImage: 'url(/images/hero-poster.png)' }}
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-background" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(229,57,53,0.05),transparent_50%)]" />
           </div>
 
 
@@ -212,61 +197,35 @@ function Landing() {
             </motion.div>
           </motion.div>
 
-          {/* Hero Video Background Placeholder/Preview */}
-          <div className="reveal-item mt-24 w-full max-w-6xl relative">
-            <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
-              {!prefersReducedMotion ? (
-                <video
-                  src="/videos/background-video-desktop.mp4"
-                  poster="/images/hero-poster.png"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105 will-change-transform"
-                />
-              ) : (
-                <img 
-                  src="/images/hero-poster.png" 
-                  alt="Elite Medical Training"
-                  className="h-full w-full object-cover transition-transform duration-[2s] group-hover:scale-105"
-                  loading="eager"
-                />
-              )}
-
-              {/* Character Image Integration */}
-              <div className="absolute right-0 bottom-0 h-full z-10 pointer-events-none hidden lg:block">
-                <img 
-                  src={doctorImage.url} 
-                  alt="S.O.S Saber Doctor" 
-                  className="h-[120%] w-auto object-contain object-bottom translate-y-[15%] transition-transform duration-700 group-hover:translate-y-[10%]"
-                />
-              </div>
-
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-10 left-10 right-10 flex flex-wrap items-end justify-between gap-6 pointer-events-none">
-                <div className="glass-card p-6 rounded-2xl flex items-center gap-4 pointer-events-auto">
+          {/* Hero Image Section */}
+          <motion.div 
+            className="reveal-item mt-16 w-full max-w-5xl px-4"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.8, duration: 1 }}
+          >
+            <div className="relative group overflow-hidden rounded-[2.5rem]">
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+              <img 
+                src={heroImage.url} 
+                alt="S.O.S Saber - Domine Primeiros Socorros" 
+                className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-105"
+              />
+              
+              {/* Floating Badge */}
+              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 w-full max-w-sm px-6">
+                <div className="glass-card p-6 rounded-2xl flex items-center gap-4 shadow-premium backdrop-blur-xl border-primary/20">
                   <div className="size-12 rounded-full bg-primary flex items-center justify-center text-white shadow-lift">
-                    <TrendingUp className="size-6" />
+                    <ShieldCheck className="size-6" />
                   </div>
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-60">Padrão de Qualidade</p>
-                    <p className="text-xl font-black">98.4% de Precisão Técnica</p>
-                  </div>
-                </div>
-                <div className="flex -space-x-4 pointer-events-auto">
-                  {[1,2,3,4].map(i => (
-                    <div key={i} className="size-12 rounded-full border-4 border-background bg-muted flex items-center justify-center text-[10px] font-bold overflow-hidden">
-                      <img src={`https://i.pravatar.cc/100?img=${i+10}`} alt="" />
-                    </div>
-                  ))}
-                  <div className="size-12 rounded-full border-4 border-background bg-primary flex items-center justify-center text-white text-[10px] font-bold">
-                    +2k
+                  <div className="text-left">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary">Plataforma Certificada</p>
+                    <p className="text-lg font-black">Conhecimento que Salva Vidas</p>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
         </div>
       </Suspense>
