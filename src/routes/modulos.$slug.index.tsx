@@ -307,7 +307,7 @@ function ModulePage() {
                     <div>
                       <h3 className="font-bold text-sm">Simulado Final</h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Teste seus conhecimentos. Exige 85% de acertos para liberação do certificado.
+                        Teste seus conhecimentos. Exige 85% de score para aprovação técnica no módulo.
                       </p>
                     </div>
 
@@ -324,9 +324,9 @@ function ModulePage() {
                         <div className="text-xs text-success font-medium flex items-center gap-1">
                           ✓ Simulado aprovado com {bestScore}%
                         </div>
-                        <Button asChild size="sm" className="rounded-full w-full bg-success hover:bg-success/90">
-                          <Link to="/certificados">
-                            <Award className="size-4 mr-1.5" /> Ver Certificado
+                        <Button asChild size="sm" className="rounded-full w-full bg-primary hover:bg-primary/90">
+                          <Link to="/perfil">
+                            <Zap className="size-4 mr-1.5" /> Ver Desempenho
                           </Link>
                         </Button>
                       </div>
