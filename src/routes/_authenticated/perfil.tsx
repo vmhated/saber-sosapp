@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/AppShell";
 import { useAuth } from "@/hooks/use-auth";
-import { useProfile } from "@/hooks/use-platform";
+import { useProfile, useCertificates } from "@/hooks/use-platform";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveProfile } from "@/lib/queries";
 import { toast } from "sonner";
-import { ChevronRight, MapPin, User, Shield } from "lucide-react";
+import { ChevronRight, MapPin, User, Shield, Zap, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => ({
