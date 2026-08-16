@@ -116,25 +116,10 @@ function Landing() {
       {/* Hero Section: Full Height & Impact */}
       <Suspense fallback={<div className="min-h-screen pt-24" />}>
         <div className="relative min-h-[100vh] pt-24 overflow-x-hidden">
-          {/* Main Video Background */}
+          {/* Hero Background Gradient */}
           <div className="absolute inset-0 z-0">
-            {!prefersReducedMotion ? (
-              <video
-                src="/videos/background-video-desktop.mp4"
-                poster="/images/hero-poster.png"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover opacity-30"
-              />
-            ) : (
-              <div 
-                className="h-full w-full bg-cover bg-center opacity-30"
-                style={{ backgroundImage: 'url(/images/hero-poster.png)' }}
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-background" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(229,57,53,0.05),transparent_50%)]" />
           </div>
 
 
