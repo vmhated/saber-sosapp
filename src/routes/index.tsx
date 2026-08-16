@@ -319,12 +319,12 @@ function Landing() {
             </div>
           </div>
 
-          {/* Certificates */}
+          {/* Methodology */}
           <div className="reveal-item premium-card p-8 flex flex-col justify-between group">
-            <Award className="size-10 text-primary transition-transform group-hover:rotate-12" />
+            <Zap className="size-10 text-primary transition-transform group-hover:rotate-12" />
             <div>
-              <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">Certificação</h3>
-              <p className="text-muted-foreground text-sm font-medium">Reconhecimento técnico por excelência em formação.</p>
+              <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">Metodologia</h3>
+              <p className="text-muted-foreground text-sm font-medium">Excelência técnica e rigor em cada procedimento.</p>
             </div>
           </div>
 
