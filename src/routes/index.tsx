@@ -213,7 +213,7 @@ function Landing() {
           </motion.div>
 
           {/* Hero Video Background Placeholder/Preview */}
-          <div className="reveal-item mt-24 w-full max-w-6xl">
+          <div className="reveal-item mt-24 w-full max-w-6xl relative">
             <div className="relative aspect-video sm:aspect-[21/9] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface shadow-premium ring-1 ring-border/50 group">
               {!prefersReducedMotion ? (
                 <video
@@ -233,6 +233,15 @@ function Landing() {
                   loading="eager"
                 />
               )}
+
+              {/* Character Image Integration */}
+              <div className="absolute right-0 bottom-0 h-full z-10 pointer-events-none hidden lg:block">
+                <img 
+                  src={doctorImage.url} 
+                  alt="S.O.S Saber Doctor" 
+                  className="h-[120%] w-auto object-contain object-bottom translate-y-[15%] transition-transform duration-700 group-hover:translate-y-[10%]"
+                />
+              </div>
 
               <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-10 left-10 right-10 flex flex-wrap items-end justify-between gap-6 pointer-events-none">
