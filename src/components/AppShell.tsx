@@ -42,6 +42,8 @@ const MOBILE_NAV = [
   { to: "/progresso", label: "Progresso", icon: TrendingUp },
 ] as const;
 
+const MotionLink = motion(Link);
+
 export function Logo({ compact = false }: { compact?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isActive = pathname === "/";
