@@ -17,7 +17,7 @@ interface PdfViewerProps {
   downloadFileName?: string;
 }
 
-export function PdfViewer({
+export const PdfViewer = React.memo(function PdfViewer({
   url,
   currentPage,
   onPageChange,
@@ -46,6 +46,17 @@ export function PdfViewer({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<any>(null);
 
+  const onLoadSuccessRef = useRef(onLoadSuccess);
+  const onLoadErrorRef = useRef(onLoadError);
+
+  useEffect(() => {
+    onLoadSuccessRef.current = onLoadSuccess;
+  }, [onLoadSuccess]);
+
+  useEffect(() => {
+    onLoadErrorRef.current = onLoadError;
+  }, [onLoadError]);
+
   // Dynamic script loader for PDF.js
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -66,10 +77,10 @@ export function PdfViewer({
     script.onerror = () => {
       setError("Falha ao inicializar o visualizador de PDF (erro de rede CDN).");
       setLoading(false);
-      if (onLoadError) onLoadError();
+      if (onLoadErrorRef.current) onLoadErrorRef.current();
     };
     document.body.appendChild(script);
-  }, [onLoadError]);
+  }, []);
 
   // Document loader
   useEffect(() => {
@@ -88,14 +99,14 @@ export function PdfViewer({
         if (!active) return;
         setPdf(pdfDoc);
         setNumPages(pdfDoc.numPages);
-        if (onLoadSuccess) onLoadSuccess(pdfDoc.numPages);
+        if (onLoadSuccessRef.current) onLoadSuccessRef.current(pdfDoc.numPages);
         setLoading(false);
       } catch (err: any) {
         console.error("PDF.js loading error:", err);
         if (active) {
           setError("Não foi possível carregar este material. O arquivo pode estar corrompido ou inacessível.");
           setLoading(false);
-          if (onLoadError) onLoadError();
+          if (onLoadErrorRef.current) onLoadErrorRef.current();
         }
       }
     };
@@ -105,7 +116,7 @@ export function PdfViewer({
     return () => {
       active = false;
     };
-  }, [pdfjsLoaded, url, onLoadSuccess, onLoadError]);
+  }, [pdfjsLoaded, url]);
 
   // Page renderer
   const renderPage = useCallback(async (pageNum: number, currentScale: number) => {
@@ -529,7 +540,7 @@ export function PdfViewer({
       </div>
     </div>
   );
-}
+});
 
 // ----------------------------------------------------
 // THUMBNAIL RENDERER HELPER COMPONENT (LAZY)

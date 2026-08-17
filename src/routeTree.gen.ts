@@ -22,6 +22,7 @@ import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
+import { Route as CertificadosValidarCodeRouteImport } from './routes/certificados.validar.$code'
 import { Route as AuthenticatedAdminInvitesRouteImport } from './routes/_authenticated/admin/invites'
 import { Route as AuthenticatedAdminModulesIndexRouteImport } from './routes/_authenticated/admin/modules.index'
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin/content.index'
@@ -95,6 +96,11 @@ const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
   path: '/modulos/$slug/simulado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertificadosValidarCodeRoute = CertificadosValidarCodeRouteImport.update({
+  id: '/certificados/validar/$code',
+  path: '/certificados/validar/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminInvitesRoute =
   AuthenticatedAdminInvitesRouteImport.update({
     id: '/invites',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
   '/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
   '/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
   '/_authenticated/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/_authenticated/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/consulta/'
     | '/modulos/'
     | '/admin/invites'
+    | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/admin/content/history'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/consulta'
     | '/modulos'
     | '/admin/invites'
+    | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug'
     | '/admin/content/history'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/consulta/'
     | '/modulos/'
     | '/_authenticated/admin/invites'
+    | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/_authenticated/admin/content/history'
@@ -277,6 +289,7 @@ export interface RootRouteChildren {
   BuscaRoute: typeof BuscaRoute
   ConsultaIndexRoute: typeof ConsultaIndexRoute
   ModulosIndexRoute: typeof ModulosIndexRoute
+  CertificadosValidarCodeRoute: typeof CertificadosValidarCodeRoute
   ModulosSlugSimuladoRoute: typeof ModulosSlugSimuladoRoute
   ModulosSlugIndexRoute: typeof ModulosSlugIndexRoute
   ModulosSlugAulaLessonSlugRoute: typeof ModulosSlugAulaLessonSlugRoute
@@ -373,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/modulos/$slug/simulado'
       fullPath: '/modulos/$slug/simulado'
       preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certificados/validar/$code': {
+      id: '/certificados/validar/$code'
+      path: '/certificados/validar/$code'
+      fullPath: '/certificados/validar/$code'
+      preLoaderRoute: typeof CertificadosValidarCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/invites': {
@@ -481,6 +501,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuscaRoute: BuscaRoute,
   ConsultaIndexRoute: ConsultaIndexRoute,
   ModulosIndexRoute: ModulosIndexRoute,
+  CertificadosValidarCodeRoute: CertificadosValidarCodeRoute,
   ModulosSlugSimuladoRoute: ModulosSlugSimuladoRoute,
   ModulosSlugIndexRoute: ModulosSlugIndexRoute,
   ModulosSlugAulaLessonSlugRoute: ModulosSlugAulaLessonSlugRoute,

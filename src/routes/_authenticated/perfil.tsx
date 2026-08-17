@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveProfile } from "@/lib/queries";
 import { toast } from "sonner";
-import { ChevronRight, MapPin, User, Shield } from "lucide-react";
+import { ChevronRight, MapPin, User, Shield, Camera } from "lucide-react";
+import { AvatarUpload } from "@/components/profile/AvatarUpload";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => ({
@@ -75,18 +76,24 @@ function ProfilePage() {
 
       <div className="grid gap-6 md:grid-cols-[1fr_2fr]">
         <aside className="space-y-4">
-          <Card className="overflow-hidden">
-            <div className="h-20 bg-primary/10 flex items-center justify-center">
-              <User className="size-10 text-primary opacity-20" />
-            </div>
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center text-center">
-                <h3 className="font-bold text-lg">{fullName || user?.email?.split('@')[0]}</h3>
-                <p className="text-xs text-muted-foreground mt-1">{user?.email}</p>
+          <Card className="overflow-hidden border-border bg-card/60 backdrop-blur-md">
+            <div className="h-16 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent" />
+            <CardContent className="-mt-10 pt-0 pb-6 flex flex-col items-center">
+              {user && (
+                <AvatarUpload
+                  userId={user.id}
+                  currentAvatarUrl={profile?.avatar_url}
+                  userName={fullName || user.email}
+                />
+              )}
+              
+              <div className="flex flex-col items-center text-center mt-3">
+                <h3 className="font-extrabold text-base">{fullName || user?.email?.split('@')[0]}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
                 
                 {referenceCity && (
-                  <div className="mt-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-[10px] font-bold text-accent-foreground uppercase tracking-wider">
-                    <MapPin className="size-3" /> {referenceCity}
+                  <div className="mt-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-[10px] font-bold text-accent-foreground uppercase tracking-wider">
+                    <MapPin className="size-3 text-primary" /> {referenceCity}
                   </div>
                 )}
               </div>

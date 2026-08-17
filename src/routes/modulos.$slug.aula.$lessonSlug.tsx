@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Play, Pause, Volume2, CheckCircle2, Circle, Lock,
   ChevronRight, AlertCircle, FileText, Check, Clock, HelpCircle, ArrowLeft, BookOpen,
@@ -103,7 +103,7 @@ function StudyPage() {
   const [activeStep, setActiveStep] = useState<string>("video");
 
   // Refetch learning path when steps are completed
-  const handleStepComplete = async (step: string, customSeconds?: number, payload = {}) => {
+  const handleStepComplete = useCallback(async (step: string, customSeconds?: number, payload = {}) => {
     if (!user || !lesson || !state) return;
     
     // Only count seconds for video and pdf steps
@@ -134,7 +134,7 @@ function StudyPage() {
 
     await refetchStepProgress();
     await qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
-  };
+  }, [user, lesson, state, stepProgress, refetchStepProgress, qc]);
 
   if (pathLoading || (isRevisao && reviewLoading)) {
     return (
@@ -356,6 +356,35 @@ function StudyPage() {
     return { isCompleted, isUnlocked };
   };
 
+  const pdfStatus = useMemo(() => {
+    const step = "pdf";
+    const isCompleted = stepProgress?.some((sp) => sp.step === step && sp.completed_at) ?? false;
+    const stepIdx = requiredSteps.indexOf(step);
+    
+    // Check if previous steps are completed
+    const isUnlocked = requiredSteps.slice(0, stepIdx).every(
+      (prev) => stepProgress?.some((sp) => sp.step === prev && sp.completed_at) ?? false
+    );
+
+    return { isCompleted, isUnlocked };
+  }, [stepProgress, requiredSteps]);
+
+  const handlePdfComplete = useCallback(async (finalSeconds: number, finalPayload: any) => {
+    if (!user || !lesson || !state) return;
+    await handleStepComplete("pdf", finalSeconds, finalPayload);
+    await upsertProgress({
+      userId: user.id,
+      lessonId: lesson.id,
+      moduleId: state.module.id,
+      completed: true,
+      reachedEnd: true
+    });
+    await handleStepComplete("complete");
+    qc.invalidateQueries({ queryKey: ["lesson-step-progress", user.id, lesson.id] });
+    qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
+    navigate({ to: "/modulos/$slug", params: { slug } });
+  }, [user, lesson, state, handleStepComplete, qc, navigate, slug]);
+
   // RENDER LESSON STUDY FLOW
   return (
     <AppShell>
@@ -502,24 +531,8 @@ function StudyPage() {
               lesson={lesson}
               moduleId={state.module.id}
               userId={user!.id}
-              onComplete={async (finalSeconds: number, finalPayload: any) => {
-                // Mark step completed
-                await handleStepComplete("pdf", finalSeconds, finalPayload);
-                // Complete entire lesson in global progress
-                // Total seconds already calculated and sent in handleStepComplete("pdf")
-                await upsertProgress({
-                  userId: user!.id,
-                  lessonId: lesson.id,
-                  moduleId: state.module.id,
-                  completed: true,
-                  reachedEnd: true
-                });
-                await handleStepComplete("complete");
-                qc.invalidateQueries({ queryKey: ["lesson-step-progress", user!.id, lesson.id] });
-                qc.invalidateQueries({ queryKey: ["lesson-progress", user!.id] });
-                navigate({ to: "/modulos/$slug", params: { slug } });
-              }}
-              status={getStepStatus("pdf")}
+              onComplete={handlePdfComplete}
+              status={pdfStatus}
             />
           )}
         </div>
@@ -1118,6 +1131,174 @@ function InteractionStep({
 // ----------------------------------------------------
 // 5. MATERIAL PDF STEP COMPONENT
 // ----------------------------------------------------
+// ----------------------------------------------------
+// 5. MATERIAL PDF STATS HEADER COMPONENT (ISOLATED TIMER)
+// ----------------------------------------------------
+interface PdfStatsHeaderProps {
+  currentPage: number;
+  totalPages: number;
+  viewedPages: Set<number>;
+  secondsSpentRef: React.MutableRefObject<number>;
+  lastPageTimeRef: React.MutableRefObject<number>;
+  isActive: boolean;
+}
+
+function PdfStatsHeader({
+  currentPage,
+  totalPages,
+  viewedPages,
+  secondsSpentRef,
+  lastPageTimeRef,
+  isActive
+}: PdfStatsHeaderProps) {
+  const [localSeconds, setLocalSeconds] = useState(secondsSpentRef.current);
+
+  // Synchronize localSeconds when initial progress loads or ref updates externally
+  useEffect(() => {
+    setLocalSeconds(secondsSpentRef.current);
+  }, [secondsSpentRef.current]);
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    const interval = setInterval(() => {
+      secondsSpentRef.current += 1;
+      if (currentPage === totalPages) {
+        lastPageTimeRef.current += 1;
+      }
+      setLocalSeconds(secondsSpentRef.current);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isActive, currentPage, totalPages, secondsSpentRef, lastPageTimeRef]);
+
+  const completionPercent = Math.round((viewedPages.size / totalPages) * 100);
+
+  return (
+    <div className="p-5 border border-border bg-card/50 rounded-2xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h3 className="font-bold text-base flex items-center gap-2">
+            <FileText className="size-4.5 text-[#E53935]" /> Material de Leitura
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Leia todas as páginas e atinja o tempo necessário na última página para concluir.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
+          <span className="flex items-center gap-1.5 font-mono">
+            <Clock className="size-4 text-[#E53935]" /> Tempo de leitura: {formatDuration(localSeconds)}
+          </span>
+          <span>
+            Página {currentPage} de {totalPages}
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex justify-between items-center text-xs font-bold">
+          <span className="text-muted-foreground">Progresso de leitura</span>
+          <span className="text-foreground">{completionPercent}% ({viewedPages.size}/{totalPages} pág.)</span>
+        </div>
+        <Progress value={completionPercent} className="h-2 bg-muted-foreground/10" />
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 5. MATERIAL PDF COMPLETION WIDGET (ISOLATED TIMER)
+// ----------------------------------------------------
+interface PdfCompletionWidgetProps {
+  currentPage: number;
+  totalPages: number;
+  viewedPages: Set<number>;
+  lastPageTimeRef: React.MutableRefObject<number>;
+  secondsSpentRef: React.MutableRefObject<number>;
+  minLastPageTime: number;
+  handleComplete: () => void;
+  status: any;
+  isActive: boolean;
+}
+
+function PdfCompletionWidget({
+  currentPage,
+  totalPages,
+  viewedPages,
+  lastPageTimeRef,
+  secondsSpentRef,
+  minLastPageTime,
+  handleComplete,
+  status,
+  isActive
+}: PdfCompletionWidgetProps) {
+  const [localLastPageTime, setLocalLastPageTime] = useState(lastPageTimeRef.current);
+
+  // Sync state on page changes
+  useEffect(() => {
+    setLocalLastPageTime(lastPageTimeRef.current);
+  }, [currentPage, lastPageTimeRef]);
+
+  useEffect(() => {
+    if (!isActive || currentPage !== totalPages) return;
+
+    const interval = setInterval(() => {
+      setLocalLastPageTime(lastPageTimeRef.current);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isActive, currentPage, totalPages, lastPageTimeRef]);
+
+  const allPagesRead = viewedPages.size >= totalPages;
+  const timeOnLastPageSatisfied = localLastPageTime >= minLastPageTime;
+  const isCompleted = status.isCompleted || (allPagesRead && timeOnLastPageSatisfied);
+
+  return (
+    <div className="flex flex-col md:flex-row items-stretch justify-between gap-6 p-6 rounded-2xl bg-muted/40 border border-border">
+      <div className="space-y-2 flex-1">
+        <div className="flex gap-2.5">
+          <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompleted ? "text-success" : "text-muted-foreground/60"}`} />
+          <div>
+            <p className="text-sm font-bold">Requisitos de Conclusão</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {isCompleted 
+                ? "✓ Requisitos preenchidos. Você pode concluir o material agora." 
+                : "Complete os passos indicados abaixo para habilitar a conclusão."}
+            </p>
+          </div>
+        </div>
+
+        {!isCompleted && (
+          <ul className="text-xs space-y-1.5 pl-7 text-muted-foreground font-semibold">
+            <li className={`flex items-center gap-1.5 ${allPagesRead ? "text-success" : "text-muted-foreground"}`}>
+              <Check className={`size-3 shrink-0 ${allPagesRead ? "opacity-100" : "opacity-30"}`} />
+              Ler todas as páginas do PDF (Lidas: {viewedPages.size} de {totalPages})
+            </li>
+            <li className={`flex items-center gap-1.5 ${timeOnLastPageSatisfied ? "text-success" : "text-muted-foreground"}`}>
+              <Check className={`size-3 shrink-0 ${timeOnLastPageSatisfied ? "opacity-100" : "opacity-30"}`} />
+              Permanecer {minLastPageTime}s na página final (Tempo na página final: {localLastPageTime}s)
+            </li>
+          </ul>
+        )}
+      </div>
+
+      <div className="flex items-center justify-end">
+        <Button
+          onClick={handleComplete}
+          disabled={!isCompleted}
+          className={`rounded-full font-bold px-8 py-6 text-sm shrink-0 w-full md:w-auto shadow-lg ${isCompleted ? 'bg-success hover:bg-success/90 text-white shadow-success/15' : 'bg-muted-foreground/20 text-muted-foreground/60 cursor-not-allowed shadow-none'}`}
+        >
+          <Check className="size-4.5 mr-2" /> Concluir material e aula
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------
+// 5. MATERIAL PDF STEP COMPONENT
+// ----------------------------------------------------
 function PdfStep({
   lesson, moduleId, userId, onComplete, status
 }: {
@@ -1131,12 +1312,16 @@ function PdfStep({
   const [loadingPdfUrl, setLoadingPdfUrl] = useState(true);
   const [errorPdfUrl, setErrorPdfUrl] = useState<string | null>(null);
 
-  // PDF states
+  // PDF states (render-critical)
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(lesson.pdf_pages || 1);
-  const [secondsSpent, setSecondsSpent] = useState(0);
-  const [lastPageTime, setLastPageTime] = useState(0);
   const [viewedPages, setViewedPages] = useState<Set<number>>(new Set([1]));
+
+  // Refs for tracking metrics without triggering component-wide re-renders
+  const secondsSpentRef = useRef(0);
+  const lastPageTimeRef = useRef(0);
+  const currentPageRef = useRef(1);
+  const viewedPagesRef = useRef<Set<number>>(new Set([1]));
 
   // Resume states
   const [resumePrompt, setResumePrompt] = useState<{ open: boolean; lastPage: number } | null>(null);
@@ -1195,9 +1380,13 @@ function PdfStep({
         const lastPage = payload.last_page_viewed || 1;
         const savedLastPageTime = payload.last_page_time_spent || 0;
 
-        setSecondsSpent(savedTime);
+        secondsSpentRef.current = savedTime;
+        lastPageTimeRef.current = savedLastPageTime;
+        currentPageRef.current = lastPage;
+        viewedPagesRef.current = savedPages;
+
         setViewedPages(savedPages);
-        setLastPageTime(savedLastPageTime);
+        setCurrentPage(lastPage);
 
         if (lastPage > 1 && lastPage <= totalPages) {
           setResumePrompt({ open: true, lastPage });
@@ -1245,42 +1434,30 @@ function PdfStep({
     };
   }, []);
 
-  // Time accumulator timer
+  // Idle check timer
   useEffect(() => {
-    if (loadingPdfUrl || !pdfUrl || isIdle || !isActiveTab || !resumeChecked) return;
+    if (loadingPdfUrl || !pdfUrl || !isActiveTab || !resumeChecked) return;
 
-    const timer = setInterval(() => {
+    const interval = setInterval(() => {
       const timeSinceLastActivity = (Date.now() - lastActivityTimeRef.current) / 1000;
       if (timeSinceLastActivity > 60) {
         setIsIdle(true);
-        return;
       }
-
-      setSecondsSpent((prev) => {
-        const nextTime = prev + 1;
-        if (currentPage === totalPages) {
-          setLastPageTime((prevLast) => prevLast + 1);
-        }
-        return nextTime;
-      });
     }, 1000);
 
-    return () => clearInterval(timer);
-  }, [loadingPdfUrl, pdfUrl, isIdle, isActiveTab, resumeChecked, currentPage, totalPages]);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [loadingPdfUrl, pdfUrl, isActiveTab, resumeChecked]);
 
-  // Secure save progress method
-  const performSave = async (
-    forceTime?: number,
-    forcePages?: number[],
-    forceLastPageTime?: number,
-    forceCurrentPage?: number
-  ) => {
+  // Secure save progress method (stable reference)
+  const performSave = useCallback(async () => {
     if (!userId || !lesson.id || !moduleId) return;
 
-    const targetTime = forceTime ?? secondsSpent;
-    const targetPages = forcePages ?? Array.from(viewedPages);
-    const targetLastPageTime = forceLastPageTime ?? lastPageTime;
-    const targetCurrentPage = forceCurrentPage ?? currentPage;
+    const targetTime = secondsSpentRef.current;
+    const targetPages = Array.from(viewedPagesRef.current);
+    const targetLastPageTime = lastPageTimeRef.current;
+    const targetCurrentPage = currentPageRef.current;
 
     const payload = {
       last_page_viewed: targetCurrentPage,
@@ -1312,9 +1489,9 @@ function PdfStep({
     } catch (err) {
       console.error("Failed to auto-save PDF progress:", err);
     }
-  };
+  }, [userId, lesson.id, moduleId, totalPages, refetchStepProgress]);
 
-  // Periodic Auto-save & save on unmount
+  // Periodic Auto-save & save on unmount (stable, runs every 10 seconds)
   useEffect(() => {
     if (!resumeChecked || !pdfUrl) return;
 
@@ -1326,49 +1503,48 @@ function PdfStep({
       clearInterval(interval);
       performSave();
     };
-  }, [resumeChecked, pdfUrl, secondsSpent, viewedPages, lastPageTime, currentPage]);
+  }, [resumeChecked, pdfUrl, performSave]);
 
   // Save on tab suspension
   useEffect(() => {
     if (!isActiveTab) {
       performSave();
     }
-  }, [isActiveTab]);
+  }, [isActiveTab, performSave]);
 
-  const handlePageChange = (newPage: number) => {
+  const handlePageChange = useCallback((newPage: number) => {
     setCurrentPage(newPage);
+    currentPageRef.current = newPage;
     setViewedPages((prev) => {
       const next = new Set(prev);
       next.add(newPage);
+      viewedPagesRef.current = next;
       
       // Save immediately on page change
-      performSave(secondsSpent, Array.from(next), lastPageTime, newPage);
+      performSave();
       
       return next;
     });
-  };
+  }, [performSave]);
+
+  const handleLoadSuccess = useCallback((num: number) => {
+    setTotalPages(num);
+  }, []);
 
   const handleComplete = async () => {
-    // Perform final save and submit to parent onComplete
-    const finalPages = Array.from(viewedPages);
+    const finalPages = Array.from(viewedPagesRef.current);
     const finalPayload = {
-      last_page_viewed: currentPage,
-      highest_page_reached: Math.max(currentPage, saveProgressRef.current?.highest_page_reached || 1),
-      last_page_time_spent: lastPageTime,
+      last_page_viewed: currentPageRef.current,
+      highest_page_reached: Math.max(currentPageRef.current, saveProgressRef.current?.highest_page_reached || 1),
+      last_page_time_spent: lastPageTimeRef.current,
       completed_pages: finalPages
     };
     
-    await performSave(secondsSpent, finalPages, lastPageTime, currentPage);
-    await onComplete(secondsSpent, finalPayload);
+    await performSave();
+    await onComplete(secondsSpentRef.current, finalPayload);
   };
 
-  // Completion criteria evaluation
-  const allPagesRead = viewedPages.size >= totalPages;
-  const reachedLastPage = currentPage === totalPages;
-  const timeOnLastPageSatisfied = lastPageTime >= minLastPageTime;
-  const isCompleted = status.isCompleted || (allPagesRead && timeOnLastPageSatisfied);
-
-  const completionPercent = Math.round((viewedPages.size / totalPages) * 100);
+  const isTimerActive = isActiveTab && !isIdle && resumeChecked;
 
   if (loadingPdfUrl) {
     return (
@@ -1438,36 +1614,15 @@ function PdfStep({
         </div>
       )}
 
-      {/* Progress & Stat Header */}
-      <div className="p-5 border border-border bg-card/50 rounded-2xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="font-bold text-base flex items-center gap-2">
-              <FileText className="size-4.5 text-[#E53935]" /> Material de Leitura
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Leia todas as páginas e atinja o tempo necessário na última página para concluir.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <Clock className="size-4 text-[#E53935]" /> Tempo de leitura: {formatDuration(secondsSpent)}
-            </span>
-            <span>
-              Página {currentPage} de {totalPages}
-            </span>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex justify-between items-center text-xs font-bold">
-            <span className="text-muted-foreground">Progresso de leitura</span>
-            <span className="text-foreground">{completionPercent}% ({viewedPages.size}/{totalPages} pág.)</span>
-          </div>
-          <Progress value={completionPercent} className="h-2 bg-muted-foreground/10" />
-        </div>
-      </div>
+      {/* Progress & Stat Header - Render isolated */}
+      <PdfStatsHeader
+        currentPage={currentPage}
+        totalPages={totalPages}
+        viewedPages={viewedPages}
+        secondsSpentRef={secondsSpentRef}
+        lastPageTimeRef={lastPageTimeRef}
+        isActive={isTimerActive}
+      />
 
       {/* Custom Premium PDF Viewer */}
       <div className="relative">
@@ -1477,7 +1632,7 @@ function PdfStep({
           onPageChange={handlePageChange}
           allowDownload={lesson.pdf_download_allowed !== false}
           downloadFileName={lesson.materials?.pdf_file_name || "material_aula.pdf"}
-          onLoadSuccess={(num) => setTotalPages(num)}
+          onLoadSuccess={handleLoadSuccess}
         />
         
         {isIdle && (
@@ -1496,45 +1651,18 @@ function PdfStep({
         )}
       </div>
 
-      {/* Completion requirements and button */}
-      <div className="flex flex-col md:flex-row items-stretch justify-between gap-6 p-6 rounded-2xl bg-muted/40 border border-border">
-        <div className="space-y-2 flex-1">
-          <div className="flex gap-2.5">
-            <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompleted ? "text-success" : "text-muted-foreground/60"}`} />
-            <div>
-              <p className="text-sm font-bold">Requisitos de Conclusão</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {isCompleted 
-                  ? "✓ Requisitos preenchidos. Você pode concluir o material agora." 
-                  : "Complete os passos indicados abaixo para habilitar a conclusão."}
-              </p>
-            </div>
-          </div>
-
-          {!isCompleted && (
-            <ul className="text-xs space-y-1.5 pl-7 text-muted-foreground font-semibold">
-              <li className={`flex items-center gap-1.5 ${allPagesRead ? "text-success" : "text-muted-foreground"}`}>
-                <Check className={`size-3 shrink-0 ${allPagesRead ? "opacity-100" : "opacity-30"}`} />
-                Ler todas as páginas do PDF (Lidas: {viewedPages.size} de {totalPages})
-              </li>
-              <li className={`flex items-center gap-1.5 ${timeOnLastPageSatisfied ? "text-success" : "text-muted-foreground"}`}>
-                <Check className={`size-3 shrink-0 ${timeOnLastPageSatisfied ? "opacity-100" : "opacity-30"}`} />
-                Permanecer {minLastPageTime}s na página final (Tempo na página final: {lastPageTime}s)
-              </li>
-            </ul>
-          )}
-        </div>
-
-        <div className="flex items-center justify-end">
-          <Button
-            onClick={handleComplete}
-            disabled={!isCompleted}
-            className={`rounded-full font-bold px-8 py-6 text-sm shrink-0 w-full md:w-auto shadow-lg ${isCompleted ? 'bg-success hover:bg-success/90 text-white shadow-success/15' : 'bg-muted-foreground/20 text-muted-foreground/60 cursor-not-allowed shadow-none'}`}
-          >
-            <Check className="size-4.5 mr-2" /> Concluir material e aula
-          </Button>
-        </div>
-      </div>
+      {/* Completion requirements and button - Render isolated */}
+      <PdfCompletionWidget
+        currentPage={currentPage}
+        totalPages={totalPages}
+        viewedPages={viewedPages}
+        lastPageTimeRef={lastPageTimeRef}
+        secondsSpentRef={secondsSpentRef}
+        minLastPageTime={minLastPageTime}
+        handleComplete={handleComplete}
+        status={status}
+        isActive={isTimerActive}
+      />
     </div>
   );
 }
