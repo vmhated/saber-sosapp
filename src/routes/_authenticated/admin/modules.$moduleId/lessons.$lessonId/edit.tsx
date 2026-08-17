@@ -39,6 +39,7 @@ import {
 import { Markdown } from "@/components/Markdown";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { qk, fetchLessonSituations, fetchLessonIllustrations, fetchLessonSections, fetchLessonSubtopics } from "@/lib/queries";
+import { extractYoutubeId, normalizeYoutubeUrl, toYoutubeEmbedUrl } from "@/lib/youtube";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
