@@ -597,7 +597,7 @@ function VideoStep({
     return () => clearTimeout(timer);
   }, [triggerSeconds, status.isCompleted]);
 
-  const isCompletedAuto = hasCompleted || status.isCompleted;
+
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
