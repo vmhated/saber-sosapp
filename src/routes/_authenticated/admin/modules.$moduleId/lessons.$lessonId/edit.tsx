@@ -39,6 +39,7 @@ import {
 import { Markdown } from "@/components/Markdown";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { qk, fetchLessonSituations, fetchLessonIllustrations, fetchLessonSections, fetchLessonSubtopics } from "@/lib/queries";
+import { extractYoutubeId, normalizeYoutubeUrl, toYoutubeEmbedUrl } from "@/lib/youtube";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -412,49 +413,51 @@ function AdminLessonEditPage() {
   }, [formData?.video_url]);
 
   const handleSave = async (isPublish = false) => {
-    if (!formData) return;
+    if (!formData || isSaving) return;
+
+    const rawVideo = (formData.video_url ?? "").trim();
+    if (rawVideo && !extractYoutubeId(rawVideo)) {
+      toast.error("Não foi possível atualizar o vídeo. Link do YouTube inválido.");
+      return;
+    }
+    if (rawVideo && isValidating) {
+      toast.error("Aguarde a validação do link do vídeo terminar.");
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const updates = { ...formData };
+      const updates = { ...formData, video_url: rawVideo ? normalizeYoutubeUrl(rawVideo) : null };
       if (isPublish) updates.status = "published";
-      const result = await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
-      if (result) {
-        setFormData({
-          title: result.title || "",
-          slug: result.slug || "",
-          description: result.description || "",
-          status: result.status || "draft",
-          kind: result.kind || "video",
-          video_url: result.video_url || "",
-          content_md: result.content_md || "",
-          pdf_url: result.pdf_url || "",
-          pdf_pages: result.pdf_pages || null,
-          pdf_download_allowed: result.pdf_download_allowed !== false,
-          pdf_last_page_min_seconds: result.pdf_last_page_min_seconds ?? 30,
-          materials: result.materials || [],
-          order_index: result.order_index || 0,
-        });
+      const saved: any = await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
+
+      // Reflete exatamente o que o banco retornou, preservando campos PDF
+      if (saved) {
+        setFormData((prev: any) => ({
+          ...prev,
+          ...updates,
+          video_url: saved.video_url ?? "",
+          pdf_url: saved.pdf_url ?? prev.pdf_url ?? "",
+          pdf_pages: saved.pdf_pages ?? prev.pdf_pages ?? null,
+          pdf_download_allowed: saved.pdf_download_allowed !== false,
+          pdf_last_page_min_seconds: saved.pdf_last_page_min_seconds ?? prev.pdf_last_page_min_seconds ?? 30,
+          materials: saved.materials ?? prev.materials ?? [],
+        }));
       }
       setIsDirty(false);
-      
-      const isVideoUpdated = lesson?.video_url !== (result?.video_url || "");
-      if (isVideoUpdated) {
-        toast.success("Vídeo atualizado com sucesso.");
-      } else {
-        toast.success(isPublish ? "Aula publicada!" : "Alterações salvas!");
-      }
-      
-      // Invalidate both the module-scoped key AND the global "all" key used by
-      // useLearningPath (which calls useLessons(undefined) → key ["lessons", "all", false]).
-      qc.invalidateQueries({ queryKey: qk.lessons(moduleId) });
-      qc.invalidateQueries({ queryKey: qk.lessons() });
+      toast.success(isPublish ? "Aula publicada!" : (rawVideo || lesson?.video_url ? "Vídeo atualizado com sucesso." : "Alterações salvas!"));
+
+      // Invalida TODAS as listas de aulas (admin e aluno) e módulos
+      await qc.invalidateQueries({ queryKey: ["lessons"] });
+      await qc.invalidateQueries({ queryKey: ["modules"] });
+      qc.invalidateQueries({ queryKey: qk.history() });
     } catch (err: any) {
-      console.error(err);
-      toast.error("Não foi possível atualizar o vídeo. Tente novamente.");
+      toast.error(err?.message || "Não foi possível atualizar o vídeo. Tente novamente.");
     } finally {
       setIsSaving(false);
     }
   };
+
 
   if (!module || !lesson) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin size-8" /></div>;
   if (!formData) return null;
@@ -491,13 +494,10 @@ function AdminLessonEditPage() {
           <Button variant="outline" onClick={() => window.open(`/modulos/${module.slug}/aula/${lesson.slug}?admin_preview=true`, "_blank")}>
             <Eye className="size-4 mr-2" /> Visualizar como Aluno
           </Button>
-          <Button 
-            className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" 
-            onClick={() => handleSave(true)}
-            disabled={isSaving}
-          >
+          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" onClick={() => handleSave(true)} disabled={isSaving}>
             {isSaving ? "Salvando..." : "Publicar"}
           </Button>
+
         </div>
       </header>
 
@@ -1007,14 +1007,41 @@ function AdminLessonEditPage() {
               <h2 className="text-xl font-extrabold mb-6">03 — Vídeo da aula</h2>
               <div className="grid gap-4">
                 <Label>YouTube URL</Label>
-                <Input value={formData.video_url} onChange={e => {setFormData({...formData, video_url: e.target.value}); setIsDirty(true)}} />
-                
-                {formData.video_url && !youtubeError && youtubeMetadata && (
-                  <div className="aspect-video bg-black rounded-2xl overflow-hidden mt-4">
-                    <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${youtubeMetadata.videoId}`} allowFullScreen />
-                  </div>
+                <Input
+                  value={formData.video_url}
+                  placeholder="https://www.youtube.com/watch?v=... , youtu.be/... , /embed/... ou /shorts/..."
+                  onChange={e => {setFormData({...formData, video_url: e.target.value}); setIsDirty(true)}}
+                />
+
+                {isValidating && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-2"><Loader2 className="size-3 animate-spin" /> Validando link...</p>
                 )}
-                {youtubeError && <p className="text-destructive font-bold text-sm">Link inválido</p>}
+
+                {/* Preview usa exatamente o mesmo videoId que será persistido */}
+                {toYoutubeEmbedUrl(formData.video_url) && (
+                  <>
+                    <p className="text-xs font-bold text-emerald-600 flex items-center gap-2">
+                      <CheckCircle2 className="size-3" /> Link válido • ID: {extractYoutubeId(formData.video_url)}
+                    </p>
+                    <div className="aspect-video bg-black rounded-2xl overflow-hidden mt-2">
+                      <iframe
+                        key={extractYoutubeId(formData.video_url) ?? "none"}
+                        className="w-full h-full"
+                        src={toYoutubeEmbedUrl(formData.video_url)!}
+                        title="Pré-visualização do vídeo"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  </>
+                )}
+                {formData.video_url?.trim() && !toYoutubeEmbedUrl(formData.video_url) && !isValidating && (
+                  <p className="text-destructive font-bold text-sm">{youtubeError || "Link do YouTube inválido ou não suportado."}</p>
+                )}
+                {!formData.video_url?.trim() && (
+                  <p className="text-xs text-muted-foreground">Deixe vazio para remover o vídeo desta aula.</p>
+                )}
+
               </div>
             </section>
           </div>
@@ -1078,26 +1105,14 @@ function AdminLessonEditPage() {
         </div>
         <div className="flex gap-4">
           <Button variant="outline" className="rounded-full px-6 font-bold" onClick={() => handleSave(false)} disabled={isSaving}>
-            {isSaving ? (
-              <>
-                <Loader2 className="animate-spin size-4 mr-2" />
-                Salvando...
-              </>
-            ) : (
-              <>
-                <Save className="size-4 mr-2" />
-                Salvar rascunho
-              </>
-            )}
+            {isSaving ? <Loader2 className="animate-spin size-4 mr-2" /> : <Save className="size-4 mr-2" />}
+            {isSaving ? "Salvando..." : "Salvar rascunho"}
           </Button>
-          <Button 
-            className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" 
-            onClick={() => handleSave(true)} 
-            disabled={isSaving}
-          >
+          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" onClick={() => handleSave(true)} disabled={isSaving}>
             {isSaving ? "Salvando..." : "Publicar"}
           </Button>
         </div>
+
       </footer>
 
       {/* Situation Editor Modal */}

@@ -605,6 +605,20 @@ function VideoStep({
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
+  const toggleFullscreen = () => {
+    if (!playerRef.current) return;
+    if (!isFullscreen) {
+      playerRef.current.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+    setIsFullscreen(!isFullscreen);
+  };
+
+  const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
+  const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
+
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -614,38 +628,59 @@ function VideoStep({
         </span>
       </div>
 
-      {/* YouTube iframe player */}
-      {embedSrc ? (
-        <div className="space-y-2">
-          <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-border bg-black">
-            <iframe
-              key={embedSrc}
-              className="absolute inset-0 w-full h-full"
-              src={embedSrc}
-              title={lesson.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          </div>
-          <div className="flex justify-end">
-            <a 
-              href={`https://www.youtube.com/watch?v=${videoId}`} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-primary underline flex items-center gap-1"
-            >
-              Não consegue assistir aqui? Assistir no YouTube ↗
-            </a>
-          </div>
+      {embedUrl ? (
+        <div
+          ref={playerRef}
+          className="relative aspect-video rounded-2xl bg-black overflow-hidden shadow-lg border border-border"
+        >
+          <iframe
+            key={embedUrl}
+            className="absolute inset-0 h-full w-full"
+            src={embedUrl}
+            title={lesson.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        </div>
+      ) : lesson.video_url ? (
+        <div className="aspect-video rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-3 text-center p-6">
+          <AlertCircle className="size-8 text-muted-foreground" />
+          <p className="text-sm font-bold">Não foi possível exibir este vídeo aqui.</p>
+          <a
+            href={lesson.video_url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm font-bold text-primary underline"
+          >
+            Abrir vídeo no YouTube
+          </a>
         </div>
       ) : (
-        /* Fallback placeholder when no video URL is configured */
-        <div className="relative aspect-video rounded-2xl bg-muted/30 border-2 border-dashed border-border flex flex-col items-center justify-center gap-3 text-center p-6">
-          <Play className="size-12 text-muted-foreground/30" />
-          <p className="text-sm font-semibold text-muted-foreground">Vídeo não configurado</p>
-          <p className="text-xs text-muted-foreground/70">O administrador ainda não adicionou um vídeo a esta aula.</p>
+        <div className="aspect-video rounded-2xl border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-center p-6">
+          <Play className="size-10 text-muted-foreground/40" />
+          <p className="text-sm text-muted-foreground">Nenhum vídeo cadastrado para esta aula.</p>
         </div>
       )}
+
+      {/* Controle de tempo de estudo */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-4 text-xs">
+        <div className="flex items-center gap-3">
+          <button onClick={togglePlay} className="flex items-center gap-2 font-bold text-primary">
+            {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {isPlaying ? "Pausar contagem" : "Contar tempo de estudo"}
+          </button>
+          <span className="text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max={duration}
+          value={currentTime}
+          onChange={handleSeek}
+          className="w-1/2 h-1 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+        />
+      </div>
+
 
       {/* Auto conclusion prompt */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
