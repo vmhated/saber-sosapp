@@ -3,29 +3,28 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ensureSuperAdmin } from "./cms.server";
 import { supabase } from "@/integrations/supabase/client";
+import { extractYoutubeId, normalizeYoutubeUrl } from "./youtube";
 
 
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ url: z.string() }).parse(data))
   .handler(async ({ data }) => {
-    // Regex robusta para capturar IDs de vídeo do YouTube em diversos formatos
-    const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
-    const match = data.url.match(regExp);
-    const videoId = (match && match[1].length === 11) ? match[1] : null;
+    const videoId = extractYoutubeId(data.url);
 
     if (!videoId) {
       throw new Error("Link do YouTube inválido ou não suportado.");
     }
 
-    // Em um cenário real, poderíamos chamar a API do YouTube aqui para pegar título real
-    // Por enquanto retornamos sucesso com metadados básicos
     return {
       videoId,
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+      embedUrl: `https://www.youtube.com/embed/${videoId}`,
       title: "Vídeo do YouTube detectado",
-      thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+      thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       status: "valid"
     };
   });
+
 
 export const updateModule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -82,14 +81,31 @@ export const updateLesson = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
+    const updates: Record<string, any> = { ...(data.updates as any) };
+
+    // Normaliza / valida a URL de vídeo antes de persistir (fonte oficial: lessons.video_url)
+    if ("video_url" in updates) {
+      const raw = typeof updates.video_url === "string" ? updates.video_url.trim() : updates.video_url;
+      if (!raw) {
+        updates.video_url = null;
+      } else {
+        const normalized = normalizeYoutubeUrl(raw);
+        if (!normalized) throw new Error("Link do YouTube inválido ou não suportado.");
+        updates.video_url = normalized;
+      }
+    }
+
+    updates.updated_at = new Date().toISOString();
+
     const { data: updated, error } = await supabase
       .from("lessons")
-      .update(data.updates as any)
+      .update(updates as any)
       .eq("id", data.id)
       .select()
       .single();
 
     if (error) throw error;
+
 
     await supabase.from("content_history").insert({
       entity_type: "lesson",

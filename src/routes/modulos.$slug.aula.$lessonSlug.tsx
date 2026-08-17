@@ -619,6 +619,8 @@ function VideoStep({
   };
 
   const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
+  const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
+
 
   return (
     <div className="space-y-6">
@@ -627,73 +629,59 @@ function VideoStep({
         <span className="text-xs text-muted-foreground">Progresso do vídeo: {Math.round((currentTime / duration) * 100)}%</span>
       </div>
 
-      {/* Simulated Premium Video Player */}
-      <div
-        ref={playerRef}
-        className="relative aspect-video rounded-2xl bg-black overflow-hidden flex flex-col justify-between group shadow-lg border border-border"
-      >
-        {/* Visual Mock State */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white/90 p-4 select-none">
-          <div className="text-center space-y-2 pointer-events-none z-10">
-            <Play className={`size-16 mx-auto bg-primary/85 rounded-full p-4 transition-transform group-hover:scale-110 ${isPlaying ? "opacity-0" : "opacity-100"}`} />
-            <h4 className="font-extrabold text-lg sm:text-xl md:text-2xl drop-shadow-md">{lesson.title}</h4>
-            <p className="text-xs opacity-75 drop-shadow-md">Videoaula prática • Primeiros Minutos Socorro</p>
-          </div>
-
-          {/* Animated Overlay during Playback */}
-          {isPlaying && (
-            <div className="absolute inset-0 bg-primary/5 animate-pulse flex items-center justify-center pointer-events-none">
-              <span className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider">
-                Reproduzindo em {playbackRate}x
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Custom Video Controls Bar */}
-        <div className="z-10 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 flex flex-col gap-3 mt-auto opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-          {/* Timeline slider */}
-          <input
-            type="range"
-            min="0"
-            max={duration}
-            value={currentTime}
-            onChange={handleSeek}
-            className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+      {embedUrl ? (
+        <div
+          ref={playerRef}
+          className="relative aspect-video rounded-2xl bg-black overflow-hidden shadow-lg border border-border"
+        >
+          <iframe
+            key={embedUrl}
+            className="absolute inset-0 h-full w-full"
+            src={embedUrl}
+            title={lesson.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
           />
-
-          <div className="flex items-center justify-between text-white text-xs">
-            <div className="flex items-center gap-3">
-              <button onClick={togglePlay} className="hover:text-primary transition-colors">
-                {isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
-              </button>
-              <button onClick={() => setCurrentTime(0)} className="hover:text-primary transition-colors">
-                <RotateCcw className="size-4" />
-              </button>
-              <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {/* Playback speed selector */}
-              <div className="flex gap-1.5 bg-white/10 rounded-full p-0.5">
-                {[1, 1.5, 2].map((rate) => (
-                  <button
-                    key={rate}
-                    onClick={() => handleSpeed(rate)}
-                    className={`px-2 py-0.5 rounded-full font-bold ${playbackRate === rate ? "bg-primary text-primary-foreground" : "hover:bg-white/10"}`}
-                  >
-                    {rate}x
-                  </button>
-                ))}
-              </div>
-
-              <button onClick={toggleFullscreen} className="hover:text-primary transition-colors">
-                <Maximize className="size-4" />
-              </button>
-            </div>
-          </div>
         </div>
+      ) : lesson.video_url ? (
+        <div className="aspect-video rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-3 text-center p-6">
+          <AlertCircle className="size-8 text-muted-foreground" />
+          <p className="text-sm font-bold">Não foi possível exibir este vídeo aqui.</p>
+          <a
+            href={lesson.video_url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm font-bold text-primary underline"
+          >
+            Abrir vídeo no YouTube
+          </a>
+        </div>
+      ) : (
+        <div className="aspect-video rounded-2xl border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-center p-6">
+          <Play className="size-10 text-muted-foreground/40" />
+          <p className="text-sm text-muted-foreground">Nenhum vídeo cadastrado para esta aula.</p>
+        </div>
+      )}
+
+      {/* Controle de tempo de estudo */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-4 text-xs">
+        <div className="flex items-center gap-3">
+          <button onClick={togglePlay} className="flex items-center gap-2 font-bold text-primary">
+            {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {isPlaying ? "Pausar contagem" : "Contar tempo de estudo"}
+          </button>
+          <span className="text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max={duration}
+          value={currentTime}
+          onChange={handleSeek}
+          className="w-1/2 h-1 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+        />
       </div>
+
 
       {/* Auto conclusion prompt */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
