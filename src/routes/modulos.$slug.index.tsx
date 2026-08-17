@@ -31,8 +31,9 @@ function ModulePage() {
   const { slug } = Route.useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { states, isLoading } = useLearningPath();
   const { isStaff, ready: roleReady } = useRole();
+  const isAdminPreview = typeof window !== "undefined" && window.location.search.includes("admin_preview=true") && isStaff;
+  const { states, isLoading } = useLearningPath(isAdminPreview);
   const state = states.find((s) => s.module.slug === slug);
 
   // Redirect if module is locked and user is not staff

@@ -2,14 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import {
-  Play, Pause, Volume2, RotateCcw, Maximize, CheckCircle2, Circle, Lock,
+  Play, Volume2, CheckCircle2, Circle, Lock,
   ChevronRight, AlertCircle, FileText, Check, Clock, HelpCircle, ArrowLeft, BookOpen,
-  Target, ListChecks, Shield
+  Target, ListChecks, Shield, Loader2
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useLearningPath } from "@/hooks/use-platform";
+import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Markdown } from "@/components/Markdown";
@@ -20,6 +20,9 @@ import {
   upsertProgress, checkLessonActivity, fetchLessonSections, fetchLessonSubtopics, qk
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
+import { getLessonPdfUrl } from "@/lib/cms.functions";
+import { PdfViewer } from "@/components/PdfViewer";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
   head: () => ({
@@ -36,7 +39,9 @@ function StudyPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { states, isLoading: pathLoading } = useLearningPath();
+  const { isStaff } = useRole();
+  const isAdminPreview = typeof window !== "undefined" && window.location.search.includes("admin_preview=true") && isStaff;
+  const { states, isLoading: pathLoading } = useLearningPath(isAdminPreview);
   const state = states.find((s) => s.module.slug === slug);
 
   const isRevisao = lessonSlug === "revisao";
@@ -98,12 +103,14 @@ function StudyPage() {
   const [activeStep, setActiveStep] = useState<string>("video");
 
   // Refetch learning path when steps are completed
-  const handleStepComplete = async (step: string, payload = {}) => {
+  const handleStepComplete = async (step: string, customSeconds?: number, payload = {}) => {
     if (!user || !lesson || !state) return;
     
     // Only count seconds for video and pdf steps
     const isTimeRelevant = step === "video" || step === "pdf";
-    const secondsSpent: number = isTimeRelevant ? (Number(lesson.video_duration_seconds) || 300) : 0;
+    const secondsSpent: number = customSeconds !== undefined 
+      ? customSeconds 
+      : (isTimeRelevant ? (Number(lesson.video_duration_seconds) || 300) : 0);
 
     await upsertLessonStepProgress({
       userId: user.id,
@@ -495,9 +502,9 @@ function StudyPage() {
               lesson={lesson}
               moduleId={state.module.id}
               userId={user!.id}
-              onComplete={async () => {
+              onComplete={async (finalSeconds: number, finalPayload: any) => {
                 // Mark step completed
-                await handleStepComplete("pdf");
+                await handleStepComplete("pdf", finalSeconds, finalPayload);
                 // Complete entire lesson in global progress
                 // Total seconds already calculated and sent in handleStepComplete("pdf")
                 await upsertProgress({
@@ -541,66 +548,56 @@ function StudyPage() {
 // ----------------------------------------------------
 // 1. VÍDEO STEP COMPONENT
 // ----------------------------------------------------
+
+/** Extracts a YouTube videoId from any common URL format or direct ID. */
+function extractVideoId(url: string): string | null {
+  if (!url) return null;
+  const cleanUrl = url.trim();
+  if (cleanUrl.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(cleanUrl)) {
+    return cleanUrl;
+  }
+  // Already an embed URL — extract the ID part
+  const embedMatch = cleanUrl.match(/youtube\.com\/embed\/([^?&]+)/);
+  if (embedMatch) return embedMatch[1];
+  // Other formats
+  const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
+  const match = cleanUrl.match(regExp);
+  return match && match[1].length === 11 ? match[1] : null;
+}
+
 function VideoStep({
   lesson, onComplete, status, onNext
 }: {
   lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hasCompleted, setHasCompleted] = useState(false);
+  const completedRef = useRef(false);
 
-  const duration = lesson.video_duration_seconds || 300; // 5 min mock duration
-  const playerRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<any>(null);
+  const duration = lesson.video_duration_seconds || 300;
+  const videoId = extractVideoId(lesson.video_url || "");
+  const embedSrc = videoId
+    ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1`
+    : null;
 
-  // Resume from last position if saved in local storage or payload (mocking database resume)
+  // Auto-complete: mark the step as done after (duration - 120) seconds of the page being open.
+  // This mirrors the old simulated-player behavior while the real video plays.
+  const triggerSeconds = Math.max(10, duration - 120);
   useEffect(() => {
-    const saved = localStorage.getItem(`video-pos-${lesson.id}`);
-    if (saved) {
-      setCurrentTime(Math.min(Number(saved), duration - 5));
+    if (status.isCompleted || completedRef.current) {
+      setHasCompleted(true);
+      return;
     }
-  }, [lesson.id, duration]);
+    const timer = setTimeout(async () => {
+      if (!completedRef.current) {
+        completedRef.current = true;
+        setHasCompleted(true);
+        await onComplete();
+      }
+    }, triggerSeconds * 1000);
+    return () => clearTimeout(timer);
+  }, [triggerSeconds, status.isCompleted]);
 
-  useEffect(() => {
-    if (isPlaying) {
-      intervalRef.current = setInterval(() => {
-        setCurrentTime((prev) => {
-          const next = prev + playbackRate;
-          localStorage.setItem(`video-pos-${lesson.id}`, String(next));
-          
-          // Rule: 2 minutes left -> Conclude automatically (duration - position <= 120)
-          if (duration - next <= 120 && !status.isCompleted) {
-            onComplete();
-          }
-
-          if (next >= duration) {
-            setIsPlaying(false);
-            clearInterval(intervalRef.current);
-            return duration;
-          }
-          return next;
-        });
-      }, 1000);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    }
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isPlaying, playbackRate, duration, status.isCompleted, lesson.id]);
-
-  const togglePlay = () => setIsPlaying(!isPlaying);
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    setCurrentTime(val);
-    localStorage.setItem(`video-pos-${lesson.id}`, String(val));
-  };
-
-  const handleSpeed = (rate: number) => setPlaybackRate(rate);
+  const isCompletedAuto = hasCompleted || status.isCompleted;
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -608,92 +605,47 @@ function VideoStep({
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
-  const toggleFullscreen = () => {
-    if (!playerRef.current) return;
-    if (!isFullscreen) {
-      playerRef.current.requestFullscreen?.();
-    } else {
-      document.exitFullscreen?.();
-    }
-    setIsFullscreen(!isFullscreen);
-  };
-
-  const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-bold">Vídeo Explicativo</h3>
-        <span className="text-xs text-muted-foreground">Progresso do vídeo: {Math.round((currentTime / duration) * 100)}%</span>
+        <span className="text-xs text-muted-foreground">
+          Duração estimada: {formatTime(duration)}
+        </span>
       </div>
 
-      {/* Simulated Premium Video Player */}
-      <div
-        ref={playerRef}
-        className="relative aspect-video rounded-2xl bg-black overflow-hidden flex flex-col justify-between group shadow-lg border border-border"
-      >
-        {/* Visual Mock State */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white/90 p-4 select-none">
-          <div className="text-center space-y-2 pointer-events-none z-10">
-            <Play className={`size-16 mx-auto bg-primary/85 rounded-full p-4 transition-transform group-hover:scale-110 ${isPlaying ? "opacity-0" : "opacity-100"}`} />
-            <h4 className="font-extrabold text-lg sm:text-xl md:text-2xl drop-shadow-md">{lesson.title}</h4>
-            <p className="text-xs opacity-75 drop-shadow-md">Videoaula prática • Primeiros Minutos Socorro</p>
+      {/* YouTube iframe player */}
+      {embedSrc ? (
+        <div className="space-y-2">
+          <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-border bg-black">
+            <iframe
+              key={embedSrc}
+              className="absolute inset-0 w-full h-full"
+              src={embedSrc}
+              title={lesson.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
           </div>
-
-          {/* Animated Overlay during Playback */}
-          {isPlaying && (
-            <div className="absolute inset-0 bg-primary/5 animate-pulse flex items-center justify-center pointer-events-none">
-              <span className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider">
-                Reproduzindo em {playbackRate}x
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Custom Video Controls Bar */}
-        <div className="z-10 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 flex flex-col gap-3 mt-auto opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-          {/* Timeline slider */}
-          <input
-            type="range"
-            min="0"
-            max={duration}
-            value={currentTime}
-            onChange={handleSeek}
-            className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
-          />
-
-          <div className="flex items-center justify-between text-white text-xs">
-            <div className="flex items-center gap-3">
-              <button onClick={togglePlay} className="hover:text-primary transition-colors">
-                {isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
-              </button>
-              <button onClick={() => setCurrentTime(0)} className="hover:text-primary transition-colors">
-                <RotateCcw className="size-4" />
-              </button>
-              <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {/* Playback speed selector */}
-              <div className="flex gap-1.5 bg-white/10 rounded-full p-0.5">
-                {[1, 1.5, 2].map((rate) => (
-                  <button
-                    key={rate}
-                    onClick={() => handleSpeed(rate)}
-                    className={`px-2 py-0.5 rounded-full font-bold ${playbackRate === rate ? "bg-primary text-primary-foreground" : "hover:bg-white/10"}`}
-                  >
-                    {rate}x
-                  </button>
-                ))}
-              </div>
-
-              <button onClick={toggleFullscreen} className="hover:text-primary transition-colors">
-                <Maximize className="size-4" />
-              </button>
-            </div>
+          <div className="flex justify-end">
+            <a 
+              href={`https://www.youtube.com/watch?v=${videoId}`} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground hover:text-primary underline flex items-center gap-1"
+            >
+              Não consegue assistir aqui? Assistir no YouTube ↗
+            </a>
           </div>
         </div>
-      </div>
+      ) : (
+        /* Fallback placeholder when no video URL is configured */
+        <div className="relative aspect-video rounded-2xl bg-muted/30 border-2 border-dashed border-border flex flex-col items-center justify-center gap-3 text-center p-6">
+          <Play className="size-12 text-muted-foreground/30" />
+          <p className="text-sm font-semibold text-muted-foreground">Vídeo não configurado</p>
+          <p className="text-xs text-muted-foreground/70">O administrador ainda não adicionou um vídeo a esta aula.</p>
+        </div>
+      )}
 
       {/* Auto conclusion prompt */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
@@ -702,9 +654,9 @@ function VideoStep({
           <div className="space-y-0.5">
             <p className="text-sm font-bold">Auto-conclusão da Etapa</p>
             <p className="text-xs text-muted-foreground">
-              {isCompletedAuto 
-                ? "✓ Etapa concluída automaticamente nos últimos 2 minutos de vídeo."
-                : `Assista até faltar menos de 2 minutos (${formatTime(duration - 120)}) para concluir.`}
+              {isCompletedAuto
+                ? "✓ Etapa concluída. Avance para a próxima."
+                : `Assista o vídeo completo. A etapa será concluída automaticamente.`}
             </p>
           </div>
         </div>
@@ -1115,140 +1067,419 @@ function InteractionStep({
 function PdfStep({
   lesson, moduleId, userId, onComplete, status
 }: {
-  lesson: any; moduleId: string; userId: string; onComplete: () => Promise<void>; status: any
+  lesson: any; moduleId: string; userId: string; onComplete: (seconds: number, payload: any) => Promise<void>; status: any
 }) {
+  const qc = useQueryClient();
+  const getLessonPdfUrlFn = useServerFn(getLessonPdfUrl);
+  
+  // Signed URL states
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [loadingPdfUrl, setLoadingPdfUrl] = useState(true);
+  const [errorPdfUrl, setErrorPdfUrl] = useState<string | null>(null);
+
+  // PDF states
   const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = lesson.pdf_pages || 3;
-  const [readingTime, setReadingTime] = useState(0);
+  const [totalPages, setTotalPages] = useState(lesson.pdf_pages || 1);
+  const [secondsSpent, setSecondsSpent] = useState(0);
+  const [lastPageTime, setLastPageTime] = useState(0);
+  const [viewedPages, setViewedPages] = useState<Set<number>>(new Set([1]));
 
-  // Simulated PDF content blocks
-  const pdfPagesContent = [
-    {
-      num: 1,
-      title: "GUIA PRÁTICO — INTRODUÇÃO E SEGURANÇA",
-      text: "Os primeiros socorros referem-se ao atendimento imediato prestado a uma pessoa doente ou ferida antes da chegada de ajuda profissional. O principal objetivo é salvar vidas, evitar que a condição piore e promover a recuperação. Lembre-se: a segurança da cena vem em primeiro lugar."
-    },
-    {
-      num: 2,
-      title: "GUIA PRÁTICO — SINAIS VITAIS E AVALIAÇÃO",
-      text: "Para avaliar uma vítima, verifique a responsividade tocando nos ombros e chamando em tom alto. Observe os movimentos do tórax para identificar se há respiração espontânea. A presença de ruídos anormais como 'gasping' deve ser tratada como ausência de respiração."
-    },
-    {
-      num: 3,
-      title: "GUIA PRÁTICO — TELEFONES E REFERÊNCIAS",
-      text: "Ao ligar para o SAMU (192), mantenha a calma, descreva a cena, informe o número de vítimas e os sintomas observados. Responda claramente às perguntas do atendente e aguarde instruções de conduta. Referências científicas: Diretrizes da American Heart Association (AHA)."
-    }
-  ];
+  // Resume states
+  const [resumePrompt, setResumePrompt] = useState<{ open: boolean; lastPage: number } | null>(null);
+  const [resumeChecked, setResumeChecked] = useState(false);
+  const [pdfProgressLoaded, setPdfProgressLoaded] = useState(false);
 
-  // Reading duration tracker
+  // Visibility and inactivity states
+  const [isActiveTab, setIsActiveTab] = useState(true);
+  const [isIdle, setIsIdle] = useState(false);
+  const lastActivityTimeRef = useRef<number>(Date.now());
+  const saveProgressRef = useRef<any>(null);
+
+  const minLastPageTime = lesson.pdf_last_page_min_seconds ?? 30;
+
+  // Step progress query refetcher
+  const { data: stepProgress, refetch: refetchStepProgress } = useQuery({
+    queryKey: ["lesson-step-progress", userId, lesson.id],
+    queryFn: () => fetchLessonStepProgress(userId, lesson.id),
+    enabled: !!userId && !!lesson.id,
+  });
+
+  // Fetch signed URL on mount
   useEffect(() => {
+    let active = true;
+    const fetchUrl = async () => {
+      setLoadingPdfUrl(true);
+      setErrorPdfUrl(null);
+      try {
+        const res = await getLessonPdfUrlFn({ data: { lessonId: lesson.id } });
+        if (active) {
+          setPdfUrl(res.url);
+        }
+      } catch (err: any) {
+        console.error("Error getting signed PDF URL:", err);
+        if (active) {
+          setErrorPdfUrl(err.message || "Não foi possível gerar um link de acesso seguro para o PDF.");
+        }
+      } finally {
+        if (active) setLoadingPdfUrl(false);
+      }
+    };
+    fetchUrl();
+    return () => {
+      active = false;
+    };
+  }, [lesson.id]);
+
+  // Load progress details from database once stepProgress resolves
+  useEffect(() => {
+    if (stepProgress && !pdfProgressLoaded) {
+      const pdfProgress = stepProgress.find((sp: any) => sp.step === "pdf");
+      if (pdfProgress) {
+        const payload = pdfProgress.payload || {};
+        const savedTime = pdfProgress.seconds_spent || 0;
+        const savedPages = new Set<number>(payload.completed_pages || [1]);
+        const lastPage = payload.last_page_viewed || 1;
+        const savedLastPageTime = payload.last_page_time_spent || 0;
+
+        setSecondsSpent(savedTime);
+        setViewedPages(savedPages);
+        setLastPageTime(savedLastPageTime);
+
+        if (lastPage > 1 && lastPage <= totalPages) {
+          setResumePrompt({ open: true, lastPage });
+        } else {
+          setResumeChecked(true);
+        }
+      } else {
+        setResumeChecked(true);
+      }
+      setPdfProgressLoaded(true);
+    }
+  }, [stepProgress, pdfProgressLoaded, totalPages]);
+
+  // Visibility listeners (Visibility API & Window Focus)
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsActiveTab(document.visibilityState === "visible");
+    };
+    const handleFocus = () => setIsActiveTab(true);
+    const handleBlur = () => setIsActiveTab(false);
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("blur", handleBlur);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("blur", handleBlur);
+    };
+  }, []);
+
+  // Activity detection listeners
+  useEffect(() => {
+    const handleActivity = () => {
+      lastActivityTimeRef.current = Date.now();
+      setIsIdle(false);
+    };
+
+    const events = ["mousemove", "keydown", "scroll", "click", "touchstart"];
+    events.forEach((ev) => window.addEventListener(ev, handleActivity));
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, handleActivity));
+    };
+  }, []);
+
+  // Time accumulator timer
+  useEffect(() => {
+    if (loadingPdfUrl || !pdfUrl || isIdle || !isActiveTab || !resumeChecked) return;
+
     const timer = setInterval(() => {
-      setReadingTime((prev) => {
-        const next = prev + 1;
-        // Save duration to step progress metadata payload
-        upsertLessonStepProgress({
-          userId,
-          lessonId: lesson.id,
-          moduleId,
-          step: "pdf",
-          secondsSpent: next,
-          pagesRead: currentPage,
-          totalPages
-        });
-        return next;
+      const timeSinceLastActivity = (Date.now() - lastActivityTimeRef.current) / 1000;
+      if (timeSinceLastActivity > 60) {
+        setIsIdle(true);
+        return;
+      }
+
+      setSecondsSpent((prev) => {
+        const nextTime = prev + 1;
+        if (currentPage === totalPages) {
+          setLastPageTime((prevLast) => prevLast + 1);
+        }
+        return nextTime;
       });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [lesson.id, currentPage, totalPages]);
+  }, [loadingPdfUrl, pdfUrl, isIdle, isActiveTab, resumeChecked, currentPage, totalPages]);
 
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage((prev) => prev + 1);
+  // Secure save progress method
+  const performSave = async (
+    forceTime?: number,
+    forcePages?: number[],
+    forceLastPageTime?: number,
+    forceCurrentPage?: number
+  ) => {
+    if (!userId || !lesson.id || !moduleId) return;
+
+    const targetTime = forceTime ?? secondsSpent;
+    const targetPages = forcePages ?? Array.from(viewedPages);
+    const targetLastPageTime = forceLastPageTime ?? lastPageTime;
+    const targetCurrentPage = forceCurrentPage ?? currentPage;
+
+    const payload = {
+      last_page_viewed: targetCurrentPage,
+      highest_page_reached: Math.max(targetCurrentPage, saveProgressRef.current?.highest_page_reached || 1),
+      last_page_time_spent: targetLastPageTime,
+      completed_pages: targetPages
+    };
+
+    const cacheKey = JSON.stringify({ targetTime, targetPages, targetLastPageTime, targetCurrentPage });
+    if (saveProgressRef.current?.cacheKey === cacheKey) return;
+
+    saveProgressRef.current = {
+      highest_page_reached: payload.highest_page_reached,
+      cacheKey
+    };
+
+    try {
+      await upsertLessonStepProgress({
+        userId,
+        lessonId: lesson.id,
+        moduleId,
+        step: "pdf",
+        secondsSpent: targetTime,
+        pagesRead: targetPages.length,
+        totalPages,
+        payload
+      });
+      refetchStepProgress();
+    } catch (err) {
+      console.error("Failed to auto-save PDF progress:", err);
     }
   };
 
-  const handlePrevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prev) => prev - 1);
+  // Periodic Auto-save & save on unmount
+  useEffect(() => {
+    if (!resumeChecked || !pdfUrl) return;
+
+    const interval = setInterval(() => {
+      performSave();
+    }, 10000);
+
+    return () => {
+      clearInterval(interval);
+      performSave();
+    };
+  }, [resumeChecked, pdfUrl, secondsSpent, viewedPages, lastPageTime, currentPage]);
+
+  // Save on tab suspension
+  useEffect(() => {
+    if (!isActiveTab) {
+      performSave();
     }
+  }, [isActiveTab]);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    setViewedPages((prev) => {
+      const next = new Set(prev);
+      next.add(newPage);
+      
+      // Save immediately on page change
+      performSave(secondsSpent, Array.from(next), lastPageTime, newPage);
+      
+      return next;
+    });
   };
 
-  const reachedEnd = currentPage === totalPages;
+  const handleComplete = async () => {
+    // Perform final save and submit to parent onComplete
+    const finalPages = Array.from(viewedPages);
+    const finalPayload = {
+      last_page_viewed: currentPage,
+      highest_page_reached: Math.max(currentPage, saveProgressRef.current?.highest_page_reached || 1),
+      last_page_time_spent: lastPageTime,
+      completed_pages: finalPages
+    };
+    
+    await performSave(secondsSpent, finalPages, lastPageTime, currentPage);
+    await onComplete(secondsSpent, finalPayload);
+  };
+
+  // Completion criteria evaluation
+  const allPagesRead = viewedPages.size >= totalPages;
+  const reachedLastPage = currentPage === totalPages;
+  const timeOnLastPageSatisfied = lastPageTime >= minLastPageTime;
+  const isCompleted = status.isCompleted || (allPagesRead && timeOnLastPageSatisfied);
+
+  const completionPercent = Math.round((viewedPages.size / totalPages) * 100);
+
+  if (loadingPdfUrl) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[350px] gap-4">
+        <Loader2 className="animate-spin size-8 text-primary" />
+        <p className="text-sm font-semibold text-muted-foreground">Obtendo link de visualização seguro...</p>
+      </div>
+    );
+  }
+
+  if (errorPdfUrl || !pdfUrl) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 p-8 border border-destructive/20 rounded-3xl bg-destructive/5 text-center">
+        <AlertCircle className="size-10 text-destructive" />
+        <div>
+          <h4 className="font-extrabold text-destructive text-base">Não foi possível carregar este material.</h4>
+          <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
+            {errorPdfUrl || "O link de visualização do documento está vazio ou inválido."}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="rounded-full">
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold">Material de Leitura PDF</h3>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><Clock className="size-3.5" /> Tempo de leitura: {formatDuration(readingTime)}</span>
-          <span>Página {currentPage} de {totalPages}</span>
-        </div>
-      </div>
-
-      {/* Simulated Premium PDF Viewer */}
-      <div className="border border-border rounded-2xl overflow-hidden shadow-inner bg-stone-100 dark:bg-stone-900/40 p-6 md:p-8 min-h-[260px] flex flex-col justify-between">
-        <div className="space-y-4 max-w-2xl mx-auto text-stone-800 dark:text-stone-200">
-          <div className="border-b border-stone-300 dark:border-stone-700 pb-3 flex justify-between items-center text-xs font-bold text-stone-500 dark:text-stone-400">
-            <span>S.O.S SABER — MATERIAL DIGITAL</span>
-            <span>DOCUMENTO DE REVISÃO</span>
+      
+      {/* Resume Leitura banner */}
+      {resumePrompt?.open && (
+        <div className="p-4 border border-[#E53935]/20 bg-[#E53935]/5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in duration-200">
+          <div className="flex gap-3">
+            <Clock className="size-5 text-[#E53935] shrink-0 mt-0.5 animate-pulse" />
+            <div className="space-y-0.5">
+              <h4 className="font-bold text-sm text-foreground">Continuar de onde parou?</h4>
+              <p className="text-xs text-muted-foreground">
+                Detectamos que você leu anteriormente até a página {resumePrompt.lastPage} deste material.
+              </p>
+            </div>
           </div>
-
-          <div className="space-y-3 mt-4">
-            <h4 className="font-extrabold text-base md:text-lg text-primary">{pdfPagesContent[currentPage - 1]?.title || "PÁGINA DO GUIA"}</h4>
-            <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-              {pdfPagesContent[currentPage - 1]?.text || "Conteúdo indisponível para esta página."}
-            </p>
+          <div className="flex gap-2 shrink-0">
+            <Button 
+              size="sm" 
+              className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 font-bold text-xs px-4"
+              onClick={() => {
+                handlePageChange(resumePrompt.lastPage);
+                setResumeChecked(true);
+                setResumePrompt(null);
+              }}
+            >
+              Continuar da pág. {resumePrompt.lastPage}
+            </Button>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="rounded-full font-semibold text-xs px-4"
+              onClick={() => {
+                setResumeChecked(true);
+                setResumePrompt(null);
+              }}
+            >
+              Começar do início
+            </Button>
           </div>
         </div>
+      )}
 
-        {/* PDF Navigation Controls */}
-        <div className="flex justify-between items-center border-t border-stone-300 dark:border-stone-700 pt-4 mt-6">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePrevPage}
-            disabled={currentPage === 1}
-            className="rounded-full"
-          >
-            Anterior
-          </Button>
-
-          <span className="text-xs font-semibold text-stone-500">Pág. {currentPage} / {totalPages}</span>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-            className="rounded-full"
-          >
-            Próxima
-          </Button>
-        </div>
-      </div>
-
-      {/* Complete Button prompt */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
-        <div className="flex gap-2.5">
-          <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${status.isCompleted || reachedEnd ? "text-success" : "text-muted-foreground/60"}`} />
-          <div className="space-y-0.5">
-            <p className="text-sm font-bold">Conclusão da Aula</p>
+      {/* Progress & Stat Header */}
+      <div className="p-5 border border-border bg-card/50 rounded-2xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="font-bold text-base flex items-center gap-2">
+              <FileText className="size-4.5 text-[#E53935]" /> Material de Leitura
+            </h3>
             <p className="text-xs text-muted-foreground">
-              {!reachedEnd && !status.isCompleted
-                ? "Navegue até a última página do PDF para liberar o botão de conclusão."
-                : "✓ Material lido por completo. Pronto para concluir a aula."}
+              Leia todas as páginas e atinja o tempo necessário na última página para concluir.
             </p>
+          </div>
+
+          <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Clock className="size-4 text-[#E53935]" /> Tempo de leitura: {formatDuration(secondsSpent)}
+            </span>
+            <span>
+              Página {currentPage} de {totalPages}
+            </span>
           </div>
         </div>
 
-        <Button
-          onClick={onComplete}
-          disabled={!reachedEnd && !status.isCompleted}
-          className="rounded-full shrink-0 bg-success hover:bg-success/90 text-success-foreground font-bold px-6"
-        >
-          <Check className="size-4 mr-1.5" /> Concluir material e aula
-        </Button>
+        <div className="space-y-1.5">
+          <div className="flex justify-between items-center text-xs font-bold">
+            <span className="text-muted-foreground">Progresso de leitura</span>
+            <span className="text-foreground">{completionPercent}% ({viewedPages.size}/{totalPages} pág.)</span>
+          </div>
+          <Progress value={completionPercent} className="h-2 bg-muted-foreground/10" />
+        </div>
+      </div>
+
+      {/* Custom Premium PDF Viewer */}
+      <div className="relative">
+        <PdfViewer
+          url={pdfUrl}
+          currentPage={currentPage}
+          onPageChange={handlePageChange}
+          allowDownload={lesson.pdf_download_allowed !== false}
+          downloadFileName={lesson.materials?.pdf_file_name || "material_aula.pdf"}
+          onLoadSuccess={(num) => setTotalPages(num)}
+        />
+        
+        {isIdle && (
+          <div className="absolute inset-0 z-30 bg-black/75 backdrop-blur-sm flex items-center justify-center text-center p-6 animate-in fade-in duration-200">
+            <div className="space-y-4 max-w-sm">
+              <Clock className="size-12 text-[#E53935] mx-auto animate-bounce" />
+              <h4 className="font-extrabold text-white text-lg">Leitura pausada por inatividade</h4>
+              <p className="text-sm text-white/70">
+                Detectamos inatividade. Interaja com a tela (mova o mouse, clique ou role) para retomar o cronômetro.
+              </p>
+              <Button onClick={() => { lastActivityTimeRef.current = Date.now(); setIsIdle(false); }} className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 font-bold px-6">
+                Retomar Leitura
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Completion requirements and button */}
+      <div className="flex flex-col md:flex-row items-stretch justify-between gap-6 p-6 rounded-2xl bg-muted/40 border border-border">
+        <div className="space-y-2 flex-1">
+          <div className="flex gap-2.5">
+            <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompleted ? "text-success" : "text-muted-foreground/60"}`} />
+            <div>
+              <p className="text-sm font-bold">Requisitos de Conclusão</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {isCompleted 
+                  ? "✓ Requisitos preenchidos. Você pode concluir o material agora." 
+                  : "Complete os passos indicados abaixo para habilitar a conclusão."}
+              </p>
+            </div>
+          </div>
+
+          {!isCompleted && (
+            <ul className="text-xs space-y-1.5 pl-7 text-muted-foreground font-semibold">
+              <li className={`flex items-center gap-1.5 ${allPagesRead ? "text-success" : "text-muted-foreground"}`}>
+                <Check className={`size-3 shrink-0 ${allPagesRead ? "opacity-100" : "opacity-30"}`} />
+                Ler todas as páginas do PDF (Lidas: {viewedPages.size} de {totalPages})
+              </li>
+              <li className={`flex items-center gap-1.5 ${timeOnLastPageSatisfied ? "text-success" : "text-muted-foreground"}`}>
+                <Check className={`size-3 shrink-0 ${timeOnLastPageSatisfied ? "opacity-100" : "opacity-30"}`} />
+                Permanecer {minLastPageTime}s na página final (Tempo na página final: {lastPageTime}s)
+              </li>
+            </ul>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end">
+          <Button
+            onClick={handleComplete}
+            disabled={!isCompleted}
+            className={`rounded-full font-bold px-8 py-6 text-sm shrink-0 w-full md:w-auto shadow-lg ${isCompleted ? 'bg-success hover:bg-success/90 text-white shadow-success/15' : 'bg-muted-foreground/20 text-muted-foreground/60 cursor-not-allowed shadow-none'}`}
+          >
+            <Check className="size-4.5 mr-2" /> Concluir material e aula
+          </Button>
+        </div>
       </div>
     </div>
   );

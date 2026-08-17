@@ -5,13 +5,21 @@ import { ensureSuperAdmin } from "./cms.server";
 import { supabase } from "@/integrations/supabase/client";
 
 
+/** Extract YouTube videoId from any supported URL format or direct ID. */
+export function extractYoutubeVideoId(url: string): string | null {
+  const cleanUrl = url.trim();
+  if (cleanUrl.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(cleanUrl)) {
+    return cleanUrl;
+  }
+  const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
+  const match = cleanUrl.match(regExp);
+  return match && match[1].length === 11 ? match[1] : null;
+}
+
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ url: z.string() }).parse(data))
   .handler(async ({ data }) => {
-    // Regex robusta para capturar IDs de vídeo do YouTube em diversos formatos
-    const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
-    const match = data.url.match(regExp);
-    const videoId = (match && match[1].length === 11) ? match[1] : null;
+    const videoId = extractYoutubeVideoId(data.url);
 
     if (!videoId) {
       throw new Error("Link do YouTube inválido ou não suportado.");
@@ -21,10 +29,53 @@ export const getYoutubeMetadata = createServerFn({ method: "GET" })
     // Por enquanto retornamos sucesso com metadados básicos
     return {
       videoId,
+      embedUrl: `https://www.youtube.com/embed/${videoId}`,
       title: "Vídeo do YouTube detectado",
       thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
       status: "valid"
     };
+  });
+
+export const getLessonPdfUrl = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ lessonId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+
+    const { data: lesson, error } = await supabase
+      .from("lessons")
+      .select("pdf_url")
+      .eq("id", data.lessonId)
+      .maybeSingle();
+
+    if (error || !lesson) {
+      throw new Error("Aula ou PDF não encontrado ou você não tem permissão para acessá-lo.");
+    }
+
+    if (!lesson.pdf_url) {
+      throw new Error("Nenhum material em PDF está configurado para esta aula.");
+    }
+
+    if (lesson.pdf_url.startsWith("http://") || lesson.pdf_url.startsWith("https://")) {
+      return { url: lesson.pdf_url };
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    
+    let filePath = lesson.pdf_url;
+    if (filePath.startsWith("pdfs/")) {
+      filePath = filePath.replace("pdfs/", "");
+    }
+
+    const { data: signedData, error: signedError } = await supabaseAdmin.storage
+      .from("pdfs")
+      .createSignedUrl(filePath, 3600);
+
+    if (signedError || !signedData?.signedUrl) {
+      throw new Error("Erro ao gerar link de acesso seguro ao PDF.");
+    }
+
+    return { url: signedData.signedUrl };
   });
 
 export const updateModule = createServerFn({ method: "POST" })
@@ -76,6 +127,16 @@ export const updateLesson = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);
 
+    // Normalize video_url: always persist canonical embed URL so the student
+    // player can use it directly without any client-side re-parsing.
+    const updates = { ...(data.updates as Record<string, any>) };
+    if (typeof updates.video_url === "string" && updates.video_url.trim()) {
+      const videoId = extractYoutubeVideoId(updates.video_url.trim());
+      if (videoId) {
+        updates.video_url = `https://www.youtube.com/embed/${videoId}`;
+      }
+    }
+
     const { data: current } = await supabase
       .from("lessons")
       .select("*")
@@ -84,7 +145,7 @@ export const updateLesson = createServerFn({ method: "POST" })
 
     const { data: updated, error } = await supabase
       .from("lessons")
-      .update(data.updates as any)
+      .update(updates as any)
       .eq("id", data.id)
       .select()
       .single();

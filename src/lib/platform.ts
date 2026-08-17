@@ -64,6 +64,8 @@ export interface Lesson {
   availability: string;
   required_steps: string[];
   pdf_pages: number | null;
+  pdf_download_allowed?: boolean;
+  pdf_last_page_min_seconds?: number;
   tags?: string[];
 }
 

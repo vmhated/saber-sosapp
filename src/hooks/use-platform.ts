@@ -28,14 +28,18 @@ export function useRole() {
 }
 
 export function useModules(includeUnpublished = false) {
-  return useQuery({ queryKey: qk.modules(includeUnpublished), queryFn: () => fetchModules(includeUnpublished), staleTime: 30_000 });
+  return useQuery({
+    queryKey: qk.modules(includeUnpublished),
+    queryFn: () => fetchModules(includeUnpublished),
+    staleTime: includeUnpublished ? 0 : 30_000,
+  });
 }
 
 export function useLessons(moduleId?: string, includeUnpublished = false) {
   return useQuery({
     queryKey: [...qk.lessons(moduleId), includeUnpublished],
     queryFn: () => fetchLessons(moduleId, includeUnpublished),
-    staleTime: 30_000,
+    staleTime: includeUnpublished ? 0 : 30_000,
   });
 }
 
@@ -117,9 +121,9 @@ export interface ModuleState {
 }
 
 /** Combines modules, lessons, progress and attempts into the linear learning path. */
-export function useLearningPath() {
-  const modulesQuery = useModules();
-  const lessonsQuery = useLessons(undefined);
+export function useLearningPath(includeUnpublished = false) {
+  const modulesQuery = useModules(includeUnpublished);
+  const lessonsQuery = useLessons(undefined, includeUnpublished);
   const progressQuery = useProgress();
   const attemptsQuery = useAttempts();
 

@@ -41,6 +41,7 @@ import { RichTextEditor } from "@/components/RichTextEditor";
 import { qk, fetchLessonSituations, fetchLessonIllustrations, fetchLessonSections, fetchLessonSubtopics } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { PdfViewer } from "@/components/PdfViewer";
 
 
 export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
@@ -113,6 +114,111 @@ function AdminLessonEditPage() {
   // Illustration editing state
   const [editingIllustration, setEditingIllustration] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [pdfTab, setPdfTab] = useState<"upload" | "external">("upload");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ((window as any).pdfjsLib) return;
+
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.async = true;
+    script.onload = () => {
+      const pdfjsLib = (window as any).pdfjsLib;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    };
+    document.body.appendChild(script);
+  }, []);
+
+  const formatBytes = (bytes: number, decimals = 2) => {
+    if (!bytes) return "0 Bytes";
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+  };
+
+  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPdf(true);
+    try {
+      let pagesCount = 1;
+      const arrayBuffer = await file.arrayBuffer();
+      if ((window as any).pdfjsLib) {
+        const pdfjsLib = (window as any).pdfjsLib;
+        try {
+          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+          const pdfDoc = await loadingTask.promise;
+          pagesCount = pdfDoc.numPages;
+        } catch (err) {
+          console.error("Erro ao extrair número de páginas do PDF:", err);
+        }
+      }
+
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${lessonId}/${Date.now()}.${fileExt}`;
+
+      const { data, error } = await supabase.storage
+        .from('pdfs')
+        .upload(filePath, file);
+
+      if (error) throw error;
+
+      setFormData({
+        ...formData,
+        pdf_url: `pdfs/${filePath}`,
+        pdf_pages: pagesCount,
+        materials: {
+          pdf_file_name: file.name,
+          pdf_file_size: file.size,
+          pdf_origin: 'upload',
+          pdf_updated_at: new Date().toISOString()
+        }
+      });
+      setIsDirty(true);
+      toast.success("PDF enviado com sucesso!");
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Erro ao enviar PDF: " + err.message);
+    } finally {
+      setIsUploadingPdf(false);
+    }
+  };
+
+  const handlePreviewPdf = async () => {
+    if (!formData?.pdf_url) return;
+    
+    if (formData.pdf_url.startsWith("http://") || formData.pdf_url.startsWith("https://")) {
+      setPreviewUrl(formData.pdf_url);
+      setPreviewOpen(true);
+      return;
+    }
+
+    try {
+      let filePath = formData.pdf_url;
+      if (filePath.startsWith("pdfs/")) {
+        filePath = filePath.replace("pdfs/", "");
+      }
+      
+      const { data, error } = await supabase.storage
+        .from('pdfs')
+        .createSignedUrl(filePath, 3600);
+        
+      if (error || !data?.signedUrl) throw error || new Error("URL vazia");
+      
+      setPreviewUrl(data.signedUrl);
+      setPreviewOpen(true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error("Erro ao gerar link de visualização do PDF: " + err.message);
+    }
+  };
 
   const handleAddSituation = async () => {
     try {
@@ -272,6 +378,10 @@ function AdminLessonEditPage() {
         video_url: lesson.video_url || "",
         content_md: lesson.content_md || "",
         pdf_url: lesson.pdf_url || "",
+        pdf_pages: lesson.pdf_pages || null,
+        pdf_download_allowed: lesson.pdf_download_allowed !== false,
+        pdf_last_page_min_seconds: lesson.pdf_last_page_min_seconds ?? 30,
+        materials: lesson.materials || [],
         order_index: lesson.order_index || 0,
       });
     }
@@ -307,12 +417,40 @@ function AdminLessonEditPage() {
     try {
       const updates = { ...formData };
       if (isPublish) updates.status = "published";
-      await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
+      const result = await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
+      if (result) {
+        setFormData({
+          title: result.title || "",
+          slug: result.slug || "",
+          description: result.description || "",
+          status: result.status || "draft",
+          kind: result.kind || "video",
+          video_url: result.video_url || "",
+          content_md: result.content_md || "",
+          pdf_url: result.pdf_url || "",
+          pdf_pages: result.pdf_pages || null,
+          pdf_download_allowed: result.pdf_download_allowed !== false,
+          pdf_last_page_min_seconds: result.pdf_last_page_min_seconds ?? 30,
+          materials: result.materials || [],
+          order_index: result.order_index || 0,
+        });
+      }
       setIsDirty(false);
-      toast.success(isPublish ? "Aula publicada!" : "Alterações salvas!");
+      
+      const isVideoUpdated = lesson?.video_url !== (result?.video_url || "");
+      if (isVideoUpdated) {
+        toast.success("Vídeo atualizado com sucesso.");
+      } else {
+        toast.success(isPublish ? "Aula publicada!" : "Alterações salvas!");
+      }
+      
+      // Invalidate both the module-scoped key AND the global "all" key used by
+      // useLearningPath (which calls useLessons(undefined) → key ["lessons", "all", false]).
       qc.invalidateQueries({ queryKey: qk.lessons(moduleId) });
+      qc.invalidateQueries({ queryKey: qk.lessons() });
     } catch (err: any) {
-      toast.error(err.message);
+      console.error(err);
+      toast.error("Não foi possível atualizar o vídeo. Tente novamente.");
     } finally {
       setIsSaving(false);
     }
@@ -353,8 +491,12 @@ function AdminLessonEditPage() {
           <Button variant="outline" onClick={() => window.open(`/modulos/${module.slug}/aula/${lesson.slug}?admin_preview=true`, "_blank")}>
             <Eye className="size-4 mr-2" /> Visualizar como Aluno
           </Button>
-          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" onClick={() => handleSave(true)}>
-            Publicar
+          <Button 
+            className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" 
+            onClick={() => handleSave(true)}
+            disabled={isSaving}
+          >
+            {isSaving ? "Salvando..." : "Publicar"}
           </Button>
         </div>
       </header>
@@ -636,11 +778,226 @@ function AdminLessonEditPage() {
 
 
             {/* Section 06: PDF */}
-            <section className="bg-card rounded-3xl p-8 border border-border/50">
-              <h2 className="text-xl font-extrabold mb-6">06 — Material PDF</h2>
-              <div className="grid gap-2">
-                <Label>URL do PDF</Label>
-                <Input value={formData.pdf_url} onChange={e => {setFormData({...formData, pdf_url: e.target.value}); setIsDirty(true)}} />
+            <section className="bg-card rounded-3xl p-8 border border-border/50 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-extrabold">06 — Material PDF</h2>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Apoio de leitura para a aula</p>
+                </div>
+                
+                {/* Method Switcher */}
+                <div className="flex border border-border rounded-full p-0.5 bg-muted/20">
+                  <Button 
+                    type="button"
+                    variant={pdfTab === "upload" ? "secondary" : "ghost"}
+                    size="sm"
+                    className="rounded-full text-xs px-4"
+                    onClick={() => setPdfTab("upload")}
+                  >
+                    Fazer Upload
+                  </Button>
+                  <Button 
+                    type="button"
+                    variant={pdfTab === "external" ? "secondary" : "ghost"}
+                    size="sm"
+                    className="rounded-full text-xs px-4"
+                    onClick={() => setPdfTab("external")}
+                  >
+                    Link Externo
+                  </Button>
+                </div>
+              </div>
+
+              {pdfTab === "upload" ? (
+                formData.pdf_url && !formData.pdf_url.startsWith("http") ? (
+                  /* PDF Uploaded details card */
+                  <div className="p-5 border border-border rounded-2xl bg-muted/10 space-y-4">
+                    <div className="flex items-start gap-4">
+                      <div className="size-12 rounded-2xl bg-[#E53935]/10 flex items-center justify-center text-[#E53935] shrink-0">
+                        <FileText className="size-6" />
+                      </div>
+                      <div className="space-y-1 flex-1 min-w-0">
+                        <h4 className="text-sm font-bold truncate text-foreground">
+                          {formData.materials?.pdf_file_name || "material_aula.pdf"}
+                        </h4>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground font-semibold">
+                          <span>Tamanho: {formData.materials?.pdf_file_size ? formatBytes(formData.materials.pdf_file_size) : "N/D"}</span>
+                          <span>Páginas: {formData.pdf_pages || "Não especificado"}</span>
+                          <span>Origem: Upload</span>
+                        </div>
+                        {formData.materials?.pdf_updated_at && (
+                          <p className="text-[10px] text-muted-foreground">
+                            Atualizado em: {new Date(formData.materials.pdf_updated_at).toLocaleString("pt-BR")}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5 pt-2">
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={handlePreviewPdf} 
+                        className="rounded-full text-xs"
+                      >
+                        <Eye className="size-3.5 mr-1.5" /> Visualizar PDF
+                      </Button>
+                      
+                      <label className="cursor-pointer">
+                        <span className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-border bg-background hover:bg-muted/10 text-xs font-medium transition-colors">
+                          Substituir Arquivo
+                        </span>
+                        <input 
+                          type="file" 
+                          accept=".pdf" 
+                          onChange={handlePdfUpload} 
+                          className="hidden" 
+                        />
+                      </label>
+
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => {
+                          setFormData({
+                            ...formData,
+                            pdf_url: "",
+                            pdf_pages: null,
+                            materials: []
+                          });
+                          setIsDirty(true);
+                        }} 
+                        className="rounded-full text-xs text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-3.5 mr-1.5" /> Remover
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Drag and Drop Zone */
+                  <div className="border-2 border-dashed border-border/80 rounded-2xl p-8 bg-muted/5 text-center space-y-4">
+                    {isUploadingPdf ? (
+                      <div className="space-y-2">
+                        <Loader2 className="animate-spin size-8 text-primary mx-auto" />
+                        <p className="text-sm font-semibold text-muted-foreground">Enviando PDF e extraindo páginas...</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto text-primary">
+                          <Upload className="size-6" />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm font-bold">Selecione o arquivo PDF</p>
+                          <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+                            Tamanho máximo recomendado: 20MB. O número de páginas será detectado automaticamente.
+                          </p>
+                        </div>
+                        <label className="cursor-pointer inline-block">
+                          <span className="inline-flex items-center justify-center bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs h-9 px-6 rounded-full transition-colors shadow">
+                            Selecionar PDF
+                          </span>
+                          <input 
+                            type="file" 
+                            accept=".pdf" 
+                            onChange={handlePdfUpload} 
+                            className="hidden" 
+                          />
+                        </label>
+                      </>
+                    )}
+                  </div>
+                )
+              ) : (
+                /* External URL section */
+                <div className="grid gap-4 p-5 border border-border rounded-2xl bg-muted/10">
+                  <div className="grid gap-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">URL do PDF Externo</Label>
+                    <Input 
+                      placeholder="https://example.com/material.pdf" 
+                      value={formData.pdf_url || ""} 
+                      onChange={e => {
+                        setFormData({
+                          ...formData, 
+                          pdf_url: e.target.value,
+                          materials: {
+                            pdf_file_name: e.target.value.split("/").pop() || "pdf_externo.pdf",
+                            pdf_origin: 'external',
+                            pdf_updated_at: new Date().toISOString()
+                          }
+                        }); 
+                        setIsDirty(true);
+                      }} 
+                      className="rounded-xl"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Número de Páginas</Label>
+                      <Input 
+                        type="number" 
+                        min={1} 
+                        value={formData.pdf_pages || ""} 
+                        onChange={e => {
+                          setFormData({...formData, pdf_pages: parseInt(e.target.value) || null}); 
+                          setIsDirty(true);
+                        }} 
+                        className="rounded-xl"
+                      />
+                    </div>
+
+                    <div className="flex items-end">
+                      {formData.pdf_url && (
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={handlePreviewPdf} 
+                          className="rounded-xl w-full"
+                        >
+                          <Eye className="size-3.5 mr-1.5" /> Visualizar PDF
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PDF Settings (Download & Minimum Reading Timer) */}
+              <div className="grid gap-4 pt-4 border-t border-border/50">
+                <div className="flex items-center justify-between p-4 bg-muted/20 border border-border/50 rounded-2xl">
+                  <div className="space-y-0.5">
+                    <Label className="font-bold text-sm text-foreground">Permitir Download</Label>
+                    <p className="text-xs text-muted-foreground">Se ativo, os alunos poderão fazer o download do arquivo.</p>
+                  </div>
+                  <input 
+                    type="checkbox" 
+                    checked={formData.pdf_download_allowed !== false} 
+                    onChange={e => {
+                      setFormData({...formData, pdf_download_allowed: e.target.checked}); 
+                      setIsDirty(true);
+                    }} 
+                    className="size-5 rounded border-border text-primary focus:ring-primary accent-[#E53935] cursor-pointer"
+                  />
+                </div>
+
+                <div className="grid gap-2 p-4 bg-muted/20 border border-border/50 rounded-2xl">
+                  <Label className="font-bold text-sm text-foreground">Tempo mínimo na última página (segundos)</Label>
+                  <Input 
+                    type="number" 
+                    min={0} 
+                    value={formData.pdf_last_page_min_seconds ?? 30} 
+                    onChange={e => {
+                      setFormData({...formData, pdf_last_page_min_seconds: parseInt(e.target.value) || 0}); 
+                      setIsDirty(true);
+                    }} 
+                    className="rounded-xl w-full max-w-[200px]"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    O aluno deve permanecer este tempo na página final para poder concluir o material.
+                  </p>
+                </div>
               </div>
             </section>
 
@@ -721,11 +1078,24 @@ function AdminLessonEditPage() {
         </div>
         <div className="flex gap-4">
           <Button variant="outline" className="rounded-full px-6 font-bold" onClick={() => handleSave(false)} disabled={isSaving}>
-            {isSaving ? <Loader2 className="animate-spin size-4 mr-2" /> : <Save className="size-4 mr-2" />}
-            Salvar rascunho
+            {isSaving ? (
+              <>
+                <Loader2 className="animate-spin size-4 mr-2" />
+                Salvando...
+              </>
+            ) : (
+              <>
+                <Save className="size-4 mr-2" />
+                Salvar rascunho
+              </>
+            )}
           </Button>
-          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" onClick={() => handleSave(true)} disabled={isSaving}>
-            Publicar
+          <Button 
+            className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" 
+            onClick={() => handleSave(true)} 
+            disabled={isSaving}
+          >
+            {isSaving ? "Salvando..." : "Publicar"}
           </Button>
         </div>
       </footer>
@@ -1025,6 +1395,33 @@ function AdminLessonEditPage() {
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1 rounded-full" onClick={() => setShowExitConfirm(false)}>Continuar Editando</Button>
               <Button variant="destructive" className="flex-1 rounded-full" onClick={() => navigate({ to: `/admin/modules/${moduleId}/edit` as any })}>Descartar</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PDF Preview Modal */}
+      {previewOpen && (
+        <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8">
+          <div className="bg-card w-full max-w-5xl h-[85vh] rounded-3xl border border-border shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-border/50 flex items-center justify-between">
+              <div>
+                <h3 className="font-extrabold text-lg">Visualização do Material PDF</h3>
+                <p className="text-xs text-muted-foreground font-semibold">Pré-visualização do conteúdo do aluno</p>
+              </div>
+              <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setPreviewOpen(false)}>
+                <X className="size-5" />
+              </Button>
+            </div>
+            
+            <div className="flex-1 overflow-hidden p-6 bg-muted/10 flex flex-col">
+              <PdfViewer 
+                url={previewUrl}
+                currentPage={1}
+                onPageChange={() => {}}
+                allowDownload={formData.pdf_download_allowed !== false}
+                downloadFileName={formData.materials?.pdf_file_name || "material_aula.pdf"}
+              />
             </div>
           </div>
         </div>

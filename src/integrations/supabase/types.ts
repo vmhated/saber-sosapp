@@ -884,6 +884,8 @@ export type Database = {
           objective: string | null
           objectives: Json
           order_index: number
+          pdf_download_allowed: boolean | null
+          pdf_last_page_min_seconds: number | null
           pdf_pages: number | null
           pdf_url: string | null
           required_steps: Json
@@ -910,6 +912,8 @@ export type Database = {
           objective?: string | null
           objectives?: Json
           order_index?: number
+          pdf_download_allowed?: boolean | null
+          pdf_last_page_min_seconds?: number | null
           pdf_pages?: number | null
           pdf_url?: string | null
           required_steps?: Json
@@ -936,6 +940,8 @@ export type Database = {
           objective?: string | null
           objectives?: Json
           order_index?: number
+          pdf_download_allowed?: boolean | null
+          pdf_last_page_min_seconds?: number | null
           pdf_pages?: number | null
           pdf_url?: string | null
           required_steps?: Json
