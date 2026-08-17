@@ -672,14 +672,41 @@ function AdminLessonEditPage() {
               <h2 className="text-xl font-extrabold mb-6">03 — Vídeo da aula</h2>
               <div className="grid gap-4">
                 <Label>YouTube URL</Label>
-                <Input value={formData.video_url} onChange={e => {setFormData({...formData, video_url: e.target.value}); setIsDirty(true)}} />
-                
-                {formData.video_url && !youtubeError && youtubeMetadata && (
-                  <div className="aspect-video bg-black rounded-2xl overflow-hidden mt-4">
-                    <iframe className="w-full h-full" src={`https://www.youtube.com/embed/${youtubeMetadata.videoId}`} allowFullScreen />
-                  </div>
+                <Input
+                  value={formData.video_url}
+                  placeholder="https://www.youtube.com/watch?v=... , youtu.be/... , /embed/... ou /shorts/..."
+                  onChange={e => {setFormData({...formData, video_url: e.target.value}); setIsDirty(true)}}
+                />
+
+                {isValidating && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-2"><Loader2 className="size-3 animate-spin" /> Validando link...</p>
                 )}
-                {youtubeError && <p className="text-destructive font-bold text-sm">Link inválido</p>}
+
+                {/* Preview usa exatamente o mesmo videoId que será persistido */}
+                {toYoutubeEmbedUrl(formData.video_url) && (
+                  <>
+                    <p className="text-xs font-bold text-emerald-600 flex items-center gap-2">
+                      <CheckCircle2 className="size-3" /> Link válido • ID: {extractYoutubeId(formData.video_url)}
+                    </p>
+                    <div className="aspect-video bg-black rounded-2xl overflow-hidden mt-2">
+                      <iframe
+                        key={extractYoutubeId(formData.video_url) ?? "none"}
+                        className="w-full h-full"
+                        src={toYoutubeEmbedUrl(formData.video_url)!}
+                        title="Pré-visualização do vídeo"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  </>
+                )}
+                {formData.video_url?.trim() && !toYoutubeEmbedUrl(formData.video_url) && !isValidating && (
+                  <p className="text-destructive font-bold text-sm">{youtubeError || "Link do YouTube inválido ou não suportado."}</p>
+                )}
+                {!formData.video_url?.trim() && (
+                  <p className="text-xs text-muted-foreground">Deixe vazio para remover o vídeo desta aula.</p>
+                )}
+
               </div>
             </section>
           </div>
