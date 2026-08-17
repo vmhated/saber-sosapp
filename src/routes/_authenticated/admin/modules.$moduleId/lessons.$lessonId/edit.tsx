@@ -771,12 +771,13 @@ function AdminLessonEditPage() {
         <div className="flex gap-4">
           <Button variant="outline" className="rounded-full px-6 font-bold" onClick={() => handleSave(false)} disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin size-4 mr-2" /> : <Save className="size-4 mr-2" />}
-            Salvar rascunho
+            {isSaving ? "Salvando..." : "Salvar rascunho"}
           </Button>
           <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full px-8 font-bold shadow-lg shadow-red-500/20" onClick={() => handleSave(true)} disabled={isSaving}>
-            Publicar
+            {isSaving ? "Salvando..." : "Publicar"}
           </Button>
         </div>
+
       </footer>
 
       {/* Situation Editor Modal */}
