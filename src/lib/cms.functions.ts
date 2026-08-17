@@ -81,14 +81,31 @@ export const updateLesson = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
+    const updates: Record<string, any> = { ...(data.updates as any) };
+
+    // Normaliza / valida a URL de vídeo antes de persistir (fonte oficial: lessons.video_url)
+    if ("video_url" in updates) {
+      const raw = typeof updates.video_url === "string" ? updates.video_url.trim() : updates.video_url;
+      if (!raw) {
+        updates.video_url = null;
+      } else {
+        const normalized = normalizeYoutubeUrl(raw);
+        if (!normalized) throw new Error("Link do YouTube inválido ou não suportado.");
+        updates.video_url = normalized;
+      }
+    }
+
+    updates.updated_at = new Date().toISOString();
+
     const { data: updated, error } = await supabase
       .from("lessons")
-      .update(data.updates as any)
+      .update(updates as any)
       .eq("id", data.id)
       .select()
       .single();
 
     if (error) throw error;
+
 
     await supabase.from("content_history").insert({
       entity_type: "lesson",
