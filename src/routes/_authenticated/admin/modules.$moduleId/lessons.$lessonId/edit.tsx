@@ -302,21 +302,42 @@ function AdminLessonEditPage() {
   }, [formData?.video_url]);
 
   const handleSave = async (isPublish = false) => {
-    if (!formData) return;
+    if (!formData || isSaving) return;
+
+    const rawVideo = (formData.video_url ?? "").trim();
+    if (rawVideo && !extractYoutubeId(rawVideo)) {
+      toast.error("Não foi possível atualizar o vídeo. Link do YouTube inválido.");
+      return;
+    }
+    if (rawVideo && isValidating) {
+      toast.error("Aguarde a validação do link do vídeo terminar.");
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const updates = { ...formData };
+      const updates = { ...formData, video_url: rawVideo ? normalizeYoutubeUrl(rawVideo) : null };
       if (isPublish) updates.status = "published";
-      await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
+      const saved: any = await updateLessonFn({ data: { id: lessonId, updates, summary: isPublish ? "Publicação" : "Atualização" } });
+
+      // Reflete exatamente o que o banco retornou
+      if (saved) {
+        setFormData((prev: any) => ({ ...prev, ...updates, video_url: saved.video_url ?? "" }));
+      }
       setIsDirty(false);
-      toast.success(isPublish ? "Aula publicada!" : "Alterações salvas!");
-      qc.invalidateQueries({ queryKey: qk.lessons(moduleId) });
+      toast.success(isPublish ? "Aula publicada!" : (rawVideo || lesson?.video_url ? "Vídeo atualizado com sucesso." : "Alterações salvas!"));
+
+      // Invalida TODAS as listas de aulas (admin e aluno) e módulos
+      await qc.invalidateQueries({ queryKey: ["lessons"] });
+      await qc.invalidateQueries({ queryKey: ["modules"] });
+      qc.invalidateQueries({ queryKey: qk.history() });
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(err?.message || "Não foi possível atualizar o vídeo. Tente novamente.");
     } finally {
       setIsSaving(false);
     }
   };
+
 
   if (!module || !lesson) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin size-8" /></div>;
   if (!formData) return null;
