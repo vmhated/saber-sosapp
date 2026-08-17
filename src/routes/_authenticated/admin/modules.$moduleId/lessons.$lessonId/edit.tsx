@@ -375,9 +375,10 @@ function AdminLessonEditPage() {
           <Button variant="outline" onClick={() => window.open(`/modulos/${module.slug}/aula/${lesson.slug}?admin_preview=true`, "_blank")}>
             <Eye className="size-4 mr-2" /> Visualizar como Aluno
           </Button>
-          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" onClick={() => handleSave(true)}>
-            Publicar
+          <Button className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-full font-bold px-6" onClick={() => handleSave(true)} disabled={isSaving}>
+            {isSaving ? "Salvando..." : "Publicar"}
           </Button>
+
         </div>
       </header>
 
