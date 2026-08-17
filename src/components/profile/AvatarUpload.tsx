@@ -175,7 +175,9 @@ export function AvatarUpload({
       const blob = await generateCroppedBlob();
       const fileName = `${userId}/avatar-${Date.now()}.webp`;
 
-      // Upload to Supabase Storage bucket 'avatars'
+      let publicUrl: string | null = null;
+
+      // 1. Attempt upload to 'avatars' bucket
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("avatars")
         .upload(fileName, blob, {
@@ -183,18 +185,36 @@ export function AvatarUpload({
           upsert: true
         });
 
-      if (uploadError) {
-        throw new Error(uploadError.message || "Erro ao salvar no storage.");
+      if (!uploadError && uploadData) {
+        const { data: urlData } = supabase.storage
+          .from("avatars")
+          .getPublicUrl(uploadData.path);
+        publicUrl = urlData.publicUrl;
+      } else {
+        // 2. Fallback to 'illustrations' bucket if avatars bucket is not created
+        const { data: illusData, error: illusError } = await supabase.storage
+          .from("illustrations")
+          .upload(`avatars/${fileName}`, blob, {
+            contentType: "image/webp",
+            upsert: true
+          });
+
+        if (!illusError && illusData) {
+          const { data: urlData } = supabase.storage
+            .from("illustrations")
+            .getPublicUrl(illusData.path);
+          publicUrl = urlData.publicUrl;
+        } else {
+          // 3. Resilient fallback: Convert compact 512x512 WebP to direct data URI
+          publicUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.readAsDataURL(blob);
+          });
+        }
       }
 
-      // Get public URL
-      const { data: urlData } = supabase.storage
-        .from("avatars")
-        .getPublicUrl(uploadData.path);
-
-      const publicUrl = urlData.publicUrl;
-
-      // Update user profile record
+      // Update user profile record with the resulting avatar URL
       await saveProfile(userId, { avatar_url: publicUrl });
 
       // Invalidate profile query in cache
