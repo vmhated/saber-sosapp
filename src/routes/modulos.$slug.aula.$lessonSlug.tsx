@@ -619,6 +619,8 @@ function VideoStep({
   };
 
   const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
+  const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
+
 
   return (
     <div className="space-y-6">
