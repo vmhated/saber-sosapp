@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef } from "react";
 import {
-  Play, Volume2, CheckCircle2, Circle, Lock,
+  Play, Pause, Volume2, CheckCircle2, Circle, Lock,
   ChevronRight, AlertCircle, FileText, Check, Clock, HelpCircle, ArrowLeft, BookOpen,
   Target, ListChecks, Shield, Loader2
 } from "lucide-react";
@@ -549,20 +549,18 @@ function StudyPage() {
 // 1. VÍDEO STEP COMPONENT
 // ----------------------------------------------------
 
-/** Extracts a YouTube videoId from any common URL format or direct ID. */
-function extractVideoId(url: string): string | null {
+/** Converts any YouTube URL/ID to a canonical embed URL, or returns null if invalid. */
+function toYoutubeEmbedUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  const cleanUrl = url.trim();
-  if (cleanUrl.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(cleanUrl)) {
-    return cleanUrl;
-  }
-  // Already an embed URL — extract the ID part
-  const embedMatch = cleanUrl.match(/youtube\.com\/embed\/([^?&]+)/);
-  if (embedMatch) return embedMatch[1];
-  // Other formats
+  const clean = url.trim();
+  // Already an embed URL
+  const embedMatch = clean.match(/youtube\.com\/embed\/([^?&]+)/);
+  if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}?rel=0&modestbranding=1`;
+  // watch?v= or youtu.be/ or bare ID
   const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
-  const match = cleanUrl.match(regExp);
-  return match && match[1].length === 11 ? match[1] : null;
+  const match = clean.match(regExp);
+  const id = match && match[1].length === 11 ? match[1] : (clean.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(clean) ? clean : null);
+  return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
 }
 
 function VideoStep({
@@ -570,34 +568,59 @@ function VideoStep({
 }: {
   lesson: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
-  const [hasCompleted, setHasCompleted] = useState(false);
-  const completedRef = useRef(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const duration = lesson.video_duration_seconds || 300;
-  const videoId = extractVideoId(lesson.video_url || "");
-  const embedSrc = videoId
-    ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1`
-    : null;
+  const playerRef = useRef<HTMLDivElement>(null);
+  const intervalRef = useRef<any>(null);
 
-  // Auto-complete: mark the step as done after (duration - 120) seconds of the page being open.
-  // This mirrors the old simulated-player behavior while the real video plays.
-  const triggerSeconds = Math.max(10, duration - 120);
+  // Resume from last position saved in localStorage
   useEffect(() => {
-    if (status.isCompleted || completedRef.current) {
-      setHasCompleted(true);
-      return;
+    const saved = localStorage.getItem(`video-pos-${lesson.id}`);
+    if (saved) {
+      setCurrentTime(Math.min(Number(saved), duration - 5));
     }
-    const timer = setTimeout(async () => {
-      if (!completedRef.current) {
-        completedRef.current = true;
-        setHasCompleted(true);
-        await onComplete();
-      }
-    }, triggerSeconds * 1000);
-    return () => clearTimeout(timer);
-  }, [triggerSeconds, status.isCompleted]);
+  }, [lesson.id, duration]);
 
+  useEffect(() => {
+    if (isPlaying) {
+      intervalRef.current = setInterval(() => {
+        setCurrentTime((prev) => {
+          const next = prev + playbackRate;
+          localStorage.setItem(`video-pos-${lesson.id}`, String(next));
 
+          // Rule: 2 minutes left -> conclude automatically
+          if (duration - next <= 120 && !status.isCompleted) {
+            onComplete();
+          }
+
+          if (next >= duration) {
+            setIsPlaying(false);
+            clearInterval(intervalRef.current);
+            return duration;
+          }
+          return next;
+        });
+      }, 1000);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [isPlaying, playbackRate, duration, status.isCompleted, lesson.id]);
+
+  const togglePlay = () => setIsPlaying(!isPlaying);
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(e.target.value);
+    setCurrentTime(val);
+    localStorage.setItem(`video-pos-${lesson.id}`, String(val));
+  };
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -618,14 +641,11 @@ function VideoStep({
   const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
   const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
 
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-bold">Vídeo Explicativo</h3>
-        <span className="text-xs text-muted-foreground">
-          Duração estimada: {formatTime(duration)}
-        </span>
+        <span className="text-xs text-muted-foreground">Progresso do vídeo: {Math.round((currentTime / duration) * 100)}%</span>
       </div>
 
       {embedUrl ? (
@@ -680,7 +700,6 @@ function VideoStep({
           className="w-1/2 h-1 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
         />
       </div>
-
 
       {/* Auto conclusion prompt */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
