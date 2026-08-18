@@ -23,10 +23,14 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as CertificadosValidarCodeRouteImport } from './routes/certificados.validar.$code'
+import { Route as AuthenticatedAdminNotificacoesRouteImport } from './routes/_authenticated/admin/notificacoes'
 import { Route as AuthenticatedAdminInvitesRouteImport } from './routes/_authenticated/admin/invites'
+import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin/auditoria'
+import { Route as AuthenticatedAdminUsuariosIndexRouteImport } from './routes/_authenticated/admin/usuarios.index'
 import { Route as AuthenticatedAdminModulesIndexRouteImport } from './routes/_authenticated/admin/modules.index'
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin/content.index'
 import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
+import { Route as AuthenticatedAdminUsuariosIdRouteImport } from './routes/_authenticated/admin/usuarios.$id'
 import { Route as AuthenticatedAdminContentHistoryRouteImport } from './routes/_authenticated/admin/content.history'
 import { Route as AuthenticatedAdminModulesModuleIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId.edit'
 import { Route as AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId/lessons.$lessonId/edit'
@@ -101,10 +105,28 @@ const CertificadosValidarCodeRoute = CertificadosValidarCodeRouteImport.update({
   path: '/certificados/validar/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminNotificacoesRoute =
+  AuthenticatedAdminNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminInvitesRoute =
   AuthenticatedAdminInvitesRouteImport.update({
     id: '/invites',
     path: '/invites',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAuditoriaRoute =
+  AuthenticatedAdminAuditoriaRouteImport.update({
+    id: '/auditoria',
+    path: '/auditoria',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminUsuariosIndexRoute =
+  AuthenticatedAdminUsuariosIndexRouteImport.update({
+    id: '/usuarios/',
+    path: '/usuarios/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminModulesIndexRoute =
@@ -124,6 +146,12 @@ const ModulosSlugAulaLessonSlugRoute =
     id: '/modulos/$slug/aula/$lessonSlug',
     path: '/modulos/$slug/aula/$lessonSlug',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedAdminUsuariosIdRoute =
+  AuthenticatedAdminUsuariosIdRouteImport.update({
+    id: '/usuarios/$id',
+    path: '/usuarios/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminContentHistoryRoute =
   AuthenticatedAdminContentHistoryRouteImport.update({
@@ -155,14 +183,18 @@ export interface FileRoutesByFullPath {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
+  '/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
   '/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/admin/modules/': typeof AuthenticatedAdminModulesIndexRoute
+  '/admin/usuarios/': typeof AuthenticatedAdminUsuariosIndexRoute
   '/admin/modules/$moduleId/edit': typeof AuthenticatedAdminModulesModuleIdEditRoute
   '/admin/modules/$moduleId/lessons/$lessonId/edit': typeof AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute
 }
@@ -177,14 +209,18 @@ export interface FileRoutesByTo {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/consulta': typeof ConsultaIndexRoute
   '/modulos': typeof ModulosIndexRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
+  '/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
   '/admin/content': typeof AuthenticatedAdminContentIndexRoute
   '/admin/modules': typeof AuthenticatedAdminModulesIndexRoute
+  '/admin/usuarios': typeof AuthenticatedAdminUsuariosIndexRoute
   '/admin/modules/$moduleId/edit': typeof AuthenticatedAdminModulesModuleIdEditRoute
   '/admin/modules/$moduleId/lessons/$lessonId/edit': typeof AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute
 }
@@ -201,14 +237,18 @@ export interface FileRoutesById {
   '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/consulta/': typeof ConsultaIndexRoute
   '/modulos/': typeof ModulosIndexRoute
+  '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/_authenticated/admin/invites': typeof AuthenticatedAdminInvitesRoute
+  '/_authenticated/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/_authenticated/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
+  '/_authenticated/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
   '/modulos/$slug/aula/$lessonSlug': typeof ModulosSlugAulaLessonSlugRoute
   '/_authenticated/admin/content/': typeof AuthenticatedAdminContentIndexRoute
   '/_authenticated/admin/modules/': typeof AuthenticatedAdminModulesIndexRoute
+  '/_authenticated/admin/usuarios/': typeof AuthenticatedAdminUsuariosIndexRoute
   '/_authenticated/admin/modules/$moduleId/edit': typeof AuthenticatedAdminModulesModuleIdEditRoute
   '/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit': typeof AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute
 }
@@ -225,14 +265,18 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/consulta/'
     | '/modulos/'
+    | '/admin/auditoria'
     | '/admin/invites'
+    | '/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/admin/content/history'
+    | '/admin/usuarios/$id'
     | '/modulos/$slug/aula/$lessonSlug'
     | '/admin/content/'
     | '/admin/modules/'
+    | '/admin/usuarios/'
     | '/admin/modules/$moduleId/edit'
     | '/admin/modules/$moduleId/lessons/$lessonId/edit'
   fileRoutesByTo: FileRoutesByTo
@@ -247,14 +291,18 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/consulta'
     | '/modulos'
+    | '/admin/auditoria'
     | '/admin/invites'
+    | '/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug'
     | '/admin/content/history'
+    | '/admin/usuarios/$id'
     | '/modulos/$slug/aula/$lessonSlug'
     | '/admin/content'
     | '/admin/modules'
+    | '/admin/usuarios'
     | '/admin/modules/$moduleId/edit'
     | '/admin/modules/$moduleId/lessons/$lessonId/edit'
   id:
@@ -270,14 +318,18 @@ export interface FileRouteTypes {
     | '/_authenticated/progresso'
     | '/consulta/'
     | '/modulos/'
+    | '/_authenticated/admin/auditoria'
     | '/_authenticated/admin/invites'
+    | '/_authenticated/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
     | '/modulos/$slug/'
     | '/_authenticated/admin/content/history'
+    | '/_authenticated/admin/usuarios/$id'
     | '/modulos/$slug/aula/$lessonSlug'
     | '/_authenticated/admin/content/'
     | '/_authenticated/admin/modules/'
+    | '/_authenticated/admin/usuarios/'
     | '/_authenticated/admin/modules/$moduleId/edit'
     | '/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit'
   fileRoutesById: FileRoutesById
@@ -395,11 +447,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CertificadosValidarCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/notificacoes': {
+      id: '/_authenticated/admin/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/admin/notificacoes'
+      preLoaderRoute: typeof AuthenticatedAdminNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/invites': {
       id: '/_authenticated/admin/invites'
       path: '/invites'
       fullPath: '/admin/invites'
       preLoaderRoute: typeof AuthenticatedAdminInvitesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/auditoria': {
+      id: '/_authenticated/admin/auditoria'
+      path: '/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/usuarios/': {
+      id: '/_authenticated/admin/usuarios/'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios/'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/modules/': {
@@ -422,6 +495,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/modulos/$slug/aula/$lessonSlug'
       preLoaderRoute: typeof ModulosSlugAulaLessonSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/usuarios/$id': {
+      id: '/_authenticated/admin/usuarios/$id'
+      path: '/usuarios/$id'
+      fullPath: '/admin/usuarios/$id'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/content/history': {
       id: '/_authenticated/admin/content/history'
@@ -448,21 +528,29 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminInvitesRoute: typeof AuthenticatedAdminInvitesRoute
+  AuthenticatedAdminNotificacoesRoute: typeof AuthenticatedAdminNotificacoesRoute
   AuthenticatedAdminContentHistoryRoute: typeof AuthenticatedAdminContentHistoryRoute
+  AuthenticatedAdminUsuariosIdRoute: typeof AuthenticatedAdminUsuariosIdRoute
   AuthenticatedAdminContentIndexRoute: typeof AuthenticatedAdminContentIndexRoute
   AuthenticatedAdminModulesIndexRoute: typeof AuthenticatedAdminModulesIndexRoute
+  AuthenticatedAdminUsuariosIndexRoute: typeof AuthenticatedAdminUsuariosIndexRoute
   AuthenticatedAdminModulesModuleIdEditRoute: typeof AuthenticatedAdminModulesModuleIdEditRoute
   AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute: typeof AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
     AuthenticatedAdminInvitesRoute: AuthenticatedAdminInvitesRoute,
+    AuthenticatedAdminNotificacoesRoute: AuthenticatedAdminNotificacoesRoute,
     AuthenticatedAdminContentHistoryRoute:
       AuthenticatedAdminContentHistoryRoute,
+    AuthenticatedAdminUsuariosIdRoute: AuthenticatedAdminUsuariosIdRoute,
     AuthenticatedAdminContentIndexRoute: AuthenticatedAdminContentIndexRoute,
     AuthenticatedAdminModulesIndexRoute: AuthenticatedAdminModulesIndexRoute,
+    AuthenticatedAdminUsuariosIndexRoute: AuthenticatedAdminUsuariosIndexRoute,
     AuthenticatedAdminModulesModuleIdEditRoute:
       AuthenticatedAdminModulesModuleIdEditRoute,
     AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRoute:

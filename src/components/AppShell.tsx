@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 
 type NavItem = {
   to: string;
@@ -160,7 +161,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 function UserMenu() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
-  const { roles } = useRole();
+  const { roles, isStaff } = useRole();
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -207,6 +208,13 @@ function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild><Link to="/perfil">Meu perfil</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/certificados">Certificados</Link></DropdownMenuItem>
+        {isStaff && (
+          <DropdownMenuItem asChild>
+            <Link to="/admin/usuarios" className="font-bold text-primary">
+              Painel Administrativo
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()} className="text-destructive">
           <LogOut className="mr-2 size-4" /> Sair
@@ -298,6 +306,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Buscar">
                 <Link to="/busca" search={{ q: "" }}><Search className="size-5" /></Link>
               </Button>
+              {user && <NotificationCenter />}
               <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
                 <ThemeToggle />
               </div>

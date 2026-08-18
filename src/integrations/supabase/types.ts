@@ -14,6 +14,114 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          metadata: Json
+          new_value: Json | null
+          previous_value: Json | null
+          reason: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          new_value?: Json | null
+          previous_value?: Json | null
+          reason?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          new_value?: Json | null
+          previous_value?: Json | null
+          reason?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      admin_notifications: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          id: string
+          sender_id: string
+          sent_count: number
+          target_filter: Json
+          title: string
+        }
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          sender_id: string
+          sent_count?: number
+          target_filter?: Json
+          title: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+          sent_count?: number
+          target_filter?: Json
+          title?: string
+        }
+        Relationships: []
+      }
+      user_notifications: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          id: string
+          notification_id: string | null
+          read: boolean
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          notification_id?: string | null
+          read?: boolean
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          notification_id?: string | null
+          read?: boolean
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_invites: {
         Row: {
           created_at: string
@@ -1190,11 +1298,13 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          ban_reason: string | null
           created_at: string
           current_streak: number | null
           department: string | null
           full_name: string | null
           id: string
+          is_protected: boolean
           last_activity_date: string | null
           level: number | null
           longest_streak: number | null
@@ -1202,16 +1312,20 @@ export type Database = {
           phone: string | null
           phone_country: string | null
           reference_city: string | null
+          status: "active" | "inactive" | "suspended" | "banned"
+          suspended_until: string | null
           updated_at: string
           xp: number | null
         }
         Insert: {
           avatar_url?: string | null
+          ban_reason?: string | null
           created_at?: string
           current_streak?: number | null
           department?: string | null
           full_name?: string | null
           id: string
+          is_protected?: boolean
           last_activity_date?: string | null
           level?: number | null
           longest_streak?: number | null
@@ -1219,16 +1333,20 @@ export type Database = {
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
+          status?: "active" | "inactive" | "suspended" | "banned"
+          suspended_until?: string | null
           updated_at?: string
           xp?: number | null
         }
         Update: {
           avatar_url?: string | null
+          ban_reason?: string | null
           created_at?: string
           current_streak?: number | null
           department?: string | null
           full_name?: string | null
           id?: string
+          is_protected?: boolean
           last_activity_date?: string | null
           level?: number | null
           longest_streak?: number | null
@@ -1236,6 +1354,8 @@ export type Database = {
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
+          status?: "active" | "inactive" | "suspended" | "banned"
+          suspended_until?: string | null
           updated_at?: string
           xp?: number | null
         }

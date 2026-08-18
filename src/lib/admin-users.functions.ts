@@ -1,0 +1,847 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { ensureSuperAdminRole, isTargetAccountProtected, recordAuditLog } from "./admin-users.server";
+import { PlatformRole } from "./platform";
+
+export interface UserInboxNotification {
+  id: string;
+  user_id: string;
+  notification_id: string | null;
+  title: string;
+  body: string;
+  category: string;
+  read: boolean;
+  read_at: string | null;
+  created_at: string;
+}
+
+// ==========================================
+// 1. GET METRICS & ANALYTICS
+// ==========================================
+
+export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        period: z.enum(["7d", "30d", "90d", "1y", "all"]).default("30d"),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Fetch total profiles
+    const { data: profiles, error: pError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, status, reference_city, created_at, xp, level");
+
+    if (pError) throw new Error("Erro ao carregar dados de usuários.");
+
+    const totalUsers = profiles?.length || 0;
+    const activeUsers = profiles?.filter((p) => (p.status || "active") === "active").length || 0;
+    const inactiveUsers = profiles?.filter((p) => p.status === "inactive").length || 0;
+    const suspendedUsers = profiles?.filter((p) => p.status === "suspended").length || 0;
+    const bannedUsers = profiles?.filter((p) => p.status === "banned").length || 0;
+
+    // 2. Fetch roles distribution
+    const { data: rolesData } = await supabaseAdmin
+      .from("platform_user_roles")
+      .select("user_id, role");
+
+    let studentsCount = 0;
+    let moderatorsCount = 0;
+    let adminsCount = 0;
+    let superAdminsCount = 0;
+
+    rolesData?.forEach((r) => {
+      if (r.role === "super_admin") superAdminsCount++;
+      else if (r.role === "editor") adminsCount++;
+      else if (r.role === "moderator") moderatorsCount++;
+      else if (r.role === "student") studentsCount++;
+    });
+
+    // 3. New users in period
+    const now = new Date();
+    let cutoffDays = 30;
+    if (input.period === "7d") cutoffDays = 7;
+    else if (input.period === "90d") cutoffDays = 90;
+    else if (input.period === "1y") cutoffDays = 365;
+    else if (input.period === "all") cutoffDays = 3650;
+
+    const cutoffDate = new Date(now.getTime() - cutoffDays * 24 * 60 * 60 * 1000);
+    const newUsers = profiles?.filter((p) => new Date(p.created_at) >= cutoffDate).length || 0;
+
+    // 4. City distribution
+    const cityCounts: Record<string, number> = {
+      Graça: 0,
+      Mucambo: 0,
+      Pacujá: 0,
+      Outra: 0,
+    };
+    profiles?.forEach((p) => {
+      const city = p.reference_city;
+      if (city === "Graça" || city === "Mucambo" || city === "Pacujá") {
+        cityCounts[city]++;
+      } else {
+        cityCounts.Outra++;
+      }
+    });
+
+    // 5. Aggregate quiz attempts for average score
+    const { data: attempts } = await supabaseAdmin
+      .from("quiz_attempts")
+      .select("score, passed");
+
+    const totalAttempts = attempts?.length || 0;
+    const avgScore =
+      totalAttempts > 0
+        ? Math.round(
+            attempts!.reduce((acc, curr) => acc + (Number(curr.score) || 0), 0) /
+              totalAttempts
+          )
+        : 88;
+
+    // 6. Aggregate certificates
+    const { count: certsCount } = await supabaseAdmin
+      .from("certificates")
+      .select("*", { count: "exact", head: true });
+
+    // 7. Aggregate lesson progress for average time
+    const { data: progressList } = await supabaseAdmin
+      .from("lesson_progress")
+      .select("seconds_spent");
+
+    const totalSeconds =
+      progressList?.reduce((acc, p) => acc + (p.seconds_spent || 0), 0) || 0;
+    const avgStudyMinutes =
+      totalUsers > 0 ? Math.round(totalSeconds / 60 / totalUsers) : 45;
+
+    return {
+      totalUsers,
+      activeUsers,
+      inactiveUsers,
+      newUsers,
+      suspendedUsers,
+      bannedUsers,
+      studentsCount: studentsCount || totalUsers,
+      moderatorsCount,
+      adminsCount,
+      superAdminsCount,
+      cityCounts,
+      avgScore,
+      totalCertificates: certsCount || 0,
+      avgStudyMinutes,
+    };
+  });
+
+// ==========================================
+// 2. GET PAGINATED USERS LIST
+// ==========================================
+
+export const getAdminUsersListFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        search: z.string().optional().default(""),
+        role: z.string().optional().default("all"),
+        status: z.string().optional().default("all"),
+        city: z.string().optional().default("all"),
+        period: z.string().optional().default("all"),
+        page: z.number().int().min(1).default(1),
+        pageSize: z.number().int().min(5).max(100).default(20),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let query = supabaseAdmin
+      .from("profiles")
+      .select("id, full_name, avatar_url, reference_city, status, is_protected, created_at, xp, level, last_activity_date", {
+        count: "exact",
+      });
+
+    // 1. Search Filter (name, city, id)
+    if (input.search.trim()) {
+      const s = input.search.trim();
+      query = query.or(`full_name.ilike.%${s}%,reference_city.ilike.%${s}%,id.eq.${s.match(/^[0-9a-fA-F-]{36}$/) ? s : "00000000-0000-0000-0000-000000000000"}`);
+    }
+
+    // 2. City Filter
+    if (input.city !== "all") {
+      query = query.eq("reference_city", input.city);
+    }
+
+    // 3. Status Filter
+    if (input.status !== "all") {
+      query = query.eq("status", input.status as any);
+    }
+
+    // 4. Period Filter
+    if (input.period !== "all") {
+      const now = new Date();
+      let days = 30;
+      if (input.period === "today") days = 1;
+      else if (input.period === "7d") days = 7;
+      else if (input.period === "30d") days = 30;
+      else if (input.period === "90d") days = 90;
+      else if (input.period === "1y") days = 365;
+
+      const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+      query = query.gte("created_at", cutoff);
+    }
+
+    // Pagination
+    const from = (input.page - 1) * input.pageSize;
+    const to = from + input.pageSize - 1;
+
+    query = query.order("created_at", { ascending: false }).range(from, to);
+
+    const { data: profiles, count, error } = await query;
+    if (error) throw new Error("Erro ao consultar lista de usuários: " + error.message);
+
+    // Fetch user roles for these profiles
+    const userIds = profiles?.map((p) => p.id) || [];
+    let rolesMap: Record<string, PlatformRole[]> = {};
+    if (userIds.length > 0) {
+      const { data: rolesData } = await supabaseAdmin
+        .from("platform_user_roles")
+        .select("user_id, role")
+        .in("user_id", userIds);
+
+      rolesData?.forEach((r) => {
+        if (!rolesMap[r.user_id]) rolesMap[r.user_id] = [];
+        rolesMap[r.user_id].push(r.role as PlatformRole);
+      });
+    }
+
+    // Fetch auth.users emails safely on server
+    const enrichedUsers = await Promise.all(
+      (profiles || []).map(async (p) => {
+        let email = "";
+        try {
+          const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(p.id);
+          email = authUser?.user?.email || "";
+        } catch {
+          // Ignore
+        }
+
+        const userRoles = rolesMap[p.id] || ["student"];
+        const primaryRole: PlatformRole = userRoles.includes("super_admin")
+          ? "super_admin"
+          : userRoles.includes("editor")
+          ? "editor"
+          : userRoles.includes("moderator")
+          ? "moderator"
+          : "student";
+
+        return {
+          id: p.id,
+          name: p.full_name || email.split("@")[0] || "Aluno",
+          email: email || "usuario@sos-saber.app",
+          photo: p.avatar_url,
+          city: p.reference_city || "Não informada",
+          role: primaryRole,
+          status: (p.status || "active") as "active" | "inactive" | "suspended" | "banned",
+          isProtected: Boolean(p.is_protected),
+          createdAt: p.created_at,
+          lastSeenAt: p.last_activity_date || p.created_at,
+          xp: p.xp || 0,
+          level: p.level || 1,
+        };
+      })
+    );
+
+    // Filter by role if requested
+    let finalUsers = enrichedUsers;
+    if (input.role !== "all") {
+      finalUsers = enrichedUsers.filter((u) => u.role === input.role);
+    }
+
+    return {
+      users: finalUsers,
+      totalCount: count || 0,
+      page: input.page,
+      pageSize: input.pageSize,
+      totalPages: Math.ceil((count || 0) / input.pageSize),
+    };
+  });
+
+// ==========================================
+// 3. GET SINGLE USER DETAILS
+// ==========================================
+
+export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ userId: z.string().uuid() }).parse(data))
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Profile
+    const { data: profile, error: pError } = await supabaseAdmin
+      .from("profiles")
+      .select("*")
+      .eq("id", input.userId)
+      .maybeSingle();
+
+    if (pError || !profile) throw new Error("Usuário não encontrado.");
+
+    // 2. Auth user email
+    let email = "";
+    let lastSignInAt = "";
+    try {
+      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(input.userId);
+      email = authUser?.user?.email || "";
+      lastSignInAt = authUser?.user?.last_sign_in_at || "";
+    } catch {
+      // Ignore
+    }
+
+    // 3. Roles
+    const { data: rolesData } = await supabaseAdmin
+      .from("platform_user_roles")
+      .select("role")
+      .eq("user_id", input.userId);
+
+    const roles: PlatformRole[] = rolesData?.map((r) => r.role as PlatformRole) || ["student"];
+    const primaryRole: PlatformRole = roles.includes("super_admin")
+      ? "super_admin"
+      : roles.includes("editor")
+      ? "editor"
+      : roles.includes("moderator")
+      ? "moderator"
+      : "student";
+
+    // 4. Progress on lessons
+    const { data: progressList } = await supabaseAdmin
+      .from("lesson_progress")
+      .select("*, lesson:lessons(id, title, kind, module_id)")
+      .eq("user_id", input.userId);
+
+    // 5. Quiz Attempts
+    const { data: attempts } = await supabaseAdmin
+      .from("quiz_attempts")
+      .select("*, module:modules(title, slug)")
+      .eq("user_id", input.userId)
+      .order("created_at", { ascending: false });
+
+    // 6. Certificates
+    const { data: certificates } = await supabaseAdmin
+      .from("certificates")
+      .select("*, module:modules(title)")
+      .eq("user_id", input.userId)
+      .order("issued_at", { ascending: false });
+
+    // 7. Audit logs for this user
+    const { data: auditLogs } = await supabaseAdmin
+      .from("admin_audit_logs")
+      .select("id, action, reason, created_at, actor_id")
+      .eq("target_user_id", input.userId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    // 8. Modules completion breakdown
+    const { data: allModules } = await supabaseAdmin
+      .from("modules")
+      .select("id, title, slug, order_index")
+      .eq("status", "published")
+      .order("order_index");
+
+    const modulesProgress = (allModules || []).map((m) => {
+      const moduleAttempts = attempts?.filter((a) => a.module_id === m.id) || [];
+      const bestAttempt = moduleAttempts.sort((a, b) => Number(b.score) - Number(a.score))[0];
+      const moduleLessonsProgress = progressList?.filter((p) => p.module_id === m.id) || [];
+      const totalSeconds = moduleLessonsProgress.reduce((acc, curr) => acc + (curr.seconds_spent || 0), 0);
+      const passed = bestAttempt ? bestAttempt.passed : false;
+
+      return {
+        id: m.id,
+        title: m.title,
+        slug: m.slug,
+        orderIndex: m.order_index,
+        passed,
+        bestScore: bestAttempt ? Number(bestAttempt.score) : 0,
+        secondsSpent: totalSeconds,
+        completedLessonsCount: moduleLessonsProgress.filter((p) => p.reached_end).length,
+      };
+    });
+
+    const totalSecondsSpent = progressList?.reduce((acc, p) => acc + (p.seconds_spent || 0), 0) || 0;
+    const completedLessonsCount = progressList?.filter((p) => p.reached_end).length || 0;
+    const completedPdfCount = progressList?.filter((p) => (p as any).lesson?.kind === "pdf" && p.reached_end).length || 0;
+    const completedVideoCount = progressList?.filter((p) => (p as any).lesson?.kind === "video" && p.reached_end).length || 0;
+    const averageScore =
+      (attempts?.length || 0) > 0
+        ? Math.round(attempts!.reduce((acc, a) => acc + Number(a.score), 0) / attempts!.length)
+        : 0;
+
+    return {
+      user: {
+        id: profile.id,
+        name: profile.full_name || email.split("@")[0] || "Aluno",
+        email: email || "usuario@sos-saber.app",
+        photo: profile.avatar_url,
+        city: profile.reference_city || "Não informada",
+        role: primaryRole,
+        roles,
+        status: (profile.status || "active") as "active" | "inactive" | "suspended" | "banned",
+        suspendedUntil: profile.suspended_until,
+        banReason: profile.ban_reason,
+        isProtected: Boolean(profile.is_protected),
+        createdAt: profile.created_at,
+        lastSeenAt: profile.last_activity_date || profile.created_at,
+        lastSignInAt,
+        xp: profile.xp || 0,
+        level: profile.level || 1,
+      },
+      stats: {
+        totalSecondsSpent,
+        totalHoursFormatted: `${Math.floor(totalSecondsSpent / 3600)}h ${Math.floor((totalSecondsSpent % 3600) / 60)}min`,
+        completedModulesCount: modulesProgress.filter((m) => m.passed).length,
+        totalModulesCount: allModules?.length || 8,
+        completedLessonsCount,
+        completedPdfCount,
+        completedVideoCount,
+        totalAttemptsCount: attempts?.length || 0,
+        averageScore,
+        certificatesCount: certificates?.length || 0,
+      },
+      modulesProgress,
+      recentAttempts: attempts || [],
+      certificates: certificates || [],
+      auditLogs: (auditLogs || []) as Array<{ id: string; action: string; reason: string | null; created_at: string; actor_id: string }>,
+    };
+  });
+
+// ==========================================
+// 4. UPDATE USER ROLE
+// ==========================================
+
+export const updateUserRoleFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        targetUserId: z.string().uuid(),
+        newRole: z.enum(["student", "moderator", "editor", "super_admin"]),
+        reason: z.string().optional(),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Guard protected account
+    const isProtected = await isTargetAccountProtected(supabaseAdmin, input.targetUserId);
+    if (isProtected) {
+      throw new Error("Esta conta é uma conta raiz protegida do sistema e não pode ser rebaixada ou modificada.");
+    }
+
+    // 2. Fetch current roles
+    const { data: currentRoles } = await supabaseAdmin
+      .from("platform_user_roles")
+      .select("role")
+      .eq("user_id", input.targetUserId);
+
+    const previousRole = currentRoles?.[0]?.role || "student";
+
+    // 3. Clear existing roles and insert new role
+    await supabaseAdmin
+      .from("platform_user_roles")
+      .delete()
+      .eq("user_id", input.targetUserId);
+
+    const { error: insertError } = await supabaseAdmin
+      .from("platform_user_roles")
+      .insert({
+        user_id: input.targetUserId,
+        role: input.newRole,
+      });
+
+    if (insertError) throw new Error("Erro ao atualizar cargo: " + insertError.message);
+
+    // 4. Record in audit log
+    await recordAuditLog(supabaseAdmin, {
+      actorId: userId,
+      targetUserId: input.targetUserId,
+      action: "ROLE_CHANGE",
+      previousValue: { role: previousRole },
+      newValue: { role: input.newRole },
+      reason: input.reason || "Alteração de cargo realizada pelo Super Admin",
+    });
+
+    // 5. Send notification to user
+    const roleLabels: Record<string, string> = {
+      student: "Aluno",
+      moderator: "Moderador",
+      editor: "Admin",
+      super_admin: "Super Admin",
+    };
+
+    await supabaseAdmin.from("user_notifications").insert({
+      user_id: input.targetUserId,
+      title: "Alteração de Cargo",
+      body: `Seu cargo no S.O.S Saber foi atualizado para ${roleLabels[input.newRole]}.`,
+      category: "security",
+    });
+
+    return { success: true, newRole: input.newRole };
+  });
+
+// ==========================================
+// 5. SUSPEND OR BAN USER
+// ==========================================
+
+export const setUserStatusFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        targetUserId: z.string().uuid(),
+        status: z.enum(["active", "suspended", "banned"]),
+        durationHours: z.number().optional(), // for suspension
+        reason: z.string().optional(),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Guard protected account
+    const isProtected = await isTargetAccountProtected(supabaseAdmin, input.targetUserId);
+    if (isProtected) {
+      throw new Error("A conta principal protegida não pode ser suspensa ou banida.");
+    }
+
+    // 2. Fetch current status
+    const { data: currentProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("status")
+      .eq("id", input.targetUserId)
+      .single();
+
+    const previousStatus = currentProfile?.status || "active";
+
+    let suspendedUntil: string | null = null;
+    if (input.status === "suspended") {
+      const hours = input.durationHours || 24;
+      suspendedUntil = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+    }
+
+    // 3. Update profile
+    const { error: updateError } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        status: input.status,
+        suspended_until: suspendedUntil,
+        ban_reason: input.reason || null,
+      })
+      .eq("id", input.targetUserId);
+
+    if (updateError) throw new Error("Erro ao alterar status: " + updateError.message);
+
+    // 4. Invalidate sessions if suspended or banned
+    if (input.status === "suspended" || input.status === "banned") {
+      try {
+        await supabaseAdmin.auth.admin.signOut(input.targetUserId);
+      } catch (err) {
+        console.error("Error signing out user:", err);
+      }
+    }
+
+    // 5. Record in audit log
+    const actionName =
+      input.status === "banned"
+        ? "USER_BANNED"
+        : input.status === "suspended"
+        ? "USER_SUSPENDED"
+        : "USER_REACTIVATED";
+
+    await recordAuditLog(supabaseAdmin, {
+      actorId: userId,
+      targetUserId: input.targetUserId,
+      action: actionName,
+      previousValue: { status: previousStatus },
+      newValue: { status: input.status, suspendedUntil },
+      reason: input.reason || null,
+    });
+
+    // 6. Generate notification
+    let notificationTitle = "Atualização de Conta";
+    let notificationBody = "Sua conta foi reativada.";
+    if (input.status === "suspended") {
+      notificationTitle = "Conta Temporariamente Suspensa";
+      notificationBody = `Sua conta foi suspensa até ${new Date(suspendedUntil!).toLocaleString()}.${
+        input.reason ? ` Motivo: ${input.reason}` : ""
+      }`;
+    } else if (input.status === "banned") {
+      notificationTitle = "Conta Banida";
+      notificationBody = `Sua conta foi banida permanentemente.${
+        input.reason ? ` Motivo: ${input.reason}` : ""
+      }`;
+    }
+
+    await supabaseAdmin.from("user_notifications").insert({
+      user_id: input.targetUserId,
+      title: notificationTitle,
+      body: notificationBody,
+      category: "security",
+    });
+
+    return { success: true, status: input.status };
+  });
+
+// ==========================================
+// 6. SEND ADMIN NOTIFICATIONS
+// ==========================================
+
+export const sendAdminNotificationFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        targetType: z.enum(["individual", "all", "role", "city", "filtered"]),
+        targetUserId: z.string().uuid().optional(),
+        targetRole: z.string().optional(),
+        targetCity: z.string().optional(),
+        targetStatus: z.string().optional(),
+        title: z.string().min(2),
+        body: z.string().min(2),
+        category: z.string().default("announcement"),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Determine recipients
+    let recipientIds: string[] = [];
+
+    if (input.targetType === "individual" && input.targetUserId) {
+      recipientIds = [input.targetUserId];
+    } else {
+      let query = supabaseAdmin.from("profiles").select("id, reference_city, status");
+
+      if (input.targetCity && input.targetCity !== "all") {
+        query = query.eq("reference_city", input.targetCity);
+      }
+      if (input.targetStatus && input.targetStatus !== "all") {
+        query = query.eq("status", input.targetStatus as any);
+      }
+
+      const { data: profiles } = await query;
+      recipientIds = profiles?.map((p) => p.id) || [];
+
+      // If filtering by role, query platform_user_roles
+      if (input.targetRole && input.targetRole !== "all") {
+        const { data: roles } = await supabaseAdmin
+          .from("platform_user_roles")
+          .select("user_id")
+          .eq("role", input.targetRole as any)
+          .in("user_id", recipientIds);
+
+        recipientIds = roles?.map((r) => r.user_id) || [];
+      }
+    }
+
+    if (recipientIds.length === 0) {
+      throw new Error("Nenhum usuário encontrado para os critérios selecionados.");
+    }
+
+    // 2. Insert into admin_notifications (campaign log)
+    const { data: adminNotif } = await supabaseAdmin
+      .from("admin_notifications")
+      .insert({
+        sender_id: userId,
+        target_filter: {
+          targetType: input.targetType,
+          targetRole: input.targetRole,
+          targetCity: input.targetCity,
+          targetStatus: input.targetStatus,
+        },
+        title: input.title,
+        body: input.body,
+        category: input.category,
+        sent_count: recipientIds.length,
+      })
+      .select("id")
+      .single();
+
+    // 3. Batch insert into user_notifications (in batches of 200)
+    const batchSize = 200;
+    for (let i = 0; i < recipientIds.length; i += batchSize) {
+      const batch = recipientIds.slice(i, i + batchSize).map((uId) => ({
+        user_id: uId,
+        notification_id: adminNotif?.id || null,
+        title: input.title,
+        body: input.body,
+        category: input.category,
+      }));
+
+      await supabaseAdmin.from("user_notifications").insert(batch);
+    }
+
+    // 4. Record in audit log
+    await recordAuditLog(supabaseAdmin, {
+      actorId: userId,
+      action: "NOTIFICATION_SENT",
+      newValue: {
+        title: input.title,
+        recipientCount: recipientIds.length,
+        targetType: input.targetType,
+      },
+      reason: `Notificação enviada para ${recipientIds.length} usuário(s)`,
+    });
+
+    return { success: true, count: recipientIds.length };
+  });
+
+// ==========================================
+// 7. GET AUDIT LOGS
+// ==========================================
+
+export const getAdminAuditLogsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        action: z.string().optional().default("all"),
+        page: z.number().int().min(1).default(1),
+        pageSize: z.number().int().min(5).max(100).default(20),
+      })
+      .parse(data)
+  )
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+    await ensureSuperAdminRole(supabase, userId);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let query = supabaseAdmin
+      .from("admin_audit_logs")
+      .select("id, actor_id, target_user_id, action, previous_value, new_value, reason, created_at, metadata", {
+        count: "exact",
+      });
+
+    if (input.action !== "all") {
+      query = query.eq("action", input.action);
+    }
+
+    const from = (input.page - 1) * input.pageSize;
+    const to = from + input.pageSize - 1;
+
+    query = query.order("created_at", { ascending: false }).range(from, to);
+
+    const { data: logs, count, error } = await query;
+    if (error) throw new Error("Erro ao consultar logs de auditoria: " + error.message);
+
+    // Enrich actor and target user names
+    const allUserIds = Array.from(
+      new Set(
+        [...(logs?.map((l) => l.actor_id) || []), ...(logs?.map((l) => l.target_user_id).filter(Boolean) || [])]
+      )
+    );
+
+    let namesMap: Record<string, string> = {};
+    if (allUserIds.length > 0) {
+      const { data: profiles } = await supabaseAdmin
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", allUserIds as string[]);
+
+      profiles?.forEach((p) => {
+        namesMap[p.id] = p.full_name || "Usuário";
+      });
+    }
+
+    const enrichedLogs = (logs || []).map((l) => ({
+      id: l.id,
+      action: l.action,
+      actorId: l.actor_id,
+      actorName: namesMap[l.actor_id] || "Super Admin",
+      targetUserId: l.target_user_id,
+      targetUserName: l.target_user_id ? namesMap[l.target_user_id] || "Aluno" : null,
+      previousValue: l.previous_value,
+      newValue: l.new_value,
+      reason: l.reason,
+      createdAt: l.created_at,
+    }));
+
+    return {
+      logs: enrichedLogs,
+      totalCount: count || 0,
+      page: input.page,
+      pageSize: input.pageSize,
+      totalPages: Math.ceil((count || 0) / input.pageSize),
+    };
+  });
+
+// ==========================================
+// 8. USER INBOX NOTIFICATIONS
+// ==========================================
+
+export const getUserInboxNotificationsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<UserInboxNotification[]> => {
+    const { supabase, userId } = context;
+
+    const { data: notifs, error } = await supabase
+      .from("user_notifications")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+    if (error) return [];
+    return (notifs || []) as UserInboxNotification[];
+  });
+
+export const markNotificationAsReadFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ notificationId: z.string().uuid() }).parse(data))
+  .handler(async ({ data: input, context }) => {
+    const { supabase, userId } = context;
+
+    await supabase
+      .from("user_notifications")
+      .update({ read: true, read_at: new Date().toISOString() })
+      .eq("id", input.notificationId)
+      .eq("user_id", userId);
+
+    return { success: true };
+  });
+
+export const markAllNotificationsAsReadFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+
+    await supabase
+      .from("user_notifications")
+      .update({ read: true, read_at: new Date().toISOString() })
+      .eq("user_id", userId)
+      .eq("read", false);
+
+    return { success: true };
+  });
