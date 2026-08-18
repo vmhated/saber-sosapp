@@ -50,32 +50,85 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
 
     const db = await getDbClient(supabase);
 
-    // 1. Fetch total profiles
-    const { data: profiles } = await db
+    // 1. Auto-sync missing profiles/roles from auth.users if service role is available
+    if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (authResult?.users && authResult.users.length > 0) {
+          const authUsers = authResult.users;
+          const { data: existingProfiles } = await db.from("profiles").select("id, email");
+          const existingProfileIds = new Set((existingProfiles || []).map((p: any) => p.id));
+          const missingProfiles = authUsers.filter((u) => !existingProfileIds.has(u.id));
+
+          if (missingProfiles.length > 0) {
+            const newProfileRows = missingProfiles.map((u) => ({
+              id: u.id,
+              email: u.email || null,
+              full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
+              avatar_url: u.user_metadata?.avatar_url || null,
+              reference_city: u.user_metadata?.reference_city || "Graça",
+              status: "active" as const,
+              is_protected: false,
+              created_at: u.created_at || new Date().toISOString(),
+            }));
+            await db.from("profiles").upsert(newProfileRows, { onConflict: "id" });
+          }
+
+          // Ensure email field is populated
+          const profilesNeedingEmail = (existingProfiles || []).filter((p: any) => !p.email);
+          if (profilesNeedingEmail.length > 0) {
+            const emailMap = new Map(authUsers.map((u) => [u.id, u.email]));
+            for (const p of profilesNeedingEmail) {
+              const userEmail = emailMap.get(p.id);
+              if (userEmail) {
+                await db.from("profiles").update({ email: userEmail }).eq("id", p.id);
+              }
+            }
+          }
+
+          // Ensure roles exist for all users
+          const { data: existingRoles } = await db.from("platform_user_roles").select("user_id");
+          const existingRoleUserIds = new Set((existingRoles || []).map((r: any) => r.user_id));
+          const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
+
+          if (missingRoleUsers.length > 0) {
+            const newRoleRows = missingRoleUsers.map((u) => ({
+              user_id: u.id,
+              role: "student" as const,
+            }));
+            await db.from("platform_user_roles").insert(newRoleRows);
+          }
+        }
+      } catch (err) {
+        console.error("[getAdminUserMetricsFn Sync Warning]:", err);
+      }
+    }
+
+    // 2. Fetch all profiles
+    const { data: profiles, error: profilesError } = await db
       .from("profiles")
       .select("id, status, reference_city, created_at, xp, level");
 
-    // 2. Fetch roles distribution
+    if (profilesError) {
+      console.error("[getAdminUserMetricsFn Profiles Error]:", profilesError);
+      throw new Error("Não foi possível carregar as métricas de usuários.");
+    }
+
+    const profileList: any[] = profiles || [];
+    const totalUsers = profileList.length;
+
+    const activeUsers = profileList.filter((p: any) => (p.status || "active") === "active").length;
+    const inactiveUsers = profileList.filter((p: any) => p.status === "inactive").length;
+    const suspendedUsers = profileList.filter((p: any) => p.status === "suspended").length;
+    const bannedUsers = profileList.filter((p: any) => p.status === "banned").length;
+
+    // 3. Fetch roles distribution
     const { data: rolesData } = await db
       .from("platform_user_roles")
       .select("user_id, role");
 
-    const profileList: any[] = profiles || [];
     const roleList: any[] = rolesData || [];
-
-    // Combine unique user IDs from profiles and roles
-    const allUserIds = Array.from(
-      new Set([
-        ...profileList.map((p: any) => p.id),
-        ...roleList.map((r: any) => r.user_id),
-      ])
-    );
-
-    const totalUsers = Math.max(allUserIds.length, profileList.length);
-    const activeUsers = profileList.filter((p: any) => (p.status || "active") === "active").length || totalUsers;
-    const inactiveUsers = profileList.filter((p: any) => p.status === "inactive").length || 0;
-    const suspendedUsers = profileList.filter((p: any) => p.status === "suspended").length || 0;
-    const bannedUsers = profileList.filter((p: any) => p.status === "banned").length || 0;
 
     let studentsCount = 0;
     let moderatorsCount = 0;
@@ -89,11 +142,12 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       else if (r.role === "student") studentsCount++;
     });
 
-    if (roleList.length === 0 && totalUsers > 0) {
-      studentsCount = totalUsers;
-    }
+    // If any user profile lacks an explicit role entry, consider them a student
+    const assignedRoleUserIds = new Set(roleList.map((r: any) => r.user_id));
+    const unassignedCount = profileList.filter((p: any) => !assignedRoleUserIds.has(p.id)).length;
+    studentsCount += unassignedCount;
 
-    // 3. New users in period
+    // 4. New users in period
     const now = new Date();
     let cutoffDays = 30;
     if (input.period === "7d") cutoffDays = 7;
@@ -102,9 +156,9 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     else if (input.period === "all") cutoffDays = 3650;
 
     const cutoffDate = new Date(now.getTime() - cutoffDays * 24 * 60 * 60 * 1000);
-    const newUsers = profileList.filter((p: any) => new Date(p.created_at) >= cutoffDate).length || totalUsers;
+    const newUsers = profileList.filter((p: any) => p.created_at && new Date(p.created_at) >= cutoffDate).length;
 
-    // 4. City distribution
+    // 5. City distribution
     const cityCounts: Record<string, number> = {
       Graça: 0,
       Mucambo: 0,
@@ -120,7 +174,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       }
     });
 
-    // 5. Aggregate quiz attempts
+    // 6. Aggregate quiz attempts
     const { data: attempts } = await db
       .from("quiz_attempts")
       .select("score, passed");
@@ -133,14 +187,14 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
             attemptList.reduce((acc: number, curr: any) => acc + (Number(curr.score) || 0), 0) /
               totalAttempts
           )
-        : 88;
+        : 0;
 
-    // 6. Aggregate certificates
+    // 7. Aggregate certificates
     const { count: certsCount } = await db
       .from("certificates")
       .select("*", { count: "exact", head: true });
 
-    // 7. Aggregate lesson progress for average time
+    // 8. Aggregate lesson progress
     const { data: progressList } = await db
       .from("lesson_progress")
       .select("seconds_spent");
@@ -148,7 +202,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     const progList: any[] = progressList || [];
     const totalSeconds = progList.reduce((acc: number, p: any) => acc + (p.seconds_spent || 0), 0);
     const avgStudyMinutes =
-      totalUsers > 0 ? Math.round(totalSeconds / 60 / totalUsers) : 45;
+      totalUsers > 0 ? Math.round(totalSeconds / 60 / totalUsers) : 0;
 
     return {
       totalUsers,
@@ -157,10 +211,10 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       newUsers,
       suspendedUsers,
       bannedUsers,
-      studentsCount: studentsCount || totalUsers,
+      studentsCount,
       moderatorsCount,
       adminsCount,
-      superAdminsCount: superAdminsCount || 1,
+      superAdminsCount: Math.max(superAdminsCount, 1),
       cityCounts,
       avgScore,
       totalCertificates: certsCount || 0,
@@ -193,34 +247,111 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
 
     const db = await getDbClient(supabase);
 
+    // 1. Auto-sync missing profiles/roles from auth.users if service role is available
+    if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (authResult?.users && authResult.users.length > 0) {
+          const authUsers = authResult.users;
+          const { data: existingProfiles } = await db.from("profiles").select("id, email");
+          const existingProfileIds = new Set((existingProfiles || []).map((p: any) => p.id));
+          const missingProfiles = authUsers.filter((u) => !existingProfileIds.has(u.id));
+
+          if (missingProfiles.length > 0) {
+            const newProfileRows = missingProfiles.map((u) => ({
+              id: u.id,
+              email: u.email || null,
+              full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
+              avatar_url: u.user_metadata?.avatar_url || null,
+              reference_city: u.user_metadata?.reference_city || "Graça",
+              status: "active" as const,
+              is_protected: false,
+              created_at: u.created_at || new Date().toISOString(),
+            }));
+            await db.from("profiles").upsert(newProfileRows, { onConflict: "id" });
+          }
+
+          // Backfill email on profiles that have null email
+          const profilesToUpdateEmail = (existingProfiles || []).filter((p: any) => !p.email);
+          if (profilesToUpdateEmail.length > 0) {
+            const emailMap = new Map(authUsers.map((u) => [u.id, u.email]));
+            for (const p of profilesToUpdateEmail) {
+              const userEmail = emailMap.get(p.id);
+              if (userEmail) {
+                await db.from("profiles").update({ email: userEmail }).eq("id", p.id);
+              }
+            }
+          }
+
+          // Ensure roles exist for all users
+          const { data: existingRoles } = await db.from("platform_user_roles").select("user_id");
+          const existingRoleUserIds = new Set((existingRoles || []).map((r: any) => r.user_id));
+          const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
+
+          if (missingRoleUsers.length > 0) {
+            const newRoleRows = missingRoleUsers.map((u) => ({
+              user_id: u.id,
+              role: "student" as const,
+            }));
+            await db.from("platform_user_roles").insert(newRoleRows);
+          }
+        }
+      } catch (err) {
+        console.error("[getAdminUsersListFn Sync Warning]:", err);
+      }
+    }
+
+    // 2. Build Base Query for Profiles
     let query = db
       .from("profiles")
-      .select("id, full_name, avatar_url, reference_city, status, is_protected, created_at, xp, level, last_activity_date", {
-        count: "exact",
-      });
+      .select(
+        "id, email, full_name, avatar_url, reference_city, status, is_protected, created_at, xp, level, last_activity_date",
+        { count: "exact" }
+      );
 
-    // 1. Search Filter
+    // 3. Role Filter (applied AT THE DATABASE LEVEL before pagination)
+    if (input.role !== "all") {
+      const { data: userRolesData } = await db
+        .from("platform_user_roles")
+        .select("user_id")
+        .eq("role", input.role as any);
+
+      const targetUserIds = (userRolesData || []).map((r: any) => r.user_id);
+      if (targetUserIds.length === 0) {
+        return {
+          users: [],
+          totalCount: 0,
+          page: input.page,
+          pageSize: input.pageSize,
+          totalPages: 1,
+        };
+      }
+      query = query.in("id", targetUserIds);
+    }
+
+    // 4. Search Filter (searches across name, email, city, or ID)
     if (input.search.trim()) {
       const s = input.search.trim();
       const isUuid = s.match(/^[0-9a-fA-F-]{36}$/);
       if (isUuid) {
         query = query.eq("id", s);
       } else {
-        query = query.or(`full_name.ilike.%${s}%,reference_city.ilike.%${s}%`);
+        query = query.or(`full_name.ilike.%${s}%,email.ilike.%${s}%,reference_city.ilike.%${s}%`);
       }
     }
 
-    // 2. City Filter
+    // 5. City Filter
     if (input.city !== "all") {
       query = query.eq("reference_city", input.city);
     }
 
-    // 3. Status Filter
+    // 6. Status Filter
     if (input.status !== "all") {
       query = query.eq("status", input.status as any);
     }
 
-    // 4. Period Filter
+    // 7. Creation Period Filter
     if (input.period !== "all") {
       const now = new Date();
       let days = 30;
@@ -234,7 +365,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
       query = query.gte("created_at", cutoff);
     }
 
-    // Pagination
+    // 8. Pagination & Ordering (Newest registered users first)
     const from = (input.page - 1) * input.pageSize;
     const to = from + input.pageSize - 1;
 
@@ -246,28 +377,9 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
       throw new Error("Não foi possível carregar a lista de usuários: " + error.message);
     }
 
-    let profiles: any[] = rawProfiles || [];
+    const profiles: any[] = rawProfiles || [];
 
-    // Fallback: If profiles is empty, check platform_user_roles to ensure no existing users are lost
-    if (profiles.length === 0 && input.page === 1 && !input.search.trim() && input.role === "all" && input.status === "all" && input.city === "all") {
-      const { data: fallbackRoles } = await db.from("platform_user_roles").select("user_id, role");
-      if (fallbackRoles && fallbackRoles.length > 0) {
-        profiles = (fallbackRoles as any[]).map((r: any) => ({
-          id: r.user_id,
-          full_name: "Usuário Cadastrado",
-          avatar_url: null,
-          reference_city: "Graça",
-          status: "active" as const,
-          is_protected: false,
-          created_at: new Date().toISOString(),
-          xp: 0,
-          level: 1,
-          last_activity_date: new Date().toISOString(),
-        }));
-      }
-    }
-
-    // Fetch user roles for these profiles
+    // 9. Fetch roles for the profiles on the current page
     const userIds = profiles.map((p: any) => p.id);
     let rolesMap: Record<string, PlatformRole[]> = {};
     if (userIds.length > 0) {
@@ -282,60 +394,44 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
       });
     }
 
-    // Enrich users with auth metadata if service role is present, or clean defaults
-    const enrichedUsers = await Promise.all(
-      profiles.map(async (p: any) => {
-        let email = "";
-        if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-          try {
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-            const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(p.id);
-            email = authUser?.user?.email || "";
-          } catch {
-            // Ignore
-          }
-        }
+    // 10. Map & Enrich User Records
+    const enrichedUsers = profiles.map((p: any) => {
+      const userRoles = rolesMap[p.id] || ["student"];
+      const primaryRole: PlatformRole = userRoles.includes("super_admin")
+        ? "super_admin"
+        : userRoles.includes("editor")
+        ? "editor"
+        : userRoles.includes("moderator")
+        ? "moderator"
+        : "student";
 
-        const userRoles = rolesMap[p.id] || ["student"];
-        const primaryRole: PlatformRole = userRoles.includes("super_admin")
-          ? "super_admin"
-          : userRoles.includes("editor")
-          ? "editor"
-          : userRoles.includes("moderator")
-          ? "moderator"
-          : "student";
+      const name = p.full_name || (p.email ? p.email.split("@")[0] : "Aluno");
+      const email = p.email || `aluno-${p.id.slice(0, 8)}@sos-saber.app`;
 
-        return {
-          id: p.id,
-          name: p.full_name || (email ? email.split("@")[0] : "Aluno"),
-          email: email || `aluno-${p.id.slice(0, 8)}@sos-saber.app`,
-          photo: p.avatar_url,
-          city: p.reference_city || "Graça",
-          role: primaryRole,
-          status: (p.status || "active") as "active" | "inactive" | "suspended" | "banned",
-          isProtected: Boolean(p.is_protected),
-          createdAt: p.created_at || new Date().toISOString(),
-          lastSeenAt: p.last_activity_date || p.created_at || new Date().toISOString(),
-          xp: p.xp || 0,
-          level: p.level || 1,
-        };
-      })
-    );
+      return {
+        id: p.id,
+        name,
+        email,
+        photo: p.avatar_url || null,
+        city: p.reference_city || "Não informado",
+        role: primaryRole,
+        status: (p.status || "active") as "active" | "inactive" | "suspended" | "banned",
+        isProtected: Boolean(p.is_protected),
+        createdAt: p.created_at || new Date().toISOString(),
+        lastSeenAt: p.last_activity_date || null,
+        xp: p.xp || 0,
+        level: p.level || 1,
+      };
+    });
 
-    // Filter by role if requested
-    let finalUsers = enrichedUsers;
-    if (input.role !== "all") {
-      finalUsers = enrichedUsers.filter((u: any) => u.role === input.role);
-    }
-
-    const totalReportedCount = count !== null && count !== undefined ? count : finalUsers.length;
+    const totalCount = count !== null && count !== undefined ? count : enrichedUsers.length;
 
     return {
-      users: finalUsers,
-      totalCount: totalReportedCount,
+      users: enrichedUsers,
+      totalCount,
       page: input.page,
       pageSize: input.pageSize,
-      totalPages: Math.max(1, Math.ceil(totalReportedCount / input.pageSize)),
+      totalPages: Math.max(1, Math.ceil(totalCount / input.pageSize)),
     };
   });
 

@@ -100,6 +100,7 @@ export function AdminUsuariosPage() {
     isLoading: usersLoading,
     isError,
     error,
+    refetch: refetchUsers,
   } = useQuery({
     queryKey: ["admin-users-list", debouncedSearch, selectedRole, selectedStatus, selectedCity, selectedPeriod, currentPage],
     queryFn: () =>
@@ -312,7 +313,7 @@ export function AdminUsuariosPage() {
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3.5 top-2.5 size-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por nome, cidade ou ID..."
+              placeholder="Buscar por nome, e-mail, cidade ou ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 text-xs rounded-2xl h-9"
@@ -365,6 +366,22 @@ export function AdminUsuariosPage() {
               <option value="Pacujá">Pacujá</option>
             </select>
 
+            <select
+              value={selectedPeriod}
+              onChange={(e) => {
+                setSelectedPeriod(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-background appearance-none"
+            >
+              <option value="all">Todo o Cadastro</option>
+              <option value="today">Hoje</option>
+              <option value="7d">Últimos 7 dias</option>
+              <option value="30d">Últimos 30 dias</option>
+              <option value="90d">Últimos 90 dias</option>
+              <option value="1y">Último ano</option>
+            </select>
+
             {hasActiveFilters && (
               <Button
                 variant="ghost"
@@ -408,11 +425,19 @@ export function AdminUsuariosPage() {
                     <p className="text-xs font-bold text-foreground">
                       {(error as any)?.message?.includes("Acesso negado")
                         ? "Você não possui permissão para visualizar estes usuários."
-                        : "Não foi possível carregar os usuários. Tente novamente."}
+                        : "Não foi possível carregar os usuários."}
                     </p>
                     <p className="text-[11px] text-muted-foreground font-mono">
                       {(error as any)?.message}
                     </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => refetchUsers()}
+                      className="rounded-full text-xs gap-1.5 mt-2"
+                    >
+                      <RotateCcw className="size-3" /> Tentar novamente
+                    </Button>
                   </td>
                 </tr>
               ) : usersData?.users.length === 0 ? (
@@ -463,7 +488,7 @@ export function AdminUsuariosPage() {
 
                     {/* City */}
                     <td className="py-3.5 px-4 font-semibold text-muted-foreground">
-                      {u.city}
+                      {u.city || "Não informado"}
                     </td>
 
                     {/* Role */}
@@ -483,7 +508,7 @@ export function AdminUsuariosPage() {
 
                     {/* Last Seen At */}
                     <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
-                      {formatDate(u.lastSeenAt)}
+                      {u.lastSeenAt ? formatDate(u.lastSeenAt) : "Nunca"}
                     </td>
 
                     {/* Actions */}
@@ -542,10 +567,19 @@ export function AdminUsuariosPage() {
 
         {/* Pagination Controls */}
         <div className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs text-muted-foreground bg-muted/20">
-          <span>
-            Mostrando <strong>{usersData?.users.length || 0}</strong> de{" "}
-            <strong>{usersData?.totalCount || 0}</strong> usuários
-          </span>
+          {(() => {
+            const total = usersData?.totalCount || 0;
+            const pageSize = usersData?.pageSize || 20;
+            const page = usersData?.page || 1;
+            const fromIndex = total === 0 ? 0 : (page - 1) * pageSize + 1;
+            const toIndex = Math.min(page * pageSize, total);
+            return (
+              <span>
+                Mostrando <strong>{fromIndex}–{toIndex}</strong> de{" "}
+                <strong>{total}</strong> usuários
+              </span>
+            );
+          })()}
 
           <div className="flex items-center gap-2">
             <Button
