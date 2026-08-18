@@ -72,23 +72,42 @@ export function CertificatePreviewModal({
   };
 
   const handleDownloadPDF = async () => {
-    if (!certContainerRef.current) return;
     setIsGeneratingPDF(true);
 
     try {
-      // Find the inner certificate card element
-      const element = certContainerRef.current.querySelector<HTMLElement>(".cert-render-target");
-      if (!element) throw new Error("Elemento do certificado não encontrado.");
+      const targetEl = certContainerRef.current?.querySelector<HTMLElement>(".cert-render-target");
+      if (!targetEl) throw new Error("Elemento do certificado não encontrado.");
 
-      // Render to canvas with crisp 2x scale
-      const canvas = await html2canvas(element, {
-        scale: 2,
+      // Create isolated off-screen container without CSS transform scaling
+      const tempContainer = document.createElement("div");
+      tempContainer.style.position = "fixed";
+      tempContainer.style.left = "-9999px";
+      tempContainer.style.top = "-9999px";
+      tempContainer.style.width = "1120px";
+      tempContainer.style.height = "792px";
+      tempContainer.style.transform = "none";
+      tempContainer.style.zIndex = "-9999";
+      document.body.appendChild(tempContainer);
+
+      const clone = targetEl.cloneNode(true) as HTMLElement;
+      clone.style.transform = "none";
+      clone.style.margin = "0";
+      clone.style.width = "1120px";
+      clone.style.height = "792px";
+      tempContainer.appendChild(clone);
+
+      // Render crisp 3x resolution canvas
+      const canvas = await html2canvas(clone, {
+        scale: 3,
         useCORS: true,
         allowTaint: false,
         backgroundColor: isFinal ? "#09090b" : "#ffffff",
         logging: false,
-        imageTimeout: 5000,
+        windowWidth: 1120,
+        windowHeight: 792,
       });
+
+      document.body.removeChild(tempContainer);
 
       const imgData = canvas.toDataURL("image/png");
 
@@ -99,15 +118,14 @@ export function CertificatePreviewModal({
         format: "a4"
       });
 
-      pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
+      pdf.addImage(imgData, "PNG", 0, 0, 297, 210, undefined, "FAST");
       const safeCode = certificate.certificateCode.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
       pdf.save(`certificado-sos-saber-${safeCode}.pdf`);
 
       toast.success("Download do certificado concluído com sucesso!");
     } catch (err: any) {
       console.error("PDF export error:", err);
-      toast.error("Erro ao gerar PDF automaticamente. Abrindo opção de impressão direta...");
-      handlePrint();
+      toast.error("Erro ao gerar PDF automaticamente.");
     } finally {
       setIsGeneratingPDF(false);
     }
