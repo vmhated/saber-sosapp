@@ -131,27 +131,80 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         );
       })}
       {isStaff && (
-        <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Gestão
+        <div className="mt-4 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          Gestão & CMS
         </div>
       )}
       {isStaff && (
-        <MotionLink
-          to={"/_authenticated/admin/invites" as any}
-          onClick={onNavigate}
-          className={cn(
-            "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-            (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites")
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-          whileHover={{ scale: 1.02, x: 3 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        >
-          <UserPlus className={cn("size-[18px] shrink-0", (pathname === "/_authenticated/admin/invites" || pathname === "/admin/invites") ? "text-primary" : "text-muted-foreground")} />
-          <span className="truncate">Convites Admin</span>
-        </MotionLink>
+        <>
+          <MotionLink
+            to={"/admin/content" as any}
+            onClick={onNavigate}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+              (pathname === "/admin/content" || pathname.startsWith("/admin/content"))
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <BookOpen className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/content") ? "text-primary" : "text-muted-foreground")} />
+            <span className="truncate">CMS Educacional</span>
+          </MotionLink>
+
+          <MotionLink
+            to={"/admin/modules" as any}
+            onClick={onNavigate}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+              (pathname === "/admin/modules" || pathname.startsWith("/admin/modules"))
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <BookOpen className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/modules") ? "text-primary" : "text-muted-foreground")} />
+            <span className="truncate">Gerenciar Módulos</span>
+          </MotionLink>
+
+          <MotionLink
+            to={"/admin/usuarios" as any}
+            onClick={onNavigate}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+              (pathname === "/admin/usuarios" || pathname.startsWith("/admin/usuarios"))
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <UserIcon className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/usuarios") ? "text-primary" : "text-muted-foreground")} />
+            <span className="truncate">Painel de Usuários</span>
+          </MotionLink>
+
+          <MotionLink
+            to={"/admin/invites" as any}
+            onClick={onNavigate}
+            className={cn(
+              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+              (pathname === "/admin/invites" || pathname.startsWith("/admin/invites"))
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+            whileHover={{ scale: 1.02, x: 3 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            <UserPlus className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/invites") ? "text-primary" : "text-muted-foreground")} />
+            <span className="truncate">Convites Admin</span>
+          </MotionLink>
+        </>
       )}
 
     </nav>
