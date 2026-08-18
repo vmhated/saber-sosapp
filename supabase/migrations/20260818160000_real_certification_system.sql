@@ -45,6 +45,9 @@ ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public can view valid certificates by code" ON public.certificates;
 DROP POLICY IF EXISTS "Users can view own certificates" ON public.certificates;
 DROP POLICY IF EXISTS "Admins can manage certificates" ON public.certificates;
+DROP POLICY IF EXISTS "Public can view certificates for validation" ON public.certificates;
+DROP POLICY IF EXISTS "Users can insert own certificates" ON public.certificates;
+DROP POLICY IF EXISTS "Admins can update certificates" ON public.certificates;
 
 -- Novas Políticas RLS
 CREATE POLICY "Public can view certificates for validation"
@@ -63,6 +66,18 @@ CREATE POLICY "Admins can update certificates"
       WHERE user_id = auth.uid() AND role IN ('super_admin', 'editor')
     )
   );
+
+-- =========================================================
+-- DROP DE FUNÇÕES ANTERIORES PARA EVITAR ERRO DE RETURN TYPE (42P13)
+-- =========================================================
+DROP FUNCTION IF EXISTS public.calculate_module_completion_status(uuid, uuid);
+DROP FUNCTION IF EXISTS public.check_certificate_eligibility(uuid, uuid);
+DROP FUNCTION IF EXISTS public.generate_unique_certificate_code(text, text);
+DROP FUNCTION IF EXISTS public.issue_module_certificate(uuid);
+DROP FUNCTION IF EXISTS public.check_final_certificate_eligibility(uuid);
+DROP FUNCTION IF EXISTS public.issue_final_certificate();
+DROP FUNCTION IF EXISTS public.validate_certificate_code(text);
+DROP FUNCTION IF EXISTS public.revoke_certificate(uuid, text);
 
 -- =========================================================
 -- 2. FUNÇÃO SQL: CÁLCULO REAL DE PROGRESSO DO MÓDULO
