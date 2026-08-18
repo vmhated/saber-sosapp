@@ -89,7 +89,7 @@ export function ChangeRoleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6 rounded-3xl bg-card border-border shadow-2xl space-y-4">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-6 rounded-3xl bg-card border-border shadow-2xl space-y-4">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">

@@ -292,7 +292,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="lg:pl-[252px]">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
-          <div className="mx-auto flex h-28 max-w-7xl items-center gap-4 px-6 sm:px-10">
+          <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-3 sm:gap-4 px-4 sm:px-8">
             <Button variant="ghost" size="icon" className="lg:hidden shrink-0" onClick={() => setOpen(true)} aria-label="Abrir menu">
               <Menu className="size-6" />
             </Button>
