@@ -2,8 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import {
-  Award, CheckCircle2, AlertCircle, RefreshCw, ChevronRight, HelpCircle,
-  Clock, ArrowLeft, BookOpen, FileText, Check, ListChecks
+  Award, CheckCircle2, AlertCircle, RefreshCw, ChevronRight, ChevronLeft, HelpCircle,
+  Clock, ArrowLeft, BookOpen, FileText, Check, ListChecks, Activity, Siren, ShieldAlert
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -65,72 +65,142 @@ function SimuladoPage() {
       const mockQuestions = [
         {
           id: "q-1",
-          prompt: "Ao se deparar com um adulto em parada cardiorrespiratória (PCR) presenciada, qual deve ser a frequência das compressões torácicas?",
+          prompt: "Você está em um centro comercial quando um homem de 58 anos subitamente desaba no chão. Ao chegar até a vítima, você confirma que ela não responde e não respira normalmente (apenas apresenta respiração agônica/gasping). Um transeunte traz o Desfibrilador Externo Automático (DEA). Qual deve ser a sua conduta IMEDIATA?",
           options: [
-            "60 a 80 compressões por minuto.",
-            "80 a 100 compressões por minuto.",
-            "100 a 120 compressões por minuto.",
-            "Pelo menos 140 compressões por minuto."
+            "Ligar o DEA imediatamente, fixar as pás no tórax despido da vítima e seguir as instruções de voz do aparelho.",
+            "Realizar 5 ciclos completos de 30 compressões para 2 ventilações antes de ligar o DEA.",
+            "Aguardar a chegada da equipe de resgate especializada (SAMU) antes de abrir a tampa do DEA.",
+            "Tentar aplicar uma ventilação boca a boca forte para testar a permeabilidade das vias aéreas antes do DEA."
           ],
-          correct_index: 2,
-          explanation: "As diretrizes oficiais da AHA recomendam compressões torácicas frequentes, entre 100 a 120 por minuto, para otimizar o fluxo de sangue vital.",
-          category: "Compressões",
+          correct_index: 0,
+          explanation: "O DEA deve ser ligado assim que chega ao local da ocorrência. As diretrizes da AHA enfatizam que a desfibrilação precoce é o fator determinante de sobrevivência na PCR em ritmo chocável.",
+          category: "Suporte Básico de Vida",
           difficulty: "medio"
         },
         {
           id: "q-2",
-          prompt: "Qual é a profundidade ideal recomendada para as compressões torácicas em um adulto em parada cardiorrespiratória?",
+          prompt: "Durante o atendimento a uma vítima de parada cardíaca no saguão de uma estação, você inicia as compressões torácicas. Para garantir uma perfusão coronária e cerebral eficaz segundo as diretrizes de APH, qual combinação de frequência, profundidade e dinâmica deve ser mantida?",
           options: [
-            "Cerca de 2 a 3 centímetros.",
-            "Pelo menos 5 centímetros, evitando exceder 6 centímetros.",
-            "Exatamente 4 centímetros.",
-            "Qualquer profundidade contanto que seja rápida."
+            "100 a 120 compressões/minuto, profundidade de pelo menos 5 cm (máx. 6 cm), permitindo o retorno total do tórax e minimizando interrupções a menos de 10 segundos.",
+            "80 a 100 compressões/minuto, profundidade de 3 cm, sem necessidade de esperar o tórax retornar para economizar tempo.",
+            "140 compressões/minuto de forma contínua sem pausas, independentemente da profundidade atingida.",
+            "Compressões rápidas intercaladas com pausas de 20 segundos a cada 10 compressões para checar o pulso carotídeo."
           ],
-          correct_index: 1,
-          explanation: "Compressões profundas o suficiente (pelo menos 5 cm) são essenciais para bombear sangue do coração para o resto do corpo.",
-          category: "Compressões",
+          correct_index: 0,
+          explanation: "Compressões de alta qualidade exigem frequência de 100 a 120/min, profundidade adequada (5 a 6 cm em adultos), retorno completo do tórax e interrupções mínimas (< 10 s).",
+          category: "RCP de Alta Qualidade",
           difficulty: "medio"
         },
         {
           id: "q-3",
-          prompt: "O que deve ser feito imediatamente após a chegada do DEA (Desfibrilador Externo Automático) no local da ocorrência?",
+          prompt: "Em um restaurante, um cliente de 45 anos levanta-se abruptamente levando as duas mãos ao pescoço (sinal universal de engasgo). Ele não consegue tossir, falar ou emitir qualquer som e sua face começa a ficar cianótica. Como socorrista, qual a conduta indicada?",
           options: [
-            "Completar 5 ciclos inteiros de RCP antes de abri-lo.",
-            "Ligar o aparelho imediatamente e seguir suas instruções de voz.",
-            "Aplicar os eletrodos sem ligar o aparelho.",
-            "Aguardar a chegada da ambulância antes de usá-lo."
+            "Posicionar-se atrás da vítima, envolver sua cintura com os braços e realizar compressões abdominais para dentro e para cima (Manobra de Heimlich) até a desobstrução ou perda de consciência.",
+            "Dar tapadas fortes nas costas com a vítima sentada e oferecer um copo de água gelada para ajudar a engolir o objeto.",
+            "Inserir os dedos em formato de gancho na garganta da vítima para tentar puxar o corpo estranho às cegas.",
+            "Deitar a vítima de costas no chão e iniciar compressões torácicas imediatamente com ela ainda consciente."
           ],
-          correct_index: 1,
-          explanation: "O DEA deve ser ligado assim que chega. O aparelho guia o socorrista por voz e analisa o ritmo cardíaco rapidamente.",
-          category: "DEA",
+          correct_index: 0,
+          explanation: "Em caso de obstrução grave de vias aéreas (impossibilidade de tossir ou falar), a Manobra de Heimlich (compressões subdiafragmáticas) é a intervenção de escolha para adultos conscientes.",
+          category: "Desobstrução de Vias Aéreas",
           difficulty: "basico"
         },
         {
           id: "q-4",
-          prompt: "Durante a RCP em adultos por um único socorrista, qual é a proporção recomendada entre compressões e ventilações?",
+          prompt: "Durante a realização da Manobra de Heimlich em uma vítima de engasgo grave, ela perde os sentidos e desaba em seus braços. Qual é o protocolo correto a ser seguido a partir deste momento?",
           options: [
-            "15 compressões para 2 ventilações.",
-            "30 compressões para 2 ventilações.",
-            "50 compressões para 5 ventilações.",
-            "Compressões contínuas sem ventilações em todos os casos."
+            "Deitar a vítima cuidadosamente em superfície dura, acionar o serviço de emergência (192/193) e iniciar imediatamente ciclos de 30 compressões torácicas, inspecionando a cavidade oral antes de ventilar.",
+            "Continuar realizando compressões abdominais com a vítima deitada de lado no chão.",
+            "Realizar varredura digital cega na garganta da vítima para retirar o objeto antes de qualquer outra medida.",
+            "Aguardar 5 minutos para verificar se o objeto é expelido espontaneamente pela gravidade."
           ],
-          correct_index: 1,
-          explanation: "A proporção padrão recomendada para RCP em adultos por socorrista único ou em dupla é de 30 compressões para 2 ventilações.",
-          category: "Sequência RCP",
-          difficulty: "basico"
+          correct_index: 0,
+          explanation: "Se a vítima de engasgo perder a consciência, posicione-a em decúbito dorsal rígido, chame ajuda de emergência e inicie a RCP com compressões torácicas, que ajudam a expelir o objeto e mantêm a circulação.",
+          category: "Desobstrução de Vias Aéreas",
+          difficulty: "dificil"
         },
         {
           id: "q-5",
-          prompt: "Qual das seguintes ações representa um erro comum na RCP que reduz as chances de sobrevivência da vítima?",
+          prompt: "Você atende a um acidente de trabalho onde um operador sofreu um corte profundo na coxa provocado por uma serra circular. Há sangramento pulsátil em grande quantidade (arterial vermelho-vivo). Qual a primeira medida hemodinâmica priorizada no APH?",
           options: [
-            "Permitir o retorno total do tórax após cada compressão.",
-            "Interromper as compressões torácicas por mais de 10 segundos.",
-            "Colocar a vítima sobre uma superfície rígida.",
-            "Comprimir a uma frequência de 110 por minuto."
+            "Aplicar pressão direta firme e contínua sobre o local do ferimento com pano/gaze limpa e, se o sangramento persistir em membro, aplicar torniquete arterial adequado 5 a 7 cm acima da lesão.",
+            "Lavar o ferimento com água corrente e sabão neutro por 10 minutos antes de qualquer compressão.",
+            "Erguer a perna da vítima e aplicar bolsas de gelo diretamente dentro do ferimento aberto.",
+            "Fazer um curativo frouxo com faixas e orientar a vítima a caminhar até o posto de saúde mais próximo."
           ],
-          correct_index: 1,
-          explanation: "Interrupções nas compressões reduzem a perfusão coronária e cerebral. Mantenha as interrupções abaixo de 10 segundos.",
-          category: "Erros Comuns",
+          correct_index: 0,
+          explanation: "O controle imediato de hemorragia exsangüinante em membros é feito com pressão direta firme e uso precoce de torniquete tático/arterial quando a pressão direta é insuficiente.",
+          category: "Hemorragias e Trauma",
+          difficulty: "medio"
+        },
+        {
+          id: "q-6",
+          prompt: "Uma senhora de 68 anos apresenta perda súbita de força no braço direito, assimetria facial ao sorrir (boca torta) e dificuldade extrema para articular palavras (fala enrolada). Ao suspeitar de Acidente Vascular Cerebral (AVC), qual ação é determinante?",
+          options: [
+            "Anotar imediatamente o horário exato do início dos sintomas, manter a vítima em repouso com a cabeça elevada a 30° e acionar o 192 (SAMU) informando a suspeita de AVC.",
+            "Oferecer comprimidos de aspirina (AAS) e água para dissolver um possível coágulo antes de chamar o resgate.",
+            "Pedir para a vítima caminhar pelo cômodo e deitar-se de barriga para baixo até a fala melhorar.",
+            "Massagear o pescoço da vítima na região da carótida para estimular o fluxo sanguíneo cerebral."
+          ],
+          correct_index: 0,
+          explanation: "No AVC, tempo é cérebro. Registrar o horário de início dos sintomas (janela de trombolítico) e acionar imediatamente o SAMU (192) são as prioridades absolutas.",
+          category: "Emergências Clínicas",
+          difficulty: "medio"
+        },
+        {
+          id: "q-7",
+          prompt: "Um colega de trabalho cai ao solo com rigidez muscular seguida de abalos clônicos (tremores involuntários intensos) e salivação abundante. Qual a atitude correta e segura do socorrista?",
+          options: [
+            "Proteger a cabeça da vítima com algo macio, afastar objetos perigosos ao redor, cronometrar a duração da crise, posicioná-la de lado após os tremores e NUNCA introduzir objetos na boca.",
+            "Segurar a língua da vítima com uma colher ou os dedos para evitar que ela enrole a língua e sufoque.",
+            "Imobilizar com força os braços e pernas da vítima para conter os tremores involuntários.",
+            "Jogar água fria no rosto da vítima e oferecer álcool para ela cheirar a fim de reanimá-la."
+          ],
+          correct_index: 0,
+          explanation: "Durante uma crise convulsiva, deve-se proteger a vítima de traumas secundários, afastar objetos e proteger a cabeça. É expressamente proibido colocar qualquer objeto na boca da vítima.",
+          category: "Emergências Clínicas",
+          difficulty: "basico"
+        },
+        {
+          id: "q-8",
+          prompt: "Uma vítima sofreu queimadura de 2º grau com bolhas e dor intensa no antebraço após acidente com óleo quente. As roupas estão parcialmente aderidas à pele. Qual o procedimento correto de primeiros socorros?",
+          options: [
+            "Resfriar a área com água corrente em temperatura ambiente por 10 a 15 minutos, cobrir com pano limpo e seco/úmido, sem arrancar tecidos grudados nem romper bolhas.",
+            "Aplicar manteiga, pasta de dente ou borra de café sobre as bolhas para aliviar a ardência.",
+            "Furar todas as bolhas com uma agulha e puxar a roupa grudada no ferimento.",
+            "Imersão da área queimada em balde com água congelada e pedras de gelo por 30 minutos."
+          ],
+          correct_index: 0,
+          explanation: "O resfriamento inicial deve ser feito exclusivamente com água corrente limpa em temperatura ambiente. Não se deve aplicar pomadas caseiras nem romper bolhas.",
+          category: "Queimaduras e Ferimentos",
+          difficulty: "medio"
+        },
+        {
+          id: "q-9",
+          prompt: "Um motociclista é atingido por um veículo e arremessado a 5 metros, caindo na pista de rolamento. A vítima está consciente, mas queixa-se de dor cervical intensa e formigamento nas pernas. O que o socorrista deve fazer?",
+          options: [
+            "Manter a cabeça e o pescoço da vítima imobilizados manualmente em posição neutra, evitar qualquer movimentação da coluna e sinalizar a via até a chegada do resgate especializado (192/193).",
+            "Retirar o capacete do motociclista imediatamente e ajudá-lo a sentar-se na calçada para respirar melhor.",
+            "Colocar a vítima no banco traseiro de um carro de passeio para levá-la rapidamente ao hospital.",
+            "Virar a vítima de bruços para verificar se há ferimentos visíveis nas costas."
+          ],
+          correct_index: 0,
+          explanation: "Em traumas de alta energia com suspeita de lesão medular, a imobilização manual da coluna cervical sem movimentação do paciente é vital para evitar paralisias irreversíveis.",
+          category: "Trauma e Imobilização",
+          difficulty: "dificil"
+        },
+        {
+          id: "q-10",
+          prompt: "Ao preparar a aplicação das pás do DEA em uma vítima de parada cardíaca retirada de uma piscina, o socorrista observa que o tórax da vítima está totalmente molhado e ela possui uma saliência sob a pele na clavícula esquerda (marcapasso implantado). Como proceder corretamente?",
+          options: [
+            "Secar rapidamente o tórax da vítima antes de colar as pás e posicionar a pá eletrodo a pelo menos 2,5 cm de distância da saliência do marcapasso.",
+            "Colar os eletrodos diretamente sobre a pele molhada e exatamente em cima do marcapasso para potencializar a energia.",
+            "Não utilizar o DEA sob hipótese alguma em vítimas portadoras de marcapasso cardíaco.",
+            "Aplicar o choque com a vítima ainda parcialmente imersa em água para facilitar a condução."
+          ],
+          correct_index: 0,
+          explanation: "O tórax deve ser seco para garantir aderência e evitar dispersão da corrente pela água na pele. As pás do DEA devem ficar a no mínimo 2,5 cm de distância de marcapassos implantados.",
+          category: "Suporte Básico de Vida",
           difficulty: "dificil"
         }
       ];
@@ -428,16 +498,29 @@ function SimuladoPage() {
   // QUIZ ACTIVE COMPONENT
   const activeQuestion = questions[currentIdx];
   const chosenOption = activeQuestion ? answers[activeQuestion.id] : undefined;
-  const progressPercent = Math.round((currentIdx / questions.length) * 100);
+  const progressPercent = Math.round(((currentIdx + 1) / questions.length) * 100);
 
   return (
     <AppShell>
-      <div className="max-w-3xl mx-auto space-y-6">
-        {/* Voltar, Ferramenta de Testes e Título */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/modulos/$slug" params={{ slug }} className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-4" /> Cancelar simulado
-          </Link>
+      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
+        
+        {/* TOP COMMAND CONSOLE BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-3xl bg-gradient-to-r from-card via-muted/40 to-card border border-border shadow-sm">
+          <div className="flex items-center gap-3">
+            <Link to="/modulos/$slug" params={{ slug }} className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="size-4" />
+            </Link>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="flex h-2 w-2 rounded-full bg-[#E53935] animate-ping" />
+                <span className="text-[11px] font-black tracking-widest text-[#E53935] uppercase">
+                  Simulação de Emergência APH
+                </span>
+              </div>
+              <h1 className="text-sm font-extrabold text-foreground">{state?.module.title}</h1>
+            </div>
+          </div>
+
           <div className="flex items-center gap-3">
             <Button
               variant="outline"
@@ -445,9 +528,12 @@ function SimuladoPage() {
               onClick={handleAutoFillTest}
               className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
             >
-              🧪 Preencher Gabarito (Teste)
+              🧪 Gabarito de Teste
             </Button>
-            <span className="text-xs font-bold text-muted-foreground uppercase">Questão {currentIdx + 1} de {questions.length}</span>
+            <div className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-black text-primary flex items-center gap-1.5">
+              <Activity className="size-3.5 animate-pulse" />
+              <span>Cenário {currentIdx + 1} / {questions.length}</span>
+            </div>
           </div>
         </div>
 
@@ -458,7 +544,7 @@ function SimuladoPage() {
               <span className="text-lg">🧪</span>
               <div>
                 <strong className="font-black block text-amber-900 dark:text-amber-200">Modo de Teste e Treino Livre Ativo</strong>
-                <span>Você pode realizar o simulado livremente. **Nenhum dado é salvo** no seu progresso ou histórico.</span>
+                <span>Você pode realizar a simulação livremente. **Nenhum dado é salvo** no seu progresso ou histórico.</span>
               </div>
             </div>
             {state?.unlocked && user && (
@@ -489,72 +575,148 @@ function SimuladoPage() {
           </div>
         )}
 
-        {/* Progress Bar */}
-        <div className="space-y-1">
-          <Progress value={progressPercent} className="h-1.5" />
+        {/* STEP TIMELINE TRACKER */}
+        <div className="space-y-2">
+          <div className="flex justify-between items-center text-xs font-bold text-muted-foreground px-1">
+            <span>Progresso da Avaliação Clínica</span>
+            <span className="text-foreground">{progressPercent}% Concluído</span>
+          </div>
+          
+          <div className="grid grid-cols-10 gap-1.5">
+            {questions.map((q, idx) => {
+              const isAnswered = answers[q.id] !== undefined;
+              const isCurrent = idx === currentIdx;
+
+              let style = "bg-muted text-muted-foreground border-transparent";
+              if (isCurrent) {
+                style = "bg-primary text-primary-foreground font-black ring-2 ring-primary/40 shadow-md shadow-primary/20 scale-105";
+              } else if (isAnswered) {
+                style = "bg-emerald-500 text-white font-bold border-emerald-600";
+              }
+
+              return (
+                <button
+                  key={q.id || idx}
+                  onClick={() => setCurrentIdx(idx)}
+                  className={`h-8 rounded-xl text-xs flex items-center justify-center transition-all duration-200 ${style}`}
+                >
+                  {isAnswered && !isCurrent ? "✓" : idx + 1}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Question Panel */}
+        {/* SCENARIO BRIEFING & DECISION MATRIX */}
         {activeQuestion && (
           <div className="space-y-6">
-            <div className="soft-card border border-border p-6 bg-card">
-              <h2 className="text-base sm:text-lg font-bold text-foreground leading-relaxed flex gap-2.5">
-                <HelpCircle className="size-5 shrink-0 text-primary mt-0.5" />
-                <span>{activeQuestion.prompt}</span>
-              </h2>
+            {/* Ocorrência / Chamado APH Card */}
+            <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-card via-card/90 to-background p-6 sm:p-8 shadow-xl">
+              <div className="absolute top-0 right-0 p-4 opacity-10">
+                <Siren className="size-32 text-primary" />
+              </div>
+
+              <div className="relative space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1 rounded-full bg-[#E53935]/15 border border-[#E53935]/30 text-[#E53935] text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
+                    <ShieldAlert className="size-3.5" /> Chamado de Emergência Real
+                  </span>
+                  {activeQuestion.category && (
+                    <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-[11px] font-bold">
+                      {activeQuestion.category}
+                    </span>
+                  )}
+                  {activeQuestion.difficulty && (
+                    <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-extrabold uppercase">
+                      Nível: {activeQuestion.difficulty}
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-xs font-black text-muted-foreground/80 uppercase tracking-widest block">
+                    Cenário Prático de Ocorrência #{currentIdx + 1}
+                  </span>
+                  <p className="text-base sm:text-lg font-bold text-foreground leading-relaxed">
+                    {activeQuestion.prompt}
+                  </p>
+                </div>
+              </div>
             </div>
 
+            {/* Decision Options Matrix */}
             <div className="space-y-3">
-              {activeQuestion.options.map((option: string, idx: number) => {
-                const isSelected = chosenOption === idx;
-                
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => handleSelectOption(idx)}
-                    className={`w-full text-left p-4 rounded-2xl border text-sm transition-all flex gap-3 items-center ${
-                      isSelected
-                        ? "border-primary bg-primary/5 text-primary font-semibold ring-2 ring-primary/20"
-                        : "border-border hover:bg-muted/30 text-foreground"
-                    }`}
-                  >
-                    <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold text-muted-foreground uppercase">
-                      {String.fromCharCode(65 + idx)}
-                    </span>
-                    <span>{option}</span>
-                  </button>
-                );
-              })}
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
+                  Selecione a Conduta Técnica Indicada:
+                </span>
+                <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
+                  Dica: Clique na opção desejada para selecionar.
+                </span>
+              </div>
+
+              <div className="grid gap-3">
+                {activeQuestion.options.map((option: string, idx: number) => {
+                  const isSelected = chosenOption === idx;
+                  const letter = String.fromCharCode(65 + idx);
+
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleSelectOption(idx)}
+                      className={`group relative w-full text-left p-5 rounded-2xl border transition-all duration-200 flex gap-4 items-center ${
+                        isSelected
+                          ? "border-primary bg-primary/10 text-foreground font-bold shadow-md shadow-primary/10 ring-2 ring-primary/30 translate-x-1"
+                          : "border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 text-foreground/90"
+                      }`}
+                    >
+                      <span
+                        className={`grid size-9 shrink-0 place-items-center rounded-xl font-black text-sm uppercase transition-all duration-200 ${
+                          isSelected
+                            ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                            : "bg-muted/80 group-hover:bg-primary/20 group-hover:text-primary text-muted-foreground"
+                        }`}
+                      >
+                        {letter}
+                      </span>
+                      <span className="text-sm sm:text-base leading-relaxed flex-1">{option}</span>
+                      {isSelected && (
+                        <CheckCircle2 className="size-5 text-primary shrink-0 animate-in zoom-in-50 duration-200" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
 
         {/* Controls footer */}
-        <div className="flex justify-between items-center pt-4 border-t border-border mt-8">
+        <div className="flex justify-between items-center pt-6 border-t border-border mt-8">
           <Button
             variant="outline"
             onClick={handlePrev}
             disabled={currentIdx === 0}
-            className="rounded-full"
+            className="rounded-full px-5 font-bold"
           >
-            Anterior
+            <ChevronLeft className="size-4 mr-1" /> Anterior
           </Button>
 
           {currentIdx === questions.length - 1 ? (
             <Button
               onClick={handleSubmit}
               disabled={Object.keys(answers).length < questions.length || isSubmitting}
-              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6"
+              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 py-6 shadow-lg shadow-primary/20"
             >
-              {isSubmitting ? "Enviando..." : "Finalizar Simulado"}
+              {isSubmitting ? "Enviando..." : "🏆 Concluir Avaliação Clínica"}
             </Button>
           ) : (
             <Button
               onClick={handleNext}
               disabled={chosenOption === undefined}
-              className="rounded-full"
+              className="rounded-full px-6 font-bold"
             >
-              Próxima
+              Próximo Cenário <ChevronRight className="size-4 ml-1" />
             </Button>
           )}
         </div>
