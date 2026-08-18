@@ -128,12 +128,24 @@ function AdminLessonEditPage() {
   // Active Focused Overlay Editors
   const [activeEditor, setActiveEditor] = useState<"metadata" | "video" | "situations" | "text" | "pdf" | "illustrations" | null>(null);
 
-  // Situation Form State
+  // Situation / Illustration Form State
   const [editingSituation, setEditingSituation] = useState<any>(null);
-  const [situationForm, setSituationForm] = useState({ title: "", description: "", advice: "" });
+  const [situationForm, setSituationForm] = useState<{
+    title: string;
+    description: string;
+    image_url: string;
+    caption: string;
+    explanations: Array<{ title: string; description: string }>;
+    key_point: string;
+  }>({
+    title: "",
+    description: "",
+    image_url: "",
+    caption: "",
+    explanations: [{ title: "", description: "" }],
+    key_point: "",
+  });
 
-  // Illustration Form State
-  const [illustrationForm, setIllustrationForm] = useState({ title: "", image_url: "", caption: "" });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   useEffect(() => {
@@ -205,41 +217,115 @@ function AdminLessonEditPage() {
     }
   }
 
-  // Handle Situation Create/Update
-  async function handleSaveSituation() {
-    if (!situationForm.title.trim()) {
-      toast.error("O título da situação é obrigatório.");
+  // Handle Illustration Image Upload
+  async function handleIllustrationImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Por favor, selecione um arquivo de imagem válido (PNG, JPG, WebP).");
       return;
     }
+
+    setIsUploadingImage(true);
+    try {
+      const fileName = `illustrations/${lessonId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+      const { data, error } = await supabase.storage
+        .from("content-materials")
+        .upload(fileName, file, { upsert: true });
+
+      if (error) throw error;
+
+      const { data: publicUrlData } = supabase.storage
+        .from("content-materials")
+        .getPublicUrl(data.path);
+
+      setSituationForm((prev) => ({ ...prev, image_url: publicUrlData.publicUrl }));
+      toast.success("Imagem enviada com sucesso!");
+    } catch (err: any) {
+      toast.error("Erro ao enviar imagem: " + err.message);
+    } finally {
+      setIsUploadingImage(false);
+    }
+  }
+
+  const addExplanationItem = () => {
+    setSituationForm((prev) => ({
+      ...prev,
+      explanations: [...prev.explanations, { title: "", description: "" }],
+    }));
+  };
+
+  const removeExplanationItem = (index: number) => {
+    setSituationForm((prev) => ({
+      ...prev,
+      explanations: prev.explanations.filter((_, i) => i !== index),
+    }));
+  };
+
+  const updateExplanationItem = (index: number, field: "title" | "description", value: string) => {
+    setSituationForm((prev) => {
+      const copy = [...prev.explanations];
+      copy[index] = { ...copy[index], [field]: value };
+      return { ...prev, explanations: copy };
+    });
+  };
+
+  // Handle Situation / Illustration Create/Update
+  async function handleSaveSituation() {
+    if (!situationForm.title.trim()) {
+      toast.error("O título da ilustração é obrigatório.");
+      return;
+    }
+
+    const validExplanations = situationForm.explanations.filter(
+      (exp) => exp.title.trim() || exp.description.trim()
+    );
+
+    const payload = {
+      title: situationForm.title.trim(),
+      scenario: situationForm.description.trim(),
+      description: situationForm.description.trim(),
+      image_url: situationForm.image_url.trim() || null,
+      caption: situationForm.caption.trim() || null,
+      explanations: validExplanations,
+      key_point: situationForm.key_point.trim() || null,
+      explanation: situationForm.key_point.trim() || null,
+    };
 
     try {
       if (editingSituation?.id) {
         await updateSituationFn({
           data: {
             id: editingSituation.id,
-            updates: situationForm,
+            updates: payload,
           },
         });
-        toast.success("Situação atualizada!");
+        toast.success("Ilustração atualizada com sucesso!");
       } else {
         await createSituationFn({
           data: {
             lesson_id: lessonId,
             situation: {
-              title: situationForm.title,
-              description: situationForm.description,
-              advice: situationForm.advice,
+              ...payload,
               order_index: (situations?.length || 0) + 1,
             },
           },
         });
-        toast.success("Situação adicionada!");
+        toast.success("Ilustração adicionada com sucesso!");
       }
       setEditingSituation(null);
-      setSituationForm({ title: "", description: "", advice: "" });
+      setSituationForm({
+        title: "",
+        description: "",
+        image_url: "",
+        caption: "",
+        explanations: [{ title: "", description: "" }],
+        key_point: "",
+      });
       refetchSituations();
     } catch (err: any) {
-      toast.error("Erro ao salvar situação");
+      toast.error("Erro ao salvar ilustração: " + (err.message || ""));
     }
   }
 
@@ -588,29 +674,29 @@ function AdminLessonEditPage() {
           </DialogContent>
         </Dialog>
 
-        {/* 3. EDIT SITUATIONS OVERLAY */}
+        {/* 3. EDIT ILUSTRAÇÕES / SITUAÇÕES OVERLAY */}
         <Dialog open={activeEditor === "situations"} onOpenChange={(open) => !open && setActiveEditor(null)}>
           <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto rounded-3xl p-6 space-y-4">
             <DialogHeader>
               <DialogTitle className="text-lg font-black flex items-center gap-2">
-                <HelpCircle className="size-5 text-blue-500" /> Situações Práticas do Dia a Dia
+                <ImageIcon className="size-5 text-primary" /> Gerenciar Ilustrações Educativas
               </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4 py-2">
-              {/* Existing Situations List as Individual Cards */}
+              {/* Existing Illustrations List as Cards */}
               <div className="space-y-3">
                 {situations?.map((sit, idx) => (
                   <div key={sit.id} className="p-4 rounded-2xl border border-border bg-card flex items-start justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="size-5 rounded-full bg-blue-500/10 text-blue-600 text-[11px] font-black flex items-center justify-center shrink-0">
+                        <span className="size-5 rounded-full bg-primary/10 text-primary text-[11px] font-black flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <h5 className="font-extrabold text-sm text-foreground">{sit.title}</h5>
                       </div>
-                      {(sit as any).description && (
-                        <p className="text-xs text-muted-foreground pl-7">{(sit as any).description}</p>
+                      {(sit as any).scenario && (
+                        <p className="text-xs text-muted-foreground pl-7 line-clamp-1">{(sit as any).scenario}</p>
                       )}
                     </div>
 
@@ -620,10 +706,18 @@ function AdminLessonEditPage() {
                         size="icon"
                         onClick={() => {
                           setEditingSituation(sit);
+                          const exps = (sit as any).explanations?.length
+                            ? (sit as any).explanations
+                            : (sit as any).elements?.length
+                            ? (sit as any).elements.map((e: any) => ({ title: e.name, description: e.info }))
+                            : [{ title: "", description: "" }];
                           setSituationForm({
                             title: sit.title || "",
-                            description: (sit as any).description || "",
-                            advice: (sit as any).advice || "",
+                            description: (sit as any).scenario || (sit as any).description || "",
+                            image_url: sit.image_url || "",
+                            caption: (sit as any).caption || "",
+                            explanations: exps,
+                            key_point: (sit as any).key_point || (sit as any).explanation || "",
                           });
                         }}
                         className="size-8 rounded-full"
@@ -643,31 +737,142 @@ function AdminLessonEditPage() {
                 ))}
               </div>
 
-              {/* Situation Editor Form */}
-              <div className="p-4 rounded-2xl border border-border/80 bg-muted/20 space-y-3">
-                <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-                  {editingSituation ? "Editar Situação" : "+ Nova Situação Prática"}
+              {/* Illustration Form */}
+              <div className="p-5 rounded-2xl border border-border/80 bg-muted/20 space-y-4">
+                <h5 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Sparkles className="size-3.5 text-primary" />
+                  {editingSituation ? "Editar Ilustração" : "+ Nova Ilustração Educativa"}
                 </h5>
 
                 <div className="space-y-3">
-                  <Input
-                    placeholder="Título da situação (ex: Queda durante atividade esportiva)"
-                    value={situationForm.title}
-                    onChange={(e) => setSituationForm({ ...situationForm, title: e.target.value })}
-                    className="rounded-xl text-xs h-9"
-                  />
-                  <Textarea
-                    placeholder="Descrição detalhada do cenário prático..."
-                    value={situationForm.description}
-                    onChange={(e) => setSituationForm({ ...situationForm, description: e.target.value })}
-                    className="rounded-xl text-xs min-h-[70px]"
-                  />
-                  <Textarea
-                    placeholder="Orientação/Conselho de conduta recomendada..."
-                    value={situationForm.advice}
-                    onChange={(e) => setSituationForm({ ...situationForm, advice: e.target.value })}
-                    className="rounded-xl text-xs min-h-[70px]"
-                  />
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs font-extrabold">Título da Ilustração</Label>
+                    <Input
+                      placeholder="Ex: Primeiros Socorros na Hemorragia Externa"
+                      value={situationForm.title}
+                      onChange={(e) => setSituationForm({ ...situationForm, title: e.target.value })}
+                      className="rounded-xl text-xs h-9"
+                    />
+                  </div>
+
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs font-extrabold">Descrição / Contexto</Label>
+                    <Textarea
+                      placeholder="Contextualização resumida do cenário ou objetivo da peça visual..."
+                      value={situationForm.description}
+                      onChange={(e) => setSituationForm({ ...situationForm, description: e.target.value })}
+                      className="rounded-xl text-xs min-h-[60px]"
+                    />
+                  </div>
+
+                  {/* Image Upload / URL */}
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs font-extrabold">Imagem da Ilustração</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        placeholder="URL da Imagem ou selecione um arquivo..."
+                        value={situationForm.image_url}
+                        onChange={(e) => setSituationForm({ ...situationForm, image_url: e.target.value })}
+                        className="rounded-xl text-xs h-9 font-mono"
+                      />
+                      <label className="cursor-pointer">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleIllustrationImageUpload}
+                          disabled={isUploadingImage}
+                          className="hidden"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isUploadingImage}
+                          className="rounded-xl text-xs font-bold gap-1 h-9 px-3 shrink-0"
+                          asChild
+                        >
+                          <span>
+                            {isUploadingImage ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5 text-primary" />}
+                            Upload
+                          </span>
+                        </Button>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-1.5">
+                    <Label className="text-xs font-extrabold">Legenda (Opcional)</Label>
+                    <Input
+                      placeholder="Ex: Figura 1 — Sequência de atendimento inicial"
+                      value={situationForm.caption}
+                      onChange={(e) => setSituationForm({ ...situationForm, caption: e.target.value })}
+                      className="rounded-xl text-xs h-9"
+                    />
+                  </div>
+
+                  {/* Explanations Dynamic List */}
+                  <div className="space-y-2 pt-2 border-t border-border/60">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-extrabold text-foreground">
+                        Explicações Numéricas (O que está acontecendo?)
+                      </Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={addExplanationItem}
+                        className="h-7 text-xs font-bold text-primary gap-1 px-2.5 rounded-full"
+                      >
+                        <Plus className="size-3" /> Adicionar explicação
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {situationForm.explanations.map((exp, expIdx) => (
+                        <div key={expIdx} className="p-3 rounded-xl border border-border/70 bg-card space-y-2 relative">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-black uppercase text-primary">
+                              Item {(expIdx + 1).toString().padStart(2, "0")}
+                            </span>
+                            {situationForm.explanations.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeExplanationItem(expIdx)}
+                                className="text-muted-foreground hover:text-destructive text-xs"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <Input
+                            placeholder="Título do ponto (ex: Compressão Direta)"
+                            value={exp.title}
+                            onChange={(e) => updateExplanationItem(expIdx, "title", e.target.value)}
+                            className="rounded-lg text-xs h-8"
+                          />
+                          <Textarea
+                            placeholder="Pequena explicação objetiva..."
+                            value={exp.description}
+                            onChange={(e) => updateExplanationItem(expIdx, "description", e.target.value)}
+                            className="rounded-lg text-xs min-h-[50px]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Key Point Box */}
+                  <div className="grid gap-1.5 pt-2 border-t border-border/60">
+                    <Label className="text-xs font-extrabold text-[#E53935]">
+                      💡 Ponto Importante (Mensagem Essencial)
+                    </Label>
+                    <Textarea
+                      placeholder="Informação essencial e aviso crítico sobre esta ilustração..."
+                      value={situationForm.key_point}
+                      onChange={(e) => setSituationForm({ ...situationForm, key_point: e.target.value })}
+                      className="rounded-xl text-xs min-h-[60px]"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
@@ -677,15 +882,22 @@ function AdminLessonEditPage() {
                       size="sm"
                       onClick={() => {
                         setEditingSituation(null);
-                        setSituationForm({ title: "", description: "", advice: "" });
+                        setSituationForm({
+                          title: "",
+                          description: "",
+                          image_url: "",
+                          caption: "",
+                          explanations: [{ title: "", description: "" }],
+                          key_point: "",
+                        });
                       }}
                       className="rounded-full text-xs font-bold"
                     >
                       Cancelar Edição
                     </Button>
                   )}
-                  <Button onClick={handleSaveSituation} size="sm" className="rounded-full bg-blue-600 text-white font-bold text-xs">
-                    {editingSituation ? "Atualizar Situação" : "Adicionar Situação"}
+                  <Button onClick={handleSaveSituation} size="sm" className="rounded-full bg-primary text-white font-bold text-xs">
+                    {editingSituation ? "Atualizar Ilustração" : "Salvar Ilustração"}
                   </Button>
                 </div>
               </div>

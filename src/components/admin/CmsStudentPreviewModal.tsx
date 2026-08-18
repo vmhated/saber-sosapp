@@ -149,29 +149,92 @@ export function CmsStudentPreviewModal({
           )}
 
           {activeTab === "situations" && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <h4 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-                Situações Práticas do Dia a Dia
+                Ilustrações Educativas ({situations.length})
               </h4>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {situations.map((sit, idx) => (
-                  <div
-                    key={sit.id || idx}
-                    className="p-4 rounded-2xl border border-border bg-card space-y-2"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="size-6 rounded-full bg-primary/10 text-primary text-xs font-black flex items-center justify-center">
-                        {idx + 1}
-                      </span>
-                      <h5 className="font-bold text-sm text-foreground">{sit.title}</h5>
+              <div className="space-y-6">
+                {situations.map((sit, idx) => {
+                  const exps: Array<{ title: string; description: string }> =
+                    sit.explanations && sit.explanations.length > 0
+                      ? sit.explanations
+                      : sit.elements && sit.elements.length > 0
+                      ? sit.elements.map((e: any) => ({ title: e.name, description: e.info }))
+                      : [];
+
+                  return (
+                    <div
+                      key={sit.id || idx}
+                      className="p-5 rounded-3xl border border-border bg-card space-y-4 shadow-xs"
+                    >
+                      <div className="flex items-center gap-2 border-b border-border/50 pb-3">
+                        <span className="size-6 rounded-full bg-primary/10 text-primary text-xs font-black flex items-center justify-center">
+                          {idx + 1}
+                        </span>
+                        <h5 className="font-extrabold text-base text-foreground">{sit.title}</h5>
+                      </div>
+
+                      {(sit.scenario || sit.description) && (
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {sit.scenario || sit.description}
+                        </p>
+                      )}
+
+                      {sit.image_url && (
+                        <div className="rounded-2xl border border-border overflow-hidden bg-muted/30 max-h-80 flex items-center justify-center">
+                          <img
+                            src={sit.image_url}
+                            alt={sit.title}
+                            className="max-h-80 w-auto object-contain"
+                          />
+                        </div>
+                      )}
+
+                      {sit.caption && (
+                        <p className="text-[11px] text-center text-muted-foreground italic">
+                          {sit.caption}
+                        </p>
+                      )}
+
+                      {exps.length > 0 && (
+                        <div className="space-y-2.5 pt-2">
+                          <h6 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                            O que está acontecendo?
+                          </h6>
+                          <div className="space-y-2">
+                            {exps.map((exp: any, expIdx: number) => (
+                              <div
+                                key={expIdx}
+                                className="flex items-start gap-3 p-3 rounded-xl bg-muted/20 border border-border/60"
+                              >
+                                <span className="size-6 rounded-lg bg-[#E53935]/15 text-[#E53935] text-[11px] font-black flex items-center justify-center shrink-0">
+                                  {(expIdx + 1).toString().padStart(2, "0")}
+                                </span>
+                                <div className="space-y-0.5 min-w-0">
+                                  <h6 className="font-bold text-xs text-foreground">{exp.title}</h6>
+                                  <p className="text-xs text-muted-foreground leading-relaxed">
+                                    {exp.description}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {(sit.key_point || sit.explanation) && (
+                        <div className="p-3.5 rounded-xl bg-[#E53935]/5 border border-[#E53935]/20 space-y-1">
+                          <span className="text-[11px] font-black uppercase text-[#E53935] flex items-center gap-1">
+                            💡 Ponto Importante
+                          </span>
+                          <p className="text-xs text-foreground/90 font-medium">
+                            {sit.key_point || sit.explanation}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    {sit.description && (
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {sit.description}
-                      </p>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

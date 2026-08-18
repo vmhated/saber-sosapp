@@ -102,6 +102,9 @@ export interface LessonIllustration {
   title: string;
   description: string | null;
   image_url: string;
+  caption?: string | null;
+  explanations?: { id?: string; title: string; description: string }[];
+  key_point?: string | null;
   order_index: number;
   created_at: string;
   updated_at: string;
@@ -113,7 +116,10 @@ export interface LessonSituation {
   title: string;
   scenario: string;
   image_url: string | null;
-  elements: { id: string; name: string; x: number; y: number; info: string }[];
+  caption?: string | null;
+  explanations?: { id?: string; title: string; description: string }[];
+  key_point?: string | null;
+  elements?: { id: string; name: string; x: number; y: number; info: string }[];
   explanation: string | null;
   order_index: number;
   created_at: string;

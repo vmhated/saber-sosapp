@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Play, Pause, Volume2, CheckCircle2, Circle, Lock,
   ChevronRight, AlertCircle, FileText, Check, Clock, HelpCircle, ArrowLeft, BookOpen,
-  Target, ListChecks, Shield, Loader2
+  Target, ListChecks, Shield, Loader2, ZoomIn, Lightbulb, ChevronLeft, Image as ImageIcon
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,12 @@ import { EditContentButton } from "@/components/admin/EditContentButton";
 import { getLessonPdfUrl } from "@/lib/cms.functions";
 import { PdfViewer } from "@/components/PdfViewer";
 import { useServerFn } from "@tanstack/react-start";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
   head: () => ({
@@ -741,124 +747,210 @@ function VideoStep({
 }
 
 // ----------------------------------------------------
-// 2. SITUAÇÕES STEP COMPONENT
+// 2. SITUAÇÕES / ILUSTRAÇÕES STEP COMPONENT
 // ----------------------------------------------------
 function SituationsStep({
   lesson, databaseSituations, onComplete, status, onNext
 }: {
   lesson: any; databaseSituations: any; onComplete: () => Promise<void>; status: any; onNext: () => void
 }) {
-  const [clickedElements, setClickedElements] = useState<string[]>([]);
-  const [selectedElement, setSelectedElement] = useState<any | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   const mockSituations = [
     {
       id: "mock-1",
-      title: "Situação na Prática: Acidente Doméstico",
-      scenario: "Você está na cozinha quando percebe que um familiar sofreu um corte profundo no antebraço e está sangrando muito. O que fazer?",
+      title: "Ilustração Educativa: Conduta de Emergência",
+      scenario: "Entenda o sequenciamento correto das ações durante um socorro inicial de emergência.",
       image_url: null,
-      elements: [
-        { id: "e1", name: "Pano limpo / Gaze", x: 25, y: 40, info: "Pressione diretamente sobre o ferimento usando um pano limpo para estancar o sangramento." },
-        { id: "e2", name: "Água Corrente", x: 50, y: 30, info: "Lave a ferida superficial para remover sujeiras, mas evite esfregar ferimentos profundos ativos." },
-        { id: "e3", name: "Garrote / Torniquete", x: 75, y: 55, info: "Use um torniquete apenas se houver sangramento massivo (hemorragia) incontrolável por compressão direta." }
+      caption: "Cena demonstrativa com as fases fundamentais da abordagem de primeiros socorros.",
+      explanations: [
+        { id: "e1", title: "Verifique a Segurança do Local", description: "Avalie o ambiente e certifique-se de que a área está totalmente segura para você e para a vítima." },
+        { id: "e2", title: "Avalie o Estado da Vítima", description: "Toque nos ombros da pessoa e chame em voz alta para testar a responsividade e observar a respiração." },
+        { id: "e3", title: "Acione Ajuda Especializada", description: "Ligue 192 (SAMU) ou peça para alguém próximo buscar o Desfibrilador Externo Automático (DEA)." }
       ],
-      explanation: "A compressão direta é o primeiro e mais eficaz método para conter sangramentos na maioria dos cortes cotidianos."
+      key_point: "O socorrista deve sempre garantir a própria segurança em primeiro lugar antes de iniciar qualquer tipo de manipulação."
     }
   ];
 
   const situations = databaseSituations && databaseSituations.length > 0 ? databaseSituations : mockSituations;
-  const activeSituation = situations[0];
+  const activeSituation = situations[currentIndex] || situations[0];
 
-  const handleElementClick = (element: any) => {
-    setSelectedElement(element);
-    if (!clickedElements.includes(element.id)) {
-      const next = [...clickedElements, element.id];
-      setClickedElements(next);
-      
-      // If clicked all elements, mark the step as completed
-      if (next.length === activeSituation.elements.length) {
-        onComplete();
-      }
+  // Auto-convert legacy 'elements' (hotspots) into explanations array if 'explanations' is absent
+  const explanationsList: Array<{ id?: string; title: string; description: string }> = useMemo(() => {
+    if (activeSituation?.explanations && activeSituation.explanations.length > 0) {
+      return activeSituation.explanations;
     }
-  };
+    if (activeSituation?.elements && activeSituation.elements.length > 0) {
+      return activeSituation.elements.map((el: any) => ({
+        id: el.id,
+        title: el.name || "Elemento da Ilustração",
+        description: el.info || "",
+      }));
+    }
+    return [];
+  }, [activeSituation]);
 
-  const allClicked = clickedElements.length === activeSituation.elements.length;
+  // Mark step completed on view
+  useEffect(() => {
+    if (!status.isCompleted) {
+      onComplete();
+    }
+  }, [currentIndex, status.isCompleted]);
+
+  const hasMultiple = situations.length > 1;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h3 className="text-lg font-bold">Situações na Prática</h3>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Analise o cenário abaixo. **Clique nos elementos** marcados na cena para entender a conduta correta em uma situação real.
-        </p>
-      </div>
-
-      <div className="soft-card border border-border p-5 bg-card/60 space-y-4">
-        <h4 className="font-extrabold text-foreground">{activeSituation.title}</h4>
-        <p className="text-sm text-muted-foreground leading-relaxed">{activeSituation.scenario}</p>
-      </div>
-
-      {/* Simulated Interactive Image/Illustration Workspace */}
-      <div className="relative w-full aspect-[2.1/1] bg-muted rounded-3xl border border-border overflow-hidden flex items-center justify-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent to-muted animate-gradient flex items-center justify-center p-4">
-          {/* Visual representation of kitchen scenario */}
-          <div className="text-center space-y-1.5 opacity-40 pointer-events-none">
-            <span className="text-4xl">🍳</span>
-            <p className="text-xs font-bold uppercase tracking-wider">Ilustração da Cena</p>
-          </div>
+    <div className="space-y-8">
+      {/* Top Header & Gallery Nav */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+        <div className="space-y-1">
+          <span className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
+            <ImageIcon className="size-3.5" /> Ilustração Educativa
+          </span>
+          <h3 className="text-xl sm:text-2xl font-black text-foreground">{activeSituation.title}</h3>
         </div>
 
-        {/* Render Interactive Hotspots */}
-        {activeSituation.elements.map((el: any) => {
-          const isClicked = clickedElements.includes(el.id);
-          return (
-            <button
-              key={el.id}
-              onClick={() => handleElementClick(el)}
-              style={{ left: `${el.x}%`, top: `${el.y}%` }}
-              className={`absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-bold text-xs shadow-md transition-transform hover:scale-110 focus:outline-none ring-2 ${
-                isClicked
-                  ? "bg-success text-success-foreground ring-success/30"
-                  : "bg-primary text-primary-foreground ring-primary/30 animate-pulse"
-              }`}
+        {hasMultiple && (
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+              disabled={currentIndex === 0}
+              className="rounded-full size-8 p-0"
             >
-              {isClicked ? "✓" : "?"}
-            </button>
-          );
-        })}
+              <ChevronLeft className="size-4" />
+            </Button>
+            <span className="text-xs font-mono font-bold text-muted-foreground">
+              Ilustração {currentIndex + 1} de {situations.length}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentIndex((prev) => Math.min(situations.length - 1, prev + 1))}
+              disabled={currentIndex >= situations.length - 1}
+              className="rounded-full size-8 p-0"
+            >
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
+        )}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr] items-start">
-        {/* Selected hotspot card */}
-        <div className="min-h-[120px] rounded-2xl border border-border p-4 bg-muted/30">
-          {selectedElement ? (
-            <div className="space-y-1.5">
-              <h5 className="font-bold text-sm text-foreground flex items-center gap-1.5">
-                <Check className="size-4 text-success" /> Conduta: {selectedElement.name}
-              </h5>
-              <p className="text-xs text-muted-foreground leading-relaxed">{selectedElement.info}</p>
-            </div>
+      {/* Context / Scenario Description */}
+      {(activeSituation.scenario || activeSituation.description) && (
+        <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+          {activeSituation.scenario || activeSituation.description}
+        </p>
+      )}
+
+      {/* Hero Featured Image */}
+      <div className="space-y-2">
+        <div className="relative group w-full min-h-[260px] max-h-[480px] bg-muted/40 rounded-3xl border border-border overflow-hidden flex items-center justify-center">
+          {activeSituation.image_url ? (
+            <img
+              src={activeSituation.image_url}
+              alt={activeSituation.title}
+              className="w-full h-full max-h-[480px] object-contain transition-transform duration-500 group-hover:scale-[1.01]"
+            />
           ) : (
-            <p className="text-xs text-muted-foreground flex items-center justify-center h-20">
-              Clique em um dos círculos vermelhos na ilustração para analisar a ação.
-            </p>
+            <div className="p-12 text-center space-y-2">
+              <div className="size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <ImageIcon className="size-8" />
+              </div>
+              <p className="text-sm font-bold text-foreground">Ilustração Educativa</p>
+              <p className="text-xs text-muted-foreground">Peça visual pedagógica para acompanhamento da aula.</p>
+            </div>
+          )}
+
+          {/* Zoom Trigger Button */}
+          {activeSituation.image_url && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setZoomOpen(true)}
+              className="absolute bottom-4 right-4 rounded-full bg-background/95 hover:bg-background text-xs font-bold shadow-lg gap-1.5 border border-border backdrop-blur-sm"
+            >
+              <ZoomIn className="size-3.5 text-primary" /> Ampliar
+            </Button>
           )}
         </div>
 
-        {/* Progress step action */}
-        <div className="soft-card border border-border p-4 bg-card flex flex-col justify-between h-full gap-4">
-          <div className="text-xs text-muted-foreground">
-            Elementos analisados: <strong className="text-foreground">{clickedElements.length} / {activeSituation.elements.length}</strong>
-          </div>
-          <Button
-            onClick={onNext}
-            disabled={!allClicked && !status.isCompleted}
-            className="rounded-full w-full"
-          >
-            Avançar para Conteúdo <ChevronRight className="size-4 ml-1" />
-          </Button>
-        </div>
+        {/* Caption */}
+        {activeSituation.caption && (
+          <p className="text-xs text-center text-muted-foreground italic">
+            {activeSituation.caption}
+          </p>
+        )}
       </div>
+
+      {/* Editorial Explanations List ("O QUE ESTÁ ACONTECENDO?") */}
+      {explanationsList.length > 0 && (
+        <div className="space-y-5 pt-2">
+          <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <span className="size-2 rounded-full bg-primary" /> O que está acontecendo?
+          </h4>
+
+          <div className="space-y-4">
+            {explanationsList.map((item, idx) => (
+              <div
+                key={item.id || idx}
+                className="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs transition-colors hover:border-border"
+              >
+                <span className="flex items-center justify-center size-8 rounded-xl bg-[#E53935]/15 text-[#E53935] font-black text-xs shrink-0 border border-[#E53935]/20">
+                  {(idx + 1).toString().padStart(2, "0")}
+                </span>
+                <div className="space-y-1 pt-0.5">
+                  <h5 className="font-extrabold text-sm text-foreground">{item.title}</h5>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Important Key Point Callout */}
+      {(activeSituation.key_point || activeSituation.explanation) && (
+        <div className="p-5 rounded-2xl bg-[#E53935]/5 border border-[#E53935]/20 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E53935]">
+            <Lightbulb className="size-4" /> Ponto Importante
+          </div>
+          <p className="text-xs sm:text-sm font-semibold text-foreground/90 leading-relaxed">
+            {activeSituation.key_point || activeSituation.explanation}
+          </p>
+        </div>
+      )}
+
+      {/* Action to Proceed */}
+      <div className="flex justify-end pt-4 border-t border-border">
+        <Button onClick={onNext} className="rounded-full px-7 font-bold text-xs shadow-md gap-1.5">
+          Avançar para Conteúdo <ChevronRight className="size-4" />
+        </Button>
+      </div>
+
+      {/* Zoom Modal Dialog */}
+      {zoomOpen && activeSituation.image_url && (
+        <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
+          <DialogContent className="max-w-5xl max-h-[92vh] p-4 flex flex-col items-center justify-center rounded-3xl bg-background border-border">
+            <DialogHeader className="w-full flex flex-row items-center justify-between pb-2 border-b border-border">
+              <DialogTitle className="text-sm font-bold truncate max-w-[80%]">
+                {activeSituation.title}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="w-full h-full min-h-[300px] max-h-[80vh] overflow-auto flex items-center justify-center p-2">
+              <img
+                src={activeSituation.image_url}
+                alt={activeSituation.title}
+                className="max-w-full max-h-[78vh] object-contain rounded-xl"
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
