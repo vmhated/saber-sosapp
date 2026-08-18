@@ -50,7 +50,18 @@ function AuthPage() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+
+    if (error) {
+      if (error.message.toLowerCase().includes("invalid login credentials")) {
+        toast.error("E-mail ou senha incorretos. Se ainda não possui uma conta, selecione a aba 'Criar conta' abaixo.");
+      } else if (error.message.toLowerCase().includes("email not confirmed")) {
+        toast.error("Seu e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada.");
+      } else {
+        toast.error(error.message);
+      }
+      return;
+    }
+
     navigate({ to: "/dashboard", replace: true });
   }
 
@@ -62,12 +73,23 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
     });
     setLoading(false);
-    if (error) { toast.error(error.message); return; }
+
+    if (error) {
+      if (error.message.toLowerCase().includes("user already registered")) {
+        toast.error("Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.");
+        setTab("login");
+      } else {
+        toast.error(error.message);
+      }
+      return;
+    }
+
     if (!data.session) {
       setSentEmail(email);
       setSent(true);
       return;
     }
+
     navigate({ to: "/dashboard", replace: true });
   }
 
