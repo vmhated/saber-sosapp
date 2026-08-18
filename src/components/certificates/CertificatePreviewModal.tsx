@@ -87,13 +87,32 @@ export function CertificatePreviewModal({
         logging: false,
         imageTimeout: 5000,
         onclone: (clonedDoc) => {
-          const el = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
-          if (el) {
-            el.style.transform = "none";
-            if (el.parentElement) {
-              el.parentElement.style.transform = "none";
-              el.parentElement.style.marginBottom = "0";
+          // Replace modern CSS color functions (lab, oklch) in cloned stylesheets that html2canvas cannot parse
+          clonedDoc.querySelectorAll("style").forEach((styleEl) => {
+            if (styleEl.textContent) {
+              styleEl.textContent = styleEl.textContent
+                .replace(/lab\([^)]+\)/gi, "#18181b")
+                .replace(/oklch\([^)]+\)/gi, "#18181b");
             }
+          });
+
+          // Isolate .cert-render-target in a clean viewport container
+          const target = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
+          if (target) {
+            target.style.transform = "none";
+            target.style.margin = "0";
+            
+            const cleanWrapper = clonedDoc.createElement("div");
+            cleanWrapper.style.position = "absolute";
+            cleanWrapper.style.left = "0";
+            cleanWrapper.style.top = "0";
+            cleanWrapper.style.width = "1120px";
+            cleanWrapper.style.height = "792px";
+            cleanWrapper.style.backgroundColor = isFinal ? "#09090b" : "#ffffff";
+            cleanWrapper.appendChild(target);
+
+            clonedDoc.body.innerHTML = "";
+            clonedDoc.body.appendChild(cleanWrapper);
           }
         },
       });
