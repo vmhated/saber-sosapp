@@ -379,3 +379,27 @@
     width: 4px;
   }
 }
+
+/* Remover Marca d'água e Badges da Lovable / GPT Engineer */
+#lovable-badge,
+.lovable-badge,
+[data-lovable-badge],
+[id*="lovable-badge"],
+[class*="lovable-badge"],
+a[href*="lovable.dev"],
+a[href*="gptengineer.app"],
+#gptengineer-badge,
+.gptengineer-badge,
+[data-gptengineer-badge],
+div[class*="lovable-watermark"],
+#lovable-watermark,
+.lovable-watermark {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  clip-path: inset(100%) !important;
+}
+
