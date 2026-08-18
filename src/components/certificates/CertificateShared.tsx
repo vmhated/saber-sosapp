@@ -61,6 +61,8 @@ export function CertificateStudentPhoto({
   studentName: string;
   size?: number;
 }) {
+  const [imgError, setImgError] = React.useState(false);
+
   const initials = studentName
     .split(" ")
     .filter(Boolean)
@@ -75,10 +77,12 @@ export function CertificateStudentPhoto({
       style={{ width: size, height: size }}
     >
       <div className="size-full rounded-xl overflow-hidden bg-stone-100 flex items-center justify-center border border-white">
-        {photoUrl ? (
+        {photoUrl && !imgError ? (
           <img
             src={photoUrl}
             alt={`Foto de ${studentName}`}
+            crossOrigin="anonymous"
+            onError={() => setImgError(true)}
             className="size-full object-cover object-center"
           />
         ) : (

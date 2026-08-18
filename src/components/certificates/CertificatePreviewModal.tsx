@@ -14,7 +14,8 @@ import {
   Check,
   Loader2,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  Printer
 } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
@@ -66,6 +67,10 @@ export function CertificatePreviewModal({
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   const handleDownloadPDF = async () => {
     if (!certContainerRef.current) return;
     setIsGeneratingPDF(true);
@@ -79,12 +84,13 @@ export function CertificatePreviewModal({
       const canvas = await html2canvas(element, {
         scale: 2,
         useCORS: true,
-        allowTaint: true,
+        allowTaint: false,
         backgroundColor: isFinal ? "#09090b" : "#ffffff",
-        logging: false
+        logging: false,
+        imageTimeout: 5000,
       });
 
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const imgData = canvas.toDataURL("image/png");
 
       // Create landscape A4 PDF (297mm x 210mm)
       const pdf = new jsPDF({
@@ -93,14 +99,15 @@ export function CertificatePreviewModal({
         format: "a4"
       });
 
-      pdf.addImage(imgData, "JPEG", 0, 0, 297, 210);
+      pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
       const safeCode = certificate.certificateCode.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
       pdf.save(`certificado-sos-saber-${safeCode}.pdf`);
 
       toast.success("Download do certificado concluído com sucesso!");
     } catch (err: any) {
       console.error("PDF export error:", err);
-      toast.error("Não foi possível gerar o arquivo PDF.");
+      toast.error("Erro ao gerar PDF automaticamente. Abrindo opção de impressão direta...");
+      handlePrint();
     } finally {
       setIsGeneratingPDF(false);
     }
@@ -182,6 +189,18 @@ export function CertificatePreviewModal({
             >
               <Share2 className="size-3.5" />
               <span className="hidden md:inline">Compartilhar</span>
+            </Button>
+
+            {/* Print / Save PDF Native */}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handlePrint}
+              className="rounded-full border-white/15 text-xs font-semibold gap-1.5 h-8 hover:bg-white/10 text-white"
+              title="Imprimir ou Salvar em PDF via Navegador"
+            >
+              <Printer className="size-3.5" />
+              <span className="hidden md:inline">Imprimir / Salvar PDF</span>
             </Button>
 
             {/* Download PDF */}
