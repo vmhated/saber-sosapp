@@ -144,7 +144,7 @@ function AdminModuleEditPage() {
   if (!module) return <div className="p-10 text-center text-muted-foreground">Módulo não encontrado.</div>;
 
   return (
-    <div className="flex h-[calc(100vh-140px)] -m-6 sm:-m-8 overflow-hidden bg-background">
+    <div className="flex flex-1 h-full w-full overflow-hidden bg-background">
       {/* Left Tree Sidebar */}
       <CmsSidebar currentModuleId={moduleId} />
 

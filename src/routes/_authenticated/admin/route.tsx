@@ -1,21 +1,29 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { AdminCMSLayout } from "@/components/admin/CMSLayout";
+import { CmsTopHeader } from "@/components/admin/CmsTopHeader";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminRouteLayout,
 });
 
 function AdminRouteLayout() {
-  const { pathname } = Route.useSearch() as any; // Search might not be used here, use useLocation
   const location = useLocation();
-  
-  // Se for uma rota de edição de aula, não usamos o CMSLayout padrão para permitir tela cheia
-  const isLessonEdit = location.pathname.includes('/lessons/') && location.pathname.endsWith('/edit');
-  
-  if (isLessonEdit) {
-    return <Outlet />;
+
+  // Se for qualquer rota de CMS Educacional (visão geral, módulos, edição de aula)
+  const isCmsRoute =
+    location.pathname.startsWith("/admin/content") ||
+    location.pathname.startsWith("/admin/modules");
+
+  if (isCmsRoute) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col h-screen w-screen overflow-hidden text-foreground">
+        <CmsTopHeader />
+        <main className="flex-1 flex overflow-hidden min-h-0">
+          <Outlet />
+        </main>
+      </div>
+    );
   }
-  
+
   return <AdminCMSLayout />;
 }
-

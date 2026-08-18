@@ -55,7 +55,7 @@ function AdminModulesList() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-140px)] -m-6 sm:-m-8 overflow-hidden bg-background">
+    <div className="flex flex-1 h-full w-full overflow-hidden bg-background">
       {/* Left Tree Sidebar */}
       <CmsSidebar />
 
