@@ -9,8 +9,8 @@ import { toast } from "sonner";
 
 interface PdfViewerProps {
   url: string;
-  currentPage: number;
-  onPageChange: (page: number) => void;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
   onLoadSuccess?: (totalPages: number) => void;
   onLoadError?: () => void;
   allowDownload?: boolean;
@@ -19,13 +19,16 @@ interface PdfViewerProps {
 
 export const PdfViewer = React.memo(function PdfViewer({
   url,
-  currentPage,
+  currentPage = 1,
   onPageChange,
   onLoadSuccess,
   onLoadError,
   allowDownload = true,
   downloadFileName = "material.pdf"
 }: PdfViewerProps) {
+  const handlePageChange = (page: number) => {
+    if (onPageChange) onPageChange(page);
+  };
   const [pdfjsLoaded, setPdfjsLoaded] = useState(false);
   const [pdf, setPdf] = useState<any>(null);
   const [numPages, setNumPages] = useState<number>(0);
@@ -181,15 +184,21 @@ export const PdfViewer = React.memo(function PdfViewer({
     };
   }, []);
 
+  const changePage = (page: number) => {
+    if (onPageChange) {
+      onPageChange(page);
+    }
+  };
+
   const handlePrevPage = () => {
     if (currentPage > 1) {
-      onPageChange(currentPage - 1);
+      changePage(currentPage - 1);
     }
   };
 
   const handleNextPage = () => {
     if (currentPage < numPages) {
-      onPageChange(currentPage + 1);
+      changePage(currentPage + 1);
     }
   };
 
@@ -197,7 +206,7 @@ export const PdfViewer = React.memo(function PdfViewer({
     e.preventDefault();
     const val = parseInt(pageInputValue);
     if (!isNaN(val) && val >= 1 && val <= numPages) {
-      onPageChange(val);
+      changePage(val);
     } else {
       setPageInputValue(currentPage.toString());
     }
@@ -260,7 +269,7 @@ export const PdfViewer = React.memo(function PdfViewer({
       setSearchResults(results);
       if (results.length > 0) {
         setCurrentSearchIdx(0);
-        onPageChange(results[0].page);
+        changePage(results[0].page);
         toast.success(`${results.length} correspondência(s) encontrada(s).`);
       } else {
         setCurrentSearchIdx(-1);
@@ -282,14 +291,14 @@ export const PdfViewer = React.memo(function PdfViewer({
     if (searchResults.length === 0) return;
     const nextIdx = (currentSearchIdx + 1) % searchResults.length;
     setCurrentSearchIdx(nextIdx);
-    onPageChange(searchResults[nextIdx].page);
+    changePage(searchResults[nextIdx].page);
   };
 
   const handlePrevSearchMatch = () => {
     if (searchResults.length === 0) return;
     const prevIdx = (currentSearchIdx - 1 + searchResults.length) % searchResults.length;
     setCurrentSearchIdx(prevIdx);
-    onPageChange(searchResults[prevIdx].page);
+    changePage(searchResults[prevIdx].page);
   };
 
   const handleDownload = () => {
@@ -314,9 +323,9 @@ export const PdfViewer = React.memo(function PdfViewer({
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         handlePrevPage();
       } else if (e.key === "Home") {
-        onPageChange(1);
+        changePage(1);
       } else if (e.key === "End") {
-        onPageChange(numPages);
+        changePage(numPages);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -525,7 +534,7 @@ export const PdfViewer = React.memo(function PdfViewer({
                 pdf={pdf}
                 pageNumber={idx + 1}
                 active={currentPage === idx + 1}
-                onClick={() => onPageChange(idx + 1)}
+                onClick={() => changePage(idx + 1)}
               />
             ))}
           </div>
