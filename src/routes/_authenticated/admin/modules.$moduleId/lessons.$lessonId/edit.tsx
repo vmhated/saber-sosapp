@@ -377,10 +377,6 @@ function AdminLessonEditPage() {
     return "not_configured";
   };
 
-  if (!module || !lesson || !formData) {
-    return <div className="p-10 text-center text-muted-foreground font-semibold">Carregando aula...</div>;
-  }
-
   return (
     <div className="flex flex-1 h-full w-full overflow-hidden bg-background">
       {/* Left Tree Sidebar */}
@@ -388,6 +384,13 @@ function AdminLessonEditPage() {
 
       {/* Main Workspace */}
       <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8">
+        {!module || !lesson || !formData ? (
+          <div className="p-12 text-center text-muted-foreground font-semibold flex items-center justify-center gap-2">
+            <Loader2 className="size-5 animate-spin text-primary" />
+            <span>Carregando dados da aula...</span>
+          </div>
+        ) : (
+          <div className="space-y-8">
         {/* Top Breadcrumbs & Header */}
         <div className="space-y-4">
           <CmsBreadcrumb
@@ -1020,7 +1023,6 @@ function AdminLessonEditPage() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
 
       {/* STUDENT PREVIEW MODAL */}
       <CmsStudentPreviewModal
@@ -1033,6 +1035,9 @@ function AdminLessonEditPage() {
         contentMd={formData.content_md}
         situations={situations || []}
       />
+      </div>
+      )}
+    </div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
   Archive,
   BookOpen,
   Layers,
+  Loader2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -141,8 +142,6 @@ function AdminModuleEditPage() {
     }
   }
 
-  if (!module) return <div className="p-10 text-center text-muted-foreground">Módulo não encontrado.</div>;
-
   return (
     <div className="flex flex-1 h-full w-full overflow-hidden bg-background">
       {/* Left Tree Sidebar */}
@@ -150,6 +149,13 @@ function AdminModuleEditPage() {
 
       {/* Main Content Workspace */}
       <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8">
+        {!module ? (
+          <div className="p-12 text-center text-muted-foreground font-semibold flex items-center justify-center gap-2">
+            <Loader2 className="size-5 animate-spin text-primary" />
+            <span>Carregando módulo...</span>
+          </div>
+        ) : (
+          <>
         {/* Top Header & Breadcrumbs */}
         <div className="space-y-4">
           <CmsBreadcrumb
@@ -376,6 +382,8 @@ function AdminModuleEditPage() {
             </div>
           </div>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

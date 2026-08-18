@@ -31,7 +31,8 @@ export function useModules(includeUnpublished = false) {
   return useQuery({
     queryKey: qk.modules(includeUnpublished),
     queryFn: () => fetchModules(includeUnpublished),
-    staleTime: includeUnpublished ? 0 : 30_000,
+    staleTime: 30_000,
+    placeholderData: (prev) => prev,
   });
 }
 
@@ -39,7 +40,8 @@ export function useLessons(moduleId?: string, includeUnpublished = false) {
   return useQuery({
     queryKey: [...qk.lessons(moduleId), includeUnpublished],
     queryFn: () => fetchLessons(moduleId, includeUnpublished),
-    staleTime: includeUnpublished ? 0 : 30_000,
+    staleTime: 30_000,
+    placeholderData: (prev) => prev,
   });
 }
 
