@@ -78,36 +78,25 @@ export function CertificatePreviewModal({
       const targetEl = certContainerRef.current?.querySelector<HTMLElement>(".cert-render-target");
       if (!targetEl) throw new Error("Elemento do certificado não encontrado.");
 
-      // Create isolated off-screen container without CSS transform scaling
-      const tempContainer = document.createElement("div");
-      tempContainer.style.position = "fixed";
-      tempContainer.style.left = "-9999px";
-      tempContainer.style.top = "-9999px";
-      tempContainer.style.width = "1120px";
-      tempContainer.style.height = "792px";
-      tempContainer.style.transform = "none";
-      tempContainer.style.zIndex = "-9999";
-      document.body.appendChild(tempContainer);
-
-      const clone = targetEl.cloneNode(true) as HTMLElement;
-      clone.style.transform = "none";
-      clone.style.margin = "0";
-      clone.style.width = "1120px";
-      clone.style.height = "792px";
-      tempContainer.appendChild(clone);
-
-      // Render crisp 3x resolution canvas
-      const canvas = await html2canvas(clone, {
-        scale: 3,
+      // Render directly using onclone to strip parent zoom transforms cleanly
+      const canvas = await html2canvas(targetEl, {
+        scale: 2,
         useCORS: true,
         allowTaint: false,
+        ignoreImageError: true,
         backgroundColor: isFinal ? "#09090b" : "#ffffff",
         logging: false,
-        windowWidth: 1120,
-        windowHeight: 792,
+        onclone: (clonedDoc) => {
+          const el = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
+          if (el) {
+            el.style.transform = "none";
+            if (el.parentElement) {
+              el.parentElement.style.transform = "none";
+              el.parentElement.style.marginBottom = "0";
+            }
+          }
+        },
       });
-
-      document.body.removeChild(tempContainer);
 
       const imgData = canvas.toDataURL("image/png");
 
@@ -125,7 +114,7 @@ export function CertificatePreviewModal({
       toast.success("Download do certificado concluído com sucesso!");
     } catch (err: any) {
       console.error("PDF export error:", err);
-      toast.error("Erro ao gerar PDF automaticamente.");
+      toast.error(`Erro ao gerar o PDF: ${err?.message || "Falha na conversão de imagem."}`);
     } finally {
       setIsGeneratingPDF(false);
     }
