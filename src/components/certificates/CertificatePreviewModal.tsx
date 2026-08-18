@@ -83,9 +83,9 @@ export function CertificatePreviewModal({
         scale: 2,
         useCORS: true,
         allowTaint: false,
-        ignoreImageError: true,
         backgroundColor: isFinal ? "#09090b" : "#ffffff",
         logging: false,
+        imageTimeout: 5000,
         onclone: (clonedDoc) => {
           const el = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
           if (el) {
