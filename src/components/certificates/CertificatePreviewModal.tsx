@@ -38,11 +38,10 @@ export function CertificatePreviewModal({
 
   const certContainerRef = useRef<HTMLDivElement | null>(null);
 
-  if (!certificate) return null;
-
-  const isFinal = certificate.kind === "final";
+  const isFinal = certificate?.kind === "final";
 
   const handleCopyLink = () => {
+    if (!certificate) return;
     navigator.clipboard.writeText(certificate.verificationUrl);
     setCopiedLink(true);
     toast.success("Link de autenticação copiado com sucesso!");
@@ -50,6 +49,7 @@ export function CertificatePreviewModal({
   };
 
   const handleShare = async () => {
+    if (!certificate) return;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -72,6 +72,7 @@ export function CertificatePreviewModal({
   };
 
   const handleDownloadPDF = async () => {
+    if (!certificate) return;
     setIsGeneratingPDF(true);
 
     try {
@@ -100,33 +101,19 @@ export function CertificatePreviewModal({
           const target = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
           if (target) {
             target.style.transform = "none";
-            target.style.margin = "0";
-            
-            const cleanWrapper = clonedDoc.createElement("div");
-            cleanWrapper.style.position = "absolute";
-            cleanWrapper.style.left = "0";
-            cleanWrapper.style.top = "0";
-            cleanWrapper.style.width = "1120px";
-            cleanWrapper.style.height = "792px";
-            cleanWrapper.style.backgroundColor = isFinal ? "#09090b" : "#ffffff";
-            cleanWrapper.appendChild(target);
-
-            clonedDoc.body.innerHTML = "";
-            clonedDoc.body.appendChild(cleanWrapper);
+            target.style.position = "static";
           }
         },
       });
 
       const imgData = canvas.toDataURL("image/png");
-
-      // Create landscape A4 PDF (297mm x 210mm)
       const pdf = new jsPDF({
         orientation: "landscape",
-        unit: "mm",
-        format: "a4"
+        unit: "px",
+        format: [canvas.width, canvas.height]
       });
 
-      pdf.addImage(imgData, "PNG", 0, 0, 297, 210, undefined, "FAST");
+      pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
       const safeCode = certificate.certificateCode.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
       pdf.save(`certificado-sos-saber-${safeCode}.pdf`);
 
@@ -140,8 +127,9 @@ export function CertificatePreviewModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[95vw] sm:max-w-6xl h-[92vh] flex flex-col p-0 overflow-hidden bg-stone-950/95 border-stone-800 text-white rounded-3xl backdrop-blur-xl">
+    <Dialog open={open && !!certificate} onOpenChange={onOpenChange}>
+      {certificate && (
+        <DialogContent className="max-w-[95vw] sm:max-w-6xl h-[92vh] flex flex-col p-0 overflow-hidden bg-stone-950/95 border-stone-800 text-white rounded-3xl backdrop-blur-xl">
         
         {/* Top Floating Control Bar */}
         <DialogHeader className="px-6 py-4 border-b border-white/10 flex flex-row items-center justify-between gap-4 shrink-0">
@@ -288,6 +276,7 @@ export function CertificatePreviewModal({
           </a>
         </div>
       </DialogContent>
+      )}
     </Dialog>
   );
 }

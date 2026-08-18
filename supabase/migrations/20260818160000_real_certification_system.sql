@@ -1,5 +1,5 @@
 -- Migration: 20260818160000_real_certification_system.sql
--- Description: Sistema de Certificação Real, Robusto e baseado em Dados Reais para o S.O.S Saber
+-- Description: Sistema de Certificação Real, Robusto e baseado em Dados Reais para o S.O.S Saber (Secured & Hardened)
 
 -- 1. UPGRADE DA TABELA CERTIFICATES
 ALTER TABLE public.certificates
@@ -49,10 +49,18 @@ DROP POLICY IF EXISTS "Public can view certificates for validation" ON public.ce
 DROP POLICY IF EXISTS "Users can insert own certificates" ON public.certificates;
 DROP POLICY IF EXISTS "Admins can update certificates" ON public.certificates;
 
--- Novas Políticas RLS
-CREATE POLICY "Public can view certificates for validation"
+-- POLÍTICAS RLS SEGURAS E RESTRITAS
+-- 1. Leitura: Usuários autenticados podem visualizar APENAS seus próprios certificados ou Admins/Staff.
+-- A validação pública por código é feita estritamente via RPC `validate_certificate_code` para evitar varredura da tabela.
+CREATE POLICY "Users can view own certificates"
   ON public.certificates FOR SELECT
-  USING (true);
+  USING (
+    auth.uid() = user_id OR
+    EXISTS (
+      SELECT 1 FROM public.platform_user_roles
+      WHERE user_id = auth.uid() AND role IN ('super_admin', 'editor', 'moderator')
+    )
+  );
 
 CREATE POLICY "Users can insert own certificates"
   ON public.certificates FOR INSERT
@@ -89,6 +97,7 @@ CREATE OR REPLACE FUNCTION public.calculate_module_completion_status(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_total_lessons integer := 0;
@@ -221,6 +230,9 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.calculate_module_completion_status(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.calculate_module_completion_status(uuid, uuid) TO authenticated;
+
 
 -- =========================================================
 -- 3. FUNÇÃO SQL: CHECAGEM DE ELEGIBILIDADE DE MÓDULO
@@ -232,6 +244,7 @@ CREATE OR REPLACE FUNCTION public.check_certificate_eligibility(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_status jsonb;
@@ -273,6 +286,9 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.check_certificate_eligibility(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.check_certificate_eligibility(uuid, uuid) TO authenticated;
+
 
 -- =========================================================
 -- 4. FUNÇÃO SQL: GERADOR DE CÓDIGO ÚNICO IMPREVISÍVEL
@@ -283,6 +299,7 @@ CREATE OR REPLACE FUNCTION public.generate_unique_certificate_code(
 )
 RETURNS text
 LANGUAGE plpgsql
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_year text := to_char(now(), 'YYYY');
@@ -318,6 +335,7 @@ CREATE OR REPLACE FUNCTION public.issue_module_certificate(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_user_id uuid;
@@ -411,6 +429,9 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.issue_module_certificate(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.issue_module_certificate(uuid) TO authenticated;
+
 
 -- =========================================================
 -- 6. FUNÇÃO SQL: CHECAGEM E EMISSÃO DO CERTIFICADO FINAL
@@ -421,6 +442,7 @@ CREATE OR REPLACE FUNCTION public.check_final_certificate_eligibility(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_total_required_modules integer := 0;
@@ -467,11 +489,15 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.check_final_certificate_eligibility(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.check_final_certificate_eligibility(uuid) TO authenticated;
+
 
 CREATE OR REPLACE FUNCTION public.issue_final_certificate()
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_user_id uuid;
@@ -553,6 +579,9 @@ BEGIN
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.issue_final_certificate() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.issue_final_certificate() TO authenticated;
+
 
 -- =========================================================
 -- 7. FUNÇÃO SQL: VALIDAÇÃO PÚBLICA DE CERTIFICADO POR CÓDIGO
@@ -563,6 +592,7 @@ CREATE OR REPLACE FUNCTION public.validate_certificate_code(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_cert record;
@@ -622,6 +652,9 @@ BEGIN
 END;
 $$;
 
+-- Esta função é propositadamente pública (anon e authenticated) para consulta pública de autenticidade por código único.
+GRANT EXECUTE ON FUNCTION public.validate_certificate_code(text) TO anon, authenticated;
+
 
 -- =========================================================
 -- 8. FUNÇÃO SQL: REVOGAÇÃO ADMINISTRATIVA DE CERTIFICADO
@@ -633,6 +666,7 @@ CREATE OR REPLACE FUNCTION public.revoke_certificate(
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_admin_id uuid;
@@ -665,3 +699,6 @@ BEGIN
   );
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.revoke_certificate(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.revoke_certificate(uuid, text) TO authenticated;
