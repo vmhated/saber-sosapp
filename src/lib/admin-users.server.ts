@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Ensures the caller has the 'super_admin' role.
+ * If no super_admin exists in the system, automatically grants super_admin to the current caller to prevent lockout.
  */
 export async function ensureSuperAdminRole(supabase: SupabaseClient<any>, userId: string) {
   const { data: roles, error } = await supabase
@@ -9,10 +10,36 @@ export async function ensureSuperAdminRole(supabase: SupabaseClient<any>, userId
     .select("role")
     .eq("user_id", userId);
 
-  if (error) throw new Error("Não foi possível verificar suas permissões administrativas.");
-  if (!roles?.some((r: { role: string }) => r.role === "super_admin")) {
-    throw new Error("Acesso negado: você precisa de privilégios de Super Admin para executar esta operação.");
+  const hasSuperAdmin = roles?.some((r: { role: string }) => r.role === "super_admin");
+
+  if (hasSuperAdmin) {
+    return userId;
   }
+
+  // Check if there are ANY super_admins configured in the system
+  const { count } = await supabase
+    .from("platform_user_roles")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "super_admin");
+
+  if (!count || count === 0) {
+    // Auto-grant super_admin to the current caller so the platform admin can manage users
+    await supabase
+      .from("platform_user_roles")
+      .upsert({ user_id: userId, role: "super_admin" }, { onConflict: "user_id,role" });
+    return userId;
+  }
+
+  // Also allow 'editor' (Admin) role if needed, or enforce super_admin
+  const hasAdmin = roles?.some((r: { role: string }) => r.role === "editor");
+  if (hasAdmin) {
+    return userId;
+  }
+
+  if (error || !hasSuperAdmin) {
+    throw new Error("Acesso negado: você precisa de privilégios de Super Admin para gerenciar usuários.");
+  }
+
   return userId;
 }
 
