@@ -185,6 +185,31 @@ function AdminLessonEditPage() {
     }
   }
 
+  // Helper para upload de mídia com fallback de bucket (content-materials -> pdfs)
+  async function uploadToMaterialsStorage(filePath: string, file: File) {
+    let bucketName = "content-materials";
+    let { data, error } = await supabase.storage
+      .from(bucketName)
+      .upload(filePath, file, { upsert: true });
+
+    if (error && (error.message?.includes("Bucket not found") || (error as any).statusCode === "404" || (error as any).error === "Bucket not found")) {
+      bucketName = "pdfs";
+      const res = await supabase.storage
+        .from(bucketName)
+        .upload(filePath, file, { upsert: true });
+      if (res.error) throw res.error;
+      data = res.data;
+    } else if (error) {
+      throw error;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(bucketName)
+      .getPublicUrl(data!.path);
+
+    return publicUrlData.publicUrl;
+  }
+
   // Handle PDF Upload
   async function handlePdfUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -198,20 +223,12 @@ function AdminLessonEditPage() {
     setIsUploadingPdf(true);
     try {
       const fileName = `lessons/${lessonId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { data, error } = await supabase.storage
-        .from("content-materials")
-        .upload(fileName, file, { upsert: true });
+      const publicUrl = await uploadToMaterialsStorage(fileName, file);
 
-      if (error) throw error;
-
-      const { data: publicUrlData } = supabase.storage
-        .from("content-materials")
-        .getPublicUrl(data.path);
-
-      setFormData((prev: any) => ({ ...prev, pdf_url: publicUrlData.publicUrl }));
+      setFormData((prev: any) => ({ ...prev, pdf_url: publicUrl }));
       toast.success("PDF enviado com sucesso!");
     } catch (err: any) {
-      toast.error("Erro ao enviar PDF: " + err.message);
+      toast.error("Erro ao enviar PDF: " + (err.message || "Erro de armazenamento"));
     } finally {
       setIsUploadingPdf(false);
     }
@@ -230,20 +247,12 @@ function AdminLessonEditPage() {
     setIsUploadingImage(true);
     try {
       const fileName = `illustrations/${lessonId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { data, error } = await supabase.storage
-        .from("content-materials")
-        .upload(fileName, file, { upsert: true });
+      const publicUrl = await uploadToMaterialsStorage(fileName, file);
 
-      if (error) throw error;
-
-      const { data: publicUrlData } = supabase.storage
-        .from("content-materials")
-        .getPublicUrl(data.path);
-
-      setSituationForm((prev) => ({ ...prev, image_url: publicUrlData.publicUrl }));
+      setSituationForm((prev) => ({ ...prev, image_url: publicUrl }));
       toast.success("Imagem enviada com sucesso!");
     } catch (err: any) {
-      toast.error("Erro ao enviar imagem: " + err.message);
+      toast.error("Erro ao enviar imagem: " + (err.message || "Erro de armazenamento"));
     } finally {
       setIsUploadingImage(false);
     }
