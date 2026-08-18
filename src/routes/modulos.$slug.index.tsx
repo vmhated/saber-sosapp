@@ -312,13 +312,13 @@ function ModulePage() {
                       </p>
                     </div>
 
-                    {isReviewCompleted && (
-                      <Button asChild size="sm" variant={passed ? "outline" : "default"} className="rounded-full w-full">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Button asChild size="sm" variant={isReviewCompleted ? (passed ? "outline" : "default") : "secondary"} className="rounded-full flex-1">
                         <Link to="/modulos/$slug/simulado" params={{ slug }}>
-                          {passed ? "Refazer simulado" : "Iniciar simulado final"}
+                          {passed ? "Refazer simulado" : isReviewCompleted ? "Iniciar simulado final" : "🧪 Testar Simulado Livre"}
                         </Link>
                       </Button>
-                    )}
+                    </div>
 
                     {passed && (
                       <div className="space-y-2">

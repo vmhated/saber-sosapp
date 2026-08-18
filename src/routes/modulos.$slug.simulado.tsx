@@ -35,15 +35,7 @@ function SimuladoPage() {
   const { states, isLoading: pathLoading } = useLearningPath();
   const { isStaff, ready: roleReady } = useRole();
   const state = states.find((s) => s.module.slug === slug);
-
-  // Guard: redirect if module is locked
-  useEffect(() => {
-    if (pathLoading || !roleReady || !state) return;
-    if (!state.unlocked && !isStaff) {
-      toast.error("Conclua o módulo anterior para acessar o simulado.");
-      navigate({ to: "/modulos", replace: true });
-    }
-  }, [pathLoading, roleReady, state, isStaff, navigate]);
+  const [isTestMode, setIsTestMode] = useState(true);
 
   // Queries to fetch questions
   const { data: dbQuestions, isLoading: questionsLoading } = useQuery({
@@ -118,11 +110,11 @@ function SimuladoPage() {
           prompt: "Durante a RCP em adultos por um único socorrista, qual é a proporção recomendada entre compressões e ventilações?",
           options: [
             "15 compressões para 2 ventilações.",
-            "30 compressões para 5 ventilações.",
             "30 compressões para 2 ventilações.",
-            "5 compressões para 1 ventilação."
+            "50 compressões para 5 ventilações.",
+            "Compressões contínuas sem ventilações em todos os casos."
           ],
-          correct_index: 2,
+          correct_index: 1,
           explanation: "A proporção padrão recomendada para RCP em adultos por socorrista único ou em dupla é de 30 compressões para 2 ventilações.",
           category: "Sequência RCP",
           difficulty: "basico"
@@ -179,14 +171,49 @@ function SimuladoPage() {
       newAnswers[q.id] = q.correct_index ?? 0;
     });
     setAnswers(newAnswers);
-    toast.success("Simulado preenchido com gabarito de teste de staff!");
+    toast.success("Simulado preenchido com gabarito de teste!");
   };
 
   const handleSubmit = async () => {
-    if (!user || isSubmitting || questions.length === 0) return;
+    if (isSubmitting || questions.length === 0) return;
     setIsSubmitting(true);
 
     try {
+      // MODO DE TESTES: Não grava nada no banco nem altera o progresso do usuário
+      if (isTestMode) {
+        let correctCount = 0;
+        const gradedMock = questions.map((q) => {
+          const chosen = answers[q.id] ?? -1;
+          const isCorrect = chosen === (q.correct_index ?? 0);
+          if (isCorrect) correctCount++;
+          return {
+            question_id: q.id,
+            prompt: q.prompt,
+            options: q.options,
+            chosen,
+            correct_index: q.correct_index ?? 0,
+            explanation: q.explanation ?? "",
+          };
+        });
+
+        const score = Math.round((correctCount / questions.length) * 100);
+        const passed = score >= 85;
+
+        setGradedAnswers(gradedMock);
+        setQuizScore(score);
+        setQuizPassed(passed);
+        setQuizFinished(true);
+
+        toast.info("Simulado de teste concluído! Nenhum dado foi salvo no seu progresso.");
+        return;
+      }
+
+      // MODO REAL: Envia para o backend e registra no progresso
+      if (!user) {
+        toast.error("Faça login para registrar o simulado no seu progresso.");
+        return;
+      }
+
       let attempt: any;
       try {
         attempt = await submitQuizAttempt(
@@ -246,10 +273,11 @@ function SimuladoPage() {
       setIsSubmitting(false);
     }
 
-    // Invalidate react query cache
-    qc.invalidateQueries({ queryKey: ["quiz-attempts", user.id] });
-    qc.invalidateQueries({ queryKey: ["certificates", user.id] });
-    qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
+    if (user) {
+      qc.invalidateQueries({ queryKey: ["quiz-attempts", user.id] });
+      qc.invalidateQueries({ queryKey: ["certificates", user.id] });
+      qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
+    }
   };
 
   const handleRetry = () => {
@@ -411,19 +439,55 @@ function SimuladoPage() {
             <ArrowLeft className="size-4" /> Cancelar simulado
           </Link>
           <div className="flex items-center gap-3">
-            {isStaff && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleAutoFillTest}
-                className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
-              >
-                🧪 Preencher Gabarito (Staff)
-              </Button>
-            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleAutoFillTest}
+              className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
+            >
+              🧪 Preencher Gabarito (Teste)
+            </Button>
             <span className="text-xs font-bold text-muted-foreground uppercase">Questão {currentIdx + 1} de {questions.length}</span>
           </div>
         </div>
+
+        {/* Banner Informativo do Modo de Testes (Sem salvar progresso) */}
+        {isTestMode ? (
+          <div className="p-4 border border-amber-500/30 bg-amber-500/10 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300">
+            <div className="flex items-center gap-2.5">
+              <span className="text-lg">🧪</span>
+              <div>
+                <strong className="font-black block text-amber-900 dark:text-amber-200">Modo de Teste e Treino Livre Ativo</strong>
+                <span>Você pode realizar o simulado livremente. **Nenhum dado é salvo** no seu progresso ou histórico.</span>
+              </div>
+            </div>
+            {state?.unlocked && user && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsTestMode(false)}
+                className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 underline shrink-0"
+              >
+                Modo de Certificação Real
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="p-3 border border-emerald-500/30 bg-emerald-500/10 rounded-2xl flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
+            <div className="flex items-center gap-2">
+              <span className="text-base">🏆</span>
+              <span><strong>Modo Real:</strong> O resultado será gravado no seu histórico e emitirá o certificado.</span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsTestMode(true)}
+              className="text-[11px] font-bold underline shrink-0"
+            >
+              Voltar para Modo de Teste
+            </Button>
+          </div>
+        )}
 
         {/* Progress Bar */}
         <div className="space-y-1">
