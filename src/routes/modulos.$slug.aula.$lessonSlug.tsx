@@ -1264,7 +1264,10 @@ function PdfStatsHeader({
     return () => clearInterval(interval);
   }, [isActive, currentPage, totalPages, secondsSpentRef, lastPageTimeRef]);
 
-  const completionPercent = Math.round((viewedPages.size / totalPages) * 100);
+  const validTotal = Math.max(1, totalPages);
+  const validViewedPages = Array.from(viewedPages).filter((p) => p >= 1 && p <= validTotal);
+  const validViewedCount = Math.min(validTotal, validViewedPages.length);
+  const completionPercent = Math.min(100, Math.max(0, Math.round((validViewedCount / validTotal) * 100)));
 
   return (
     <div className="p-5 border border-border bg-card/50 rounded-2xl space-y-4">
@@ -1283,7 +1286,7 @@ function PdfStatsHeader({
             <Clock className="size-4 text-[#E53935]" /> Tempo de leitura: {formatDuration(localSeconds)}
           </span>
           <span>
-            Página {currentPage} de {totalPages}
+            Página {Math.min(currentPage, validTotal)} de {validTotal}
           </span>
         </div>
       </div>
@@ -1291,7 +1294,7 @@ function PdfStatsHeader({
       <div className="space-y-1.5">
         <div className="flex justify-between items-center text-xs font-bold">
           <span className="text-muted-foreground">Progresso de leitura</span>
-          <span className="text-foreground">{completionPercent}% ({viewedPages.size}/{totalPages} pág.)</span>
+          <span className="text-foreground">{completionPercent}% ({validViewedCount}/{validTotal} pág.)</span>
         </div>
         <Progress value={completionPercent} className="h-2 bg-muted-foreground/10" />
       </div>
@@ -1342,7 +1345,10 @@ function PdfCompletionWidget({
     return () => clearInterval(interval);
   }, [isActive, currentPage, totalPages, lastPageTimeRef]);
 
-  const allPagesRead = viewedPages.size >= totalPages;
+  const validTotal = Math.max(1, totalPages);
+  const validViewedPages = Array.from(viewedPages).filter((p) => p >= 1 && p <= validTotal);
+  const validViewedCount = Math.min(validTotal, validViewedPages.length);
+  const allPagesRead = validViewedCount >= validTotal;
   const timeOnLastPageSatisfied = localLastPageTime >= minLastPageTime;
   const isCompleted = status.isCompleted || (allPagesRead && timeOnLastPageSatisfied);
 
@@ -1365,7 +1371,7 @@ function PdfCompletionWidget({
           <ul className="text-xs space-y-1.5 pl-7 text-muted-foreground font-semibold">
             <li className={`flex items-center gap-1.5 ${allPagesRead ? "text-success" : "text-muted-foreground"}`}>
               <Check className={`size-3 shrink-0 ${allPagesRead ? "opacity-100" : "opacity-30"}`} />
-              Ler todas as páginas do PDF (Lidas: {viewedPages.size} de {totalPages})
+              Ler todas as páginas do PDF (Lidas: {validViewedCount} de {validTotal})
             </li>
             <li className={`flex items-center gap-1.5 ${timeOnLastPageSatisfied ? "text-success" : "text-muted-foreground"}`}>
               <Check className={`size-3 shrink-0 ${timeOnLastPageSatisfied ? "opacity-100" : "opacity-30"}`} />
@@ -1620,7 +1626,22 @@ function PdfStep({
   }, [performSave]);
 
   const handleLoadSuccess = useCallback((num: number) => {
-    setTotalPages(num);
+    const validNum = Math.max(1, num);
+    setTotalPages(validNum);
+
+    // Expurgar páginas gravadas anteriormente que excedam o número de páginas do documento atual
+    setViewedPages((prev) => {
+      const filtered = new Set(Array.from(prev).filter((p) => p >= 1 && p <= validNum));
+      if (filtered.size === 0) filtered.add(1);
+      viewedPagesRef.current = filtered;
+      return filtered;
+    });
+
+    setCurrentPage((prev) => {
+      const clamped = Math.min(Math.max(1, prev), validNum);
+      currentPageRef.current = clamped;
+      return clamped;
+    });
   }, []);
 
   const handleComplete = async () => {
