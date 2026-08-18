@@ -147,13 +147,14 @@ export async function fetchCertificates(userId: string): Promise<(Certificate & 
   const res = await db.from("certificates")
     .select("*, modules(title)")
     .eq("user_id", userId)
+    .eq("status", "active")
     .order("issued_at", { ascending: false });
   
   if (res.error) throw new Error(res.error.message);
   
   return (res.data ?? []).map((cert: any) => ({
     ...cert,
-    module_title: cert.modules?.title
+    module_title: cert.modules?.title || cert.module_name_snapshot
   }));
 }
 

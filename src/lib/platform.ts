@@ -255,9 +255,17 @@ export interface Certificate {
   id: string;
   user_id: string;
   module_id: string | null;
-  kind: string;
+  kind: "module" | "final" | string;
   score: number;
   hours: number;
+  study_time_seconds?: number | null;
+  completion_percentage?: number | null;
+  user_name_snapshot?: string | null;
+  module_name_snapshot?: string | null;
+  user_photo_snapshot?: string | null;
+  status: "active" | "revoked" | "demo";
+  revoked_at?: string | null;
+  revocation_reason?: string | null;
   issued_at: string;
   code: string;
 }
