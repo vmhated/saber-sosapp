@@ -32,13 +32,30 @@ export function CertificatePreviewModal({
   open,
   onOpenChange
 }: CertificatePreviewModalProps) {
-  const [zoomScale, setZoomScale] = useState<number>(0.75);
+  const [zoomScale, setZoomScale] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const isMobile = window.innerWidth < 768;
+      return isMobile ? Math.min(0.65, Math.max(0.3, (window.innerWidth - 40) / 1000)) : 0.75;
+    }
+    return 0.75;
+  });
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const certContainerRef = useRef<HTMLDivElement | null>(null);
 
   const isFinal = certificate?.kind === "final";
+
+  // Auto-calculate optimal scale when modal opens
+  React.useEffect(() => {
+    if (open && typeof window !== "undefined") {
+      const isMobile = window.innerWidth < 768;
+      const optimal = isMobile 
+        ? Math.min(0.65, Math.max(0.28, (window.innerWidth - 36) / 1000))
+        : 0.75;
+      setZoomScale(optimal);
+    }
+  }, [open]);
 
   const handleCopyLink = () => {
     if (!certificate) return;
@@ -222,15 +239,15 @@ export function CertificatePreviewModal({
               size="sm"
               onClick={handleDownloadPDF}
               disabled={isGeneratingPDF}
-              className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white text-xs font-bold gap-1.5 h-8 px-4 shadow-lg shadow-[#E53935]/25"
+              className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white text-xs font-bold gap-1.5 h-8 px-3 sm:px-4 shadow-lg shadow-[#E53935]/25 shrink-0"
             >
               {isGeneratingPDF ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" /> Gerando PDF...
+                  <Loader2 className="size-3.5 animate-spin" /> <span className="hidden xs:inline">Gerando...</span>
                 </>
               ) : (
                 <>
-                  <Download className="size-3.5" /> Baixar PDF
+                  <Download className="size-3.5" /> <span>Baixar PDF</span>
                 </>
               )}
             </Button>
@@ -240,7 +257,7 @@ export function CertificatePreviewModal({
         {/* Scrollable Stage Viewport with responsive scaling */}
         <div
           ref={certContainerRef}
-          className="flex-1 overflow-auto bg-stone-900/60 p-6 sm:p-10 flex items-start justify-center scrollbar-thin scrollbar-thumb-white/10"
+          className="flex-1 overflow-auto bg-stone-900/60 p-3 sm:p-6 md:p-10 flex items-start justify-center scrollbar-thin scrollbar-thumb-white/10"
         >
           <div
             className="transition-transform duration-200 ease-out origin-top flex items-center justify-center shrink-0 shadow-2xl rounded-2xl"

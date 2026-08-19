@@ -579,10 +579,10 @@ function SimuladoPage() {
         <div className="space-y-2">
           <div className="flex justify-between items-center text-xs font-bold text-muted-foreground px-1">
             <span>Progresso da Avaliação Clínica</span>
-            <span className="text-foreground">{progressPercent}% Concluído</span>
+            <span className="text-foreground font-mono">{progressPercent}% Concluído</span>
           </div>
           
-          <div className="grid grid-cols-10 gap-1.5">
+          <div className="flex flex-wrap sm:grid sm:grid-cols-10 gap-1.5">
             {questions.map((q, idx) => {
               const isAnswered = answers[q.id] !== undefined;
               const isCurrent = idx === currentIdx;
@@ -598,7 +598,7 @@ function SimuladoPage() {
                 <button
                   key={q.id || idx}
                   onClick={() => setCurrentIdx(idx)}
-                  className={`h-8 rounded-xl text-xs flex items-center justify-center transition-all duration-200 ${style}`}
+                  className={`h-7 sm:h-8 flex-1 min-w-[28px] sm:min-w-0 rounded-xl text-xs flex items-center justify-center transition-all duration-200 ${style}`}
                 >
                   {isAnswered && !isCurrent ? "✓" : idx + 1}
                 </button>
@@ -609,35 +609,35 @@ function SimuladoPage() {
 
         {/* SCENARIO BRIEFING & DECISION MATRIX */}
         {activeQuestion && (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Ocorrência / Chamado APH Card */}
-            <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-b from-card via-card/90 to-background p-6 sm:p-8 shadow-xl">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-primary/20 bg-gradient-to-b from-card via-card/90 to-background p-4 sm:p-8 shadow-xl">
+              <div className="absolute top-0 right-0 p-4 opacity-10 hidden sm:block">
                 <Siren className="size-32 text-primary" />
               </div>
 
-              <div className="relative space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-[#E53935]/15 border border-[#E53935]/30 text-[#E53935] text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                    <ShieldAlert className="size-3.5" /> Chamado de Emergência Real
+              <div className="relative space-y-3 sm:space-y-4">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#E53935]/15 border border-[#E53935]/30 text-[#E53935] text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
+                    <ShieldAlert className="size-3 sm:size-3.5" /> Chamado de Emergência
                   </span>
                   {activeQuestion.category && (
-                    <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 sm:py-1 rounded-full bg-muted text-muted-foreground text-[10px] sm:text-[11px] font-bold">
                       {activeQuestion.category}
                     </span>
                   )}
                   {activeQuestion.difficulty && (
-                    <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-extrabold uppercase">
-                      Nível: {activeQuestion.difficulty}
+                    <span className="px-2 py-0.5 sm:py-1 rounded-full bg-primary/10 text-primary text-[10px] font-extrabold uppercase">
+                      {activeQuestion.difficulty}
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <span className="text-xs font-black text-muted-foreground/80 uppercase tracking-widest block">
-                    Cenário Prático de Ocorrência #{currentIdx + 1}
+                <div className="space-y-1.5 sm:space-y-2">
+                  <span className="text-[10px] sm:text-xs font-black text-muted-foreground/80 uppercase tracking-widest block">
+                    Cenário Prático #{currentIdx + 1}
                   </span>
-                  <p className="text-base sm:text-lg font-bold text-foreground leading-relaxed">
+                  <p className="text-sm sm:text-lg font-bold text-foreground leading-relaxed break-words">
                     {activeQuestion.prompt}
                   </p>
                 </div>
@@ -645,17 +645,17 @@ function SimuladoPage() {
             </div>
 
             {/* Decision Options Matrix */}
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
-                  Selecione a Conduta Técnica Indicada:
+                <span className="text-[11px] sm:text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
+                  Selecione a Conduta Técnica:
                 </span>
                 <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
-                  Dica: Clique na opção desejada para selecionar.
+                  Dica: Toque na opção desejada para selecionar.
                 </span>
               </div>
 
-              <div className="grid gap-3">
+              <div className="grid gap-2.5 sm:gap-3">
                 {activeQuestion.options.map((option: string, idx: number) => {
                   const isSelected = chosenOption === idx;
                   const letter = String.fromCharCode(65 + idx);
@@ -664,14 +664,14 @@ function SimuladoPage() {
                     <button
                       key={idx}
                       onClick={() => handleSelectOption(idx)}
-                      className={`group relative w-full text-left p-5 rounded-2xl border transition-all duration-200 flex gap-4 items-center ${
+                      className={`group relative w-full text-left p-3.5 sm:p-5 rounded-2xl border transition-all duration-200 flex gap-3 sm:gap-4 items-center ${
                         isSelected
-                          ? "border-primary bg-primary/10 text-foreground font-bold shadow-md shadow-primary/10 ring-2 ring-primary/30 translate-x-1"
+                          ? "border-primary bg-primary/10 text-foreground font-bold shadow-md shadow-primary/10 ring-2 ring-primary/30 sm:translate-x-1"
                           : "border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 text-foreground/90"
                       }`}
                     >
                       <span
-                        className={`grid size-9 shrink-0 place-items-center rounded-xl font-black text-sm uppercase transition-all duration-200 ${
+                        className={`grid size-7 sm:size-9 shrink-0 place-items-center rounded-xl font-black text-xs sm:text-sm uppercase transition-all duration-200 ${
                           isSelected
                             ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
                             : "bg-muted/80 group-hover:bg-primary/20 group-hover:text-primary text-muted-foreground"
@@ -679,9 +679,9 @@ function SimuladoPage() {
                       >
                         {letter}
                       </span>
-                      <span className="text-sm sm:text-base leading-relaxed flex-1">{option}</span>
+                      <span className="text-xs sm:text-base leading-relaxed flex-1 break-words">{option}</span>
                       {isSelected && (
-                        <CheckCircle2 className="size-5 text-primary shrink-0 animate-in zoom-in-50 duration-200" />
+                        <CheckCircle2 className="size-4 sm:size-5 text-primary shrink-0 animate-in zoom-in-50 duration-200" />
                       )}
                     </button>
                   );
@@ -692,12 +692,12 @@ function SimuladoPage() {
         )}
 
         {/* Controls footer */}
-        <div className="flex justify-between items-center pt-6 border-t border-border mt-8">
+        <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 sm:pt-6 border-t border-border mt-6 sm:mt-8">
           <Button
             variant="outline"
             onClick={handlePrev}
             disabled={currentIdx === 0}
-            className="rounded-full px-5 font-bold"
+            className="rounded-full px-5 font-bold w-full sm:w-auto"
           >
             <ChevronLeft className="size-4 mr-1" /> Anterior
           </Button>
@@ -706,7 +706,7 @@ function SimuladoPage() {
             <Button
               onClick={handleSubmit}
               disabled={Object.keys(answers).length < questions.length || isSubmitting}
-              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black px-8 py-6 shadow-lg shadow-primary/20"
+              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black px-6 sm:px-8 py-5 sm:py-6 text-xs sm:text-sm shadow-lg shadow-primary/20 w-full sm:w-auto"
             >
               {isSubmitting ? "Enviando..." : "🏆 Concluir Avaliação Clínica"}
             </Button>
@@ -714,7 +714,7 @@ function SimuladoPage() {
             <Button
               onClick={handleNext}
               disabled={chosenOption === undefined}
-              className="rounded-full px-6 font-bold"
+              className="rounded-full px-6 font-bold w-full sm:w-auto"
             >
               Próximo Cenário <ChevronRight className="size-4 ml-1" />
             </Button>

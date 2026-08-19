@@ -126,7 +126,7 @@ function Landing() {
       */}
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-3xl transition-all duration-500">
-        <div className="mx-auto flex h-20 sm:h-28 max-w-[90rem] items-center justify-between px-6 sm:px-12">
+        <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-3.5 sm:px-12 gap-2">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -145,26 +145,26 @@ function Landing() {
             <HeaderNavLink to="/dashboard">Dashboard</HeaderNavLink>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="hidden sm:block"
             >
-              <Button asChild variant="ghost" size="sm" className="text-primary hover:bg-primary/5 rounded-full px-6 font-black uppercase tracking-widest text-[10px]">
+              <Button asChild variant="ghost" size="sm" className="text-primary hover:bg-primary/5 rounded-full px-4 sm:px-6 font-black uppercase tracking-widest text-[10px]">
                 <Link to="/consulta">🚨 Emergência</Link>
               </Button>
             </motion.div>
             
             {user ? (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="lg" className="h-12 rounded-full bg-foreground text-background hover:bg-foreground/90 px-8 font-black uppercase tracking-widest text-xs shadow-premium">
+                <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-foreground text-background hover:bg-foreground/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
                   <Link to="/dashboard">Área do Aluno</Link>
                 </Button>
               </motion.div>
             ) : (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="lg" className="h-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 font-black uppercase tracking-widest text-xs shadow-premium">
+                <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
                   <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
                 </Button>
               </motion.div>

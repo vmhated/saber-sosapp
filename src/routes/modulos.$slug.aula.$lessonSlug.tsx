@@ -430,13 +430,13 @@ function StudyPage() {
 
 
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{lesson.title}</h1>
-          {lesson.description && <p className="text-sm text-muted-foreground mt-1">{lesson.description}</p>}
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words">{lesson.title}</h1>
+          {lesson.description && <p className="text-xs sm:text-sm text-muted-foreground mt-1 break-words">{lesson.description}</p>}
         </div>
 
         {/* Stepper / Abas Lineares */}
-        <div className="border-b border-border">
-          <div className="flex gap-2 overflow-x-auto pb-px scrollbar-none">
+        <div className="border-b border-border -mx-1 px-1">
+          <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-muted">
             {requiredSteps.map((step) => {
               const { isCompleted, isUnlocked } = getStepStatus(step);
               const isActive = activeStep === step;
@@ -453,7 +453,7 @@ function StudyPage() {
                   key={step}
                   onClick={() => isUnlocked && setActiveStep(step)}
                   disabled={!isUnlocked}
-                  className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all shrink-0 ${
+                  className={`flex items-center gap-1.5 sm:gap-2 border-b-2 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold transition-all shrink-0 select-none ${
                     isActive
                       ? "border-primary text-primary"
                       : isCompleted
@@ -465,14 +465,14 @@ function StudyPage() {
                 >
                   <span>
                     {isCompleted ? (
-                      <CheckCircle2 className="size-4 shrink-0" />
+                      <CheckCircle2 className="size-3.5 sm:size-4 shrink-0" />
                     ) : isActive ? (
-                      <Circle className="size-4 shrink-0 animate-pulse fill-primary/10" />
+                      <Circle className="size-3.5 sm:size-4 shrink-0 animate-pulse fill-primary/10" />
                     ) : (
-                      <Lock className="size-4 shrink-0 opacity-60" />
+                      <Lock className="size-3.5 sm:size-4 shrink-0 opacity-60" />
                     )}
                   </span>
-                  {label}
+                  <span>{label}</span>
                 </button>
               );
             })}
@@ -480,7 +480,7 @@ function StudyPage() {
         </div>
 
         {/* ÁREA DE CONTEÚDO DA ETAPA ATIVA */}
-        <div className="min-h-[400px] border border-border rounded-3xl p-6 bg-card/30 backdrop-blur-md shadow-sm">
+        <div className="min-h-[360px] sm:min-h-[400px] border border-border rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-card/30 backdrop-blur-md shadow-sm">
           {activeStep === "video" && (
             <VideoStep
               lesson={lesson}
@@ -662,9 +662,9 @@ function VideoStep({
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-bold">Vídeo Explicativo</h3>
-        <span className="text-xs text-muted-foreground">Progresso do vídeo: {Math.round((currentTime / duration) * 100)}%</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base sm:text-lg font-bold">Vídeo Explicativo</h3>
+        <span className="text-xs text-muted-foreground font-mono">Progresso: {Math.round((currentTime / duration) * 100)}%</span>
       </div>
 
       {embedUrl ? (
@@ -702,13 +702,13 @@ function VideoStep({
       )}
 
       {/* Controle de tempo de estudo */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-4 text-xs">
-        <div className="flex items-center gap-3">
-          <button onClick={togglePlay} className="flex items-center gap-2 font-bold text-primary">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-3.5 sm:p-4 text-xs">
+        <div className="flex items-center justify-between sm:justify-start gap-3">
+          <button onClick={togglePlay} className="flex items-center gap-2 font-bold text-primary hover:opacity-80 transition-opacity">
             {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
-            {isPlaying ? "Pausar contagem" : "Contar tempo de estudo"}
+            <span>{isPlaying ? "Pausar contagem" : "Contar tempo"}</span>
           </button>
-          <span className="text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
+          <span className="text-muted-foreground font-mono">{formatTime(currentTime)} / {formatTime(duration)}</span>
         </div>
         <input
           type="range"
@@ -716,7 +716,7 @@ function VideoStep({
           max={duration}
           value={currentTime}
           onChange={handleSeek}
-          className="w-1/2 h-1 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+          className="w-full sm:w-1/2 h-1.5 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
         />
       </div>
 
@@ -737,7 +737,7 @@ function VideoStep({
         <Button
           onClick={onNext}
           disabled={!isCompletedAuto}
-          className="rounded-full shrink-0"
+          className="rounded-full shrink-0 w-full sm:w-auto"
         >
           Avançar para Situações <ChevronRight className="size-4 ml-1" />
         </Button>
@@ -801,18 +801,18 @@ function SituationsStep({
   const hasMultiple = situations.length > 1;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Top Header & Gallery Nav */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
         <div className="space-y-1">
           <span className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
             <ImageIcon className="size-3.5" /> Ilustração Educativa
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-foreground">{activeSituation.title}</h3>
+          <h3 className="text-lg sm:text-2xl font-black text-foreground break-words">{activeSituation.title}</h3>
         </div>
 
         {hasMultiple && (
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -823,7 +823,7 @@ function SituationsStep({
               <ChevronLeft className="size-4" />
             </Button>
             <span className="text-xs font-mono font-bold text-muted-foreground">
-              Ilustração {currentIndex + 1} de {situations.length}
+              {currentIndex + 1} / {situations.length}
             </span>
             <Button
               variant="outline"
@@ -840,24 +840,24 @@ function SituationsStep({
 
       {/* Context / Scenario Description */}
       {(activeSituation.scenario || activeSituation.description) && (
-        <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium break-words">
           {activeSituation.scenario || activeSituation.description}
         </p>
       )}
 
       {/* Hero Featured Image */}
       <div className="space-y-2">
-        <div className="relative group w-full min-h-[260px] max-h-[480px] bg-muted/40 rounded-3xl border border-border overflow-hidden flex items-center justify-center">
+        <div className="relative group w-full min-h-[220px] max-h-[380px] sm:max-h-[480px] bg-muted/40 rounded-2xl sm:rounded-3xl border border-border overflow-hidden flex items-center justify-center">
           {activeSituation.image_url ? (
             <img
               src={activeSituation.image_url}
               alt={activeSituation.title}
-              className="w-full h-full max-h-[480px] object-contain transition-transform duration-500 group-hover:scale-[1.01]"
+              className="w-full h-full max-h-[380px] sm:max-h-[480px] object-contain transition-transform duration-500 group-hover:scale-[1.01]"
             />
           ) : (
-            <div className="p-12 text-center space-y-2">
-              <div className="size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-                <ImageIcon className="size-8" />
+            <div className="p-8 sm:p-12 text-center space-y-2">
+              <div className="size-12 sm:size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <ImageIcon className="size-6 sm:size-8" />
               </div>
               <p className="text-sm font-bold text-foreground">Ilustração Educativa</p>
               <p className="text-xs text-muted-foreground">Peça visual pedagógica para acompanhamento da aula.</p>
@@ -870,7 +870,7 @@ function SituationsStep({
               variant="secondary"
               size="sm"
               onClick={() => setZoomOpen(true)}
-              className="absolute bottom-4 right-4 rounded-full bg-background/95 hover:bg-background text-xs font-bold shadow-lg gap-1.5 border border-border backdrop-blur-sm"
+              className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 rounded-full bg-background/95 hover:bg-background text-xs font-bold shadow-lg gap-1.5 border border-border backdrop-blur-sm"
             >
               <ZoomIn className="size-3.5 text-primary" /> Ampliar
             </Button>
@@ -879,7 +879,7 @@ function SituationsStep({
 
         {/* Caption */}
         {activeSituation.caption && (
-          <p className="text-xs text-center text-muted-foreground italic">
+          <p className="text-xs text-center text-muted-foreground italic px-2">
             {activeSituation.caption}
           </p>
         )}
@@ -887,23 +887,23 @@ function SituationsStep({
 
       {/* Editorial Explanations List ("O QUE ESTÁ ACONTECENDO?") */}
       {explanationsList.length > 0 && (
-        <div className="space-y-5 pt-2">
-          <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+        <div className="space-y-4 sm:space-y-5 pt-2">
+          <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <span className="size-2 rounded-full bg-primary" /> O que está acontecendo?
           </h4>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {explanationsList.map((item, idx) => (
               <div
                 key={item.id || idx}
-                className="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs transition-colors hover:border-border"
+                className="flex items-start gap-3 sm:gap-4 p-3.5 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs transition-colors hover:border-border"
               >
-                <span className="flex items-center justify-center size-8 rounded-xl bg-[#E53935]/15 text-[#E53935] font-black text-xs shrink-0 border border-[#E53935]/20">
+                <span className="flex items-center justify-center size-7 sm:size-8 rounded-xl bg-[#E53935]/15 text-[#E53935] font-black text-xs shrink-0 border border-[#E53935]/20">
                   {(idx + 1).toString().padStart(2, "0")}
                 </span>
-                <div className="space-y-1 pt-0.5">
-                  <h5 className="font-extrabold text-sm text-foreground">{item.title}</h5>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                <div className="space-y-1 pt-0.5 min-w-0 flex-1">
+                  <h5 className="font-extrabold text-sm text-foreground break-words">{item.title}</h5>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed break-words">
                     {item.description}
                   </p>
                 </div>
@@ -915,11 +915,11 @@ function SituationsStep({
 
       {/* Important Key Point Callout */}
       {(activeSituation.key_point || activeSituation.explanation) && (
-        <div className="p-5 rounded-2xl bg-[#E53935]/5 border border-[#E53935]/20 space-y-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#E53935]/5 border border-[#E53935]/20 space-y-1.5 sm:space-y-2">
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E53935]">
-            <Lightbulb className="size-4" /> Ponto Importante
+            <Lightbulb className="size-4 shrink-0" /> Ponto Importante
           </div>
-          <p className="text-xs sm:text-sm font-semibold text-foreground/90 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-foreground/90 leading-relaxed break-words">
             {activeSituation.key_point || activeSituation.explanation}
           </p>
         </div>
@@ -927,7 +927,7 @@ function SituationsStep({
 
       {/* Action to Proceed */}
       <div className="flex justify-end pt-4 border-t border-border">
-        <Button onClick={onNext} className="rounded-full px-7 font-bold text-xs shadow-md gap-1.5">
+        <Button onClick={onNext} className="rounded-full px-7 font-bold text-xs shadow-md gap-1.5 w-full sm:w-auto">
           Avançar para Conteúdo <ChevronRight className="size-4" />
         </Button>
       </div>
@@ -935,17 +935,17 @@ function SituationsStep({
       {/* Zoom Modal Dialog */}
       {zoomOpen && activeSituation.image_url && (
         <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
-          <DialogContent className="max-w-5xl max-h-[92vh] p-4 flex flex-col items-center justify-center rounded-3xl bg-background border-border">
+          <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] p-3 sm:p-4 flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl bg-background border-border">
             <DialogHeader className="w-full flex flex-row items-center justify-between pb-2 border-b border-border">
-              <DialogTitle className="text-sm font-bold truncate max-w-[80%]">
+              <DialogTitle className="text-xs sm:text-sm font-bold truncate max-w-[80%]">
                 {activeSituation.title}
               </DialogTitle>
             </DialogHeader>
-            <div className="w-full h-full min-h-[300px] max-h-[80vh] overflow-auto flex items-center justify-center p-2">
+            <div className="w-full h-full min-h-[260px] max-h-[78vh] overflow-auto flex items-center justify-center p-1 sm:p-2">
               <img
                 src={activeSituation.image_url}
                 alt={activeSituation.title}
-                className="max-w-full max-h-[78vh] object-contain rounded-xl"
+                className="max-w-full max-h-[75vh] object-contain rounded-xl"
               />
             </div>
           </DialogContent>
@@ -1270,33 +1270,34 @@ function PdfStatsHeader({
   const completionPercent = Math.min(100, Math.max(0, Math.round((validViewedCount / validTotal) * 100)));
 
   return (
-    <div className="p-5 border border-border bg-card/50 rounded-2xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="font-bold text-base flex items-center gap-2">
-            <FileText className="size-4.5 text-[#E53935]" /> Material de Leitura
+    <div className="p-4 sm:p-5 border border-border bg-card/50 rounded-2xl space-y-3 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-0.5">
+          <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
+            <FileText className="size-4 sm:size-4.5 text-[#E53935]" /> Material de Leitura
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[11px] sm:text-xs text-muted-foreground">
             Leia todas as páginas e atinja o tempo necessário na última página para concluir.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-          <span className="flex items-center gap-1.5 font-mono">
-            <Clock className="size-4 text-[#E53935]" /> Tempo de leitura: {formatDuration(localSeconds)}
+        <div className="flex flex-wrap gap-2.5 sm:gap-4 text-xs font-semibold text-muted-foreground bg-muted/30 sm:bg-transparent p-2 sm:p-0 rounded-xl">
+          <span className="flex items-center gap-1 font-mono">
+            <Clock className="size-3.5 sm:size-4 text-[#E53935]" /> {formatDuration(localSeconds)}
           </span>
+          <span className="text-border hidden sm:inline">•</span>
           <span>
-            Página {Math.min(currentPage, validTotal)} de {validTotal}
+            Pág. {Math.min(currentPage, validTotal)} / {validTotal}
           </span>
         </div>
       </div>
 
       <div className="space-y-1.5">
         <div className="flex justify-between items-center text-xs font-bold">
-          <span className="text-muted-foreground">Progresso de leitura</span>
-          <span className="text-foreground">{completionPercent}% ({validViewedCount}/{validTotal} pág.)</span>
+          <span className="text-muted-foreground text-[11px] sm:text-xs">Progresso de leitura</span>
+          <span className="text-foreground text-[11px] sm:text-xs">{completionPercent}% ({validViewedCount}/{validTotal} pág.)</span>
         </div>
-        <Progress value={completionPercent} className="h-2 bg-muted-foreground/10" />
+        <Progress value={completionPercent} className="h-1.5 sm:h-2 bg-muted-foreground/10" />
       </div>
     </div>
   );
@@ -1353,7 +1354,7 @@ function PdfCompletionWidget({
   const isCompleted = status.isCompleted || (allPagesRead && timeOnLastPageSatisfied);
 
   return (
-    <div className="flex flex-col md:flex-row items-stretch justify-between gap-6 p-6 rounded-2xl bg-muted/40 border border-border">
+    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6 p-4 sm:p-6 rounded-2xl bg-muted/40 border border-border">
       <div className="space-y-2 flex-1">
         <div className="flex gap-2.5">
           <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompleted ? "text-success" : "text-muted-foreground/60"}`} />
@@ -1368,26 +1369,26 @@ function PdfCompletionWidget({
         </div>
 
         {!isCompleted && (
-          <ul className="text-xs space-y-1.5 pl-7 text-muted-foreground font-semibold">
+          <ul className="text-xs space-y-1.5 pl-6 sm:pl-7 text-muted-foreground font-semibold">
             <li className={`flex items-center gap-1.5 ${allPagesRead ? "text-success" : "text-muted-foreground"}`}>
               <Check className={`size-3 shrink-0 ${allPagesRead ? "opacity-100" : "opacity-30"}`} />
               Ler todas as páginas do PDF (Lidas: {validViewedCount} de {validTotal})
             </li>
             <li className={`flex items-center gap-1.5 ${timeOnLastPageSatisfied ? "text-success" : "text-muted-foreground"}`}>
               <Check className={`size-3 shrink-0 ${timeOnLastPageSatisfied ? "opacity-100" : "opacity-30"}`} />
-              Permanecer {minLastPageTime}s na página final (Tempo na página final: {localLastPageTime}s)
+              Permanecer {minLastPageTime}s na página final ({localLastPageTime}s/{minLastPageTime}s)
             </li>
           </ul>
         )}
       </div>
 
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-end w-full md:w-auto">
         <Button
           onClick={handleComplete}
           disabled={!isCompleted}
-          className={`rounded-full font-bold px-8 py-6 text-sm shrink-0 w-full md:w-auto shadow-lg ${isCompleted ? 'bg-success hover:bg-success/90 text-white shadow-success/15' : 'bg-muted-foreground/20 text-muted-foreground/60 cursor-not-allowed shadow-none'}`}
+          className={`rounded-full font-bold px-6 sm:px-8 py-5 sm:py-6 text-xs sm:text-sm shrink-0 w-full md:w-auto shadow-lg ${isCompleted ? 'bg-success hover:bg-success/90 text-white shadow-success/15' : 'bg-muted-foreground/20 text-muted-foreground/60 cursor-not-allowed shadow-none'}`}
         >
-          <Check className="size-4.5 mr-2" /> Concluir material e aula
+          <Check className="size-4 sm:size-4.5 mr-2" /> Concluir material e aula
         </Button>
       </div>
     </div>

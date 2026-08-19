@@ -57,24 +57,24 @@ function DashboardPage() {
 
   if (isLoadingProfile || isLoadingPath) {
     return (
-      <div className="container mx-auto p-6 space-y-8 animate-pulse">
-        <div className="grid gap-6 md:grid-cols-[1fr_350px]">
-          <Skeleton className="h-48 rounded-3xl" />
-          <Skeleton className="h-48 rounded-3xl" />
+      <div className="space-y-6 sm:space-y-8 animate-pulse">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-[1fr_350px]">
+          <Skeleton className="h-40 sm:h-48 rounded-2xl sm:rounded-3xl" />
+          <Skeleton className="h-40 sm:h-48 rounded-2xl sm:rounded-3xl" />
         </div>
-        <Skeleton className="h-64 rounded-[2rem]" />
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-          {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 rounded-3xl" />)}
+        <Skeleton className="h-56 sm:h-64 rounded-2xl sm:rounded-[2rem]" />
+        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+          {[1,2,3,4].map(i => <Skeleton key={i} className="h-28 sm:h-32 rounded-2xl sm:rounded-3xl" />)}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-10 pb-20">
+    <div className="space-y-6 sm:space-y-10 pb-20">
       {/* Top Section: Gamification & Stats */}
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="space-y-6">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="space-y-4 sm:space-y-6">
           <GamificationCard 
             name={profile?.full_name || user?.email?.split('@')[0] || 'Aluno'}
             avatarUrl={profile?.avatar_url}
@@ -85,23 +85,23 @@ function DashboardPage() {
           <SmartNextStep recommendation={activeState?.smartRecommendation || null} />
         </div>
         
-        <div className="soft-card p-6 border border-border/50">
+        <div className="soft-card p-4 sm:p-6 border border-border/50">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
               <Medal className="size-4 text-primary" /> Conquistas Recentes
             </h3>
             <Link to="/perfil" className="text-xs font-bold text-primary hover:underline">Ver todas</Link>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {achievements && achievements.length > 0 ? (
               achievements.slice(0, 3).map((achievement) => (
                 <div key={achievement.id} className="flex items-center gap-3">
-                  <div className="size-10 rounded-full bg-accent flex items-center justify-center text-lg">
+                  <div className="size-9 sm:size-10 rounded-full bg-accent flex items-center justify-center text-base sm:text-lg shrink-0">
                     {achievement.icon || '🏆'}
                   </div>
-                  <div>
-                    <p className="text-sm font-bold">{achievement.title}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(achievement.unlocked_at).toLocaleDateString()}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold truncate">{achievement.title}</p>
+                    <p className="text-[11px] sm:text-xs text-muted-foreground">{new Date(achievement.unlocked_at).toLocaleDateString()}</p>
                   </div>
                 </div>
               ))
@@ -133,12 +133,12 @@ function DashboardPage() {
       <StatsGrid stats={stats} />
 
       {/* Journey & Content */}
-      <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-        <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-black tracking-tight">Sua Jornada</h2>
-            <Link to="/modulos" className="text-sm font-bold text-primary flex items-center gap-1">
-              Ver currículo completo <ChevronRight className="size-4" />
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-[2fr_1fr]">
+        <section className="space-y-4 sm:space-y-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">Sua Jornada</h2>
+            <Link to="/modulos" className="text-xs sm:text-sm font-bold text-primary flex items-center gap-1 shrink-0">
+              Ver currículo <ChevronRight className="size-3.5 sm:size-4" />
             </Link>
           </div>
           

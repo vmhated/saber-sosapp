@@ -50,9 +50,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   const isActive = pathname === "/";
 
   return (
-    <Link to="/" className="group flex items-center gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-1">
+    <Link to="/" className="group flex items-center gap-2.5 sm:gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-0.5 sm:px-1">
       <motion.div
-        className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl overflow-hidden"
+        className="relative flex size-10 sm:size-14 md:size-16 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl overflow-hidden"
         initial={false}
         animate={isActive ? { scale: 1.02, y: -1 } : { scale: 1, y: 0 }}
         whileHover={{ scale: 1.08, y: -3, boxShadow: "0 12px 28px -8px hsl(var(--primary) / 0.25)" }}
@@ -62,14 +62,14 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <motion.img
           src="/logo.png"
           alt="S.O.S SABER"
-          className="h-full w-full object-contain p-1"
+          className="h-full w-full object-contain p-0.5 sm:p-1"
           whileHover={{ rotate: 8, scale: 1.05 }}
           whileTap={{ rotate: -4, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 260, damping: 16 }}
         />
         {isActive && (
           <motion.span
-            className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-primary/30 ring-offset-2 ring-offset-background"
+            className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl ring-2 ring-primary/30 ring-offset-2 ring-offset-background"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -85,10 +85,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           whileHover={{ x: 4 }}
           transition={{ type: "spring", stiffness: 300, damping: 22 }}
         >
-          <span className="text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
+          <span className="text-base sm:text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
             S.O.S <span className="text-primary italic group-hover:text-foreground transition-colors">SABER</span>
           </span>
-          <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1.5 transition-colors group-hover:text-primary/60">
+          <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.25em] sm:tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1 sm:mt-1.5 transition-colors group-hover:text-primary/60">
             EDUCAÇÃO DE ELITE
           </span>
         </motion.div>
@@ -345,9 +345,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="lg:pl-[252px]">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
-          <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-3 sm:gap-4 px-4 sm:px-8">
-            <Button variant="ghost" size="icon" className="lg:hidden shrink-0" onClick={() => setOpen(true)} aria-label="Abrir menu">
-              <Menu className="size-6" />
+          <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-2 sm:gap-4 px-3 sm:px-8">
+            <Button variant="ghost" size="icon" className="lg:hidden shrink-0 size-9" onClick={() => setOpen(true)} aria-label="Abrir menu">
+              <Menu className="size-5 sm:size-6" />
             </Button>
             <div className="lg:hidden shrink-0"><Logo compact /></div>
             
@@ -355,9 +355,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SearchBar />
             </div>
 
-            <div className="flex items-center gap-3">
-              <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Buscar">
-                <Link to="/busca" search={{ q: "" }}><Search className="size-5" /></Link>
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              <Button asChild variant="ghost" size="icon" className="md:hidden size-9" aria-label="Buscar">
+                <Link to="/busca" search={{ q: "" }}><Search className="size-4.5" /></Link>
               </Button>
               {user && <NotificationCenter />}
               <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
@@ -369,7 +369,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:pb-16">{children}</main>
+        <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-5 sm:px-6 sm:pt-6 lg:pb-16">{children}</main>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -412,7 +412,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <motion.div
                 key={item.to}
-                className="relative flex min-h-[48px] flex-col items-center justify-center"
+                className="relative flex min-h-[50px] flex-col items-center justify-center"
                 whileHover={{ scale: 1.08, y: -2 }}
                 whileTap={{ scale: 0.92 }}
                 animate={active ? { scale: 1.05 } : { scale: 1 }}
@@ -427,7 +427,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                   aria-current={active ? "page" : undefined}
                 >
-                  <item.icon className="size-5 sm:size-[19px]" />
+                  <item.icon className="size-4.5 sm:size-[19px]" />
                   <span className="truncate w-full px-1">{item.label}</span>
                 </Link>
                 {active && (
@@ -452,14 +452,13 @@ export function PageHeader({
   title, description, actions, eyebrow,
 }: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
   return (
-    <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        {eyebrow && <div className="mb-2">{eyebrow}</div>}
-        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tighter text-foreground">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed">{description}</p>}
-
+    <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 flex-1">
+        {eyebrow && <div className="mb-1.5 sm:mb-2">{eyebrow}</div>}
+        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">{title}</h1>
+        {description && <p className="mt-1.5 sm:mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-2 sm:gap-3 self-start sm:self-auto pt-1 sm:pt-0">{actions}</div>}
     </div>
   );
 }
