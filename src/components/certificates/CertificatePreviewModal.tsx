@@ -96,7 +96,7 @@ export function CertificatePreviewModal({
       const targetEl = certContainerRef.current?.querySelector<HTMLElement>(".cert-render-target");
       if (!targetEl) throw new Error("Elemento do certificado não encontrado.");
 
-      // Render directly using onclone to strip parent zoom transforms cleanly
+      // Render directly using onclone to strip parent zoom transforms and sanitize modern CSS color functions
       const canvas = await html2canvas(targetEl, {
         scale: 2,
         useCORS: true,
@@ -105,16 +105,41 @@ export function CertificatePreviewModal({
         logging: false,
         imageTimeout: 6000,
         onclone: (clonedDoc) => {
-          // Replace modern CSS color functions (lab, oklch) in cloned stylesheets that html2canvas cannot parse
+          // 1. Sanitize all <style> elements in cloned document (head and body)
           clonedDoc.querySelectorAll("style").forEach((styleEl) => {
-            if (styleEl.textContent) {
-              styleEl.textContent = styleEl.textContent
-                .replace(/lab\([^)]+\)/gi, "#18181b")
-                .replace(/oklch\([^)]+\)/gi, "#18181b");
+            try {
+              if (styleEl.textContent) {
+                styleEl.textContent = styleEl.textContent
+                  .replace(/lab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                  .replace(/oklab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                  .replace(/oklch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                  .replace(/lch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                  .replace(/color\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)");
+              }
+            } catch (e) {
+              // ignore
             }
           });
 
-          // Isolate .cert-render-target in a clean viewport container
+          // 2. Sanitize all inline styles on all cloned elements
+          clonedDoc.querySelectorAll("*").forEach((el) => {
+            if (el instanceof HTMLElement) {
+              const styleAttr = el.getAttribute("style");
+              if (styleAttr && /(lab|oklab|oklch|lch|color)\(/i.test(styleAttr)) {
+                el.setAttribute(
+                  "style",
+                  styleAttr
+                    .replace(/lab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                    .replace(/oklab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                    .replace(/oklch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                    .replace(/lch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                    .replace(/color\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
+                );
+              }
+            }
+          });
+
+          // 3. Isolate .cert-render-target in a clean viewport container
           const target = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
           if (target) {
             target.style.transform = "none";
