@@ -1,28 +1,9 @@
+import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
 /**
- * Converts an image URL to a base64 Data URL to avoid cross-origin canvas tainting.
- */
-async function toDataURL(url: string): Promise<string> {
-  try {
-    const res = await fetch(url, { mode: "cors" });
-    const blob = await res.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch (err) {
-    return url; // fallback to original
-  }
-}
-
-/**
- * High-definition browser-native DOM to PDF exporter.
- * Uses SVG foreignObject rasterization with jsPDF, fully compatible with
- * modern CSS Color Module Level 4 (lab, oklch, oklab, color()), Tailwind v4,
- * and high-resolution vector elements without html2canvas parsing errors.
+ * High-definition certificate to PDF exporter with complete CSS sanitization
+ * and graceful native print fallback.
  */
 export async function exportCertificateToPdf({
   element,
@@ -38,97 +19,69 @@ export async function exportCertificateToPdf({
   const width = 1120;
   const height = 792;
 
-  // 1. Deep clone element to avoid mutating original DOM
-  const clone = element.cloneNode(true) as HTMLElement;
-  clone.style.transform = "none";
-  clone.style.position = "static";
-  clone.style.margin = "0";
-  clone.style.width = `${width}px`;
-  clone.style.height = `${height}px`;
-  clone.style.boxSizing = "border-box";
+  try {
+    const canvas = await html2canvas(element, {
+      scale,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor,
+      logging: false,
+      imageTimeout: 10000,
+      onclone: (clonedDoc) => {
+        // 1. Remove all linked external stylesheets that might contain unsupported modern color spaces
+        clonedDoc.querySelectorAll("link[rel='stylesheet']").forEach((link) => {
+          try {
+            link.remove();
+          } catch (e) {
+            // ignore
+          }
+        });
 
-  // 2. Inline all <img> sources as base64 to ensure canvas is not tainted
-  const images = clone.querySelectorAll<HTMLImageElement>("img");
-  await Promise.all(
-    Array.from(images).map(async (img) => {
-      const src = img.getAttribute("src");
-      if (src && !src.startsWith("data:")) {
-        try {
-          const base64 = await toDataURL(src);
-          img.setAttribute("src", base64);
-        } catch (e) {
-          // keep original
-        }
-      }
-    })
-  );
+        // 2. Sanitize all <style> tags in cloned document (head and body)
+        clonedDoc.querySelectorAll("style").forEach((styleEl) => {
+          try {
+            if (styleEl.textContent) {
+              styleEl.textContent = styleEl.textContent
+                .replace(/oklch\([^)]*\)/gi, "#18181b")
+                .replace(/oklab\([^)]*\)/gi, "#18181b")
+                .replace(/lab\([^)]*\)/gi, "#18181b")
+                .replace(/lch\([^)]*\)/gi, "#18181b")
+                .replace(/color\([^)]*\)/gi, "#18181b")
+                .replace(/color-mix\([^)]*\)/gi, "#18181b");
+            }
+          } catch (e) {
+            // ignore
+          }
+        });
 
-  // 3. Collect all document stylesheets
-  let combinedCss = "";
-  for (let i = 0; i < document.styleSheets.length; i++) {
-    const sheet = document.styleSheets[i];
-    try {
-      if (sheet.cssRules) {
-        for (let j = 0; j < sheet.cssRules.length; j++) {
-          combinedCss += sheet.cssRules[j].cssText + "\n";
+        // 3. Reset transforms and ensure clean container layout in cloned DOM
+        const target = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
+        if (target) {
+          target.style.transform = "none";
+          target.style.position = "static";
+          target.style.margin = "0";
+          target.style.width = `${width}px`;
+          target.style.height = `${height}px`;
         }
-      }
-    } catch (e) {
-      // Ignore cross-origin stylesheet access restrictions
-    }
+      },
+    });
+
+    const imgData = canvas.toDataURL("image/png", 1.0);
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "px",
+      format: [width, height],
+      compress: true,
+    });
+
+    pdf.addImage(imgData, "PNG", 0, 0, width, height);
+    pdf.save(fileName);
+  } catch (err: any) {
+    console.error("PDF generation fallback trigger:", err);
+    // Fallback: trigger native print / save as PDF dialog
+    window.print();
+    throw new Error(
+      "Não foi possível converter automaticamente em imagem. A janela de impressão nativa foi aberta para Salvar em PDF."
+    );
   }
-
-  // 4. Construct high-fidelity SVG foreignObject container
-  const serializedHtml = new XMLSerializer().serializeToString(clone);
-  const svgDoc = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-      <foreignObject width="100%" height="100%">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="width: ${width}px; height: ${height}px; background-color: ${backgroundColor};">
-          <style>
-            ${combinedCss}
-          </style>
-          ${serializedHtml}
-        </div>
-      </foreignObject>
-    </svg>
-  `;
-
-  // 5. Render SVG to Image and draw on high-res 2x Canvas
-  const blob = new Blob([svgDoc], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-
-  await new Promise<void>((resolve, reject) => {
-    img.onload = () => resolve();
-    img.onerror = (e) => reject(new Error("Falha ao renderizar a imagem vetorial do certificado."));
-    img.src = url;
-  });
-
-  const canvas = document.createElement("canvas");
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Não foi possível inicializar o contexto 2D do Canvas.");
-
-  // Fill canvas background
-  ctx.fillStyle = backgroundColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Draw high-resolution certificate frame
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  URL.revokeObjectURL(url);
-
-  // 6. Generate crisp landscape PDF with jsPDF
-  const imgData = canvas.toDataURL("image/png", 1.0);
-  const pdf = new jsPDF({
-    orientation: "landscape",
-    unit: "px",
-    format: [width, height],
-    compress: true,
-  });
-
-  pdf.addImage(imgData, "PNG", 0, 0, width, height);
-  pdf.save(fileName);
 }

@@ -48,14 +48,14 @@ export function CertificateFinal({
         </div>
 
         {/* Ambient lighting glows */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-red-600/10 rounded-full blur-3xl" />
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F59E0B]/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#DC2626]/10 rounded-full blur-3xl" />
 
         {/* Security watermark metadata ticks */}
-        <div className="absolute top-7 left-12 text-amber-300/30 font-mono text-[8px] tracking-widest uppercase">
+        <div className="absolute top-7 left-12 text-[#FCD34D]/30 font-mono text-[8px] tracking-widest uppercase">
           ACADEMIA S.O.S SABER • DECRETO EDUCAÇÃO CONTINUADA // SEC-PH-2026
         </div>
-        <div className="absolute top-7 right-12 text-amber-300/30 font-mono text-[8px] tracking-widest uppercase">
+        <div className="absolute top-7 right-12 text-[#FCD34D]/30 font-mono text-[8px] tracking-widest uppercase">
           CHAVE CRIPTOGRÁFICA: {data.certificateCode}
         </div>
       </div>
@@ -66,14 +66,14 @@ export function CertificateFinal({
 
         {/* Certificate Code & Distinction Banner */}
         <div className="flex items-center justify-between text-xs font-mono px-2 pt-0.5">
-          <span className="flex items-center gap-1.5 font-sans font-extrabold text-amber-300 text-[11px]">
+          <span className="flex items-center gap-1.5 font-sans font-extrabold text-[#FCD34D] text-[11px]">
             <Sparkles className="size-3.5" /> TITULAÇÃO MÁXIMA DE FORMAÇÃO EM PRIMEIROS SOCORROS
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">
+            <span className="text-[10px] text-[#A1A1AA] font-bold uppercase tracking-wider">
               REGISTRO GERAL:
             </span>
-            <span className="bg-white/10 px-2.5 py-0.5 rounded-md border border-amber-400/30 text-amber-300 font-bold tracking-wider">
+            <span className="bg-white/10 px-2.5 py-0.5 rounded-md border border-[#FBBF24]/30 text-[#FCD34D] font-bold tracking-wider">
               {data.certificateCode}
             </span>
           </div>
@@ -84,7 +84,7 @@ export function CertificateFinal({
       <div className="relative z-10 my-auto flex flex-col items-center text-center space-y-4 px-4">
         {/* Main Titles */}
         <div className="space-y-1">
-          <span className="text-[10.5px] font-extrabold uppercase tracking-[0.4em] text-amber-400 block drop-shadow-sm">
+          <span className="text-[10.5px] font-extrabold uppercase tracking-[0.4em] text-[#FBBF24] block drop-shadow-sm">
             REPÚBLICA FEDERATIVA DO BRASIL • PLATAFORMA S.O.S SABER
           </span>
           <h1
@@ -93,7 +93,7 @@ export function CertificateFinal({
           >
             CERTIFICADO DE CONCLUSÃO MASTER
           </h1>
-          <h2 className="text-[11.5px] uppercase tracking-[0.28em] text-amber-200/90 font-sans font-bold">
+          <h2 className="text-[11.5px] uppercase tracking-[0.28em] text-[#FDE68A] font-sans font-bold">
             Formação Integral em Primeiros Socorros & Atendimento Pré-Hospitalar
           </h2>
         </div>
@@ -115,7 +115,7 @@ export function CertificateFinal({
           />
 
           <div className="text-left space-y-1 flex-1 min-w-0">
-            <span className="text-[11px] font-bold text-amber-300/80 uppercase tracking-widest block">
+            <span className="text-[11px] font-bold text-[#FCD34D]/80 uppercase tracking-widest block">
               Certificamos solenemente que
             </span>
             <h3
@@ -124,7 +124,7 @@ export function CertificateFinal({
             >
               {data.studentName}
             </h3>
-            <p className="text-[11.5px] text-stone-300 leading-relaxed">
+            <p className="text-[11.5px] text-[#D4D4D8] leading-relaxed">
               concluiu integralmente com distinção e excelência avaliativa todas as trilhas curriculares, estudos de caso e simulados de suporte à vida.
             </p>
           </div>
@@ -133,8 +133,8 @@ export function CertificateFinal({
         {/* Metrics Grid */}
         <div className="grid grid-cols-4 gap-4 w-full max-w-3xl">
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-              <CheckCheck className="size-3 text-amber-400" /> Módulos
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
+              <CheckCheck className="size-3 text-[#FBBF24]" /> Módulos
             </span>
             <span className="text-base font-black text-white mt-0.5">
               {data.completedModules} de {data.totalModules}
@@ -142,17 +142,17 @@ export function CertificateFinal({
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-              <Trophy className="size-3 text-amber-400" /> Média Geral
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
+              <Trophy className="size-3 text-[#FBBF24]" /> Média Geral
             </span>
-            <span className="text-base font-black text-amber-400 mt-0.5">
+            <span className="text-base font-black text-[#FBBF24] mt-0.5">
               {data.averageScore}%
             </span>
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-              <Clock className="size-3 text-amber-400" /> Carga Total
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
+              <Clock className="size-3 text-[#FBBF24]" /> Carga Total
             </span>
             <span className="text-base font-black text-white mt-0.5">
               {data.totalTime}
@@ -160,8 +160,8 @@ export function CertificateFinal({
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-              <Calendar className="size-3 text-amber-400" /> Concluído em
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
+              <Calendar className="size-3 text-[#FBBF24]" /> Concluído em
             </span>
             <span className="text-xs font-black text-white mt-1">
               {data.completionDate}
@@ -184,10 +184,10 @@ export function CertificateFinal({
           <CertificateDigitalStamp code={data.certificateCode} variant="gold" />
 
           <div className="text-right space-y-0.5">
-            <span className="text-[8.5px] font-black uppercase tracking-widest text-amber-400 block font-mono">
+            <span className="text-[8.5px] font-black uppercase tracking-widest text-[#FBBF24] block font-mono">
               VERIFICAÇÃO PÚBLICA
             </span>
-            <span className="text-[9.5px] font-semibold text-stone-400 block">
+            <span className="text-[9.5px] font-semibold text-[#A1A1AA] block">
               Escaneie o QR Code
             </span>
           </div>
@@ -196,7 +196,7 @@ export function CertificateFinal({
             value={data.verificationUrl}
             size={64}
             dark={true}
-            className="border-amber-400/30"
+            className="border-[#FBBF24]/30"
           />
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { User, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { User, ShieldCheck } from "lucide-react";
 
 interface CertificateBrandHeaderProps {
   kind?: "module" | "final";
@@ -15,7 +15,7 @@ export function CertificateBrandHeader({
   return (
     <div
       className={`flex items-center justify-between w-full pb-3 border-b ${
-        isDark ? "border-white/15" : "border-stone-300/80"
+        isDark ? "border-white/15" : "border-[#D4D4D8]"
       }`}
     >
       {/* Brand logo & Institutional Title */}
@@ -23,8 +23,8 @@ export function CertificateBrandHeader({
         <div
           className={`size-11 rounded-xl flex items-center justify-center font-black text-2xl select-none shadow-md ${
             isDark
-              ? "bg-gradient-to-br from-red-500 to-red-700 text-white shadow-red-900/40 ring-1 ring-red-400/40"
-              : "bg-[#E53935] text-white shadow-stone-300"
+              ? "bg-[#DC2626] text-white shadow-black/40 ring-1 ring-[#F87171]/40"
+              : "bg-[#E53935] text-white shadow-[#D4D4D8]"
           }`}
         >
           +
@@ -33,7 +33,7 @@ export function CertificateBrandHeader({
           <div className="flex items-center gap-2.5">
             <span
               className={`font-black text-2xl tracking-tight font-serif ${
-                isDark ? "text-white" : "text-stone-900"
+                isDark ? "text-white" : "text-[#18181B]"
               }`}
             >
               S.O.S <span className="text-[#E53935]">SABER</span>
@@ -41,8 +41,8 @@ export function CertificateBrandHeader({
             <span
               className={`text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-0.5 rounded-full border ${
                 isDark
-                  ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
-                  : "bg-stone-100 text-stone-700 border-stone-300"
+                  ? "bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/30"
+                  : "bg-[#F4F4F5] text-[#3F3F46] border-[#D4D4D8]"
               }`}
             >
               {kind === "final" ? "✦ Formação Master Integral" : "Módulo de Especialização"}
@@ -50,7 +50,7 @@ export function CertificateBrandHeader({
           </div>
           <span
             className={`text-[9.5px] font-bold uppercase tracking-[0.22em] ${
-              isDark ? "text-stone-400" : "text-stone-500"
+              isDark ? "text-[#A1A1AA]" : "text-[#71717A]"
             }`}
           >
             Academia Digital de Primeiros Socorros & Simulação Médica
@@ -62,13 +62,13 @@ export function CertificateBrandHeader({
       <div
         className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${
           isDark
-            ? "bg-white/5 border-white/10 text-stone-300"
-            : "bg-stone-50 border-stone-200 text-stone-700"
+            ? "bg-white/5 border-white/10 text-[#D4D4D8]"
+            : "bg-[#FAFAFA] border-[#E4E4E7] text-[#3F3F46]"
         }`}
       >
         <ShieldCheck className="size-4 text-[#E53935]" />
         <div className="flex flex-col text-right leading-none">
-          <span className="text-[8px] uppercase tracking-widest text-stone-400 font-bold">
+          <span className="text-[8px] uppercase tracking-widest text-[#A1A1AA] font-bold">
             Registro Oficial
           </span>
           <span className="text-[10px] font-extrabold tracking-tight mt-0.5">
@@ -132,14 +132,14 @@ export function CertificateStudentPhoto({
     <div
       className={`relative shrink-0 rounded-2xl p-1 shadow-lg ${
         dark
-          ? "bg-gradient-to-b from-amber-300/30 via-white/10 to-amber-900/30 ring-1 ring-amber-400/30"
-          : "bg-gradient-to-b from-stone-200 via-stone-300 to-stone-400 ring-1 ring-stone-900/10"
+          ? "bg-[#18181B] border border-[#F59E0B]/40"
+          : "bg-[#F4F4F5] border border-[#D4D4D8]"
       }`}
       style={{ width: size, height: size }}
     >
       <div
         className={`size-full rounded-xl overflow-hidden flex items-center justify-center ${
-          dark ? "bg-stone-900 text-stone-200" : "bg-stone-100 text-stone-700"
+          dark ? "bg-[#18181B] text-[#E4E4E7]" : "bg-[#F4F4F5] text-[#3F3F46]"
         }`}
       >
         {photoUrl && !imgError ? (
@@ -159,10 +159,10 @@ export function CertificateStudentPhoto({
       </div>
 
       {/* Gold/Crimson corner brackets */}
-      <div className={`absolute -top-1 -left-1 size-2.5 border-t-2 border-l-2 ${dark ? "border-amber-400" : "border-[#E53935]"}`} />
-      <div className={`absolute -top-1 -right-1 size-2.5 border-t-2 border-r-2 ${dark ? "border-amber-400" : "border-[#E53935]"}`} />
-      <div className={`absolute -bottom-1 -left-1 size-2.5 border-b-2 border-l-2 ${dark ? "border-amber-400" : "border-[#E53935]"}`} />
-      <div className={`absolute -bottom-1 -right-1 size-2.5 border-b-2 border-r-2 ${dark ? "border-amber-400" : "border-[#E53935]"}`} />
+      <div className={`absolute -top-1 -left-1 size-2.5 border-t-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
+      <div className={`absolute -top-1 -right-1 size-2.5 border-t-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
+      <div className={`absolute -bottom-1 -left-1 size-2.5 border-b-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
+      <div className={`absolute -bottom-1 -right-1 size-2.5 border-b-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
     </div>
   );
 }
@@ -184,7 +184,7 @@ export function CertificateSignaturesBlock({
         <div className="h-9 flex items-center justify-center">
           <span
             className={`font-serif italic font-medium text-lg select-none tracking-wide ${
-              isDark ? "text-amber-200/90" : "text-stone-800"
+              isDark ? "text-[#FDE68A]" : "text-[#27272A]"
             }`}
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
@@ -193,17 +193,17 @@ export function CertificateSignaturesBlock({
         </div>
         <div
           className={`w-44 h-px mb-1.5 ${
-            isDark ? "bg-gradient-to-r from-transparent via-white/40 to-transparent" : "bg-gradient-to-r from-transparent via-stone-400 to-transparent"
+            isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"
           }`}
         />
         <span
           className={`text-[9.5px] font-extrabold uppercase tracking-wider ${
-            isDark ? "text-stone-200" : "text-stone-800"
+            isDark ? "text-[#E4E4E7]" : "text-[#27272A]"
           }`}
         >
           Coordenação Técnica & Simulação
         </span>
-        <span className="text-[8px] text-stone-400 font-medium">
+        <span className="text-[8px] text-[#A1A1AA] font-medium">
           Conselho de Emergência Pré-Hospitalar
         </span>
       </div>
@@ -213,7 +213,7 @@ export function CertificateSignaturesBlock({
         <div className="h-9 flex items-center justify-center">
           <span
             className={`font-serif italic font-medium text-lg select-none tracking-wide ${
-              isDark ? "text-amber-200/90" : "text-stone-800"
+              isDark ? "text-[#FDE68A]" : "text-[#27272A]"
             }`}
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
@@ -222,17 +222,17 @@ export function CertificateSignaturesBlock({
         </div>
         <div
           className={`w-44 h-px mb-1.5 ${
-            isDark ? "bg-gradient-to-r from-transparent via-white/40 to-transparent" : "bg-gradient-to-r from-transparent via-stone-400 to-transparent"
+            isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"
           }`}
         />
         <span
           className={`text-[9.5px] font-extrabold uppercase tracking-wider ${
-            isDark ? "text-stone-200" : "text-stone-800"
+            isDark ? "text-[#E4E4E7]" : "text-[#27272A]"
           }`}
         >
           Diretoria Pedagógica
         </span>
-        <span className="text-[8px] text-stone-400 font-medium">
+        <span className="text-[8px] text-[#A1A1AA] font-medium">
           Plataforma Educacional S.O.S Saber
         </span>
       </div>
@@ -250,11 +250,11 @@ export function CertificateEducationalDisclaimer({
   return (
     <div
       className={`text-[9px] text-left leading-relaxed max-w-xl ${
-        isDark ? "text-stone-400" : "text-stone-500"
+        isDark ? "text-[#A1A1AA]" : "text-[#71717A]"
       }`}
     >
       <p>
-        <strong className={isDark ? "text-stone-200" : "text-stone-800"}>
+        <strong className={isDark ? "text-[#E4E4E7]" : "text-[#27272A]"}>
           Certificação educacional continuada.
         </strong>{" "}
         Este certificado eletrônico atesta o cumprimento integral dos módulos teórico-práticos e simulados interativos de primeiros socorros conforme as diretrizes e protocolos de suporte à vida.
