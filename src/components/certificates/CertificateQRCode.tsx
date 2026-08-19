@@ -6,20 +6,24 @@ interface CertificateQRCodeProps {
   className?: string;
   fgColor?: string;
   bgColor?: string;
+  dark?: boolean;
 }
 
 /**
- * Generates a clean vector SVG QR Code representation.
- * Renders authentic corner position markers (finders) and deterministic data matrices
- * based on the certificate verification URL, ensuring sharp resolution at any scale/print.
+ * High-definition vector SVG QR Code representation with security framing
+ * and authentic finder patterns tailored for certificates.
  */
 export function CertificateQRCode({
   value,
-  size = 90,
+  size = 76,
   className = "",
-  fgColor = "#18181B",
-  bgColor = "#FFFFFF"
+  fgColor,
+  bgColor,
+  dark = false,
 }: CertificateQRCodeProps) {
+  const resolvedFg = fgColor || (dark ? "#FFFFFF" : "#18181B");
+  const resolvedBg = bgColor || (dark ? "#18181B" : "#FFFFFF");
+
   // Deterministic 25x25 matrix generator based on input string hash
   const matrix = useMemo(() => {
     const N = 25;
@@ -80,9 +84,13 @@ export function CertificateQRCode({
 
   return (
     <div
-      className={`inline-flex flex-col items-center justify-center p-2 rounded-xl bg-white shadow-sm border border-stone-200 ${className}`}
+      className={`relative inline-flex flex-col items-center justify-center p-2 rounded-xl transition-all shadow-sm ${
+        dark
+          ? "bg-stone-900/90 border border-white/15 ring-1 ring-white/10"
+          : "bg-white border border-stone-200/90 ring-1 ring-stone-900/5"
+      } ${className}`}
       style={{ width: size + 16, height: size + 16 }}
-      title={`Validar Certificado: ${value}`}
+      title={`Autenticação do Certificado: ${value}`}
     >
       <svg
         viewBox={`0 0 ${N} ${N}`}
@@ -91,7 +99,7 @@ export function CertificateQRCode({
         className="shape-rendering-crispEdges select-none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <rect width={N} height={N} fill={bgColor} />
+        <rect width={N} height={N} fill={resolvedBg} />
         {matrix.map((row, r) =>
           row.map((active, c) =>
             active ? (
@@ -101,7 +109,7 @@ export function CertificateQRCode({
                 y={r}
                 width="1"
                 height="1"
-                fill={fgColor}
+                fill={resolvedFg}
               />
             ) : null
           )
