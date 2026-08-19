@@ -18,8 +18,7 @@ import {
   Printer
 } from "lucide-react";
 import { toast } from "sonner";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import { exportCertificateToPdf } from "@/lib/pdf-export";
 
 interface CertificatePreviewModalProps {
   certificate: AnyCertificateData | null;
@@ -96,68 +95,15 @@ export function CertificatePreviewModal({
       const targetEl = certContainerRef.current?.querySelector<HTMLElement>(".cert-render-target");
       if (!targetEl) throw new Error("Elemento do certificado não encontrado.");
 
-      // Render directly using onclone to strip parent zoom transforms and sanitize modern CSS color functions
-      const canvas = await html2canvas(targetEl, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: isFinal ? "#0A0A0C" : "#FAF8F5",
-        logging: false,
-        imageTimeout: 6000,
-        onclone: (clonedDoc) => {
-          // 1. Sanitize all <style> elements in cloned document (head and body)
-          clonedDoc.querySelectorAll("style").forEach((styleEl) => {
-            try {
-              if (styleEl.textContent) {
-                styleEl.textContent = styleEl.textContent
-                  .replace(/lab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                  .replace(/oklab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                  .replace(/oklch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                  .replace(/lch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                  .replace(/color\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)");
-              }
-            } catch (e) {
-              // ignore
-            }
-          });
-
-          // 2. Sanitize all inline styles on all cloned elements
-          clonedDoc.querySelectorAll("*").forEach((el) => {
-            if (el instanceof HTMLElement) {
-              const styleAttr = el.getAttribute("style");
-              if (styleAttr && /(lab|oklab|oklch|lch|color)\(/i.test(styleAttr)) {
-                el.setAttribute(
-                  "style",
-                  styleAttr
-                    .replace(/lab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                    .replace(/oklab\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                    .replace(/oklch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                    .replace(/lch\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                    .replace(/color\([^)]+\)/gi, "rgba(24, 24, 27, 0.95)")
-                );
-              }
-            }
-          });
-
-          // 3. Isolate .cert-render-target in a clean viewport container
-          const target = clonedDoc.querySelector<HTMLElement>(".cert-render-target");
-          if (target) {
-            target.style.transform = "none";
-            target.style.position = "static";
-          }
-        },
-      });
-
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "px",
-        format: [canvas.width, canvas.height]
-      });
-
-      pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
       const safeCode = certificate.certificateCode.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-      pdf.save(`certificado-sos-saber-${safeCode}.pdf`);
+      const fileName = `certificado-sos-saber-${safeCode}.pdf`;
+
+      await exportCertificateToPdf({
+        element: targetEl,
+        fileName,
+        backgroundColor: isFinal ? "#0A0A0C" : "#FAF8F5",
+        scale: 2,
+      });
 
       toast.success("Download do certificado concluído com sucesso!");
     } catch (err: any) {
