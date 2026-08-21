@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/$id")({
   component: AdminUserDetailPage,
 });
 
-export function AdminUserDetailPage() {
+function AdminUserDetailPage() {
   const { id } = Route.useParams();
 
   // Modals state

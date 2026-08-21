@@ -8,7 +8,7 @@ import React, { useEffect, Suspense, lazy } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import heroImage from "@/assets/chatgpt_doctor.png.asset.json";
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 function HeaderNavLink({ to, children }: { to: string; children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });

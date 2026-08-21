@@ -83,12 +83,15 @@ export function SendNotificationModal({
     modulo: "Suporte Básico de Vida",
     cargo: "Aluno",
     motivo: "Revisão periódica",
-    data: new Date().toLocaleDateString(),
+    data: new Date().toLocaleDateString("pt-BR"),
   });
 
   const previewTitle = interpolateVariables(title, {
     nome: targetUserName || "Victor Manoel",
     modulo: "Suporte Básico de Vida",
+    cargo: "Aluno",
+    motivo: "Revisão periódica",
+    data: new Date().toLocaleDateString("pt-BR"),
   });
 
   return (

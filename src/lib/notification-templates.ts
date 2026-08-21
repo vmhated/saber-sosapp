@@ -89,10 +89,32 @@ export function interpolateVariables(
   text: string,
   variables: Record<string, string | number | undefined | null>
 ): string {
+  if (!text) return "";
   let result = text;
-  Object.entries(variables).forEach(([key, value]) => {
-    const regex = new RegExp(`{{\\s*${key}\\s*}}`, "g");
-    result = result.replace(regex, String(value || ""));
+
+  const defaults: Record<string, string> = {
+    nome: "Aluno",
+    cargo: "Aluno",
+    modulo: "Módulo",
+    data: new Date().toLocaleDateString("pt-BR"),
+    motivo: "Atualização no sistema",
+  };
+
+  // Replace specified variables or defaults
+  const keysToProcess = new Set([...Object.keys(defaults), ...Object.keys(variables)]);
+
+  keysToProcess.forEach((key) => {
+    const rawVal = variables[key];
+    const val = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== ""
+      ? String(rawVal)
+      : defaults[key] || "";
+    const regex = new RegExp(`{{\\s*${key}\\s*}}`, "gi");
+    result = result.replace(regex, val);
   });
+
+  // Clean up any remaining unhandled mustache tags like {{unhandledKey}}
+  result = result.replace(/{{\s*[a-zA-Z0-9_-]+\s*}}/g, "");
+
   return result;
 }
+

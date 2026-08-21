@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/admin/notificacoes")({
   component: AdminNotificacoesPage,
 });
 
-export function AdminNotificacoesPage() {
+function AdminNotificacoesPage() {
   const qc = useQueryClient();
 
   // Composer state
@@ -82,8 +82,17 @@ export function AdminNotificacoesPage() {
     modulo: "Suporte Básico de Vida & RCP",
     cargo: "Aluno",
     motivo: "Revisão periódica",
-    data: new Date().toLocaleDateString(),
+    data: new Date().toLocaleDateString("pt-BR"),
   });
+
+  const previewTitle = interpolateVariables(title, {
+    nome: "Victor Manoel",
+    modulo: "Suporte Básico de Vida & RCP",
+    cargo: "Aluno",
+    motivo: "Revisão periódica",
+    data: new Date().toLocaleDateString("pt-BR"),
+  });
+
 
   return (
     <div className="space-y-8">
@@ -237,7 +246,7 @@ export function AdminNotificacoesPage() {
               <span className="text-[10px] font-mono font-bold uppercase text-muted-foreground">
                 Exemplo de visualização no Notification Center do aluno:
               </span>
-              <h5 className="text-xs font-black text-foreground">{title}</h5>
+              <h5 className="text-xs font-black text-foreground">{previewTitle}</h5>
               <p className="text-xs text-muted-foreground leading-relaxed">{previewBody}</p>
             </div>
           )}

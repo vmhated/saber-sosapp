@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ensureSuperAdminRole, isTargetAccountProtected, recordAuditLog } from "./admin-users.server";
 import { PlatformRole } from "./platform";
+import { interpolateVariables } from "./notification-templates";
 
 export interface UserInboxNotification {
   id: string;
@@ -829,47 +830,83 @@ export const sendAdminNotificationFn = createServerFn({ method: "POST" })
 
     const db = await getDbClient(supabase);
 
-    // 1. Determine recipients
-    let recipientIds: string[] = [];
+    // 1. Determine target recipient profiles
+    let targetProfilesQuery = db
+      .from("profiles")
+      .select("id, full_name, email, reference_city, status");
 
     if (input.targetType === "individual" && input.targetUserId) {
-      recipientIds = [input.targetUserId];
+      targetProfilesQuery = targetProfilesQuery.eq("id", input.targetUserId);
     } else {
-      let query = db.from("profiles").select("id, reference_city, status");
-
       if (input.targetCity && input.targetCity !== "all") {
-        query = query.eq("reference_city", input.targetCity);
+        targetProfilesQuery = targetProfilesQuery.eq("reference_city", input.targetCity);
       }
       if (input.targetStatus && input.targetStatus !== "all") {
-        query = query.eq("status", input.targetStatus as any);
+        targetProfilesQuery = targetProfilesQuery.eq("status", input.targetStatus as any);
       }
+    }
 
-      const { data: profiles } = await query;
-      const profileList: any[] = profiles || [];
-      recipientIds = profileList.map((p: any) => p.id);
+    const { data: rawProfiles, error: profilesErr } = await targetProfilesQuery;
+    if (profilesErr) {
+      throw new Error("Erro ao consultar destinatários: " + profilesErr.message);
+    }
 
-      if (recipientIds.length === 0) {
-        const { data: allRoles } = await db.from("platform_user_roles").select("user_id");
-        recipientIds = (allRoles as any[] || []).map((r: any) => r.user_id);
-      }
+    let recipientProfiles: any[] = rawProfiles || [];
 
-      // If filtering by role
-      if (input.targetRole && input.targetRole !== "all") {
-        const { data: roles } = await db
+    // Filter by role if requested
+    if (input.targetType === "role" || (input.targetRole && input.targetRole !== "all")) {
+      const targetRole = input.targetRole || "student";
+      const userIds = recipientProfiles.map((p) => p.id);
+
+      if (userIds.length > 0) {
+        const { data: rolesData } = await db
           .from("platform_user_roles")
-          .select("user_id")
-          .eq("role", input.targetRole as any)
-          .in("user_id", recipientIds);
+          .select("user_id, role")
+          .in("user_id", userIds);
 
-        recipientIds = (roles as any[] || []).map((r: any) => r.user_id);
+        const rolesMap = new Map<string, string[]>();
+        (rolesData || []).forEach((r: any) => {
+          if (!rolesMap.has(r.user_id)) rolesMap.set(r.user_id, []);
+          rolesMap.get(r.user_id)!.push(r.role);
+        });
+
+        recipientProfiles = recipientProfiles.filter((p) => {
+          const userRoles = rolesMap.get(p.id) || [];
+          if (targetRole === "student") {
+            return userRoles.length === 0 || userRoles.includes("student");
+          }
+          return userRoles.includes(targetRole);
+        });
       }
     }
 
-    if (recipientIds.length === 0) {
-      throw new Error("Nenhum usuário encontrado para os critérios selecionados.");
+    if (recipientProfiles.length === 0) {
+      throw new Error("Nenhum usuário foi encontrado para os critérios selecionados.");
     }
 
-    // 2. Insert into admin_notifications (campaign log)
+    // 2. Fetch role assignments to accurately interpolate {{cargo}}
+    const recipientIds = recipientProfiles.map((p) => p.id);
+    const { data: allUserRoles } = await db
+      .from("platform_user_roles")
+      .select("user_id, role")
+      .in("user_id", recipientIds);
+
+    const userRolesMap = new Map<string, string[]>();
+    (allUserRoles || []).forEach((r: any) => {
+      if (!userRolesMap.has(r.user_id)) userRolesMap.set(r.user_id, []);
+      userRolesMap.get(r.user_id)!.push(r.role);
+    });
+
+    const roleLabels: Record<string, string> = {
+      super_admin: "Super Admin",
+      editor: "Admin",
+      moderator: "Moderador",
+      student: "Aluno",
+    };
+
+    const formattedDate = new Date().toLocaleDateString("pt-BR");
+
+    // 3. Campaign log (admin_notifications)
     const { data: adminNotif } = await db
       .from("admin_notifications")
       .insert({
@@ -883,38 +920,65 @@ export const sendAdminNotificationFn = createServerFn({ method: "POST" })
         title: input.title,
         body: input.body,
         category: input.category,
-        sent_count: recipientIds.length,
+        sent_count: recipientProfiles.length,
       })
       .select("id")
       .single();
 
-    // 3. Batch insert into user_notifications (in batches of 200)
-    const batchSize = 200;
-    for (let i = 0; i < recipientIds.length; i += batchSize) {
-      const batch = recipientIds.slice(i, i + batchSize).map((uId) => ({
-        user_id: uId,
-        notification_id: adminNotif?.id || null,
-        title: input.title,
-        body: input.body,
-        category: input.category,
-      }));
+    // 4. Interpolate variables PER RECIPIENT and batch insert into user_notifications
+    const rowsToInsert = recipientProfiles.map((profile) => {
+      const userRoles = userRolesMap.get(profile.id) || ["student"];
+      const primaryRole = userRoles.includes("super_admin")
+        ? "super_admin"
+        : userRoles.includes("editor")
+        ? "editor"
+        : userRoles.includes("moderator")
+        ? "moderator"
+        : "student";
 
-      await db.from("user_notifications").insert(batch);
+      const name = profile.full_name || (profile.email ? profile.email.split("@")[0] : "Aluno");
+      const roleLabel = roleLabels[primaryRole] || "Aluno";
+
+      const vars = {
+        nome: name,
+        cargo: roleLabel,
+        data: formattedDate,
+      };
+
+      const interpolatedTitle = interpolateVariables(input.title, vars);
+      const interpolatedBody = interpolateVariables(input.body, vars);
+
+      return {
+        user_id: profile.id,
+        notification_id: adminNotif?.id || null,
+        title: interpolatedTitle,
+        body: interpolatedBody,
+        category: input.category,
+      };
+    });
+
+    const batchSize = 200;
+    for (let i = 0; i < rowsToInsert.length; i += batchSize) {
+      const batch = rowsToInsert.slice(i, i + batchSize);
+      const { error: insertErr } = await db.from("user_notifications").insert(batch);
+      if (insertErr) {
+        console.error("[sendAdminNotificationFn Insert Error]:", insertErr);
+      }
     }
 
-    // 4. Record in audit log
+    // 5. Audit log
     await recordAuditLog(db, {
       actorId: userId,
       action: "NOTIFICATION_SENT",
       newValue: {
         title: input.title,
-        recipientCount: recipientIds.length,
+        recipientCount: recipientProfiles.length,
         targetType: input.targetType,
       },
-      reason: `Notificação enviada para ${recipientIds.length} usuário(s)`,
+      reason: `Notificação enviada para ${recipientProfiles.length} usuário(s)`,
     });
 
-    return { success: true, count: recipientIds.length };
+    return { success: true, count: recipientProfiles.length };
   });
 
 // ==========================================
@@ -1015,8 +1079,31 @@ export const getUserInboxNotificationsFn = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(30);
 
-    if (error) return [];
-    return (notifs || []) as UserInboxNotification[];
+    if (error || !notifs) return [];
+
+    // Fallback profile fetching for legacy notification rows containing raw {{nome}}
+    let userName = "Aluno";
+    try {
+      const { data: profile } = await (supabase as any)
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profile) {
+        userName = profile.full_name || (profile.email ? profile.email.split("@")[0] : "Aluno");
+      }
+    } catch {
+      // Ignore
+    }
+
+    const formattedDate = new Date().toLocaleDateString("pt-BR");
+
+    return notifs.map((n: any) => ({
+      ...n,
+      title: interpolateVariables(n.title || "", { nome: userName, data: formattedDate }),
+      body: interpolateVariables(n.body || "", { nome: userName, data: formattedDate }),
+    })) as UserInboxNotification[];
   });
 
 export const markNotificationAsReadFn = createServerFn({ method: "POST" })

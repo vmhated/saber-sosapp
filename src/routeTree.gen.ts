@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as CertificadosValidarCodeRouteImport } from './routes/certificados.validar.$code'
 import { Route as AuthenticatedAdminNotificacoesRouteImport } from './routes/_authenticated/admin/notificacoes'
@@ -94,6 +95,11 @@ const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
   id: '/modulos/$slug/',
   path: '/modulos/$slug/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
   id: '/modulos/$slug/simulado',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
   '/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
@@ -202,7 +209,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/busca': typeof BuscaRoute
-  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/certificados': typeof AuthenticatedCertificadosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
@@ -214,6 +220,7 @@ export interface FileRoutesByTo {
   '/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/modulos/$slug': typeof ModulosSlugIndexRoute
   '/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
   '/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
@@ -242,6 +249,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/notificacoes': typeof AuthenticatedAdminNotificacoesRoute
   '/certificados/validar/$code': typeof CertificadosValidarCodeRoute
   '/modulos/$slug/simulado': typeof ModulosSlugSimuladoRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/modulos/$slug/': typeof ModulosSlugIndexRoute
   '/_authenticated/admin/content/history': typeof AuthenticatedAdminContentHistoryRoute
   '/_authenticated/admin/usuarios/$id': typeof AuthenticatedAdminUsuariosIdRoute
@@ -270,6 +278,7 @@ export interface FileRouteTypes {
     | '/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
+    | '/admin/'
     | '/modulos/$slug/'
     | '/admin/content/history'
     | '/admin/usuarios/$id'
@@ -284,7 +293,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/busca'
-    | '/admin'
     | '/certificados'
     | '/dashboard'
     | '/perfil'
@@ -296,6 +304,7 @@ export interface FileRouteTypes {
     | '/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
+    | '/admin'
     | '/modulos/$slug'
     | '/admin/content/history'
     | '/admin/usuarios/$id'
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/notificacoes'
     | '/certificados/validar/$code'
     | '/modulos/$slug/simulado'
+    | '/_authenticated/admin/'
     | '/modulos/$slug/'
     | '/_authenticated/admin/content/history'
     | '/_authenticated/admin/usuarios/$id'
@@ -433,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulosSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/modulos/$slug/simulado': {
       id: '/modulos/$slug/simulado'
       path: '/modulos/$slug/simulado'
@@ -531,6 +548,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminInvitesRoute: typeof AuthenticatedAdminInvitesRoute
   AuthenticatedAdminNotificacoesRoute: typeof AuthenticatedAdminNotificacoesRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminContentHistoryRoute: typeof AuthenticatedAdminContentHistoryRoute
   AuthenticatedAdminUsuariosIdRoute: typeof AuthenticatedAdminUsuariosIdRoute
   AuthenticatedAdminContentIndexRoute: typeof AuthenticatedAdminContentIndexRoute
@@ -545,6 +563,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
     AuthenticatedAdminInvitesRoute: AuthenticatedAdminInvitesRoute,
     AuthenticatedAdminNotificacoesRoute: AuthenticatedAdminNotificacoesRoute,
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminContentHistoryRoute:
       AuthenticatedAdminContentHistoryRoute,
     AuthenticatedAdminUsuariosIdRoute: AuthenticatedAdminUsuariosIdRoute,

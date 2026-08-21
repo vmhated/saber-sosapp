@@ -65,7 +65,7 @@ function formatStudyTime(seconds: number): string {
   return `${minutes}min`;
 }
 
-export function CertificadosPage() {
+function CertificadosPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { data: realCertificates, isLoading: certsLoading } = useCertificates();

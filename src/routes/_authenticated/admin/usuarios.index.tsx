@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/")({
   component: AdminUsuariosPage,
 });
 
-export function AdminUsuariosPage() {
+function AdminUsuariosPage() {
   // Metric Period State
   const [metricPeriod, setMetricPeriod] = useState<"7d" | "30d" | "90d" | "1y" | "all">("30d");
 

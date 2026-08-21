@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/admin/auditoria")({
   component: AdminAuditoriaPage,
 });
 
-export function AdminAuditoriaPage() {
+function AdminAuditoriaPage() {
   const [selectedAction, setSelectedAction] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
 

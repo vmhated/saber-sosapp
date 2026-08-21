@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { themeBootScript } from "@/hooks/use-theme";
+import { PwaProvider } from "@/components/pwa/PwaManager";
 
 import appCss from "../styles.css?url";
 
@@ -52,8 +53,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Aprenda primeiros socorros com módulos progressivos, simulados, consulta rápida de emergências e certificados." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Saber S.O.S" },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/logo.png" },
@@ -71,9 +76,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head><HeadContent /></head>
-      <body>{children}<Scripts /></body>
+      <body suppressHydrationWarning>{children}<Scripts /></body>
     </html>
   );
 }
@@ -109,9 +114,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthBridge />
-      <Outlet />
-      <Toaster position="top-center" closeButton richColors />
+      <PwaProvider>
+        <AuthBridge />
+        <Outlet />
+        <Toaster position="top-center" closeButton richColors />
+      </PwaProvider>
     </QueryClientProvider>
   );
 }
+

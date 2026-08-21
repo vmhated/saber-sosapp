@@ -33,12 +33,13 @@ export function AdminCMSLayout() {
   }
 
   const navItems = [
-    { label: "Usuários", icon: Users, href: "/admin/usuarios", superAdminOnly: true },
+    { label: "Central de Gestão", icon: LayoutDashboard, href: "/admin", exact: true },
     { label: "CMS Educacional", icon: BookOpen, href: "/admin/content" },
-    { label: "Módulos", icon: BookOpen, href: "/admin/modules" },
+    { label: "Módulos", icon: History, href: "/admin/modules" },
+    { label: "Usuários", icon: Users, href: "/admin/usuarios", superAdminOnly: true },
     { label: "Comunicação", icon: Megaphone, href: "/admin/notificacoes", superAdminOnly: true },
-    { label: "Auditoria", icon: ShieldCheck, href: "/admin/auditoria", superAdminOnly: true },
     { label: "Convites", icon: UserPlus, href: "/admin/invites" },
+    { label: "Auditoria", icon: ShieldCheck, href: "/admin/auditoria", superAdminOnly: true },
   ];
 
   return (
@@ -55,7 +56,9 @@ export function AdminCMSLayout() {
           <nav className="flex flex-wrap gap-1.5 p-1 bg-muted/40 rounded-2xl sm:rounded-full border border-border/50">
             {navItems.map((item) => {
               if (item.superAdminOnly && !isSuperAdmin) return null;
-              const isActive = location.pathname.startsWith(item.href);
+              const isActive = item.exact
+                ? location.pathname === "/admin" || location.pathname === "/admin/"
+                : location.pathname.startsWith(item.href);
               return (
                 <Button
                   key={item.href}

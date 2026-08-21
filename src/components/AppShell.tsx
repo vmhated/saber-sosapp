@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, Home, LifeBuoy, LogOut, Menu, Moon, Search, Sun, TrendingUp, User as UserIcon, X, UserPlus,
+  AlertCircle, Award, BookOpen, ChevronRight, Download, FileText, Home, Layers, LogOut, Megaphone, Menu, Moon, Search, ShieldCheck, Sun, TrendingUp, User as UserIcon, UserPlus, Users, WifiOff, X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useRole } from "@/hooks/use-platform";
 import { useTheme } from "@/hooks/use-theme";
+import { usePwa } from "@/components/pwa/PwaManager";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -29,7 +30,6 @@ type NavItem = {
 const NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: Home, auth: true },
   { to: "/modulos", label: "Módulos", icon: BookOpen, auth: false },
-  { to: "/consulta", label: "Consultar Unidades", icon: LifeBuoy, auth: false },
   { to: "/progresso", label: "Meu Progresso", icon: TrendingUp, auth: true },
   { to: "/certificados", label: "Certificados", icon: Award, auth: true },
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
@@ -38,12 +38,11 @@ const NAV: NavItem[] = [
 const MOBILE_NAV = [
   { to: "/dashboard", label: "Início", icon: Home },
   { to: "/modulos", label: "Módulos", icon: BookOpen },
-  { to: "/consulta", label: "Unidades", icon: LifeBuoy },
   { to: "/busca", label: "Buscar", icon: Search },
   { to: "/progresso", label: "Progresso", icon: TrendingUp },
 ] as const;
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -101,112 +100,116 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const { isStaff } = useRole();
+  const { isInstallable, installPwa } = usePwa();
 
-  const items = NAV.filter((item) => !item.auth || !!user);
+  const mainItems = NAV.filter((item) => !item.auth || !!user);
 
   return (
-    <nav className="flex flex-col gap-1" aria-label="Navegação principal">
-      {items.map((item) => {
-        const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-        return (
-          <MotionLink
-            key={item.to}
-            to={item.to}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              active
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            whileHover={{ scale: 1.02, x: 3 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+    <nav className="flex flex-col gap-6 py-2" aria-label="Navegação principal">
+      {/* Aluno Section */}
+      <div className="space-y-1">
+        <div className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
+          Navegação Principal
+        </div>
+        {mainItems.map((item) => {
+          const active = pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`));
+          const Icon = item.icon;
+          return (
+            <MotionLink
+              key={item.to}
+              to={item.to}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+                active
+                  ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
+                  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+              )}
+              whileHover={{ scale: 1.01, x: 3 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            >
+              {active && (
+                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]" aria-hidden />
+              )}
+              <div
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+                  active
+                    ? "bg-primary/15 text-primary"
+                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground"
+                )}
+              >
+                <Icon className="size-4" />
+              </div>
+              <span className="truncate">{item.label}</span>
+            </MotionLink>
+          );
+        })}
+      </div>
+
+      {/* PWA Install Button */}
+      {isInstallable && (
+        <div className="px-1">
+          <button
+            onClick={() => {
+              installPwa();
+              if (onNavigate) onNavigate();
+            }}
+            className="w-full flex items-center gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all shadow-sm"
           >
-            <item.icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
-            <span className="truncate">{item.label}</span>
-            {active && <span className="ml-auto h-5 w-1 rounded-full bg-primary" aria-hidden />}
-          </MotionLink>
-        );
-      })}
-      {isStaff && (
-        <div className="mt-4 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-          Gestão & CMS
+            <Download className="size-4 shrink-0 animate-bounce" />
+            <span className="truncate">Instalar App S.O.S</span>
+          </button>
         </div>
       )}
+
+      {/* Staff Section */}
       {isStaff && (
-        <>
-          <MotionLink
-            to={"/admin/content" as any}
-            onClick={onNavigate}
-            className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              (pathname === "/admin/content" || pathname.startsWith("/admin/content"))
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            whileHover={{ scale: 1.02, x: 3 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          >
-            <BookOpen className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/content") ? "text-primary" : "text-muted-foreground")} />
-            <span className="truncate">CMS Educacional</span>
-          </MotionLink>
+        <div className="space-y-1 pt-3 border-t border-border/40">
+          <div className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-primary/80 flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+            Administração
+          </div>
 
           <MotionLink
-            to={"/admin/modules" as any}
+            to={"/admin" as any}
             onClick={onNavigate}
             className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              (pathname === "/admin/modules" || pathname.startsWith("/admin/modules"))
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "relative group flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+              pathname.startsWith("/admin")
+                ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
+                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
             )}
-            whileHover={{ scale: 1.02, x: 3 }}
+            whileHover={{ scale: 1.01, x: 3 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
-            <BookOpen className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/modules") ? "text-primary" : "text-muted-foreground")} />
-            <span className="truncate">Gerenciar Módulos</span>
-          </MotionLink>
+            {pathname.startsWith("/admin") && (
+              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]" aria-hidden />
+            )}
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+                  pathname.startsWith("/admin")
+                    ? "bg-primary/15 text-primary"
+                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground"
+                )}
+              >
+                <ShieldCheck className="size-4" />
+              </div>
+              <div className="flex flex-col text-left min-w-0">
+                <span className="truncate block font-bold leading-tight text-foreground">Gestão & CMS</span>
+                <span className="text-[9px] font-medium text-muted-foreground block truncate">Hub de Serviços</span>
+              </div>
+            </div>
 
-          <MotionLink
-            to={"/admin/usuarios" as any}
-            onClick={onNavigate}
-            className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              (pathname === "/admin/usuarios" || pathname.startsWith("/admin/usuarios"))
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            whileHover={{ scale: 1.02, x: 3 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          >
-            <UserIcon className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/usuarios") ? "text-primary" : "text-muted-foreground")} />
-            <span className="truncate">Painel de Usuários</span>
+            <ChevronRight className={cn("size-3.5 text-muted-foreground shrink-0 group-hover:translate-x-0.5 transition-transform", pathname.startsWith("/admin") && "text-primary")} />
           </MotionLink>
-
-          <MotionLink
-            to={"/admin/invites" as any}
-            onClick={onNavigate}
-            className={cn(
-              "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              (pathname === "/admin/invites" || pathname.startsWith("/admin/invites"))
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            whileHover={{ scale: 1.02, x: 3 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          >
-            <UserPlus className={cn("size-[18px] shrink-0", pathname.startsWith("/admin/invites") ? "text-primary" : "text-muted-foreground")} />
-            <span className="truncate">Convites Admin</span>
-          </MotionLink>
-        </>
+        </div>
       )}
-
     </nav>
   );
 }
@@ -311,6 +314,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
+  const { isOffline } = usePwa();
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
@@ -318,32 +322,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-sidebar-border bg-sidebar pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
-        <div className="px-4 py-5">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[256px] flex-col border-r border-border/60 bg-sidebar/95 backdrop-blur-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
+        <div className="px-5 py-5 border-b border-border/40">
           <Logo />
         </div>
-        <div className="mt-2 flex-1 overflow-y-auto px-4">
+        <div className="mt-2 flex-1 overflow-y-auto px-3.5 scrollbar-none">
           <NavList />
         </div>
         
-        <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
+        <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
           <MotionLink
             to="/consulta"
-            className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar transition-colors hover:bg-[#D32F2F] group"
-            whileHover={{ scale: 1.03, y: -2, boxShadow: "0 12px 28px -8px rgba(229, 57, 53, 0.35)" }}
-            whileTap={{ scale: 0.97 }}
+            className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
+            whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
+            whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
-            <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
-            <span className="tracking-tighter uppercase">Central S.O.S</span>
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
+                <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
+                <span className="absolute -top-0.5 -right-0.5 flex size-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                  <span className="relative inline-flex rounded-full size-2 bg-white"></span>
+                </span>
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
+              </div>
+            </div>
+            <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
           </MotionLink>
-          <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
-            Acesso Rápido de Emergência
-          </p>
         </div>
       </aside>
 
-      <div className="lg:pl-[252px]">
+      <div className="lg:pl-[256px]">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
           <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-2 sm:gap-4 px-3 sm:px-8">
             <Button variant="ghost" size="icon" className="lg:hidden shrink-0 size-9" onClick={() => setOpen(true)} aria-label="Abrir menu">
@@ -356,6 +369,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-3">
+              {isOffline && (
+                <div className="flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-[11px] font-bold text-amber-500 animate-pulse">
+                  <WifiOff className="size-3.5" />
+                  <span className="hidden sm:inline">Modo Offline</span>
+                </div>
+              )}
               <Button asChild variant="ghost" size="icon" className="md:hidden size-9" aria-label="Buscar">
                 <Link to="/busca" search={{ q: "" }}><Search className="size-4.5" /></Link>
               </Button>
@@ -373,31 +392,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-[280px] flex-col bg-sidebar p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <SheetContent side="left" className="flex w-[280px] flex-col bg-sidebar/95 backdrop-blur-xl p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <SheetTitle className="sr-only">Menu</SheetTitle>
-          <div className="flex items-center justify-between px-4 py-5">
+          <div className="flex items-center justify-between px-5 py-5 border-b border-border/40">
             <Logo />
             <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></Button>
           </div>
-          <div className="flex flex-1 flex-col overflow-y-auto px-4">
+          <div className="flex flex-1 flex-col overflow-y-auto px-3.5 scrollbar-none">
             <NavList onNavigate={() => setOpen(false)} />
           </div>
           
-          <div className="mt-auto px-4 pb-8 pt-4 border-t border-sidebar-border/50 bg-sidebar/50 backdrop-blur-sm">
+          <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
             <MotionLink
               to="/consulta"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center gap-3 w-full rounded-2xl bg-[#E53935] px-5 py-4 text-sm font-black text-white shadow-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar transition-colors hover:bg-[#D32F2F] group"
-              whileHover={{ scale: 1.03, y: -2, boxShadow: "0 12px 28px -8px rgba(229, 57, 53, 0.35)" }}
-              whileTap={{ scale: 0.97 }}
+              className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
+              whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
+              whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 400, damping: 20 }}
             >
-              <AlertCircle className="size-5 shrink-0 group-hover:animate-pulse" />
-              <span className="tracking-tighter uppercase">Central S.O.S</span>
+              <div className="flex items-center gap-2.5">
+                <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
+                  <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
+                  <span className="absolute -top-0.5 -right-0.5 flex size-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span className="relative inline-flex rounded-full size-2 bg-white"></span>
+                  </span>
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
+                </div>
+              </div>
+              <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
             </MotionLink>
-            <p className="mt-3 text-[10px] text-center font-bold uppercase tracking-widest text-muted-foreground/60 leading-tight">
-              Acesso Rápido de Emergência
-            </p>
           </div>
         </SheetContent>
       </Sheet>
