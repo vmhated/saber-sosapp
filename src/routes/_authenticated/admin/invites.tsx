@@ -144,8 +144,8 @@ function AdminInvitesPage() {
                   </p>
                 </div>
                 <DialogFooter>
-                  <Button type="submit" disabled={isSubmitting} className="w-full rounded-full">
-                    {isSubmitting ? "Enviando..." : "Enviar Convite"}
+                  <Button type="submit" loading={isSubmitting} loadingText="Enviando..." className="w-full rounded-full">
+                    Enviar Convite
                   </Button>
                 </DialogFooter>
               </form>

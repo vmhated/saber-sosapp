@@ -422,14 +422,8 @@ function ProfilePage() {
               <Button type="button" variant="outline" onClick={() => setSettingsOpen(false)} className="rounded-full text-xs font-bold">
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSaving} className="rounded-full bg-primary text-primary-foreground font-bold text-xs px-6 shadow-sm">
-                {isSaving ? (
-                  <>
-                    <Loader2 className="size-3.5 animate-spin mr-1.5" /> Salvando...
-                  </>
-                ) : (
-                  "Salvar Alterações"
-                )}
+              <Button type="submit" loading={isSaving} loadingText="Salvando..." className="rounded-full bg-primary text-primary-foreground font-bold text-xs px-6 shadow-sm">
+                Salvar Alterações
               </Button>
             </div>
           </form>

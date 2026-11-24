@@ -43,7 +43,7 @@ export function ContinuarAprendendoCard({
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-            <Button asChild size="lg" className="h-12 sm:h-14 rounded-full bg-primary px-6 sm:px-8 text-sm sm:text-base font-bold text-primary-foreground hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto shadow-md">
+            <Button asChild size="lg" className="h-12 sm:h-14 rounded-full bg-primary px-6 sm:px-8 text-sm sm:text-base font-bold text-primary-foreground hover:bg-primary/90 w-full sm:w-auto shadow-md">
               {isQuiz ? (
                 <Link to="/modulos/$slug/simulado" params={{ slug: moduleSlug }}>
                   <PlayCircle className="mr-2 size-5" /> Fazer Simulado

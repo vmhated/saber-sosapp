@@ -193,8 +193,8 @@ function AdminModuleEditPage() {
                   <Eye className="mr-1.5 size-3.5" /> Visualizar como Aluno
                 </Link>
               </Button>
-              <Button onClick={handleSaveModule} disabled={isSaving} className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm">
-                <Save className="mr-1.5 size-3.5" /> {isSaving ? "Salvando..." : "Salvar Alterações"}
+              <Button onClick={handleSaveModule} loading={isSaving} loadingText="Salvando..." className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm">
+                <Save className="mr-1.5 size-3.5" /> Salvar Alterações
               </Button>
             </div>
           </div>

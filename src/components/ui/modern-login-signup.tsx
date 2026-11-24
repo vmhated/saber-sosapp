@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export interface ModernAuthProps {
   defaultTab?: "login" | "signup";
@@ -256,12 +257,14 @@ export function ModernAuth({
             <div className="rounded-2xl border border-border bg-surface p-4 text-sm text-muted-foreground">
               Após confirmar seu e-mail, volte aqui e faça login.
             </div>
-            <button
+            <Button
+              type="button"
+              variant="outline"
               onClick={onBackToLogin}
-              className="w-full rounded-full border border-border bg-card py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted"
+              className="w-full rounded-full border-border bg-card text-sm font-semibold text-foreground hover:bg-muted"
             >
               Voltar ao login
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -316,13 +319,14 @@ export function ModernAuth({
                 autoComplete={tab === "login" ? "current-password" : "new-password"}
                 disabled={loading}
               />
-              <button
+              <Button
                 type="submit"
-                disabled={loading}
-                className="w-full rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+                loading={loading}
+                loadingText="Aguarde…"
+                className="w-full rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-md"
               >
-                {loading ? "Aguarde…" : tab === "login" ? "Entrar" : "Criar conta"}
-              </button>
+                {tab === "login" ? "Entrar" : "Criar conta"}
+              </Button>
             </form>
 
             {/* Divider */}
@@ -333,15 +337,17 @@ export function ModernAuth({
             </div>
 
             {/* OAuth */}
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={onGoogle}
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-card py-2.5 text-sm font-medium text-foreground transition hover:bg-muted active:scale-[0.98] disabled:opacity-60"
+              loading={loading}
+              loadingText="Conectando…"
+              className="w-full rounded-xl border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
             >
               <GoogleSvg />
               Continuar com Google
-            </button>
+            </Button>
 
             {/* Fine print */}
             <p className="mt-5 text-center text-[0.72rem] leading-relaxed text-muted-foreground">

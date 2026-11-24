@@ -255,18 +255,12 @@ function AdminNotificacoesPage() {
           <div className="pt-4 border-t border-border flex justify-end">
             <Button
               onClick={() => mutation.mutate()}
-              disabled={mutation.isPending || !title.trim() || !body.trim()}
+              loading={mutation.isPending}
+              loadingText="Disparando Transmissão..."
+              disabled={!title.trim() || !body.trim()}
               className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 py-5 shadow-lg shadow-[#E53935]/25 gap-2"
             >
-              {mutation.isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" /> Disparando Transmissão...
-                </>
-              ) : (
-                <>
-                  <Send className="size-4" /> Disparar Notificação
-                </>
-              )}
+              <Send className="size-4" /> Disparar Notificação
             </Button>
           </div>
         </div>

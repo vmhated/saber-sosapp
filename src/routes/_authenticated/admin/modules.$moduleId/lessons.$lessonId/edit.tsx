@@ -443,10 +443,11 @@ function AdminLessonEditPage() {
 
               <Button
                 onClick={handleSaveLesson}
-                disabled={isSaving}
+                loading={isSaving}
+                loadingText="Salvando..."
                 className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm gap-1.5"
               >
-                <Save className="size-3.5" /> {isSaving ? "Salvando..." : "Salvar Alterações"}
+                <Save className="size-3.5" /> Salvar Alterações
               </Button>
             </div>
           </div>

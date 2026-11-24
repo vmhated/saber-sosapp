@@ -208,18 +208,11 @@ export function CertificatePreviewModal({
               <Button
                 size="sm"
                 onClick={handleDownloadPDF}
-                disabled={isGeneratingPDF}
+                loading={isGeneratingPDF}
+                loadingText={<span className="hidden xs:inline">Gerando...</span>}
                 className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white text-xs font-bold gap-1.5 h-8 px-3 sm:px-4 shadow-lg shadow-[#E53935]/25 shrink-0"
               >
-                {isGeneratingPDF ? (
-                  <>
-                    <Loader2 className="size-3.5 animate-spin" /> <span className="hidden xs:inline">Gerando...</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="size-3.5" /> <span>Baixar PDF</span>
-                  </>
-                )}
+                <Download className="size-3.5" /> <span>Baixar PDF</span>
               </Button>
             </div>
           </DialogHeader>

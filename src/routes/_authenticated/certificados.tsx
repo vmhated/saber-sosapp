@@ -464,19 +464,12 @@ function CertificadosPage() {
                       ) : isEligible ? (
                         <Button
                           size="sm"
-                          disabled={issuingModuleId === module.id}
+                          loading={issuingModuleId === module.id}
+                          loadingText="Emitindo no servidor..."
                           onClick={() => handleIssueModuleCertificate(module.id)}
                           className="rounded-full w-full text-xs font-extrabold gap-2 bg-[#E53935] hover:bg-[#E53935]/90 text-white shadow-md"
                         >
-                          {issuingModuleId === module.id ? (
-                            <>
-                              <Loader2 className="size-3.5 animate-spin" /> Emitindo no servidor...
-                            </>
-                          ) : (
-                            <>
-                              <Award className="size-4" /> Emitir Certificado do Módulo
-                            </>
-                          )}
+                          <Award className="size-4" /> Emitir Certificado do Módulo
                         </Button>
                       ) : (
                         <Button
@@ -596,19 +589,12 @@ function CertificadosPage() {
                   </Button>
                 ) : finalEligibility?.eligible ? (
                   <Button
-                    disabled={isIssuingFinal}
+                    loading={isIssuingFinal}
+                    loadingText="Emitindo Certificado Final..."
                     onClick={handleIssueFinalCertificate}
                     className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 py-5 w-full sm:w-auto shadow-lg shadow-[#E53935]/30 gap-2"
                   >
-                    {isIssuingFinal ? (
-                      <>
-                        <Loader2 className="size-4 animate-spin" /> Emitindo Certificado Final...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="size-4" /> Emitir Certificado Final da Formação
-                      </>
-                    )}
+                    <Sparkles className="size-4" /> Emitir Certificado Final da Formação
                   </Button>
                 ) : (
                   <Button

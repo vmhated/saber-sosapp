@@ -705,10 +705,12 @@ function SimuladoPage() {
           {currentIdx === questions.length - 1 ? (
             <Button
               onClick={handleSubmit}
-              disabled={Object.keys(answers).length < questions.length || isSubmitting}
+              loading={isSubmitting}
+              loadingText="Enviando..."
+              disabled={Object.keys(answers).length < questions.length}
               className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black px-6 sm:px-8 py-5 sm:py-6 text-xs sm:text-sm shadow-lg shadow-primary/20 w-full sm:w-auto"
             >
-              {isSubmitting ? "Enviando..." : "🏆 Concluir Avaliação Clínica"}
+              🏆 Concluir Avaliação Clínica
             </Button>
           ) : (
             <Button

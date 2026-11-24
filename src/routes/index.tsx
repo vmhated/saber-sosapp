@@ -146,28 +146,20 @@ function Landing() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="hidden sm:block"
-            >
+            <div className="hidden sm:block">
               <Button asChild variant="ghost" size="sm" className="text-primary hover:bg-primary/5 rounded-full px-4 sm:px-6 font-black uppercase tracking-widest text-[10px]">
                 <Link to="/consulta">🚨 Emergência</Link>
               </Button>
-            </motion.div>
+            </div>
             
             {user ? (
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-foreground text-background hover:bg-foreground/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
-                  <Link to="/dashboard">Área do Aluno</Link>
-                </Button>
-              </motion.div>
+              <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-foreground text-background hover:bg-foreground/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
+                <Link to="/dashboard">Área do Aluno</Link>
+              </Button>
             ) : (
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
-                  <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
-                </Button>
-              </motion.div>
+              <Button asChild size="lg" className="h-10 sm:h-12 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-4 sm:px-8 font-black uppercase tracking-widest text-[11px] sm:text-xs shadow-premium">
+                <Link to="/auth" search={{ mode: "signup" }}>Começar Agora</Link>
+              </Button>
             )}
           </div>
         </div>
@@ -226,18 +218,14 @@ function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.8 }}
             >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium active:scale-95 group">
-                  <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
-                    INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent transition-all">
-                  <Link to="/modulos">Explorar Metodologia</Link>
-                </Button>
-              </motion.div>
+              <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium group">
+                <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
+                  INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent">
+                <Link to="/modulos">Explorar Metodologia</Link>
+              </Button>
             </motion.div>
 
             <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 gap-6">
@@ -424,7 +412,7 @@ function Landing() {
           </p>
 
           <div className="reveal-item">
-            <Button asChild size="lg" className="h-20 rounded-full px-16 text-xl font-black bg-primary hover:bg-primary/90 shadow-premium transition-transform hover:scale-105 active:scale-95">
+            <Button asChild size="lg" className="h-20 rounded-full px-16 text-xl font-black bg-primary hover:bg-primary/90 shadow-premium">
               <Link to="/auth" search={{ mode: "signup" }}>INICIAR AGORA</Link>
             </Button>
           </div>

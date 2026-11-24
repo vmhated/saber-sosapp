@@ -9,36 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as BuscaRouteImport } from './routes/busca'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
-import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
-import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
-import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
-import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
+import { Route as ConsultaIndexRouteImport } from './routes/consulta.index'
+import { Route as ModulosIndexRouteImport } from './routes/modulos.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
-import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
-import { Route as CertificadosValidarCodeRouteImport } from './routes/certificados.validar.$code'
-import { Route as AuthenticatedAdminNotificacoesRouteImport } from './routes/_authenticated/admin/notificacoes'
-import { Route as AuthenticatedAdminInvitesRouteImport } from './routes/_authenticated/admin/invites'
 import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin/auditoria'
-import { Route as AuthenticatedAdminUsuariosIndexRouteImport } from './routes/_authenticated/admin/usuarios.index'
-import { Route as AuthenticatedAdminModulesIndexRouteImport } from './routes/_authenticated/admin/modules.index'
+import { Route as AuthenticatedAdminInvitesRouteImport } from './routes/_authenticated/admin/invites'
+import { Route as AuthenticatedAdminNotificacoesRouteImport } from './routes/_authenticated/admin/notificacoes'
+import { Route as CertificadosValidarCodeRouteImport } from './routes/certificados.validar.$code'
+import { Route as ModulosSlugIndexRouteImport } from './routes/modulos.$slug.index'
+import { Route as ModulosSlugSimuladoRouteImport } from './routes/modulos.$slug.simulado'
 import { Route as AuthenticatedAdminContentIndexRouteImport } from './routes/_authenticated/admin/content.index'
-import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
-import { Route as AuthenticatedAdminUsuariosIdRouteImport } from './routes/_authenticated/admin/usuarios.$id'
 import { Route as AuthenticatedAdminContentHistoryRouteImport } from './routes/_authenticated/admin/content.history'
+import { Route as AuthenticatedAdminModulesIndexRouteImport } from './routes/_authenticated/admin/modules.index'
+import { Route as AuthenticatedAdminUsuariosIndexRouteImport } from './routes/_authenticated/admin/usuarios.index'
+import { Route as AuthenticatedAdminUsuariosIdRouteImport } from './routes/_authenticated/admin/usuarios.$id'
+import { Route as ModulosSlugAulaLessonSlugRouteImport } from './routes/modulos.$slug.aula.$lessonSlug'
 import { Route as AuthenticatedAdminModulesModuleIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId.edit'
 import { Route as AuthenticatedAdminModulesModuleIdLessonsLessonIdEditRouteImport } from './routes/_authenticated/admin/modules.$moduleId/lessons.$lessonId/edit'
 
-const BuscaRoute = BuscaRouteImport.update({
-  id: '/busca',
-  path: '/busca',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -46,38 +50,14 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ModulosIndexRoute = ModulosIndexRouteImport.update({
-  id: '/modulos/',
-  path: '/modulos/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsultaIndexRoute = ConsultaIndexRouteImport.update({
-  id: '/consulta/',
-  path: '/consulta/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedProgressoRoute = AuthenticatedProgressoRouteImport.update({
-  id: '/progresso',
-  path: '/progresso',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedCertificadosRoute =
@@ -86,14 +66,29 @@ const AuthenticatedCertificadosRoute =
     path: '/certificados',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
-  id: '/modulos/$slug/',
-  path: '/modulos/$slug/',
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedProgressoRoute = AuthenticatedProgressoRouteImport.update({
+  id: '/progresso',
+  path: '/progresso',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const ConsultaIndexRoute = ConsultaIndexRouteImport.update({
+  id: '/consulta/',
+  path: '/consulta/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulosIndexRoute = ModulosIndexRouteImport.update({
+  id: '/modulos/',
+  path: '/modulos/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -101,20 +96,10 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
-const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
-  id: '/modulos/$slug/simulado',
-  path: '/modulos/$slug/simulado',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CertificadosValidarCodeRoute = CertificadosValidarCodeRouteImport.update({
-  id: '/certificados/validar/$code',
-  path: '/certificados/validar/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAdminNotificacoesRoute =
-  AuthenticatedAdminNotificacoesRouteImport.update({
-    id: '/notificacoes',
-    path: '/notificacoes',
+const AuthenticatedAdminAuditoriaRoute =
+  AuthenticatedAdminAuditoriaRouteImport.update({
+    id: '/auditoria',
+    path: '/auditoria',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminInvitesRoute =
@@ -123,16 +108,37 @@ const AuthenticatedAdminInvitesRoute =
     path: '/invites',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminAuditoriaRoute =
-  AuthenticatedAdminAuditoriaRouteImport.update({
-    id: '/auditoria',
-    path: '/auditoria',
+const AuthenticatedAdminNotificacoesRoute =
+  AuthenticatedAdminNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminUsuariosIndexRoute =
-  AuthenticatedAdminUsuariosIndexRouteImport.update({
-    id: '/usuarios/',
-    path: '/usuarios/',
+const CertificadosValidarCodeRoute = CertificadosValidarCodeRouteImport.update({
+  id: '/certificados/validar/$code',
+  path: '/certificados/validar/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulosSlugIndexRoute = ModulosSlugIndexRouteImport.update({
+  id: '/modulos/$slug/',
+  path: '/modulos/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulosSlugSimuladoRoute = ModulosSlugSimuladoRouteImport.update({
+  id: '/modulos/$slug/simulado',
+  path: '/modulos/$slug/simulado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminContentIndexRoute =
+  AuthenticatedAdminContentIndexRouteImport.update({
+    id: '/content/',
+    path: '/content/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminContentHistoryRoute =
+  AuthenticatedAdminContentHistoryRouteImport.update({
+    id: '/content/history',
+    path: '/content/history',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminModulesIndexRoute =
@@ -141,17 +147,11 @@ const AuthenticatedAdminModulesIndexRoute =
     path: '/modules/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminContentIndexRoute =
-  AuthenticatedAdminContentIndexRouteImport.update({
-    id: '/content/',
-    path: '/content/',
+const AuthenticatedAdminUsuariosIndexRoute =
+  AuthenticatedAdminUsuariosIndexRouteImport.update({
+    id: '/usuarios/',
+    path: '/usuarios/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const ModulosSlugAulaLessonSlugRoute =
-  ModulosSlugAulaLessonSlugRouteImport.update({
-    id: '/modulos/$slug/aula/$lessonSlug',
-    path: '/modulos/$slug/aula/$lessonSlug',
-    getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedAdminUsuariosIdRoute =
   AuthenticatedAdminUsuariosIdRouteImport.update({
@@ -159,11 +159,11 @@ const AuthenticatedAdminUsuariosIdRoute =
     path: '/usuarios/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminContentHistoryRoute =
-  AuthenticatedAdminContentHistoryRouteImport.update({
-    id: '/content/history',
-    path: '/content/history',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
+const ModulosSlugAulaLessonSlugRoute =
+  ModulosSlugAulaLessonSlugRouteImport.update({
+    id: '/modulos/$slug/aula/$lessonSlug',
+    path: '/modulos/$slug/aula/$lessonSlug',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedAdminModulesModuleIdEditRoute =
   AuthenticatedAdminModulesModuleIdEditRouteImport.update({
@@ -359,18 +359,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/busca': {
-      id: '/busca'
-      path: '/busca'
-      fullPath: '/busca'
-      preLoaderRoute: typeof BuscaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -380,46 +373,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/modulos/': {
-      id: '/modulos/'
-      path: '/modulos'
-      fullPath: '/modulos/'
-      preLoaderRoute: typeof ModulosIndexRouteImport
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/consulta/': {
-      id: '/consulta/'
-      path: '/consulta'
-      fullPath: '/consulta/'
-      preLoaderRoute: typeof ConsultaIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/progresso': {
-      id: '/_authenticated/progresso'
-      path: '/progresso'
-      fullPath: '/progresso'
-      preLoaderRoute: typeof AuthenticatedProgressoRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/perfil': {
-      id: '/_authenticated/perfil'
-      path: '/perfil'
-      fullPath: '/perfil'
-      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/certificados': {
@@ -429,18 +401,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCertificadosRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/modulos/$slug/': {
-      id: '/modulos/$slug/'
-      path: '/modulos/$slug'
-      fullPath: '/modulos/$slug/'
-      preLoaderRoute: typeof ModulosSlugIndexRouteImport
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/progresso': {
+      id: '/_authenticated/progresso'
+      path: '/progresso'
+      fullPath: '/progresso'
+      preLoaderRoute: typeof AuthenticatedProgressoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/consulta/': {
+      id: '/consulta/'
+      path: '/consulta'
+      fullPath: '/consulta/'
+      preLoaderRoute: typeof ConsultaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modulos/': {
+      id: '/modulos/'
+      path: '/modulos'
+      fullPath: '/modulos/'
+      preLoaderRoute: typeof ModulosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -450,25 +443,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/modulos/$slug/simulado': {
-      id: '/modulos/$slug/simulado'
-      path: '/modulos/$slug/simulado'
-      fullPath: '/modulos/$slug/simulado'
-      preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/certificados/validar/$code': {
-      id: '/certificados/validar/$code'
-      path: '/certificados/validar/$code'
-      fullPath: '/certificados/validar/$code'
-      preLoaderRoute: typeof CertificadosValidarCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/admin/notificacoes': {
-      id: '/_authenticated/admin/notificacoes'
-      path: '/notificacoes'
-      fullPath: '/admin/notificacoes'
-      preLoaderRoute: typeof AuthenticatedAdminNotificacoesRouteImport
+    '/_authenticated/admin/auditoria': {
+      id: '/_authenticated/admin/auditoria'
+      path: '/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/invites': {
@@ -478,18 +457,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminInvitesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/auditoria': {
-      id: '/_authenticated/admin/auditoria'
-      path: '/auditoria'
-      fullPath: '/admin/auditoria'
-      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+    '/_authenticated/admin/notificacoes': {
+      id: '/_authenticated/admin/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/admin/notificacoes'
+      preLoaderRoute: typeof AuthenticatedAdminNotificacoesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/usuarios/': {
-      id: '/_authenticated/admin/usuarios/'
-      path: '/usuarios'
-      fullPath: '/admin/usuarios/'
-      preLoaderRoute: typeof AuthenticatedAdminUsuariosIndexRouteImport
+    '/certificados/validar/$code': {
+      id: '/certificados/validar/$code'
+      path: '/certificados/validar/$code'
+      fullPath: '/certificados/validar/$code'
+      preLoaderRoute: typeof CertificadosValidarCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modulos/$slug/': {
+      id: '/modulos/$slug/'
+      path: '/modulos/$slug'
+      fullPath: '/modulos/$slug/'
+      preLoaderRoute: typeof ModulosSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modulos/$slug/simulado': {
+      id: '/modulos/$slug/simulado'
+      path: '/modulos/$slug/simulado'
+      fullPath: '/modulos/$slug/simulado'
+      preLoaderRoute: typeof ModulosSlugSimuladoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/content/': {
+      id: '/_authenticated/admin/content/'
+      path: '/content'
+      fullPath: '/admin/content/'
+      preLoaderRoute: typeof AuthenticatedAdminContentIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/content/history': {
+      id: '/_authenticated/admin/content/history'
+      path: '/content/history'
+      fullPath: '/admin/content/history'
+      preLoaderRoute: typeof AuthenticatedAdminContentHistoryRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/modules/': {
@@ -499,19 +506,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModulesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/content/': {
-      id: '/_authenticated/admin/content/'
-      path: '/content'
-      fullPath: '/admin/content/'
-      preLoaderRoute: typeof AuthenticatedAdminContentIndexRouteImport
+    '/_authenticated/admin/usuarios/': {
+      id: '/_authenticated/admin/usuarios/'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios/'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/modulos/$slug/aula/$lessonSlug': {
-      id: '/modulos/$slug/aula/$lessonSlug'
-      path: '/modulos/$slug/aula/$lessonSlug'
-      fullPath: '/modulos/$slug/aula/$lessonSlug'
-      preLoaderRoute: typeof ModulosSlugAulaLessonSlugRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/usuarios/$id': {
       id: '/_authenticated/admin/usuarios/$id'
@@ -520,12 +520,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsuariosIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/content/history': {
-      id: '/_authenticated/admin/content/history'
-      path: '/content/history'
-      fullPath: '/admin/content/history'
-      preLoaderRoute: typeof AuthenticatedAdminContentHistoryRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
+    '/modulos/$slug/aula/$lessonSlug': {
+      id: '/modulos/$slug/aula/$lessonSlug'
+      path: '/modulos/$slug/aula/$lessonSlug'
+      fullPath: '/modulos/$slug/aula/$lessonSlug'
+      preLoaderRoute: typeof ModulosSlugAulaLessonSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/modules/$moduleId/edit': {
       id: '/_authenticated/admin/modules/$moduleId/edit'
