@@ -283,7 +283,9 @@ export async function fetchInvites() {
 }
 
 export async function createInvite(email: string, fullName: string, role: PlatformRole, invitedBy: string) {
-  const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
   const res = await db.from("admin_invites").insert({
     email,
     full_name: fullName,

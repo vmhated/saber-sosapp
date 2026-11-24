@@ -5,6 +5,95 @@ import { ensureSuperAdmin } from "./cms.server";
 import { supabase } from "@/integrations/supabase/client";
 import { extractYoutubeId, normalizeYoutubeUrl } from "./youtube";
 
+const contentStatusSchema = z.enum(["draft", "in_review", "approved", "published", "rejected"]);
+
+const moduleUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  slug: z.string().min(1).max(200).optional(),
+  summary: z.string().max(2000).nullable().optional(),
+  description: z.string().max(10000).nullable().optional(),
+  icon: z.string().max(100).nullable().optional(),
+  order_index: z.number().int().min(0).optional(),
+  status: contentStatusSchema.optional(),
+  estimated_minutes: z.number().int().min(0).optional(),
+  objectives: z.array(z.string()).optional(),
+  level: z.string().max(60).optional(),
+  category: z.string().max(100).nullable().optional(),
+  cover_url: z.string().max(2000).nullable().optional(),
+  tags: z.array(z.string()).nullable().optional(),
+  intro_text: z.string().max(20000).nullable().optional(),
+  additional_info: z.string().max(20000).nullable().optional(),
+  prerequisites: z.array(z.string()).nullable().optional(),
+});
+
+const lessonUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  slug: z.string().min(1).max(200).optional(),
+  description: z.string().max(10000).nullable().optional(),
+  objective: z.string().max(2000).nullable().optional(),
+  kind: z.enum(["text", "video", "pdf"]).optional(),
+  content_md: z.string().max(100000).nullable().optional(),
+  video_url: z.string().max(2000).nullable().optional(),
+  video_duration_seconds: z.number().int().min(0).nullable().optional(),
+  pdf_url: z.string().max(2000).nullable().optional(),
+  cover_url: z.string().max(2000).nullable().optional(),
+  materials: z.array(z.unknown()).optional(),
+  order_index: z.number().int().min(0).optional(),
+  status: contentStatusSchema.optional(),
+  objectives: z.array(z.string()).optional(),
+  required_steps: z.array(z.string()).optional(),
+  pdf_pages: z.number().int().min(0).nullable().optional(),
+  tags: z.array(z.string()).nullable().optional(),
+  is_required: z.boolean().nullable().optional(),
+  availability: z.string().max(60).nullable().optional(),
+  pdf_download_allowed: z.boolean().nullable().optional(),
+  pdf_last_page_min_seconds: z.number().int().min(0).nullable().optional(),
+});
+
+const lessonSituationUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  scenario: z.string().max(20000).optional(),
+  image_url: z.string().max(2000).nullable().optional(),
+  elements: z.array(z.unknown()).optional(),
+  explanation: z.string().max(20000).nullable().optional(),
+  order_index: z.number().int().min(0).optional(),
+});
+
+const lessonIllustrationUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  description: z.string().max(5000).nullable().optional(),
+  image_url: z.string().max(2000).optional(),
+  order_index: z.number().int().min(0).nullable().optional(),
+});
+
+const lessonSectionUpdateSchema = z.object({
+  type: z.string().min(1).max(60).optional(),
+  title: z.string().max(200).nullable().optional(),
+  description: z.string().max(5000).nullable().optional(),
+  order_index: z.number().int().min(0).nullable().optional(),
+  is_active: z.boolean().nullable().optional(),
+  is_required: z.boolean().nullable().optional(),
+});
+
+const lessonSubtopicUpdateSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  slug: z.string().min(1).max(200).optional(),
+  description: z.string().max(5000).nullable().optional(),
+  content_md: z.string().max(100000).nullable().optional(),
+  image_url: z.string().max(2000).nullable().optional(),
+  order_index: z.number().int().min(0).nullable().optional(),
+  status: z.string().max(40).nullable().optional(),
+});
+
+function pickDefined<T extends Record<string, unknown>>(source: T): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of Object.keys(source) as Array<keyof T>) {
+    if (source[key] !== undefined) {
+      out[key] = source[key];
+    }
+  }
+  return out;
+}
 
 /** Extract YouTube videoId from any supported URL format or direct ID. */
 export function extractYoutubeVideoId(url: string): string | null {
@@ -82,7 +171,7 @@ export const updateModule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any(),
+    updates: moduleUpdateSchema,
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data, context }) => {
@@ -95,9 +184,14 @@ export const updateModule = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
+    const safeUpdates = {
+      ...pickDefined(data.updates),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data: updated, error } = await supabase
       .from("modules")
-      .update(data.updates as any)
+      .update(safeUpdates as any)
       .eq("id", data.id)
       .select()
       .single();
@@ -120,7 +214,7 @@ export const updateLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any(),
+    updates: lessonUpdateSchema,
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data, context }) => {
@@ -133,7 +227,7 @@ export const updateLesson = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
-    const updates: Record<string, any> = { ...(data.updates as any) };
+    const updates: Record<string, unknown> = pickDefined(data.updates);
 
     // Normaliza / valida a URL de vídeo antes de persistir
     if ("video_url" in updates) {
@@ -141,7 +235,7 @@ export const updateLesson = createServerFn({ method: "POST" })
       if (!raw) {
         updates.video_url = null;
       } else {
-        const normalized = normalizeYoutubeUrl(raw);
+        const normalized = normalizeYoutubeUrl(String(raw));
         if (!normalized) throw new Error("Link do YouTube inválido ou não suportado.");
         updates.video_url = normalized;
       }
@@ -319,7 +413,7 @@ export const updateLessonSituation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any(),
+    updates: lessonSituationUpdateSchema,
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data, context }) => {
@@ -332,9 +426,14 @@ export const updateLessonSituation = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
+    const safeUpdates = {
+      ...pickDefined(data.updates),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data: updated, error } = await sb
       .from("lesson_situations")
-      .update(data.updates as any)
+      .update(safeUpdates as any)
       .eq("id", data.id)
       .select()
       .single();
@@ -429,7 +528,7 @@ export const updateLessonIllustration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any(),
+    updates: lessonIllustrationUpdateSchema,
     summary: z.string().optional()
   }).parse(data))
   .handler(async ({ data, context }) => {
@@ -442,9 +541,14 @@ export const updateLessonIllustration = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
 
+    const safeUpdates = {
+      ...pickDefined(data.updates),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data: updated, error } = await sb
       .from("lesson_illustrations")
-      .update(data.updates as any)
+      .update(safeUpdates as any)
       .eq("id", data.id)
       .select()
       .single();
@@ -528,15 +632,20 @@ export const updateLessonSection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any()
+    updates: lessonSectionUpdateSchema
   }).parse(data))
   .handler(async ({ data, context }) => {
     const { supabase: sb, userId } = context;
     await ensureSuperAdmin(sb, userId);
 
+    const safeUpdates = {
+      ...pickDefined(data.updates),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data: updated, error } = await sb
       .from("lesson_sections")
-      .update(data.updates as any)
+      .update(safeUpdates as any)
       .eq("id", data.id)
       .select()
       .single();
@@ -615,15 +724,20 @@ export const updateLessonSubtopic = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     id: z.string().uuid(),
-    updates: z.any()
+    updates: lessonSubtopicUpdateSchema
   }).parse(data))
   .handler(async ({ data, context }) => {
     const { supabase: sb, userId } = context;
     await ensureSuperAdmin(sb, userId);
 
+    const safeUpdates = {
+      ...pickDefined(data.updates),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data: updated, error } = await sb
       .from("lesson_subtopics")
-      .update(data.updates as any)
+      .update(safeUpdates as any)
       .eq("id", data.id)
       .select()
       .single();

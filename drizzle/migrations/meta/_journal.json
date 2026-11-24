@@ -8,6 +8,13 @@
       "when": 1795562851203,
       "tag": "0000_fix_policies_rls_and_illustrations_storage_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795564239320,
+      "tag": "0001_harden_rls_invites_certs_quiz_progress_storage",
+      "breakpoints": true
     }
   ]
 }
