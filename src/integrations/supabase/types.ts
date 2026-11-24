@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -53,75 +53,6 @@ export type Database = {
         }
         Relationships: []
       }
-      admin_notifications: {
-        Row: {
-          body: string
-          category: string
-          created_at: string
-          id: string
-          sender_id: string
-          sent_count: number
-          target_filter: Json
-          title: string
-        }
-        Insert: {
-          body: string
-          category?: string
-          created_at?: string
-          id?: string
-          sender_id: string
-          sent_count?: number
-          target_filter?: Json
-          title: string
-        }
-        Update: {
-          body?: string
-          category?: string
-          created_at?: string
-          id?: string
-          sender_id?: string
-          sent_count?: number
-          target_filter?: Json
-          title?: string
-        }
-        Relationships: []
-      }
-      user_notifications: {
-        Row: {
-          body: string
-          category: string
-          created_at: string
-          id: string
-          notification_id: string | null
-          read: boolean
-          read_at: string | null
-          title: string
-          user_id: string
-        }
-        Insert: {
-          body: string
-          category?: string
-          created_at?: string
-          id?: string
-          notification_id?: string | null
-          read?: boolean
-          read_at?: string | null
-          title: string
-          user_id: string
-        }
-        Update: {
-          body?: string
-          category?: string
-          created_at?: string
-          id?: string
-          notification_id?: string | null
-          read?: boolean
-          read_at?: string | null
-          title?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       admin_invites: {
         Row: {
           created_at: string
@@ -155,6 +86,39 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           status?: string
           token?: string
+        }
+        Relationships: []
+      }
+      admin_notifications: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          id: string
+          sender_id: string
+          sent_count: number
+          target_filter: Json
+          title: string
+        }
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          sender_id: string
+          sent_count?: number
+          target_filter?: Json
+          title: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+          sent_count?: number
+          target_filter?: Json
+          title?: string
         }
         Relationships: []
       }
@@ -239,33 +203,63 @@ export type Database = {
       certificates: {
         Row: {
           code: string
+          completion_percentage: number | null
+          created_at: string | null
           hours: number
           id: string
           issued_at: string
           kind: string
           module_id: string | null
+          module_name_snapshot: string | null
+          revocation_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
           score: number
+          status: string
+          study_time_seconds: number | null
           user_id: string
+          user_name_snapshot: string | null
+          user_photo_snapshot: string | null
         }
         Insert: {
           code?: string
+          completion_percentage?: number | null
+          created_at?: string | null
           hours?: number
           id?: string
           issued_at?: string
           kind?: string
           module_id?: string | null
+          module_name_snapshot?: string | null
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           score?: number
+          status?: string
+          study_time_seconds?: number | null
           user_id: string
+          user_name_snapshot?: string | null
+          user_photo_snapshot?: string | null
         }
         Update: {
           code?: string
+          completion_percentage?: number | null
+          created_at?: string | null
           hours?: number
           id?: string
           issued_at?: string
           kind?: string
           module_id?: string | null
+          module_name_snapshot?: string | null
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           score?: number
+          status?: string
+          study_time_seconds?: number | null
           user_id?: string
+          user_name_snapshot?: string | null
+          user_photo_snapshot?: string | null
         }
         Relationships: [
           {
@@ -1302,6 +1296,7 @@ export type Database = {
           created_at: string
           current_streak: number | null
           department: string | null
+          email: string | null
           full_name: string | null
           id: string
           is_protected: boolean
@@ -1312,7 +1307,7 @@ export type Database = {
           phone: string | null
           phone_country: string | null
           reference_city: string | null
-          status: "active" | "inactive" | "suspended" | "banned"
+          status: Database["public"]["Enums"]["user_status"]
           suspended_until: string | null
           updated_at: string
           xp: number | null
@@ -1323,6 +1318,7 @@ export type Database = {
           created_at?: string
           current_streak?: number | null
           department?: string | null
+          email?: string | null
           full_name?: string | null
           id: string
           is_protected?: boolean
@@ -1333,7 +1329,7 @@ export type Database = {
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
-          status?: "active" | "inactive" | "suspended" | "banned"
+          status?: Database["public"]["Enums"]["user_status"]
           suspended_until?: string | null
           updated_at?: string
           xp?: number | null
@@ -1344,6 +1340,7 @@ export type Database = {
           created_at?: string
           current_streak?: number | null
           department?: string | null
+          email?: string | null
           full_name?: string | null
           id?: string
           is_protected?: boolean
@@ -1354,7 +1351,7 @@ export type Database = {
           phone?: string | null
           phone_country?: string | null
           reference_city?: string | null
-          status?: "active" | "inactive" | "suspended" | "banned"
+          status?: Database["public"]["Enums"]["user_status"]
           suspended_until?: string | null
           updated_at?: string
           xp?: number | null
@@ -1658,6 +1655,50 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notifications: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          id: string
+          notification_id: string | null
+          read: boolean
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          notification_id?: string | null
+          read?: boolean
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          notification_id?: string | null
+          read?: boolean
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "admin_notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1688,6 +1729,18 @@ export type Database = {
         Args: { _expense_id: string; _violations: Json }
         Returns: undefined
       }
+      calculate_module_completion_status: {
+        Args: { p_module_id: string; p_user_id: string }
+        Returns: Json
+      }
+      check_certificate_eligibility: {
+        Args: { p_module_id: string; p_user_id: string }
+        Returns: Json
+      }
+      check_final_certificate_eligibility: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       check_lesson_activity: {
         Args: { _activity_id: string; _chosen: number }
         Returns: {
@@ -1698,6 +1751,10 @@ export type Database = {
       }
       duplicate_module: {
         Args: { _module_id: string; _new_title: string; _user_id: string }
+        Returns: string
+      }
+      generate_unique_certificate_code: {
+        Args: { p_kind: string; p_module_slug?: string }
         Returns: string
       }
       get_app_setting: { Args: { _key: string }; Returns: string }
@@ -1734,6 +1791,10 @@ export type Database = {
           prompt: string
         }[]
       }
+      grant_all_certificates_to_user: {
+        Args: { p_email?: string }
+        Returns: Json
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -1757,25 +1818,8 @@ export type Database = {
       }
       is_content_staff: { Args: never; Returns: boolean }
       is_publisher: { Args: never; Returns: boolean }
-      issue_module_certificate: {
-        Args: { _module_id: string }
-        Returns: {
-          code: string
-          hours: number
-          id: string
-          issued_at: string
-          kind: string
-          module_id: string | null
-          score: number
-          user_id: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "certificates"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+      issue_final_certificate: { Args: never; Returns: Json }
+      issue_module_certificate: { Args: { p_module_id: string }; Returns: Json }
       manages: { Args: { _target: string }; Returns: boolean }
       record_audit: {
         Args: {
@@ -1785,6 +1829,10 @@ export type Database = {
           _entity_id: string
         }
         Returns: undefined
+      }
+      revoke_certificate: {
+        Args: { p_certificate_id: string; p_reason: string }
+        Returns: Json
       }
       set_app_setting: {
         Args: { _key: string; _value: string }
@@ -1811,6 +1859,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      validate_certificate_code: { Args: { p_code: string }; Returns: Json }
     }
     Enums: {
       app_role:
@@ -1846,6 +1895,7 @@ export type Database = {
         | "rejected"
         | "reimbursed"
       report_type: "trip" | "project" | "general"
+      user_status: "active" | "inactive" | "suspended" | "banned"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1861,12 +1911,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1890,11 +1940,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1915,11 +1965,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1940,11 +1990,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1957,11 +2007,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2010,6 +2060,7 @@ export const Constants = {
         "reimbursed",
       ],
       report_type: ["trip", "project", "general"],
+      user_status: ["active", "inactive", "suspended", "banned"],
     },
   },
 } as const
