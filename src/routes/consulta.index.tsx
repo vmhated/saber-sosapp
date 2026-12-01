@@ -28,9 +28,12 @@ import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/consulta/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber" },
@@ -39,7 +42,15 @@ export const Route = createFileRoute("/consulta/")({
         content:
           "Consulte conteúdos práticos de primeiros socorros embasados por diretrizes internacionais (AHA, ERC, PHTLS) e estudos científicos revisados por pares.",
       },
+      { property: "og:title", content: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber" },
+      {
+        property: "og:description",
+        content:
+          "Protocolos de primeiros socorros, telefones de emergência 24h e evidências científicas (AHA, ERC, PHTLS).",
+      },
+      { property: "og:url", content: "https://saber-sosapp.lovable.app/consulta" },
     ],
+    links: [{ rel: "canonical", href: "https://saber-sosapp.lovable.app/consulta" }],
   }),
   component: ConsultationPage,
 });
@@ -161,6 +172,9 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
 ];
 
 function ConsultationPage() {
+  const { user } = useAuth();
+  const reducedMotion = useReducedMotion();
+  const [locatingUnits, setLocatingUnits] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -208,26 +222,49 @@ function ConsultationPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleFindNearbyUnits = () => {
+    const fallbackUrl = "https://www.google.com/maps/search/UPA+ou+hospital+pronto+socorro+24h/";
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setLocatingUnits(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocatingUnits(false);
+        const { latitude, longitude } = pos.coords;
+        const mapsUrl = `https://www.google.com/maps/search/UPA+pronto+socorro+24h/@${latitude},${longitude},14z`;
+        window.open(mapsUrl, "_blank", "noopener,noreferrer");
+      },
+      () => {
+        setLocatingUnits(false);
+        toast.info("Abrindo busca geral de UPAs e hospitais 24h no mapa.");
+        window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      },
+      { timeout: 6000, enableHighAccuracy: false }
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background pb-28">
       {/* Top Banner / Hero Search Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-primary/10 via-background to-background pt-8 pb-16 border-b border-border/60">
         <div className="mx-auto max-w-5xl px-4">
-          <div className="mb-6 flex justify-between items-center">
+          <div className="mb-6 flex flex-wrap justify-between items-center gap-3">
             <Button
               variant="ghost"
               size="sm"
               asChild
-              className="rounded-full hover:bg-primary/10 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border/60"
+              className="rounded-full hover:bg-primary/10 hover:text-primary transition-colors text-foreground flex items-center gap-2 px-4 border border-border/60 shrink-0"
             >
-              <Link to="/dashboard">
+              <Link to={user ? "/dashboard" : "/"}>
                 <ArrowLeft className="size-4" />
-                <span className="font-bold text-xs">Voltar ao Dashboard</span>
+                <span className="font-bold text-xs">{user ? "Voltar ao Dashboard" : "Voltar ao Início"}</span>
               </Link>
             </Button>
 
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
-              <Microscope className="size-3.5" /> Evidências Acadêmicas & Práticas
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold whitespace-nowrap">
+              <Microscope className="size-3.5 shrink-0" /> Evidências Científicas
             </div>
           </div>
 
@@ -259,6 +296,8 @@ function ConsultationPage() {
             />
             {searchQuery && (
               <button
+                type="button"
+                aria-label="Limpar busca"
                 onClick={() => {
                   setSearchQuery("");
                   setActiveFilter("all");
@@ -292,12 +331,12 @@ function ConsultationPage() {
 
         {/* SECTION 1: Standard Emergency Numbers */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <HeartPulse className="size-5 text-destructive animate-pulse" />
-              <h3 className="text-base font-black uppercase tracking-wider text-foreground">
+              <HeartPulse className="size-5 text-destructive animate-pulse shrink-0" />
+              <h2 className="text-base font-black uppercase tracking-wider text-foreground">
                 Contatos Telefônicos de Emergência (Brasil)
-              </h3>
+              </h2>
             </div>
             <span className="text-xs font-bold text-muted-foreground">Ligação Gratuita 24h</span>
           </div>
@@ -307,11 +346,11 @@ function ConsultationPage() {
               <motion.a
                 key={n.number}
                 href={`tel:${n.number}`}
-                initial={{ opacity: 0, y: 10 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.08 }}
-                whileHover={{ y: -3, scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={reducedMotion ? undefined : { y: -3, scale: 1.02 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
                 className="bg-card p-5 rounded-2xl border border-border/80 shadow-xs hover:shadow-md hover:border-primary/30 transition-all flex items-center justify-between group"
               >
                 <div className="flex items-center gap-3.5">
@@ -435,9 +474,9 @@ function ConsultationPage() {
             {filteredStudies.map((study) => (
               <motion.div
                 key={study.id}
-                initial={{ opacity: 0, y: 15 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -4 }}
+                whileHover={reducedMotion ? undefined : { y: -4 }}
                 transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 className="flex flex-col justify-between p-6 rounded-3xl bg-card border border-border/80 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all space-y-5"
               >
@@ -538,14 +577,21 @@ function ConsultationPage() {
             <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
               <MapPin className="size-4" /> Localização & Atendimento Próximo
             </div>
-            <h3 className="text-2xl font-black text-foreground">Precisa encontrar um posto de saúde ou UPA?</h3>
+            <h2 className="text-2xl font-black text-foreground">Precisa encontrar um posto de saúde ou UPA?</h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Acesse a lista oficial de unidades de saúde parceiras e postos de atendimento 24h geolocalizados.
+              Localize rapidamente UPAs, hospitais e postos de pronto atendimento 24h próximos à sua localização atual no mapa.
             </p>
           </div>
 
-          <Button asChild size="lg" className="rounded-full px-8 font-bold text-sm shrink-0">
-            <Link to="/consulta">Consultar Unidades 24h</Link>
+          <Button
+            size="lg"
+            loading={locatingUnits}
+            loadingText="Localizando..."
+            onClick={handleFindNearbyUnits}
+            className="rounded-full px-8 font-bold text-sm shrink-0"
+          >
+            <MapPin className="size-4 mr-2" />
+            Encontrar Unidades 24h
           </Button>
         </div>
 

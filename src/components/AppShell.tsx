@@ -375,8 +375,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="hidden sm:inline">Modo Offline</span>
                 </div>
               )}
-              <Button asChild variant="ghost" size="icon" className="md:hidden size-9" aria-label="Buscar">
-                <Link to="/busca" search={{ q: "" }}><Search className="size-4.5" /></Link>
+              <Button asChild variant="ghost" size="icon" className="md:hidden size-9">
+                <Link to="/busca" search={{ q: "" }} aria-label="Buscar"><Search className="size-4.5" /></Link>
               </Button>
               {user && <NotificationCenter />}
               <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">

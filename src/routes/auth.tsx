@@ -11,9 +11,11 @@ import { fetchInviteByToken, qk } from "@/lib/queries";
 
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: z.object({
     mode: z.enum(["login", "signup"]).optional(),
     invite: z.string().optional(),
+    redirect: z.string().optional(),
   }),
   head: () => ({
     meta: [
@@ -21,19 +23,32 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Acesse sua conta S.O.S Saber para salvar seu progresso, fazer simulados e emitir certificados." },
       { property: "og:title", content: "Entrar — S.O.S Saber" },
       { property: "og:description", content: "Acesse sua conta para salvar seu progresso na formação em primeiros socorros." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AuthPage,
 });
 
+function getSafeRedirect(target?: string): string {
+  if (target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/auth")) {
+    return target;
+  }
+  return "/dashboard";
+}
+
 function AuthPage() {
-  const { mode, invite: inviteToken } = Route.useSearch();
+  const { mode, invite: inviteToken, redirect: redirectTo } = Route.useSearch();
   const navigate = useNavigate();
   const { user, ready } = useAuth();
   const [tab, setTab] = useState<"login" | "signup">(mode ?? (inviteToken ? "signup" : "login"));
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
+  const destination = getSafeRedirect(redirectTo);
+
+  useEffect(() => {
+    if (mode) setTab(mode);
+  }, [mode]);
 
   const { data: invite } = useQuery({
     queryKey: qk.invite(inviteToken ?? ""),
@@ -43,8 +58,8 @@ function AuthPage() {
 
 
   useEffect(() => {
-    if (ready && user) navigate({ to: "/dashboard", replace: true });
-  }, [ready, user, navigate]);
+    if (ready && user) navigate({ to: destination as any, replace: true });
+  }, [ready, user, navigate, destination]);
 
   async function handleLogin(email: string, password: string): Promise<void> {
     setLoading(true);
@@ -62,7 +77,7 @@ function AuthPage() {
       return;
     }
 
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: destination as any, replace: true });
   }
 
   async function handleSignup(name: string, email: string, password: string): Promise<void> {
@@ -90,7 +105,7 @@ function AuthPage() {
       return;
     }
 
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: destination as any, replace: true });
   }
 
   async function handleGoogle() {

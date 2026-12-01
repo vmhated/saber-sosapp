@@ -27,10 +27,12 @@ import { CertificatePreviewModal } from "@/components/certificates/CertificatePr
 import { AnyCertificateData, ModuleCertificateData, FinalCertificateData } from "@/components/certificates/types";
 
 export const Route = createFileRoute("/certificados/validar/$code")({
+  staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { title: `Validação de Certificado ${params.code} — S.O.S Saber` },
       { name: "description", content: "Verificação pública de autenticidade do certificado educacional S.O.S Saber." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: CertificateValidationPage,

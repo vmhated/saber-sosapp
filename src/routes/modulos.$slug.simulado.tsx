@@ -15,15 +15,31 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestions, submitQuizAttempt, issueCertificate } from "@/lib/queries";
 import { shuffle } from "@/lib/platform";
 
+function formatSlugLabel(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export const Route = createFileRoute("/modulos/$slug/simulado")({
-  head: () => ({
-    meta: [
-      { title: "Simulado do módulo — S.O.S Saber" },
-      { name: "description", content: "Simulado final do módulo: acerte 85% para liberar o próximo módulo da trilha." },
-      { property: "og:title", content: "Simulado do módulo — S.O.S Saber" },
-      { property: "og:description", content: "Acerte 85% para liberar o próximo módulo." },
-    ],
-  }),
+  staticData: { sitemap: false },
+  head: ({ params }) => {
+    const name = formatSlugLabel(params.slug);
+    const url = `https://saber-sosapp.lovable.app/modulos/${params.slug}/simulado`;
+    return {
+      meta: [
+        { title: `Simulado: ${name} — S.O.S Saber` },
+        { name: "description", content: `Faça o simulado final de ${name} no S.O.S Saber e acerte pelo menos 85% para avançar na trilha de primeiros socorros.` },
+        { property: "og:title", content: `Simulado Final: ${name} — S.O.S Saber` },
+        { property: "og:description", content: `Teste seus conhecimentos em ${name} e conquiste sua aprovação no S.O.S Saber.` },
+        { property: "og:url", content: url },
+        { name: "robots", content: "noindex, follow" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: SimuladoPage,
 });
 

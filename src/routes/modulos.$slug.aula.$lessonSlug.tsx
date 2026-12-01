@@ -30,13 +30,33 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+function formatSlugLabel(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export const Route = createFileRoute("/modulos/$slug/aula/$lessonSlug")({
-  head: () => ({
-    meta: [
-      { title: "Estudos — S.O.S Saber" },
-      { name: "description", content: "Ambiente de aprendizagem interativo do S.O.S Saber." }
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: ({ params }) => {
+    const moduleName = formatSlugLabel(params.slug);
+    const isReview = params.lessonSlug === "revisao";
+    const lessonName = isReview ? `Revisão de ${moduleName}` : formatSlugLabel(params.lessonSlug);
+    const url = `https://saber-sosapp.lovable.app/modulos/${params.slug}/aula/${params.lessonSlug}`;
+    return {
+      meta: [
+        { title: `${lessonName} (${moduleName}) — S.O.S Saber` },
+        { name: "description", content: `Aula interativa "${lessonName}" do módulo ${moduleName}: vídeo, ilustrações educativas, leitura guiada e atividades práticas.` },
+        { property: "og:title", content: `${lessonName} — ${moduleName} | S.O.S Saber` },
+        { property: "og:description", content: `Estude ${lessonName} no módulo ${moduleName} de primeiros socorros.` },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: StudyPage,
 });
 
@@ -231,9 +251,9 @@ function StudyPage() {
           <div className="grid gap-6 md:grid-cols-2">
             {/* Conceitos Chave */}
             <div className="soft-card border border-border p-6 bg-card">
-              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <CheckCircle2 className="size-5 text-success" /> Conceitos Essenciais
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                 {reviewData.key_concepts.map((concept, idx) => (
                   <li key={idx} className="flex gap-2.5">
@@ -246,9 +266,9 @@ function StudyPage() {
 
             {/* Pontos Importantes */}
             <div className="soft-card border border-border p-6 bg-card">
-              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Target className="size-5 text-primary" /> Pontos Importantes
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
                 {reviewData.key_points.map((point, idx) => (
                   <li key={idx} className="flex gap-2.5">
@@ -263,9 +283,9 @@ function StudyPage() {
           {/* Erros Comuns */}
           {reviewData.common_mistakes && reviewData.common_mistakes.length > 0 && (
             <div className="soft-card border border-destructive/20 bg-destructive/5 p-6">
-              <h3 className="text-lg font-bold text-destructive flex items-center gap-2">
+              <h2 className="text-lg font-bold text-destructive flex items-center gap-2">
                 <AlertCircle className="size-5" /> Erros Comuns a Evitar
-              </h3>
+              </h2>
               <ul className="mt-4 space-y-3 text-sm text-foreground/80">
                 {reviewData.common_mistakes.map((mistake, idx) => (
                   <li key={idx} className="flex gap-2.5">
@@ -280,9 +300,9 @@ function StudyPage() {
           {/* Algoritmo de Ação */}
           {reviewData.algorithm && reviewData.algorithm.length > 0 && (
             <div className="space-y-4">
-              <h3 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
+              <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
                 <ListChecks className="size-5 text-primary" /> Algoritmo Passo a Passo
-              </h3>
+              </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {reviewData.algorithm.map((stepItem, idx) => (
                   <div key={idx} className="soft-card border border-border p-5 bg-card/40 flex gap-4">
@@ -290,7 +310,7 @@ function StudyPage() {
                       {stepItem.step}
                     </span>
                     <div className="space-y-1">
-                      <h4 className="font-bold text-sm text-foreground">{stepItem.title}</h4>
+                      <h3 className="font-bold text-sm text-foreground">{stepItem.title}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{stepItem.description}</p>
                     </div>
                   </div>
@@ -663,7 +683,7 @@ function VideoStep({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base sm:text-lg font-bold">Vídeo Explicativo</h3>
+        <h2 className="text-base sm:text-lg font-bold">Vídeo Explicativo</h2>
         <span className="text-xs text-muted-foreground font-mono">Progresso: {Math.round((currentTime / duration) * 100)}%</span>
       </div>
 
@@ -704,7 +724,12 @@ function VideoStep({
       {/* Controle de tempo de estudo */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-3.5 sm:p-4 text-xs">
         <div className="flex items-center justify-between sm:justify-start gap-3">
-          <button onClick={togglePlay} className="flex items-center gap-2 font-bold text-primary hover:opacity-80 transition-opacity">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? "Pausar contagem do tempo de estudo" : "Iniciar contagem do tempo de estudo"}
+            className="flex items-center gap-2 font-bold text-primary hover:opacity-80 transition-opacity"
+          >
             {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
             <span>{isPlaying ? "Pausar contagem" : "Contar tempo"}</span>
           </button>
@@ -716,6 +741,7 @@ function VideoStep({
           max={duration}
           value={currentTime}
           onChange={handleSeek}
+          aria-label="Progresso do tempo de estudo do vídeo"
           className="w-full sm:w-1/2 h-1.5 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
         />
       </div>
@@ -808,7 +834,7 @@ function SituationsStep({
           <span className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
             <ImageIcon className="size-3.5" /> Ilustração Educativa
           </span>
-          <h3 className="text-lg sm:text-2xl font-black text-foreground break-words">{activeSituation.title}</h3>
+          <h2 className="text-lg sm:text-2xl font-black text-foreground break-words">{activeSituation.title}</h2>
         </div>
 
         {hasMultiple && (
@@ -818,6 +844,7 @@ function SituationsStep({
               size="sm"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
+              aria-label="Ilustração anterior"
               className="rounded-full size-8 p-0"
             >
               <ChevronLeft className="size-4" />
@@ -830,6 +857,7 @@ function SituationsStep({
               size="sm"
               onClick={() => setCurrentIndex((prev) => Math.min(situations.length - 1, prev + 1))}
               disabled={currentIndex >= situations.length - 1}
+              aria-label="Próxima ilustração"
               className="rounded-full size-8 p-0"
             >
               <ChevronRight className="size-4" />
@@ -888,9 +916,9 @@ function SituationsStep({
       {/* Editorial Explanations List ("O QUE ESTÁ ACONTECENDO?") */}
       {explanationsList.length > 0 && (
         <div className="space-y-4 sm:space-y-5 pt-2">
-          <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+          <h3 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <span className="size-2 rounded-full bg-primary" /> O que está acontecendo?
-          </h4>
+          </h3>
 
           <div className="space-y-3 sm:space-y-4">
             {explanationsList.map((item, idx) => (
@@ -902,7 +930,7 @@ function SituationsStep({
                   {(idx + 1).toString().padStart(2, "0")}
                 </span>
                 <div className="space-y-1 pt-0.5 min-w-0 flex-1">
-                  <h5 className="font-extrabold text-sm text-foreground break-words">{item.title}</h5>
+                  <h4 className="font-extrabold text-sm text-foreground break-words">{item.title}</h4>
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed break-words">
                     {item.description}
                   </p>

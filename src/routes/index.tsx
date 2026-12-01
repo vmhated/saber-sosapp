@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, CheckCircle2, Heart, Activity, Plus, Zap, Star } from "lucide-react";
+import { ArrowRight, Award, BookOpen, LifeBuoy, Search, ShieldCheck, TrendingUp, Phone, CheckCircle2, Activity, Star } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import React, { useEffect, Suspense, lazy } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import heroImage from "@/assets/chatgpt_doctor.png.asset.json";
 
 const MotionLink = motion.create(Link);
@@ -38,20 +38,21 @@ function HeaderNavLink({ to, children }: { to: string; children: React.ReactNode
   );
 }
 
-// Lazy load heavy components and animations
-const ParallaxScrolling = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxScrolling })));
-const ParallaxLayer = lazy(() => import("@/components/ui/parallax-scrolling").then(m => ({ default: m.ParallaxLayer })));
-
-
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "S.O.S Saber — Domine os Primeiros Socorros com Excelência" },
       { name: "description", content: "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificação profissional." },
       { property: "og:title", content: "S.O.S Saber — Excelência em Primeiros Socorros" },
       { property: "og:description", content: "Transforme conhecimento em ação imediata com nossa metodologia premiada." },
+      { property: "og:url", content: "https://saber-sosapp.lovable.app/" },
       { name: "twitter:title", content: "S.O.S Saber Premium" },
       { name: "twitter:description", content: "Aprenda com os melhores, salve vidas com precisão." },
+    ],
+    links: [
+      { rel: "canonical", href: "https://saber-sosapp.lovable.app/" },
+      { rel: "preload", as: "image", href: heroImage.url, fetchPriority: "high" },
     ],
   }),
   component: Landing,
@@ -59,62 +60,15 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { user } = useAuth();
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
-
-  const { scrollY } = useScroll();
-  const springConfig = { stiffness: 100, damping: 30, restDelta: 0.001 };
-  
-  // Refined transitions for entry only, removing scroll-based parallax/scale
-  const textOpacity = useSpring(useTransform(scrollY, [0, 200], [1, 0.8]), springConfig);
-  const heroScale = 1; // Removed scroll scale for better stability
-  const h1Y = 0; // Removed scroll Y movement
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handler = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
-    mediaQuery.addEventListener("change", handler);
-    return () => mediaQuery.removeEventListener("change", handler);
-  }, []);
-
-
-  useEffect(() => {
-    let ctx: gsap.Context;
-    
-    // Dynamically import GSAP to reduce initial bundle size
-    const initAnimations = async () => {
-      const { gsap } = await import("gsap");
-      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      gsap.registerPlugin(ScrollTrigger);
-
-      ctx = gsap.context(() => {
-        const sections = document.querySelectorAll(".reveal-section");
-        sections.forEach((section) => {
-          gsap.fromTo(
-            section.querySelectorAll(".reveal-item"),
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              stagger: 0.05,
-              ease: "power2.out",
-              force3D: true,
-              scrollTrigger: {
-                trigger: section,
-                start: "top 90%",
-                toggleActions: "play none none reverse",
-              },
-            }
-          );
-        });
-      });
-    };
-
-    initAnimations();
-    return () => ctx?.revert();
-  }, []);
+  const reducedMotion = useReducedMotion();
+  const revealProps = reducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 18 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, amount: 0.15 },
+        transition: { duration: 0.45, ease: [0.23, 1, 0.32, 1] as const },
+      };
 
   return (
     <div id="instruction-source" className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
@@ -127,20 +81,13 @@ function Landing() {
       {/* Premium Header */}
       <header className="fixed top-0 z-[100] w-full border-b border-border/10 bg-background/60 backdrop-blur-3xl transition-all duration-500">
         <div className="mx-auto flex h-20 sm:h-24 max-w-7xl items-center justify-between px-3.5 sm:px-12 gap-2">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex-shrink-0"
-          >
+          <div className="flex-shrink-0">
             <Logo />
-          </motion.div>
+          </div>
           
           <nav className="hidden lg:flex items-center bg-surface/40 backdrop-blur-md border border-border/10 rounded-full px-8 py-2.5 gap-10">
             <HeaderNavLink to="/modulos">Módulos</HeaderNavLink>
-            <HeaderNavLink to="/consulta">Unidades</HeaderNavLink>
+            <HeaderNavLink to="/consulta">Biblioteca & S.O.S</HeaderNavLink>
             <div className="h-4 w-px bg-border/20" />
             <HeaderNavLink to="/dashboard">Dashboard</HeaderNavLink>
           </nav>
@@ -165,9 +112,9 @@ function Landing() {
         </div>
       </header>
 
+      <main>
       {/* Hero Section: Full Height & Impact */}
-      <Suspense fallback={<div className="min-h-screen pt-24" />}>
-        <div className="relative min-h-[100vh] pt-24 overflow-x-hidden">
+        <div className="relative min-h-[90vh] pt-20 sm:pt-24 overflow-x-hidden">
           {/* Hero Background Gradient */}
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-background" />
@@ -175,60 +122,60 @@ function Landing() {
           </div>
 
 
-        <section className="relative mx-auto max-w-[90rem] px-6 py-20 sm:px-12 lg:py-32 flex flex-col lg:flex-row items-center justify-between gap-16 min-h-[calc(100vh-7rem)]">
+        <section className="relative mx-auto max-w-[90rem] px-6 py-12 sm:px-12 lg:py-24 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16 min-h-[calc(100vh-6rem)]">
           {/* Main Content Column */}
           <div className="flex-1 max-w-3xl text-left relative z-30">
             <motion.div 
               className="mb-8 inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/5 px-6 py-2 text-xs font-black uppercase tracking-[0.2em] text-primary w-fit"
-              initial={{ opacity: 0, scale: 0.9, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.8, ease: "easeOut" }}
-              whileHover={{ scale: 1.05, backgroundColor: "rgba(229, 57, 53, 0.08)" }}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              whileHover={reducedMotion ? undefined : { scale: 1.03 }}
             >
               <Star className="size-3 fill-primary animate-pulse" /> Excelência em Treinamento
             </motion.div>
             
             <motion.h1 
-              className="font-black leading-[1.1] tracking-tighter text-premium-gradient py-2 relative z-30 overflow-visible break-words pr-8 sm:pr-0" 
+              className="font-black leading-[1.1] tracking-tighter text-premium-gradient py-2 relative z-30 overflow-visible break-words pr-4 sm:pr-0" 
               style={{ fontSize: 'var(--text-fluid-hero)', width: '100%' }}
-              initial={{ opacity: 0, y: 20 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
             >
               Conhecimento que <br /> <motion.span 
                 className="text-primary italic inline-block"
                 style={{ backgroundImage: 'none', WebkitBackgroundClip: 'initial', WebkitTextFillColor: 'initial', color: 'var(--primary)' }}
-                whileHover={{ scale: 1.05, rotate: -1 }}
+                whileHover={reducedMotion ? undefined : { scale: 1.05, rotate: -1 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >salva</motion.span> vidas.
             </motion.h1>
             
             <motion.p 
               className="mt-8 text-balance text-[var(--text-fluid-xl)] font-medium leading-relaxed text-muted-foreground max-w-2xl"
-              initial={{ opacity: 0, y: 10 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
+              transition={{ delay: 0.1, duration: 0.4 }}
             >
               A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com precisão cirúrgica e clareza absoluta.
             </motion.p>
 
             <motion.div 
-              className="mt-12 flex flex-col sm:flex-row items-center gap-6"
-              initial={{ opacity: 0, y: 20 }}
+              className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6"
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7, duration: 0.8 }}
+              transition={{ delay: 0.15, duration: 0.4 }}
             >
-              <Button asChild size="lg" className="h-16 rounded-full px-12 text-lg font-black bg-primary hover:bg-primary/90 shadow-premium group">
+              <Button asChild size="lg" className="h-14 sm:h-16 rounded-full px-8 sm:px-12 text-base sm:text-lg font-black bg-primary hover:bg-primary/90 shadow-premium group">
                 <Link to={user ? "/dashboard" : "/auth"} search={user ? undefined : { mode: "signup" }}>
                   INICIAR FORMAÇÃO <ArrowRight className="ml-3 size-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild variant="ghost" size="lg" className="h-16 rounded-full px-12 text-lg font-bold border border-border/40 hover:bg-accent">
+              <Button asChild variant="ghost" size="lg" className="h-14 sm:h-16 rounded-full px-8 sm:px-12 text-base sm:text-lg font-bold border border-border/40 hover:bg-accent">
                 <Link to="/modulos">Explorar Metodologia</Link>
               </Button>
             </motion.div>
 
-            <div className="mt-16 grid grid-cols-2 sm:grid-cols-3 gap-6">
+            <div className="mt-12 sm:mt-16 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
               {[
                 { label: "Módulos de Elite", val: "12+", icon: BookOpen },
                 { label: "Vidas Salvas", val: "50k+", icon: Activity },
@@ -236,11 +183,11 @@ function Landing() {
               ].map((stat, i) => (
                 <motion.div 
                   key={stat.label}
-                  className="p-4 rounded-2xl bg-surface/50 border border-border/50"
-                  initial={{ opacity: 0, y: 20 }}
+                  className="p-4 rounded-2xl bg-surface/50 border border-border/50 last:col-span-2 sm:last:col-span-1"
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 + (i * 0.1) }}
-                  whileHover={{ y: -5, borderColor: "var(--primary)" }}
+                  transition={{ delay: 0.2 + (i * 0.06), duration: 0.35 }}
+                  whileHover={reducedMotion ? undefined : { y: -4, borderColor: "var(--primary)" }}
                 >
                   <stat.icon className="size-5 text-primary mb-2" />
                   <div className="text-xl font-black">{stat.val}</div>
@@ -252,37 +199,36 @@ function Landing() {
 
           {/* Visual Column */}
           <div className="flex-1 w-full max-w-xl lg:max-w-2xl relative">
-            <motion.div 
+            <div 
               className="relative aspect-[4/5] lg:aspect-square overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary/10 to-transparent border border-primary/5 shadow-premium group"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8, duration: 1 }}
             >
-              <motion.img 
+              <img 
                 src={heroImage.url} 
-                alt="S.O.S Saber Instructor" 
-                className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
+                alt="Instrutor S.O.S Saber de Primeiros Socorros" 
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent z-10" />
               
               {/* Floating Badge */}
               <motion.div 
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 w-[90%]"
-                initial={{ opacity: 0, y: 20 }}
+                className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-20 w-[90%]"
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2, duration: 0.8 }}
+                transition={{ delay: 0.25, duration: 0.45 }}
               >
-                <div className="glass-card p-6 rounded-2xl flex items-center gap-5 shadow-premium backdrop-blur-3xl border-white/10 bg-white/5">
-                  <div className="size-14 rounded-full bg-primary flex items-center justify-center text-white shadow-lift shrink-0">
-                    <ShieldCheck className="size-7 animate-pulse" />
+                <div className="p-4 sm:p-6 rounded-2xl flex items-center gap-4 sm:gap-5 shadow-premium backdrop-blur-xl border border-border/60 bg-card/90 dark:bg-card/85">
+                  <div className="size-12 sm:size-14 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-lift shrink-0">
+                    <ShieldCheck className="size-6 sm:size-7" />
                   </div>
-                  <div className="text-left">
+                  <div className="text-left min-w-0">
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1">Metodologia de Elite</p>
-                    <p className="text-xl font-black text-foreground">Domínio Técnico APH</p>
+                    <p className="text-lg sm:text-xl font-black text-foreground truncate">Domínio Técnico APH</p>
                   </div>
                 </div>
               </motion.div>
-            </motion.div>
+            </div>
 
             {/* Decorative Elements */}
             <div className="absolute -top-10 -right-10 size-40 bg-primary/10 rounded-full blur-[80px] -z-10" />
@@ -290,15 +236,14 @@ function Landing() {
           </div>
         </section>
         </div>
-      </Suspense>
 
       {/* Bento Grid Features Section */}
-      <section className="reveal-section relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
+      <motion.section {...revealProps} className="relative z-20 mx-auto max-w-7xl px-6 py-[clamp(4rem,10vh,10rem)] sm:px-8">
         <div className="mb-20 text-center max-w-3xl mx-auto">
-          <h2 className="reveal-item text-balance font-black tracking-[-0.06em] leading-[0.85] text-premium-gradient uppercase" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
+          <h2 className="text-balance font-black tracking-[-0.06em] leading-[0.9] text-premium-gradient uppercase" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
             Capacidades de Elite
           </h2>
-          <p className="reveal-item mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
+          <p className="mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
             Desenvolvido para profissionais e cidadãos que exigem o melhor em formação técnica.
           </p>
 
@@ -356,15 +301,15 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Methodology Section: The 8pt Grid & Visual Rhythm */}
-      <section className="reveal-section bg-surface/50 py-[clamp(4rem,10vh,10rem)] border-y border-border/50">
+      <motion.section {...revealProps} className="bg-surface/50 py-[clamp(4rem,10vh,10rem)] border-y border-border/50">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <div className="flex flex-col lg:flex-row gap-20 items-center">
             <div className="lg:w-1/2">
-              <span className="reveal-item text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-6 block">O PROCESSO</span>
-              <h2 className="reveal-item text-balance font-black tracking-[-0.06em] leading-[0.85] mb-12 uppercase text-premium-gradient" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-6 block">O PROCESSO</span>
+              <h2 className="text-balance font-black tracking-[-0.06em] leading-[0.9] mb-12 uppercase text-premium-gradient" style={{ fontSize: 'var(--text-fluid-4xl)' }}>
                 A Jornada da <br /><span className="text-primary">Maestria</span>
               </h2>
 
@@ -374,10 +319,10 @@ function Landing() {
                   { step: "02", title: "Visualização", desc: "Demonstrações em vídeo com foco em precisão gestual.", icon: LifeBuoy },
                   { step: "03", title: "Simulação", desc: "Ambientes interativos para prática sob pressão cognitiva.", icon: Search },
                 ].map((item) => (
-                  <div key={item.step} className="reveal-item flex gap-8 group">
+                  <div key={item.step} className="flex gap-8 group">
                     <span className="text-4xl font-black text-primary/20 transition-colors group-hover:text-primary/60">{item.step}</span>
                     <div>
-                      <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">{item.title}</h4>
+                      <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">{item.title}</h3>
                       <p className="text-muted-foreground font-medium max-w-sm">{item.desc}</p>
                     </div>
                   </div>
@@ -387,8 +332,10 @@ function Landing() {
             <div className="lg:w-1/2 relative">
               <div className="premium-card aspect-square max-w-md mx-auto overflow-hidden rotate-3 shadow-premium transition-transform hover:rotate-0 duration-700">
                 <img 
-                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=2000" 
-                  alt="Training Detail"
+                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=900" 
+                  alt="Treinamento prático de primeiros socorros"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -399,25 +346,26 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Final CTA Section */}
-      <section className="reveal-section relative mx-auto max-w-7xl px-6 py-[clamp(6rem,15vh,15rem)] sm:px-8 text-center">
+      <motion.section {...revealProps} className="relative mx-auto max-w-7xl px-6 py-[clamp(6rem,15vh,15rem)] sm:px-8 text-center">
         <div className="relative z-10">
-          <h2 className="reveal-item text-[var(--text-fluid-hero)] font-black tracking-tighter text-premium-gradient uppercase mb-12">
+          <h2 className="text-[var(--text-fluid-hero)] font-black tracking-tighter text-premium-gradient uppercase mb-12">
             Esteja <span className="text-primary italic">Pronto</span>.
           </h2>
-          <p className="reveal-item text-[var(--text-fluid-xl)] text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
+          <p className="text-[var(--text-fluid-xl)] text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
             A diferença entre o hesitar e o agir com precisão é o seu treinamento.
           </p>
 
-          <div className="reveal-item">
-            <Button asChild size="lg" className="h-20 rounded-full px-16 text-xl font-black bg-primary hover:bg-primary/90 shadow-premium">
+          <div>
+            <Button asChild size="lg" className="h-16 sm:h-20 rounded-full px-10 sm:px-16 text-lg sm:text-xl font-black bg-primary hover:bg-primary/90 shadow-premium">
               <Link to="/auth" search={{ mode: "signup" }}>INICIAR AGORA</Link>
             </Button>
           </div>
         </div>
-      </section>
+      </motion.section>
+      </main>
 
       {/* Premium Footer */}
       <footer className="border-t border-border/40 bg-background py-20">
@@ -431,19 +379,19 @@ function Landing() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-12">
               <div>
-                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Plataforma</h5>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Plataforma</p>
                 <ul className="space-y-4 text-sm font-bold text-muted-foreground">
                   <li><Link to="/modulos" className="hover:text-foreground transition-colors">Metodologia</Link></li>
-                  <li><Link to="/consulta" className="hover:text-foreground transition-colors">Unidades</Link></li>
+                  <li><Link to="/consulta" className="hover:text-foreground transition-colors">Biblioteca & S.O.S</Link></li>
                   <li><Link to="/dashboard" className="hover:text-foreground transition-colors">Dashboard</Link></li>
                 </ul>
               </div>
               <div>
-                <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Legal</h5>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Acesso Rápido</p>
                 <ul className="space-y-4 text-sm font-bold text-muted-foreground">
-                  <li>Privacidade</li>
-                  <li>Termos</li>
-                  <li>Certificação</li>
+                  <li><Link to="/busca" search={{ q: "" }} className="hover:text-foreground transition-colors">Buscar Conteúdos</Link></li>
+                  <li><Link to="/certificados/validar/CONSULTA" className="hover:text-foreground transition-colors">Validar Certificado</Link></li>
+                  <li><Link to="/auth" search={{ mode: "login" }} className="hover:text-foreground transition-colors">Entrar</Link></li>
                 </ul>
               </div>
             </div>

@@ -15,15 +15,31 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDuration } from "@/lib/platform";
 import { EditContentButton } from "@/components/admin/EditContentButton";
 
+function formatSlugLabel(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export const Route = createFileRoute("/modulos/$slug/")({
-  head: () => ({
-    meta: [
-      { title: "Módulo — S.O.S Saber" },
-      { name: "description", content: "Aulas, materiais e simulado final do módulo de primeiros socorros." },
-      { property: "og:title", content: "Módulo — S.O.S Saber" },
-      { property: "og:description", content: "Aulas e simulado final deste módulo." },
-    ],
-  }),
+  staticData: { sitemap: true },
+  head: ({ params }) => {
+    const name = formatSlugLabel(params.slug);
+    const url = `https://saber-sosapp.lovable.app/modulos/${params.slug}`;
+    return {
+      meta: [
+        { title: `${name} — Módulo de Primeiros Socorros | S.O.S Saber` },
+        { name: "description", content: `Estude o módulo ${name}: aulas estruturadas, materiais práticos e simulado final de primeiros socorros no S.O.S Saber.` },
+        { property: "og:title", content: `${name} — Módulo S.O.S Saber` },
+        { property: "og:description", content: `Aulas, revisão e simulado final do módulo ${name} de primeiros socorros.` },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: ModulePage,
 });
 
@@ -115,9 +131,9 @@ function ModulePage() {
             {/* Objetivos de Aprendizagem */}
             {module.objectives && module.objectives.length > 0 && (
               <div className="rounded-2xl border border-border bg-card p-5 mt-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                   <Target className="size-4 text-primary" /> Objetivos de Aprendizagem
-                </h3>
+                </h2>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm text-foreground/80">
                   {module.objectives.map((obj, index) => (
                     <li key={index} className="flex items-start gap-2">

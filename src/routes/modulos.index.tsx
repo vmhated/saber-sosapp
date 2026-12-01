@@ -5,13 +5,16 @@ import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 
 export const Route = createFileRoute("/modulos/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Módulos — S.O.S Saber" },
       { name: "description", content: "Trilha completa de primeiros socorros: conceitos iniciais, suporte básico de vida, emergências clínicas e trauma." },
       { property: "og:title", content: "Módulos — S.O.S Saber" },
       { property: "og:description", content: "Trilha progressiva de primeiros socorros com aulas e simulados." },
+      { property: "og:url", content: "https://saber-sosapp.lovable.app/modulos" },
     ],
+    links: [{ rel: "canonical", href: "https://saber-sosapp.lovable.app/modulos" }],
   }),
   component: ModulesPage,
 });
