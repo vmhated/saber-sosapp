@@ -390,7 +390,7 @@ function Landing() {
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-6">Acesso Rápido</p>
                 <ul className="space-y-4 text-sm font-bold text-muted-foreground">
                   <li><Link to="/busca" search={{ q: "" }} className="hover:text-foreground transition-colors">Buscar Conteúdos</Link></li>
-                  <li><Link to="/certificados/validar/CONSULTA" className="hover:text-foreground transition-colors">Validar Certificado</Link></li>
+                  <li><Link to="/certificados/validar/$code" params={{ code: "CONSULTA" }} className="hover:text-foreground transition-colors">Validar Certificado</Link></li>
                   <li><Link to="/auth" search={{ mode: "login" }} className="hover:text-foreground transition-colors">Entrar</Link></li>
                 </ul>
               </div>
