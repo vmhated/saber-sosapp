@@ -32,6 +32,60 @@ async function getDbClient(contextSupabase: any) {
   return contextSupabase;
 }
 
+/**
+ * Auto-sync missing profiles, emails, and default student roles from auth.users
+ * when service role is available.
+ */
+async function syncAuthUsersToProfiles(db: any, callerName: string) {
+  if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) return;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    const authUsers = authResult?.users;
+    if (!authUsers || authUsers.length === 0) return;
+
+    const { data: existingProfiles } = await db.from("profiles").select("id, email");
+    const existingProfileIds = new Set((existingProfiles || []).map((p: any) => p.id));
+    const missingProfiles = authUsers.filter((u) => !existingProfileIds.has(u.id));
+
+    if (missingProfiles.length > 0) {
+      const newProfileRows = missingProfiles.map((u) => ({
+        id: u.id,
+        email: u.email || null,
+        full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
+        avatar_url: u.user_metadata?.avatar_url || null,
+        reference_city: u.user_metadata?.reference_city || "Graça",
+        status: "active" as const,
+        is_protected: false,
+        created_at: u.created_at || new Date().toISOString(),
+      }));
+      await db.from("profiles").upsert(newProfileRows, { onConflict: "id" });
+    }
+
+    const profilesNeedingEmail = (existingProfiles || []).filter((p: any) => !p.email);
+    if (profilesNeedingEmail.length > 0) {
+      const emailMap = new Map(authUsers.map((u) => [u.id, u.email]));
+      await Promise.all(
+        profilesNeedingEmail
+          .filter((p: any) => emailMap.get(p.id))
+          .map((p: any) => db.from("profiles").update({ email: emailMap.get(p.id) }).eq("id", p.id)),
+      );
+    }
+
+    const { data: existingRoles } = await db.from("platform_user_roles").select("user_id");
+    const existingRoleUserIds = new Set((existingRoles || []).map((r: any) => r.user_id));
+    const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
+
+    if (missingRoleUsers.length > 0) {
+      await db.from("platform_user_roles").insert(
+        missingRoleUsers.map((u) => ({ user_id: u.id, role: "student" as const })),
+      );
+    }
+  } catch (err) {
+    console.error(`[${callerName} Sync Warning]:`, err);
+  }
+}
+
 // ==========================================
 // 1. GET METRICS & ANALYTICS
 // ==========================================
@@ -50,61 +104,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     await ensureSuperAdminRole(supabase, userId);
 
     const db = await getDbClient(supabase);
-
-    // 1. Auto-sync missing profiles/roles from auth.users if service role is available
-    if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-      try {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        if (authResult?.users && authResult.users.length > 0) {
-          const authUsers = authResult.users;
-          const { data: existingProfiles } = await db.from("profiles").select("id, email");
-          const existingProfileIds = new Set((existingProfiles || []).map((p: any) => p.id));
-          const missingProfiles = authUsers.filter((u) => !existingProfileIds.has(u.id));
-
-          if (missingProfiles.length > 0) {
-            const newProfileRows = missingProfiles.map((u) => ({
-              id: u.id,
-              email: u.email || null,
-              full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
-              avatar_url: u.user_metadata?.avatar_url || null,
-              reference_city: u.user_metadata?.reference_city || "Graça",
-              status: "active" as const,
-              is_protected: false,
-              created_at: u.created_at || new Date().toISOString(),
-            }));
-            await db.from("profiles").upsert(newProfileRows, { onConflict: "id" });
-          }
-
-          // Ensure email field is populated
-          const profilesNeedingEmail = (existingProfiles || []).filter((p: any) => !p.email);
-          if (profilesNeedingEmail.length > 0) {
-            const emailMap = new Map(authUsers.map((u) => [u.id, u.email]));
-            for (const p of profilesNeedingEmail) {
-              const userEmail = emailMap.get(p.id);
-              if (userEmail) {
-                await db.from("profiles").update({ email: userEmail }).eq("id", p.id);
-              }
-            }
-          }
-
-          // Ensure roles exist for all users
-          const { data: existingRoles } = await db.from("platform_user_roles").select("user_id");
-          const existingRoleUserIds = new Set((existingRoles || []).map((r: any) => r.user_id));
-          const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
-
-          if (missingRoleUsers.length > 0) {
-            const newRoleRows = missingRoleUsers.map((u) => ({
-              user_id: u.id,
-              role: "student" as const,
-            }));
-            await db.from("platform_user_roles").insert(newRoleRows);
-          }
-        }
-      } catch (err) {
-        console.error("[getAdminUserMetricsFn Sync Warning]:", err);
-      }
-    }
+    await syncAuthUsersToProfiles(db, "getAdminUserMetricsFn");
 
     // 2. Fetch all profiles
     const { data: profiles, error: profilesError } = await db
@@ -247,61 +247,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
     await ensureSuperAdminRole(supabase, userId);
 
     const db = await getDbClient(supabase);
-
-    // 1. Auto-sync missing profiles/roles from auth.users if service role is available
-    if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-      try {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        if (authResult?.users && authResult.users.length > 0) {
-          const authUsers = authResult.users;
-          const { data: existingProfiles } = await db.from("profiles").select("id, email");
-          const existingProfileIds = new Set((existingProfiles || []).map((p: any) => p.id));
-          const missingProfiles = authUsers.filter((u) => !existingProfileIds.has(u.id));
-
-          if (missingProfiles.length > 0) {
-            const newProfileRows = missingProfiles.map((u) => ({
-              id: u.id,
-              email: u.email || null,
-              full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
-              avatar_url: u.user_metadata?.avatar_url || null,
-              reference_city: u.user_metadata?.reference_city || "Graça",
-              status: "active" as const,
-              is_protected: false,
-              created_at: u.created_at || new Date().toISOString(),
-            }));
-            await db.from("profiles").upsert(newProfileRows, { onConflict: "id" });
-          }
-
-          // Backfill email on profiles that have null email
-          const profilesToUpdateEmail = (existingProfiles || []).filter((p: any) => !p.email);
-          if (profilesToUpdateEmail.length > 0) {
-            const emailMap = new Map(authUsers.map((u) => [u.id, u.email]));
-            for (const p of profilesToUpdateEmail) {
-              const userEmail = emailMap.get(p.id);
-              if (userEmail) {
-                await db.from("profiles").update({ email: userEmail }).eq("id", p.id);
-              }
-            }
-          }
-
-          // Ensure roles exist for all users
-          const { data: existingRoles } = await db.from("platform_user_roles").select("user_id");
-          const existingRoleUserIds = new Set((existingRoles || []).map((r: any) => r.user_id));
-          const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
-
-          if (missingRoleUsers.length > 0) {
-            const newRoleRows = missingRoleUsers.map((u) => ({
-              user_id: u.id,
-              role: "student" as const,
-            }));
-            await db.from("platform_user_roles").insert(newRoleRows);
-          }
-        }
-      } catch (err) {
-        console.error("[getAdminUsersListFn Sync Warning]:", err);
-      }
-    }
+    await syncAuthUsersToProfiles(db, "getAdminUsersListFn");
 
     // 2. Build Base Query for Profiles
     let query = db

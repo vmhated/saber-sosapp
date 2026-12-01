@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles, CheckCircle2, Award, Zap, HelpCircle } from "lucide-react";
+import { Sparkles, CheckCircle2, Zap } from "lucide-react";
 import { getLevelRankTitle, getXpProgressForLevel } from "./ProfileHero";
 import { Progress } from "@/components/ui/progress";
 

@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, PlayCircle, FileText, CheckCircle2, RefreshCw } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface SmartNextStepProps {
   recommendation: {

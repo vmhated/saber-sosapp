@@ -173,8 +173,11 @@ export function ModernAuth({
       return () => window.removeEventListener("resize", handleResize);
     };
 
+    let removeResize: (() => void) | undefined;
+
     const cleanup = () => {
       active = false;
+      removeResize?.();
       if (animationId) cancelAnimationFrame(animationId);
       renderer?.dispose();
       geometry?.dispose();
@@ -182,19 +185,36 @@ export function ModernAuth({
     };
 
     if ((window as any).THREE) {
-      const fn = initThree((window as any).THREE);
-      return () => { cleanup(); fn?.(); };
+      removeResize = initThree((window as any).THREE);
+      return cleanup;
+    }
+
+    const threeCdnUrl = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    const onLoad = () => {
+      if (active && (window as any).THREE) {
+        removeResize = initThree((window as any).THREE);
+      }
+    };
+
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${threeCdnUrl}"]`);
+    if (existing) {
+      existing.addEventListener("load", onLoad);
+      return () => {
+        existing.removeEventListener("load", onLoad);
+        cleanup();
+      };
     }
 
     const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    script.src = threeCdnUrl;
     script.async = true;
-    script.onload = () => {
-      if (active && (window as any).THREE) initThree((window as any).THREE);
-    };
+    script.addEventListener("load", onLoad);
     document.head.appendChild(script);
 
-    return cleanup;
+    return () => {
+      script.removeEventListener("load", onLoad);
+      cleanup();
+    };
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {

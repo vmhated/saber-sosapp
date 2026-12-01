@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ShieldAlert, ShieldCheck, Check, Loader2, UserCheck, AlertTriangle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Loader2, UserCheck, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -61,6 +61,13 @@ export function ChangeRoleModal({
   const qc = useQueryClient();
   const [selectedRole, setSelectedRole] = useState<PlatformRole>(currentRole);
   const [reason, setReason] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setSelectedRole(currentRole);
+      setReason("");
+    }
+  }, [open, currentRole, userId]);
 
   const mutation = useMutation({
     mutationFn: async () => {

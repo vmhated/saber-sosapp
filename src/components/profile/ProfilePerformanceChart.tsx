@@ -1,6 +1,6 @@
 import React from "react";
-import { Target, TrendingUp, AlertCircle } from "lucide-react";
-import { QuizAttempt, formatDate } from "@/lib/platform";
+import { TrendingUp, AlertCircle } from "lucide-react";
+import { QuizAttempt } from "@/lib/platform";
 
 interface ProfilePerformanceChartProps {
   attempts: QuizAttempt[];

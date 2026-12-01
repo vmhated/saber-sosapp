@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, ChevronRight, Download, FileText, Home, Layers, LogOut, Megaphone, Menu, Moon, Search, ShieldCheck, Sun, TrendingUp, User as UserIcon, UserPlus, Users, WifiOff, X,
+  AlertCircle, Award, BookOpen, ChevronRight, Download, Home, LogOut, Menu, Moon, Search, ShieldCheck, Sun, TrendingUp, User as UserIcon, WifiOff, X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -43,6 +43,34 @@ const MOBILE_NAV = [
 ] as const;
 
 const MotionLink = motion.create(Link);
+
+function SosCentralButton({ onClick }: { onClick?: () => void }) {
+  return (
+    <MotionLink
+      to="/consulta"
+      onClick={onClick}
+      className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
+      whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 20 }}
+    >
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
+          <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
+          <span className="absolute -top-0.5 -right-0.5 flex size-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+            <span className="relative inline-flex rounded-full size-2 bg-white"></span>
+          </span>
+        </div>
+        <div className="flex flex-col text-left">
+          <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
+        </div>
+      </div>
+      <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
+    </MotionLink>
+  );
+}
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -331,28 +359,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         
         <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
-          <MotionLink
-            to="/consulta"
-            className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
-            whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
-                <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
-                <span className="absolute -top-0.5 -right-0.5 flex size-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span className="relative inline-flex rounded-full size-2 bg-white"></span>
-                </span>
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
-              </div>
-            </div>
-            <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
-          </MotionLink>
+          <SosCentralButton />
         </div>
       </aside>
 
@@ -403,29 +410,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           
           <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
-            <MotionLink
-              to="/consulta"
-              onClick={() => setOpen(false)}
-              className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
-              whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
-                  <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
-                  <span className="absolute -top-0.5 -right-0.5 flex size-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                    <span className="relative inline-flex rounded-full size-2 bg-white"></span>
-                  </span>
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
-                </div>
-              </div>
-              <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
-            </MotionLink>
+            <SosCentralButton onClick={() => setOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>

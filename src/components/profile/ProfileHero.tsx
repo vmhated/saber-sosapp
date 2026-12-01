@@ -1,5 +1,5 @@
 import React from "react";
-import { User, Shield, Sparkles, Award, Edit3, MapPin, Calendar } from "lucide-react";
+import { Shield, Sparkles, Edit3, MapPin, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { AvatarUpload } from "./AvatarUpload";

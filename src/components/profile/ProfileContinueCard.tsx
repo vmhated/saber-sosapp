@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
-import { PlayCircle, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { PlayCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ModuleState } from "@/hooks/use-platform";

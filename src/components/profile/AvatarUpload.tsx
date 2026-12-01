@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
-import { Camera, Trash2, Upload, ZoomIn, ZoomOut, Check, X, Loader2, User } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { Camera, Trash2, Upload, ZoomIn, ZoomOut, Check, Loader2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,7 +37,6 @@ export function AvatarUpload({
   const [isUploading, setIsUploading] = useState(false);
 
   const imageRef = useRef<HTMLImageElement | null>(null);
-  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

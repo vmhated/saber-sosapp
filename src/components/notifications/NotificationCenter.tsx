@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   Wrench,
   Megaphone,
-  CheckCircle2,
   Inbox
 } from "lucide-react";
 import { Button } from "@/components/ui/button";

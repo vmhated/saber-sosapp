@@ -56,12 +56,16 @@ export function CertificatePreviewModal({
     }
   }, [open]);
 
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     if (!certificate) return;
-    navigator.clipboard.writeText(certificate.verificationUrl);
-    setCopiedLink(true);
-    toast.success("Link de autenticação copiado com sucesso!");
-    setTimeout(() => setCopiedLink(false), 2000);
+    try {
+      await navigator.clipboard.writeText(certificate.verificationUrl);
+      setCopiedLink(true);
+      toast.success("Link de autenticação copiado com sucesso!");
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      toast.error("Não foi possível copiar o link.");
+    }
   };
 
   const handleShare = async () => {

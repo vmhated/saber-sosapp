@@ -48,9 +48,13 @@ export function ContinuarAprendendoCard({
                 <Link to="/modulos/$slug/simulado" params={{ slug: moduleSlug }}>
                   <PlayCircle className="mr-2 size-5" /> Fazer Simulado
                 </Link>
-              ) : (
-                <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug: moduleSlug, lessonSlug: lessonSlug! }}>
+              ) : lessonSlug ? (
+                <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug: moduleSlug, lessonSlug }}>
                   <PlayCircle className="mr-2 size-5" /> Continuar Aula
+                </Link>
+              ) : (
+                <Link to="/modulos/$slug" params={{ slug: moduleSlug }}>
+                  <PlayCircle className="mr-2 size-5" /> Continuar Módulo
                 </Link>
               )}
             </Button>

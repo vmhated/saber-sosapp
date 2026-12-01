@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ShieldAlert, ShieldCheck, AlertTriangle, Loader2, Check, UserX, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ShieldCheck, AlertTriangle, Loader2, Check, UserX, Clock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,10 +28,16 @@ export function SuspendBanModal({
 }: SuspendBanModalProps) {
   const qc = useQueryClient();
   const [durationHours, setDurationHours] = useState<number>(168); // 7 days by default
-  const [customHours, setCustomHours] = useState<number>(48);
-  const [isCustomDuration, setIsCustomDuration] = useState(false);
   const [reason, setReason] = useState("");
   const [confirmationInput, setConfirmationInput] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setDurationHours(168);
+      setReason("");
+      setConfirmationInput("");
+    }
+  }, [open, userId, mode]);
 
   const isBanning = mode === "ban";
   const isReactivating = mode === "reactivate";
@@ -39,13 +45,12 @@ export function SuspendBanModal({
   const mutation = useMutation({
     mutationFn: async () => {
       const finalStatus = isReactivating ? "active" : isBanning ? "banned" : "suspended";
-      const finalDuration = isCustomDuration ? customHours : durationHours;
 
       return setUserStatusFn({
         data: {
           targetUserId: userId,
           status: finalStatus,
-          durationHours: mode === "suspend" ? finalDuration : undefined,
+          durationHours: mode === "suspend" ? durationHours : undefined,
           reason: reason.trim() || undefined,
         },
       });
@@ -146,12 +151,9 @@ export function SuspendBanModal({
                 <button
                   key={d.hours}
                   type="button"
-                  onClick={() => {
-                    setDurationHours(d.hours);
-                    setIsCustomDuration(false);
-                  }}
+                  onClick={() => setDurationHours(d.hours)}
                   className={`p-2.5 rounded-xl border text-xs font-bold transition-all ${
-                    !isCustomDuration && durationHours === d.hours
+                    durationHours === d.hours
                       ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
                       : "border-border hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                   }`}

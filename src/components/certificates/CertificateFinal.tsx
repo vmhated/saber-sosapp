@@ -14,7 +14,7 @@ import {
   CertificateHonorSeal,
   CertificateDigitalStamp,
 } from "./CertificateGuilloche";
-import { Trophy, Clock, Calendar, CheckCheck, Sparkles, ShieldCheck } from "lucide-react";
+import { Trophy, Clock, Calendar, CheckCheck, Sparkles } from "lucide-react";
 
 interface CertificateFinalProps {
   data: FinalCertificateData;

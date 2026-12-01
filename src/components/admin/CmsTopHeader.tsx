@@ -3,12 +3,7 @@ import {
   BookOpen,
   ArrowLeft,
   Users,
-  Megaphone,
   ShieldCheck,
-  UserPlus,
-  Layers,
-  Sparkles,
-  LayoutDashboard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

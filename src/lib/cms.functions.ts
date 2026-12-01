@@ -95,17 +95,6 @@ function pickDefined<T extends Record<string, unknown>>(source: T): Partial<T> {
   return out;
 }
 
-/** Extract YouTube videoId from any supported URL format or direct ID. */
-export function extractYoutubeVideoId(url: string): string | null {
-  const cleanUrl = url.trim();
-  if (cleanUrl.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(cleanUrl)) {
-    return cleanUrl;
-  }
-  const regExp = /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
-  const match = cleanUrl.match(regExp);
-  return match && match[1].length === 11 ? match[1] : null;
-}
-
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ url: z.string() }).parse(data))
   .handler(async ({ data }) => {

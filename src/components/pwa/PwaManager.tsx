@@ -30,17 +30,25 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // 1. Registro do Service Worker
+    const registerSw = () => {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => {
+          console.log("[PWA] ServiceWorker registrado com sucesso no escopo:", reg.scope);
+        })
+        .catch((err) => {
+          console.warn("[PWA] Falha ao registrar ServiceWorker:", err);
+        });
+    };
+
+    let hasLoadListener = false;
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/sw.js")
-          .then((reg) => {
-            console.log("[PWA] ServiceWorker registrado com sucesso no escopo:", reg.scope);
-          })
-          .catch((err) => {
-            console.warn("[PWA] Falha ao registrar ServiceWorker:", err);
-          });
-      });
+      if (document.readyState === "complete") {
+        registerSw();
+      } else {
+        hasLoadListener = true;
+        window.addEventListener("load", registerSw);
+      }
     }
 
     // 2. Monitoramento de Estado de Conexão (Online / Offline)
@@ -79,6 +87,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
     return () => {
+      if (hasLoadListener) window.removeEventListener("load", registerSw);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);

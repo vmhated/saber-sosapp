@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Home, BookOpen, Layers } from "lucide-react";
+import { ChevronRight, BookOpen } from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;

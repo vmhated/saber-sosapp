@@ -72,20 +72,40 @@ export const PdfViewer = React.memo(function PdfViewer({
       return;
     }
 
-    const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    script.async = true;
-    script.onload = () => {
+    const pdfjsCdnUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    const onScriptLoad = () => {
       const pdfjsLib = (window as any).pdfjsLib;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      setPdfjsLoaded(true);
+      if (pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        setPdfjsLoaded(true);
+      }
     };
-    script.onerror = () => {
+    const onScriptError = () => {
       setError("Falha ao inicializar o visualizador de PDF (erro de rede CDN).");
       setLoading(false);
       if (onLoadErrorRef.current) onLoadErrorRef.current();
     };
+
+    const existingScript = document.querySelector<HTMLScriptElement>(`script[src="${pdfjsCdnUrl}"]`);
+    if (existingScript) {
+      existingScript.addEventListener("load", onScriptLoad);
+      existingScript.addEventListener("error", onScriptError);
+      return () => {
+        existingScript.removeEventListener("load", onScriptLoad);
+        existingScript.removeEventListener("error", onScriptError);
+      };
+    }
+
+    const script = document.createElement("script");
+    script.src = pdfjsCdnUrl;
+    script.async = true;
+    script.addEventListener("load", onScriptLoad);
+    script.addEventListener("error", onScriptError);
     document.body.appendChild(script);
+    return () => {
+      script.removeEventListener("load", onScriptLoad);
+      script.removeEventListener("error", onScriptError);
+    };
   }, []);
 
   // Document loader
@@ -239,9 +259,16 @@ export const PdfViewer = React.memo(function PdfViewer({
     });
   }, [pdf, currentPage, showSidebar]);
 
-  // Auto-fit on initial load or resize
+  const hasAutoFittedRef = useRef(false);
+
+  // Auto-fit once on initial load (avoid overriding manual zoom on page changes)
   useEffect(() => {
-    if (pdf && numPages > 0) {
+    hasAutoFittedRef.current = false;
+  }, [pdf]);
+
+  useEffect(() => {
+    if (pdf && numPages > 0 && !hasAutoFittedRef.current) {
+      hasAutoFittedRef.current = true;
       fitToWidth();
     }
   }, [pdf, numPages, fitToWidth]);
@@ -320,6 +347,7 @@ export const PdfViewer = React.memo(function PdfViewer({
     const link = document.createElement("a");
     link.href = url;
     link.target = "_blank";
+    link.rel = "noopener noreferrer";
     link.download = downloadFileName;
     document.body.appendChild(link);
     link.click();
@@ -329,7 +357,13 @@ export const PdfViewer = React.memo(function PdfViewer({
   // Keyboard navigation listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA") {
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active?.tagName === "INPUT" ||
+        active?.tagName === "TEXTAREA" ||
+        active?.tagName === "SELECT" ||
+        active?.isContentEditable
+      ) {
         return;
       }
       if (e.key === "ArrowRight" || e.key === "PageDown") {

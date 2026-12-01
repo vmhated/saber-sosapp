@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useHistory } from "@/hooks/use-platform";
-import { History, User, Clock, FileEdit, ArrowLeftRight, RotateCcw, Loader2 } from "lucide-react";
+import { User, Clock, FileEdit, ArrowLeftRight, RotateCcw, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/platform";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +38,7 @@ function AdminHistoryPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="flex-1 overflow-y-auto p-6 sm:p-10 space-y-8">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold">Histórico de Alterações</h2>
       </div>

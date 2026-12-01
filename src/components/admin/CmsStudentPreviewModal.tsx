@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,6 @@ import {
   FileText,
   HelpCircle,
   FileDown,
-  Sparkles,
-  ShieldCheck,
-  X,
-  BookOpen,
 } from "lucide-react";
 import { Markdown } from "@/components/Markdown";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -46,6 +42,12 @@ export function CmsStudentPreviewModal({
   const [activeTab, setActiveTab] = useState<"video" | "situations" | "text" | "pdf">(
     videoUrl ? "video" : pdfUrl ? "pdf" : "text"
   );
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(videoUrl ? "video" : pdfUrl ? "pdf" : "text");
+    }
+  }, [open, videoUrl, pdfUrl]);
 
   const embedUrl = videoUrl ? toYoutubeEmbedUrl(videoUrl) : null;
 

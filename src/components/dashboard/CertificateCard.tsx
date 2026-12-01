@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Award, Eye, Sparkles, ShieldCheck } from "lucide-react";
+import { Award, Eye, Sparkles } from "lucide-react";
 import { formatDate } from "@/lib/platform";
 
 interface CertificateCardProps {
   title: string;
   date: string;
   score: number;
-  moduleId: string;
-  slug: string;
+  moduleId?: string;
+  slug?: string;
   isFinal?: boolean;
 }
 

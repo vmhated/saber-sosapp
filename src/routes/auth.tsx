@@ -63,56 +63,65 @@ function AuthPage() {
 
   async function handleLogin(email: string, password: string): Promise<void> {
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-    if (error) {
-      if (error.message.toLowerCase().includes("invalid login credentials")) {
-        toast.error("E-mail ou senha incorretos. Se ainda não possui uma conta, selecione a aba 'Criar conta' abaixo.");
-      } else if (error.message.toLowerCase().includes("email not confirmed")) {
-        toast.error("Seu e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada.");
-      } else {
-        toast.error(error.message);
+      if (error) {
+        if (error.message.toLowerCase().includes("invalid login credentials")) {
+          toast.error("E-mail ou senha incorretos. Se ainda não possui uma conta, selecione a aba 'Criar conta' abaixo.");
+        } else if (error.message.toLowerCase().includes("email not confirmed")) {
+          toast.error("Seu e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada.");
+        } else {
+          toast.error(error.message);
+        }
+        return;
       }
-      return;
-    }
 
-    navigate({ to: destination as any, replace: true });
+      navigate({ to: destination as any, replace: true });
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSignup(name: string, email: string, password: string): Promise<void> {
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
-    });
-    setLoading(false);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
+      });
 
-    if (error) {
-      if (error.message.toLowerCase().includes("user already registered")) {
-        toast.error("Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.");
-        setTab("login");
-      } else {
-        toast.error(error.message);
+      if (error) {
+        if (error.message.toLowerCase().includes("user already registered")) {
+          toast.error("Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.");
+          setTab("login");
+        } else {
+          toast.error(error.message);
+        }
+        return;
       }
-      return;
-    }
 
-    if (!data.session) {
-      setSentEmail(email);
-      setSent(true);
-      return;
-    }
+      if (!data.session) {
+        setSentEmail(email);
+        setSent(true);
+        return;
+      }
 
-    navigate({ to: destination as any, replace: true });
+      navigate({ to: destination as any, replace: true });
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleGoogle() {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    setLoading(false);
-    if (result?.error) toast.error("Não foi possível entrar com o Google.");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      if (result?.error) toast.error("Não foi possível entrar com o Google.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

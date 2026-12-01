@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -68,21 +68,38 @@ export function RichTextEditor({ content, onChange, placeholder = 'Comece a escr
     },
   });
 
+  useEffect(() => {
+    if (editor && content !== editor.getHTML()) {
+      editor.commands.setContent(content || "", { emitUpdate: false });
+    }
+  }, [editor, content]);
+
   if (!editor) {
     return null;
   }
 
+  const isSafeUrl = (raw: string) => {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith("/")) return true;
+    try {
+      const parsed = new URL(trimmed);
+      return ["http:", "https:", "mailto:"].includes(parsed.protocol);
+    } catch {
+      return false;
+    }
+  };
+
   const addLink = () => {
     const url = window.prompt('URL do Link:');
-    if (url) {
-      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    if (url && isSafeUrl(url)) {
+      editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();
     }
   };
 
   const addImage = () => {
     const url = window.prompt('URL da Imagem:');
-    if (url) {
-      editor.chain().focus().setImage({ src: url }).run();
+    if (url && isSafeUrl(url)) {
+      editor.chain().focus().setImage({ src: url.trim() }).run();
     }
   };
 

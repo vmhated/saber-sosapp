@@ -14,7 +14,7 @@ import {
   CertificateHonorSeal,
   CertificateDigitalStamp,
 } from "./CertificateGuilloche";
-import { Award, Clock, Calendar, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Award, Clock, Calendar, CheckCircle2 } from "lucide-react";
 
 interface CertificateModuleProps {
   data: ModuleCertificateData;

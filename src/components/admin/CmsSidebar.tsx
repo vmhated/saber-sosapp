@@ -1,16 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
   ChevronRight,
   ChevronDown,
   BookOpen,
   FileText,
   Video,
-  Plus,
   Search,
-  CheckCircle2,
-  AlertCircle,
-  FolderOpen,
   Folder,
   Menu,
   X,
@@ -180,23 +176,30 @@ function ModuleTreeNode({
             : "hover:bg-muted/40 text-foreground"
         )}
       >
-        <Link
-          to={`/admin/modules/${module.id}/edit` as any}
-          className="flex items-center gap-2 min-w-0 flex-1"
-        >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
-            onClick={onToggleExpand}
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              onToggleExpand(e);
+            }}
+            aria-label={isExpanded ? "Recolher módulo" : "Expandir módulo"}
             className="size-5 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground shrink-0"
           >
             {isExpanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
           </button>
 
-          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest shrink-0">
-            M{moduleIndex}
-          </span>
+          <Link
+            to={`/admin/modules/${module.id}/edit` as any}
+            className="flex items-center gap-2 min-w-0 flex-1"
+          >
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest shrink-0">
+              M{moduleIndex}
+            </span>
 
-          <span className="truncate text-xs font-bold">{module.title}</span>
-        </Link>
+            <span className="truncate text-xs font-bold">{module.title}</span>
+          </Link>
+        </div>
 
         <Badge
           variant="outline"

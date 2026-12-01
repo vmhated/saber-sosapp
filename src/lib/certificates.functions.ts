@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export interface ModuleCompletionDetails {
   module_id: string;
@@ -60,9 +61,10 @@ export interface CertificateValidationResult {
 }
 
 export const getModuleCompletionStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string; moduleId: string }) => z.object({ userId: z.string(), moduleId: z.string() }).parse(data))
-  .handler(async ({ data }: { data: { userId: string; moduleId: string } }) => {
-    const res = await (supabase as any).rpc("calculate_module_completion_status", {
+  .handler(async ({ data, context }) => {
+    const res = await (context.supabase as any).rpc("calculate_module_completion_status", {
       p_user_id: data.userId,
       p_module_id: data.moduleId,
     });
@@ -71,9 +73,10 @@ export const getModuleCompletionStatus = createServerFn({ method: "POST" })
   });
 
 export const getCertificateEligibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string; moduleId: string }) => z.object({ userId: z.string(), moduleId: z.string() }).parse(data))
-  .handler(async ({ data }: { data: { userId: string; moduleId: string } }) => {
-    const res = await (supabase as any).rpc("check_certificate_eligibility", {
+  .handler(async ({ data, context }) => {
+    const res = await (context.supabase as any).rpc("check_certificate_eligibility", {
       p_user_id: data.userId,
       p_module_id: data.moduleId,
     });
@@ -82,9 +85,10 @@ export const getCertificateEligibility = createServerFn({ method: "POST" })
   });
 
 export const getFinalCertificateEligibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string }) => z.object({ userId: z.string() }).parse(data))
-  .handler(async ({ data }: { data: { userId: string } }) => {
-    const res = await (supabase as any).rpc("check_final_certificate_eligibility", {
+  .handler(async ({ data, context }) => {
+    const res = await (context.supabase as any).rpc("check_final_certificate_eligibility", {
       p_user_id: data.userId,
     });
     if (res.error) throw new Error(res.error.message);
@@ -92,9 +96,10 @@ export const getFinalCertificateEligibility = createServerFn({ method: "POST" })
   });
 
 export const requestIssueCertificate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { moduleId: string }) => z.object({ moduleId: z.string() }).parse(data))
-  .handler(async ({ data }: { data: { moduleId: string } }) => {
-    const res = await (supabase as any).rpc("issue_module_certificate", {
+  .handler(async ({ data, context }) => {
+    const res = await (context.supabase as any).rpc("issue_module_certificate", {
       p_module_id: data.moduleId,
     });
     if (res.error) throw new Error(res.error.message);
@@ -102,8 +107,9 @@ export const requestIssueCertificate = createServerFn({ method: "POST" })
   });
 
 export const requestIssueFinalCertificate = createServerFn({ method: "POST" })
-  .handler(async () => {
-    const res = await (supabase as any).rpc("issue_final_certificate");
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const res = await (context.supabase as any).rpc("issue_final_certificate");
     if (res.error) throw new Error(res.error.message);
     return res.data as { success: boolean; already_issued: boolean; certificate: any };
   });
@@ -119,9 +125,10 @@ export const validateCertificateCode = createServerFn({ method: "POST" })
   });
 
 export const revokeCertificate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { certificateId: string; reason: string }) => z.object({ certificateId: z.string(), reason: z.string() }).parse(data))
-  .handler(async ({ data }: { data: { certificateId: string; reason: string } }) => {
-    const res = await (supabase as any).rpc("revoke_certificate", {
+  .handler(async ({ data, context }) => {
+    const res = await (context.supabase as any).rpc("revoke_certificate", {
       p_certificate_id: data.certificateId,
       p_reason: data.reason,
     });
