@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, PlayCircle, FileText, CheckCircle2, RefreshCw } from "lucide-react";
+import { ArrowRight, PlayCircle, CheckCircle2, RefreshCw } from "lucide-react";
 
 interface SmartNextStepProps {
   recommendation: {
-    type: "lesson" | "pdf" | "quiz" | "next_module" | "review";
+    type: "lesson" | "quiz" | "next_module" | "review";
     label: string;
     description: string;
     actionLabel: string;
@@ -15,7 +15,6 @@ interface SmartNextStepProps {
 
 const ICONS = {
   lesson: PlayCircle,
-  pdf: FileText,
   quiz: CheckCircle2,
   next_module: ArrowRight,
   review: RefreshCw,

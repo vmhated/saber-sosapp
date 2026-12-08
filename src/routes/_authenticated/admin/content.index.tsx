@@ -55,7 +55,7 @@ function AdminContentDashboard() {
                 <BookOpen className="size-7 text-primary" /> CMS Educacional
               </h1>
               <p className="text-xs text-muted-foreground mt-1 font-medium">
-                Organize e gerencie módulos, aulas, conteúdos interativos, vídeos e PDFs em um único ambiente.
+                Organize e gerencie módulos, aulas, vídeos e atividades em um único ambiente.
               </p>
             </div>
 

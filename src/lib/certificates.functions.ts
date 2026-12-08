@@ -12,9 +12,6 @@ export interface ModuleCompletionDetails {
   total_videos: number;
   completed_videos: number;
   is_all_videos_completed: boolean;
-  total_pdfs: number;
-  completed_pdfs: number;
-  is_all_pdfs_completed: boolean;
   has_quiz_attempt: boolean;
   is_quiz_passed: boolean;
   quiz_score: number;

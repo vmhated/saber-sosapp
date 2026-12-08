@@ -33,13 +33,6 @@ const ALL_ACHIEVEMENTS: AchievementDefinition[] = [
     hint: "Obtenha nota igual ou superior a 90% em um simulado.",
   },
   {
-    key: "first_pdf",
-    title: "Leitor Focado",
-    description: "Concluiu a leitura completa do primeiro material em PDF.",
-    icon: <BookOpen className="size-5 text-blue-500" />,
-    hint: "Conclua a leitura completa de um PDF educacional.",
-  },
-  {
     key: "certified_student",
     title: "Aluno Certificado",
     description: "Emitiu seu primeiro certificado educacional oficial.",

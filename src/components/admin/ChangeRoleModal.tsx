@@ -39,7 +39,7 @@ const ROLES_INFO: Array<{
   {
     role: "editor",
     label: "Admin",
-    description: "Criação, edição e gerenciamento dos módulos, aulas, PDFs e conteúdos do CMS.",
+    description: "Criação, edição e gerenciamento dos módulos e aulas do CMS.",
     badgeClass: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20",
   },
   {

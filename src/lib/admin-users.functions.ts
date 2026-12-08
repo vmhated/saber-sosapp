@@ -519,7 +519,6 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
 
     const totalSecondsSpent = progList.reduce((acc: number, p: any) => acc + (p.seconds_spent || 0), 0);
     const completedLessonsCount = progList.filter((p: any) => p.reached_end).length;
-    const completedPdfCount = progList.filter((p: any) => p.lesson?.kind === "pdf" && p.reached_end).length;
     const completedVideoCount = progList.filter((p: any) => p.lesson?.kind === "video" && p.reached_end).length;
     const averageScore =
       attemptList.length > 0
@@ -551,7 +550,6 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
         completedModulesCount: modulesProgress.filter((m: any) => m.passed).length,
         totalModulesCount: modList.length || 8,
         completedLessonsCount,
-        completedPdfCount,
         completedVideoCount,
         totalAttemptsCount: attemptList.length,
         averageScore,

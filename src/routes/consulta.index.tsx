@@ -195,8 +195,7 @@ function ConsultationPage() {
     if (activeFilter === "all") return searchResults;
     return searchResults.filter((r) => {
       if (activeFilter === "MODULE") return r.type === "MODULE";
-      if (activeFilter === "LESSON") return r.type === "LESSON" || r.type === "PDF";
-      if (activeFilter === "SITUATION") return r.type === "SITUATION";
+      if (activeFilter === "LESSON") return r.type === "LESSON";
       return true;
     });
   }, [searchResults, activeFilter]);
@@ -391,7 +390,6 @@ function ConsultationPage() {
                     { id: "all", label: "Todos" },
                     { id: "MODULE", label: "Módulos" },
                     { id: "LESSON", label: "Aulas" },
-                    { id: "SITUATION", label: "Situações" },
                   ].map((f) => (
                     <Button
                       key={f.id}

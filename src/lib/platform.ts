@@ -69,63 +69,6 @@ export interface Lesson {
   tags?: string[];
 }
 
-export interface LessonSection {
-  id: string;
-  lesson_id: string;
-  type: string;
-  title: string | null;
-  description: string | null;
-  order_index: number;
-  is_active: boolean;
-  is_required: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface LessonSubtopic {
-  id: string;
-  section_id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  content_md: string | null;
-  image_url: string | null;
-  order_index: number;
-  status: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface LessonIllustration {
-  id: string;
-  lesson_id: string;
-  title: string;
-  description: string | null;
-  image_url: string;
-  caption?: string | null;
-  explanations?: { id?: string; title: string; description: string }[];
-  key_point?: string | null;
-  order_index: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface LessonSituation {
-  id: string;
-  lesson_id: string;
-  title: string;
-  scenario: string;
-  image_url: string | null;
-  caption?: string | null;
-  explanations?: { id?: string; title: string; description: string }[];
-  key_point?: string | null;
-  elements?: { id: string; name: string; x: number; y: number; info: string }[];
-  explanation: string | null;
-  order_index: number;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface LessonActivity {
   id: string;
   lesson_id: string;

@@ -14,7 +14,6 @@ export function ProfileLevelSection({ level = 1, xp = 0 }: ProfileLevelSectionPr
 
   const xpRules = [
     { label: "Concluir aulas de módulos", value: "+50 XP" },
-    { label: "Leitura completa de PDFs", value: "+30 XP" },
     { label: "Aprovação em simulado final", value: "+100 XP" },
     { label: "Concluir módulo completo", value: "+200 XP" },
     { label: "Manter sequência de estudos", value: "+20 XP/dia" },

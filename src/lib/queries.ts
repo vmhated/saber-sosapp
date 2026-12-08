@@ -1,8 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
   Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
-  LessonSituation, LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
-  Achievement, AdminInvite, LessonIllustration, LessonSection, LessonSubtopic,
+  LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
+  Achievement, AdminInvite,
 } from "./platform";
 
 import { z } from "zod";
@@ -43,9 +43,6 @@ export const qk = {
   invites: () => ["admin-invites"] as const,
   invite: (token: string) => ["admin-invite", token] as const,
   history: () => ["content-history"] as const,
-  illustrations: (lessonId: string) => ["lesson-illustrations", lessonId] as const,
-  lessonSections: (lessonId: string) => ["lesson-sections", lessonId] as const,
-  lessonSubtopics: (sectionId: string) => ["lesson-subtopics", sectionId] as const,
 };
 
 
@@ -310,25 +307,6 @@ export async function fetchInviteByToken(token: string) {
 
 /* ---------- educational structure queries ---------- */
 
-export async function fetchLessonSituations(lessonId: string): Promise<LessonSituation[]> {
-  const res = await db.from("lesson_situations").select("*").eq("lesson_id", lessonId).order("order_index");
-  return unwrap<LessonSituation[]>(res);
-}
-
-export async function fetchLessonIllustrations(lessonId: string): Promise<LessonIllustration[]> {
-  const res = await db.from("lesson_illustrations").select("*").eq("lesson_id", lessonId).order("order_index");
-  return unwrap<LessonIllustration[]>(res);
-}
-
-export async function fetchLessonSections(lessonId: string): Promise<LessonSection[]> {
-  const res = await db.from("lesson_sections").select("*").eq("lesson_id", lessonId).order("order_index");
-  return unwrap<LessonSection[]>(res);
-}
-
-export async function fetchLessonSubtopics(sectionId: string): Promise<LessonSubtopic[]> {
-  const res = await db.from("lesson_subtopics").select("*").eq("section_id", sectionId).order("order_index");
-  return unwrap<LessonSubtopic[]>(res);
-}
 
 
 export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
@@ -409,7 +387,7 @@ export async function searchNearbyServices(lat: number, lng: number, radiusKm: n
 
 export interface SearchResult {
   id: string;
-  type: "MODULE" | "LESSON" | "SITUATION" | "QUICK_REF" | "PDF";
+  type: "MODULE" | "LESSON" | "QUICK_REF";
   title: string;
   description: string;
   category?: string;
@@ -424,10 +402,9 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
   if (!query || query.trim().length < 2) return [];
 
   const q = query.toLowerCase();
-  const [modules, lessons, situations, quickRef] = await Promise.all([
+  const [modules, lessons, quickRef] = await Promise.all([
     db.from("modules").select("*").eq("status", "published"),
     db.from("lessons").select("*, modules(slug, title)").eq("status", "published"),
-    db.from("lesson_situations").select("*, lessons(slug, module_id)"),
     db.from("quick_reference").select("*").eq("status", "published"),
   ]);
 
@@ -457,18 +434,6 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
         moduleSlug: l.modules?.slug,
         lessonSlug: l.slug,
         url: `/modulos/${l.modules?.slug}/aula/${l.slug}`
-      });
-    }
-  }
-
-  for (const s of (situations.data ?? [])) {
-    if (s.title.toLowerCase().includes(q) || s.scenario?.toLowerCase().includes(q)) {
-      results.push({
-        id: s.id,
-        type: "SITUATION",
-        title: s.title,
-        description: s.scenario || "",
-        url: `/modulos/${s.lessons?.slug}/aula/${s.lessons?.slug}` // simplified
       });
     }
   }

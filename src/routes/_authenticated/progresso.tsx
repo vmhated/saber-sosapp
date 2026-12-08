@@ -76,7 +76,7 @@ function ProgressoPage() {
             </div>
             <Clock className="size-6 text-primary" />
           </div>
-          <p className="text-xs text-muted-foreground mt-4">Tempo total em aulas e PDFs</p>
+          <p className="text-xs text-muted-foreground mt-4">Tempo total em aulas</p>
         </div>
 
         {/* Modules completed */}

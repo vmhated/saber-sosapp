@@ -113,7 +113,7 @@ export interface ModuleState {
   secondsSpent: number;
   nextLesson: Lesson | null;
   smartRecommendation: {
-    type: "lesson" | "pdf" | "quiz" | "next_module" | "review";
+    type: "lesson" | "quiz" | "next_module" | "review";
     label: string;
     description: string;
     actionLabel: string;
@@ -153,10 +153,10 @@ export function useLearningPath(includeUnpublished = false) {
       let smartRecommendation: ModuleState["smartRecommendation"] = null;
       if (nextLesson) {
         smartRecommendation = {
-          type: nextLesson.kind === "pdf" ? "pdf" : "lesson",
+          type: "lesson",
           label: nextLesson.title,
-          description: nextLesson.kind === "pdf" ? "Leia o material complementar" : "Continue de onde parou",
-          actionLabel: nextLesson.kind === "pdf" ? "Ler PDF" : "Assistir aula",
+          description: "Continue de onde parou",
+          actionLabel: "Assistir aula",
           path: "/modulos/$slug/aula/$lessonSlug",
           params: { slug: module.slug, lessonSlug: nextLesson.slug }
         };

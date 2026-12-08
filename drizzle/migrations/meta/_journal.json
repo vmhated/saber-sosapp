@@ -15,6 +15,13 @@
       "when": 1795564239320,
       "tag": "0001_harden_rls_invites_certs_quiz_progress_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796773264253,
+      "tag": "0002_retire_situations_content_pdf_steps",
+      "breakpoints": true
     }
   ]
 }
