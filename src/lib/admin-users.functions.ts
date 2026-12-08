@@ -279,7 +279,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
 
     // 4. Search Filter (searches across name, email, city, or ID)
     if (input.search.trim()) {
-      const s = input.search.trim();
+      const s = input.search.trim().slice(0, 100).replace(/[^\p{L}\p{N}@._\- ]/gu, "");
       const isUuid = s.match(/^[0-9a-fA-F-]{36}$/);
       if (isUuid) {
         query = query.eq("id", s);
