@@ -34,8 +34,8 @@ import {
 } from "@/components/certificates/types";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
 import {
-  getCertificateEligibility,
-  getFinalCertificateEligibility,
+  getMyModulesCertificateEligibility,
+  getMyFinalCertificateEligibility,
   requestIssueCertificate,
   requestIssueFinalCertificate,
   EligibilityResult,
@@ -73,8 +73,8 @@ function CertificadosPage() {
   const { data: modules } = useModules();
 
   // Server functions
-  const checkEligibilityFn = useServerFn(getCertificateEligibility);
-  const checkFinalEligibilityFn = useServerFn(getFinalCertificateEligibility);
+  const checkEligibilityFn = useServerFn(getMyModulesCertificateEligibility);
+  const checkFinalEligibilityFn = useServerFn(getMyFinalCertificateEligibility);
   const issueModuleCertFn = useServerFn(requestIssueCertificate);
   const issueFinalCertFn = useServerFn(requestIssueFinalCertificate);
 
@@ -92,37 +92,16 @@ function CertificadosPage() {
   const studentName = profile?.full_name || user?.email?.split("@")[0] || "Aluno S.O.S Saber";
   const studentPhoto = profile?.avatar_url || null;
 
-  // Query Eligibilities for all published modules
-  const { data: moduleEligibilities } = useQuery<Record<string, EligibilityResult>>({
+  // Elegibilidade calculada no servidor para o aluno do token (uma única chamada)
+  const { data: moduleEligibilities, isError: eligibilityError } = useQuery<Record<string, EligibilityResult>>({
     queryKey: ["modules-eligibility", user?.id],
-    queryFn: async () => {
-      if (!user || !modules) return {};
-      const results: Record<string, EligibilityResult> = {};
-      for (const m of modules) {
-        try {
-          results[m.id] = await checkEligibilityFn({
-            data: { userId: user.id, moduleId: m.id },
-          });
-        } catch (err) {
-          // Fallback if RPC pending
-        }
-      }
-      return results;
-    },
-    enabled: !!user?.id && !!modules?.length,
+    queryFn: () => checkEligibilityFn(),
+    enabled: !!user?.id,
   });
 
-  // Query Final Certificate Eligibility
   const { data: finalEligibility } = useQuery<FinalEligibilityResult | null>({
     queryKey: ["final-eligibility", user?.id],
-    queryFn: async () => {
-      if (!user) return null;
-      try {
-        return await checkFinalEligibilityFn({ data: { userId: user.id } });
-      } catch (err) {
-        return null;
-      }
-    },
+    queryFn: () => checkFinalEligibilityFn(),
     enabled: !!user?.id,
   });
 
@@ -134,6 +113,7 @@ function CertificadosPage() {
       toast.success("Certificado de Módulo emitido com sucesso!");
       await qc.invalidateQueries({ queryKey: ["certificates"] });
       await qc.invalidateQueries({ queryKey: ["modules-eligibility"] });
+      await qc.invalidateQueries({ queryKey: ["final-eligibility"] });
 
       if (res.certificate) {
         const module = modules?.find((m) => m.id === moduleId);
@@ -262,6 +242,12 @@ function CertificadosPage() {
       {/* TAB 1: MODULE CERTIFICATES */}
       {activeTab === "modules" && (
         <div className="space-y-6">
+          {eligibilityError && (
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
+              Não foi possível verificar os requisitos dos certificados agora. Tente recarregar a página.
+            </div>
+          )}
           {certsLoading || !modules ? (
             <div className="flex h-48 items-center justify-center gap-2 text-muted-foreground text-sm font-semibold">
               <Loader2 className="size-5 animate-spin text-primary" /> Carregando status dos certificados...
@@ -397,7 +383,7 @@ function CertificadosPage() {
                                   isQuizPassed ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
                                 }`}
                               >
-                                Simulado: {statusDetails?.quiz_score}% {isQuizPassed ? "(Aprovado)" : "(Nota mínima: 70%)"}
+                                Simulado: {statusDetails?.quiz_score}% {isQuizPassed ? "(Aprovado)" : `(Nota mínima: ${statusDetails?.min_required_score ?? 85}%)`}
                               </span>
                             ) : (
                               <span className="flex items-center gap-1 font-medium text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md">

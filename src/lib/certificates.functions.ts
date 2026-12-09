@@ -57,37 +57,20 @@ export interface CertificateValidationResult {
   message: string;
 }
 
-export const getModuleCompletionStatus = createServerFn({ method: "POST" })
+/** Elegibilidade do aluno logado para todos os módulos publicados, indexada por module_id. */
+export const getMyModulesCertificateEligibility = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { userId: string; moduleId: string }) => z.object({ userId: z.string(), moduleId: z.string() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const res = await (context.supabase as any).rpc("calculate_module_completion_status", {
-      p_user_id: data.userId,
-      p_module_id: data.moduleId,
-    });
+  .handler(async ({ context }) => {
+    const res = await (context.supabase as any).rpc("get_my_modules_certificate_eligibility");
     if (res.error) throw new Error(res.error.message);
-    return res.data as ModuleCompletionDetails;
+    return (res.data ?? {}) as Record<string, EligibilityResult>;
   });
 
-export const getCertificateEligibility = createServerFn({ method: "POST" })
+/** Elegibilidade do aluno logado para o Certificado Final. */
+export const getMyFinalCertificateEligibility = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { userId: string; moduleId: string }) => z.object({ userId: z.string(), moduleId: z.string() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const res = await (context.supabase as any).rpc("check_certificate_eligibility", {
-      p_user_id: data.userId,
-      p_module_id: data.moduleId,
-    });
-    if (res.error) throw new Error(res.error.message);
-    return res.data as EligibilityResult;
-  });
-
-export const getFinalCertificateEligibility = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: { userId: string }) => z.object({ userId: z.string() }).parse(data))
-  .handler(async ({ data, context }) => {
-    const res = await (context.supabase as any).rpc("check_final_certificate_eligibility", {
-      p_user_id: data.userId,
-    });
+  .handler(async ({ context }) => {
+    const res = await (context.supabase as any).rpc("get_my_final_certificate_eligibility");
     if (res.error) throw new Error(res.error.message);
     return res.data as FinalEligibilityResult;
   });

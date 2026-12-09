@@ -161,14 +161,14 @@ export async function fetchAchievements(userId: string): Promise<Achievement[]> 
   );
 }
 
-/** Certificates are validated and issued server-side (completion + passing score). */
-export async function issueCertificate(input: {
-  userId: string; moduleId: string | null; kind: "module" | "general"; score: number; hours: number;
-}) {
-  if (!input.moduleId) return [] as Certificate[];
-  const res = await (db as any).rpc("issue_module_certificate", { _module_id: input.moduleId });
+/**
+ * Emite o certificado do módulo para o usuário logado. Elegibilidade, nota e
+ * tempo são calculados no servidor; reemitir devolve o certificado existente.
+ */
+export async function issueModuleCertificate(moduleId: string): Promise<Certificate | null> {
+  const res = await (db as any).rpc("issue_module_certificate", { p_module_id: moduleId });
   if (res.error) throw new Error(res.error.message);
-  return (res.data ? [res.data] : []) as Certificate[];
+  return (res.data?.certificate ?? null) as Certificate | null;
 }
 
 export async function fetchProfile(userId: string) {

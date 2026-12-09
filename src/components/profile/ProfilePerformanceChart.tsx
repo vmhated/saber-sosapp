@@ -38,7 +38,7 @@ export function ProfilePerformanceChart({ attempts = [] }: ProfilePerformanceCha
           <div className="h-40 flex items-end justify-between gap-2 border-b border-border pb-2 px-2">
             {sortedAttempts.slice(-6).map((attempt, idx) => {
               const scoreNum = Number(attempt.score) || 0;
-              const isPassed = attempt.passed || scoreNum >= 70;
+              const isPassed = attempt.passed || scoreNum >= 85;
 
               return (
                 <div key={attempt.id || idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
@@ -67,10 +67,10 @@ export function ProfilePerformanceChart({ attempts = [] }: ProfilePerformanceCha
 
           <div className="flex justify-between text-[11px] text-muted-foreground font-medium">
             <span className="flex items-center gap-1">
-              <span className="size-2 rounded-full bg-emerald-500" /> Aprovado (≥70%)
+              <span className="size-2 rounded-full bg-emerald-500" /> Aprovado (≥85%)
             </span>
             <span className="flex items-center gap-1">
-              <span className="size-2 rounded-full bg-amber-500" /> Abaixo da Meta (&lt;70%)
+              <span className="size-2 rounded-full bg-amber-500" /> Abaixo da Meta (&lt;85%)
             </span>
           </div>
         </div>

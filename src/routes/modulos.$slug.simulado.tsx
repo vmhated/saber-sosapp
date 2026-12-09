@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchQuestions, submitQuizAttempt, issueCertificate } from "@/lib/queries";
+import { fetchQuestions, submitQuizAttempt, issueModuleCertificate } from "@/lib/queries";
 import { shuffle } from "@/lib/platform";
 
 function formatSlugLabel(slug: string): string {
@@ -338,13 +338,7 @@ function SimuladoPage() {
 
       if (passed) {
         try {
-          await issueCertificate({
-            userId: user.id,
-            moduleId: state.module.id,
-            kind: "module",
-            score,
-            hours: 0,
-          });
+          await issueModuleCertificate(state.module.id);
         } catch {
           toast.info("Certificado será emitido após a conclusão de todas as aulas do módulo.");
         }
@@ -362,6 +356,8 @@ function SimuladoPage() {
     if (user) {
       qc.invalidateQueries({ queryKey: ["quiz-attempts", user.id] });
       qc.invalidateQueries({ queryKey: ["certificates", user.id] });
+      qc.invalidateQueries({ queryKey: ["modules-eligibility", user.id] });
+      qc.invalidateQueries({ queryKey: ["final-eligibility", user.id] });
       qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
     }
   };
