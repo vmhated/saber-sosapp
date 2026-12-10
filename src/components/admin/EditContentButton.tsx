@@ -15,9 +15,10 @@ export function EditContentButton({ type, id, moduleId, className }: EditContent
 
   if (!isSuperAdmin) return null;
 
-  const editPath = type === "module" 
-    ? `/admin/modules/${id}/edit`
-    : `/admin/modules/${moduleId}/lessons/${id}/edit`;
+  const editPath =
+    type === "module"
+      ? `/admin/modules/${id}/edit`
+      : `/admin/modules/${moduleId}/lessons/${id}/edit`;
 
   return (
     <Button

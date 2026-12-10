@@ -1,16 +1,30 @@
 import { supabase } from "@/integrations/supabase/client";
 import type {
-  Certificate, Lesson, LessonProgress, Module, PlatformRole, Question, QuickReference, QuizAttempt, Tip,
-  LessonActivity, ModuleReview, ContentReference, LessonStepProgress, EmergencyService,
-  Achievement, AdminInvite,
+  Certificate,
+  Lesson,
+  LessonProgress,
+  Module,
+  PlatformRole,
+  Question,
+  QuickReference,
+  QuizAttempt,
+  Tip,
+  LessonActivity,
+  ModuleReview,
+  ContentReference,
+  LessonStepProgress,
+  EmergencyService,
+  Achievement,
+  AdminInvite,
 } from "./platform";
 
 import { z } from "zod";
 
-
 // bridge to untyped platform tables while schema generation is pending
 const db = supabase as unknown as {
-  from: <T = any>(table: string) => {
+  from: <T = any>(
+    table: string,
+  ) => {
     select: (columns?: string) => any;
     insert: (values: any) => any;
     update: (values: any) => any;
@@ -45,7 +59,6 @@ export const qk = {
   history: () => ["content-history"] as const,
 };
 
-
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
   return (data ?? []) as T;
@@ -69,7 +82,10 @@ export async function fetchModuleBySlug(slug: string): Promise<Module | null> {
   return res.data as Module | null;
 }
 
-export async function fetchLessons(moduleId?: string, includeUnpublished = false): Promise<Lesson[]> {
+export async function fetchLessons(
+  moduleId?: string,
+  includeUnpublished = false,
+): Promise<Lesson[]> {
   let query = db.from("lessons").select("*").order("order_index");
   if (moduleId) query = query.eq("module_id", moduleId);
   if (!includeUnpublished) query = query.eq("status", "published");
@@ -77,7 +93,9 @@ export async function fetchLessons(moduleId?: string, includeUnpublished = false
 }
 
 export async function fetchProgress(userId: string): Promise<LessonProgress[]> {
-  return unwrap<LessonProgress[]>(await db.from("lesson_progress").select("*").eq("user_id", userId));
+  return unwrap<LessonProgress[]>(
+    await db.from("lesson_progress").select("*").eq("user_id", userId),
+  );
 }
 
 export async function upsertProgress(input: {
@@ -96,15 +114,23 @@ export async function upsertProgress(input: {
     last_seen_at: new Date().toISOString(),
   };
   if (input.secondsSpent !== undefined) payload.seconds_spent = input.secondsSpent;
-  if (input.videoPosition !== undefined) payload.video_position_seconds = Math.floor(input.videoPosition);
+  if (input.videoPosition !== undefined)
+    payload.video_position_seconds = Math.floor(input.videoPosition);
   if (input.reachedEnd !== undefined) payload.reached_end = input.reachedEnd;
   if (input.completed) payload.completed_at = new Date().toISOString();
-  const res = await db.from("lesson_progress").upsert(payload, { onConflict: "user_id,lesson_id" }).select().maybeSingle();
+  const res = await db
+    .from("lesson_progress")
+    .upsert(payload, { onConflict: "user_id,lesson_id" })
+    .select()
+    .maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data as LessonProgress;
 }
 
-export async function fetchQuestions(moduleId: string, includeInactive = false): Promise<Question[]> {
+export async function fetchQuestions(
+  moduleId: string,
+  includeInactive = false,
+): Promise<Question[]> {
   // Students receive questions WITHOUT the answer key (correct_index/explanation).
   const res = await (db as any).rpc("get_module_questions", { _module_id: moduleId });
   if (res.error) throw new Error(res.error.message);
@@ -112,18 +138,30 @@ export async function fetchQuestions(moduleId: string, includeInactive = false):
 }
 
 export async function fetchAllQuestions(): Promise<Question[]> {
-  return unwrap<Question[]>(await db.from("questions").select("*").order("created_at", { ascending: false }));
+  return unwrap<Question[]>(
+    await db.from("questions").select("*").order("created_at", { ascending: false }),
+  );
 }
 
 export async function fetchAttempts(userId: string): Promise<QuizAttempt[]> {
   return unwrap<QuizAttempt[]>(
-    await db.from("quiz_attempts").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+    await db
+      .from("quiz_attempts")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false }),
   );
 }
 
 /** Grading happens server-side; the client only submits the chosen option per question. */
-export async function submitQuizAttempt(moduleId: string, answers: { question_id: string; chosen: number }[]) {
-  const res = await (db as any).rpc("submit_quiz_attempt", { _module_id: moduleId, _answers: answers });
+export async function submitQuizAttempt(
+  moduleId: string,
+  answers: { question_id: string; chosen: number }[],
+) {
+  const res = await (db as any).rpc("submit_quiz_attempt", {
+    _module_id: moduleId,
+    _answers: answers,
+  });
   if (res.error) throw new Error(res.error.message);
   return res.data as QuizAttempt;
 }
@@ -140,24 +178,31 @@ export async function fetchTips(includeInactive = false): Promise<Tip[]> {
   return unwrap<Tip[]>(await query);
 }
 
-export async function fetchCertificates(userId: string): Promise<(Certificate & { module_title?: string })[]> {
-  const res = await db.from("certificates")
+export async function fetchCertificates(
+  userId: string,
+): Promise<(Certificate & { module_title?: string })[]> {
+  const res = await db
+    .from("certificates")
     .select("*, modules(title)")
     .eq("user_id", userId)
     .eq("status", "active")
     .order("issued_at", { ascending: false });
-  
+
   if (res.error) throw new Error(res.error.message);
-  
+
   return (res.data ?? []).map((cert: any) => ({
     ...cert,
-    module_title: cert.modules?.title || cert.module_name_snapshot
+    module_title: cert.modules?.title || cert.module_name_snapshot,
   }));
 }
 
 export async function fetchAchievements(userId: string): Promise<Achievement[]> {
   return unwrap<Achievement[]>(
-    await db.from("user_achievements").select("*").eq("user_id", userId).order("unlocked_at", { ascending: false }),
+    await db
+      .from("user_achievements")
+      .select("*")
+      .eq("user_id", userId)
+      .order("unlocked_at", { ascending: false }),
   );
 }
 
@@ -172,19 +217,48 @@ export async function issueModuleCertificate(moduleId: string): Promise<Certific
 }
 
 export async function fetchProfile(userId: string) {
-  const res = await db.from("profiles").select("id, full_name, avatar_url, department, reference_city, xp, level, current_streak, longest_streak").eq("id", userId).maybeSingle();
+  const res = await db
+    .from("profiles")
+    .select(
+      "id, full_name, avatar_url, department, reference_city, xp, level, current_streak, longest_streak",
+    )
+    .eq("id", userId)
+    .maybeSingle();
   if (res.error) throw new Error(res.error.message);
-  return res.data as { id: string; full_name: string | null; avatar_url: string | null; department: string | null; reference_city: string | null; xp: number; level: number; current_streak: number; longest_streak: number } | null;
+  return res.data as {
+    id: string;
+    full_name: string | null;
+    avatar_url: string | null;
+    department: string | null;
+    reference_city: string | null;
+    xp: number;
+    level: number;
+    current_streak: number;
+    longest_streak: number;
+  } | null;
 }
 
-export async function saveProfile(userId: string, values: { full_name?: string | null; avatar_url?: string | null; reference_city?: string | null; department?: string | null }) {
-  const res = await db.from("profiles").upsert({ id: userId, ...values }).select().maybeSingle();
+export async function saveProfile(
+  userId: string,
+  values: {
+    full_name?: string | null;
+    avatar_url?: string | null;
+    reference_city?: string | null;
+    department?: string | null;
+  },
+) {
+  const res = await db
+    .from("profiles")
+    .upsert({ id: userId, ...values })
+    .select()
+    .maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data;
 }
 
 export async function fetchHistory() {
-  const res = await db.from("content_history")
+  const res = await db
+    .from("content_history")
     .select("*, profiles:user_id(full_name)")
     .order("created_at", { ascending: false })
     .limit(50);
@@ -211,7 +285,14 @@ export async function deleteRow(table: string, id: string) {
   if (res.error) throw new Error(res.error.message);
 }
 
-export async function logReview(input: { entity: string; entityId: string; entityTitle: string; action: string; notes?: string; actor: string }) {
+export async function logReview(input: {
+  entity: string;
+  entityId: string;
+  entityTitle: string;
+  action: string;
+  notes?: string;
+  actor: string;
+}) {
   const res = await db.from("content_reviews").insert({
     entity: input.entity,
     entity_id: input.entityId,
@@ -225,41 +306,93 @@ export async function logReview(input: { entity: string; entityId: string; entit
 
 export async function fetchReviews() {
   return unwrap<
-    { id: string; entity: string; entity_id: string; entity_title: string | null; action: string; notes: string | null; actor: string | null; created_at: string }[]
-  >(await db.from("content_reviews").select("*").order("created_at", { ascending: false }).limit(50));
+    {
+      id: string;
+      entity: string;
+      entity_id: string;
+      entity_title: string | null;
+      action: string;
+      notes: string | null;
+      actor: string | null;
+      created_at: string;
+    }[]
+  >(
+    await db
+      .from("content_reviews")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50),
+  );
 }
 
 export async function fetchAdminStats() {
-  const [modules, lessons, attempts, certificates, progress, questions, people] = await Promise.all([
-    db.from("modules").select("id, title, slug, status"),
-    db.from("lessons").select("id, title, module_id, status, kind"),
-    db.from("quiz_attempts").select("id, module_id, score, passed, created_at"),
-    db.from("certificates").select("id, kind, issued_at"),
-    db.from("lesson_progress").select("lesson_id, module_id, user_id, seconds_spent, completed_at"),
-    db.from("questions").select("id, module_id, active"),
-    db.from("profiles").select("id, full_name, avatar_url, created_at"),
-  ]);
+  const [modules, lessons, attempts, certificates, progress, questions, people] = await Promise.all(
+    [
+      db.from("modules").select("id, title, slug, status"),
+      db.from("lessons").select("id, title, module_id, status, kind"),
+      db.from("quiz_attempts").select("id, module_id, score, passed, created_at"),
+      db.from("certificates").select("id, kind, issued_at"),
+      db
+        .from("lesson_progress")
+        .select("lesson_id, module_id, user_id, seconds_spent, completed_at"),
+      db.from("questions").select("id, module_id, active"),
+      db.from("profiles").select("id, full_name, avatar_url, created_at"),
+    ],
+  );
   return {
     modules: (modules.data ?? []) as { id: string; title: string; slug: string; status: string }[],
-    lessons: (lessons.data ?? []) as { id: string; title: string; module_id: string; status: string; kind: string }[],
-    attempts: (attempts.data ?? []) as { id: string; module_id: string; score: number; passed: boolean; created_at: string }[],
+    lessons: (lessons.data ?? []) as {
+      id: string;
+      title: string;
+      module_id: string;
+      status: string;
+      kind: string;
+    }[],
+    attempts: (attempts.data ?? []) as {
+      id: string;
+      module_id: string;
+      score: number;
+      passed: boolean;
+      created_at: string;
+    }[],
     certificates: (certificates.data ?? []) as { id: string; kind: string; issued_at: string }[],
-    progress: (progress.data ?? []) as { lesson_id: string; module_id: string; user_id: string; seconds_spent: number; completed_at: string | null }[],
+    progress: (progress.data ?? []) as {
+      lesson_id: string;
+      module_id: string;
+      user_id: string;
+      seconds_spent: number;
+      completed_at: string | null;
+    }[],
     questions: (questions.data ?? []) as { id: string; module_id: string; active: boolean }[],
-    people: (people.data ?? []) as { id: string; full_name: string | null; avatar_url: string | null; created_at: string }[],
+    people: (people.data ?? []) as {
+      id: string;
+      full_name: string | null;
+      avatar_url: string | null;
+      created_at: string;
+    }[],
   };
 }
 
 export async function fetchPeople() {
   const [profiles, roles] = await Promise.all([
-    db.from("profiles").select("id, full_name, avatar_url, created_at").order("created_at", { ascending: false }),
+    db
+      .from("profiles")
+      .select("id, full_name, avatar_url, created_at")
+      .order("created_at", { ascending: false }),
     db.from("platform_user_roles").select("user_id, role"),
   ]);
   const roleMap = new Map<string, PlatformRole[]>();
   for (const r of (roles.data ?? []) as { user_id: string; role: PlatformRole }[]) {
     roleMap.set(r.user_id, [...(roleMap.get(r.user_id) ?? []), r.role]);
   }
-  return ((profiles.data ?? []) as { id: string; full_name: string | null; avatar_url: string | null; created_at: string }[]).map((p) => ({
+  return (
+    (profiles.data ?? []) as {
+      id: string;
+      full_name: string | null;
+      avatar_url: string | null;
+      created_at: string;
+    }[]
+  ).map((p) => ({
     ...p,
     roles: roleMap.get(p.id) ?? (["student"] as PlatformRole[]),
   }));
@@ -279,19 +412,28 @@ export async function fetchInvites() {
   return unwrap<AdminInvite[]>(res);
 }
 
-export async function createInvite(email: string, fullName: string, role: PlatformRole, invitedBy: string) {
+export async function createInvite(
+  email: string,
+  fullName: string,
+  role: PlatformRole,
+  invitedBy: string,
+) {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  const res = await db.from("admin_invites").insert({
-    email,
-    full_name: fullName,
-    role,
-    invited_by: invitedBy,
-    token,
-    status: "pending",
-  }).select().single();
-  
+  const res = await db
+    .from("admin_invites")
+    .insert({
+      email,
+      full_name: fullName,
+      role,
+      invited_by: invitedBy,
+      token,
+      status: "pending",
+    })
+    .select()
+    .single();
+
   if (res.error) throw new Error(res.error.message);
   return res.data as AdminInvite;
 }
@@ -304,10 +446,7 @@ export async function fetchInviteByToken(token: string) {
   return (row ?? null) as AdminInvite | null;
 }
 
-
 /* ---------- educational structure queries ---------- */
-
-
 
 export async function fetchLessonActivities(lessonId: string): Promise<LessonActivity[]> {
   // Answer key is never sent to the client; it is checked server-side after submission.
@@ -318,11 +457,16 @@ export async function fetchLessonActivities(lessonId: string): Promise<LessonAct
 
 /** Server-side answer check for a lesson activity. */
 export async function checkLessonActivity(activityId: string, chosen: number) {
-  const res = await (db as any).rpc("check_lesson_activity", { _activity_id: activityId, _chosen: chosen });
+  const res = await (db as any).rpc("check_lesson_activity", {
+    _activity_id: activityId,
+    _chosen: chosen,
+  });
   if (res.error) throw new Error(res.error.message);
   const row = Array.isArray(res.data) ? res.data[0] : res.data;
   return (row ?? { correct: false, correct_index: -1, explanation: null }) as {
-    correct: boolean; correct_index: number; explanation: string | null;
+    correct: boolean;
+    correct_index: number;
+    explanation: string | null;
   };
 }
 
@@ -332,13 +476,28 @@ export async function fetchModuleReview(moduleId: string): Promise<ModuleReview 
   return res.data as ModuleReview | null;
 }
 
-export async function fetchContentReferences(entity: string, entityId: string): Promise<ContentReference[]> {
-  const res = await db.from("content_references").select("*").eq("entity", entity).eq("entity_id", entityId).eq("status", "published");
+export async function fetchContentReferences(
+  entity: string,
+  entityId: string,
+): Promise<ContentReference[]> {
+  const res = await db
+    .from("content_references")
+    .select("*")
+    .eq("entity", entity)
+    .eq("entity_id", entityId)
+    .eq("status", "published");
   return unwrap<ContentReference[]>(res);
 }
 
-export async function fetchLessonStepProgress(userId: string, lessonId: string): Promise<LessonStepProgress[]> {
-  const res = await db.from("lesson_step_progress").select("*").eq("user_id", userId).eq("lesson_id", lessonId);
+export async function fetchLessonStepProgress(
+  userId: string,
+  lessonId: string,
+): Promise<LessonStepProgress[]> {
+  const res = await db
+    .from("lesson_step_progress")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("lesson_id", lessonId);
   return unwrap<LessonStepProgress[]>(res);
 }
 
@@ -366,7 +525,11 @@ export async function upsertLessonStepProgress(input: {
   if (input.payload !== undefined) payload.payload = input.payload;
   if (input.completed) payload.completed_at = new Date().toISOString();
 
-  const res = await db.from("lesson_step_progress").upsert(payload, { onConflict: "user_id,lesson_id,step" }).select().maybeSingle();
+  const res = await db
+    .from("lesson_step_progress")
+    .upsert(payload, { onConflict: "user_id,lesson_id,step" })
+    .select()
+    .maybeSingle();
   if (res.error) throw new Error(res.error.message);
   return res.data as LessonStepProgress;
 }
@@ -381,9 +544,15 @@ export async function startLesson(lessonId: string) {
 
 /** Completes the "video" or "interaction" step; the server checks the elapsed time. */
 export async function completeLessonStep(lessonId: string, step: "video" | "interaction") {
-  const res = await (db as any).rpc("complete_lesson_step", { p_lesson_id: lessonId, p_step: step });
+  const res = await (db as any).rpc("complete_lesson_step", {
+    p_lesson_id: lessonId,
+    p_step: step,
+  });
   if (res.error) throw new Error(res.error.message);
-  return (res.data ?? { completed: false, remaining_seconds: 0 }) as { completed: boolean; remaining_seconds: number };
+  return (res.data ?? { completed: false, remaining_seconds: 0 }) as {
+    completed: boolean;
+    remaining_seconds: number;
+  };
 }
 
 /** Marks the lesson as completed once video and activity are done. */
@@ -405,7 +574,11 @@ export async function fetchEmergencyServices(city?: string): Promise<EmergencySe
   return unwrap<EmergencyService[]>(res);
 }
 
-export async function searchNearbyServices(lat: number, lng: number, radiusKm: number = 20): Promise<EmergencyService[]> {
+export async function searchNearbyServices(
+  lat: number,
+  lng: number,
+  radiusKm: number = 20,
+): Promise<EmergencyService[]> {
   // In a real Google Maps integration, this would call a server function.
   // For now, we fetch verified services and could potentially filter by distance.
   const res = await db.from("emergency_services").select("*").eq("status", "active");
@@ -437,7 +610,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
 
   const results: SearchResult[] = [];
 
-  for (const m of (modules.data ?? [])) {
+  for (const m of modules.data ?? []) {
     if (m.title.toLowerCase().includes(q) || m.summary?.toLowerCase().includes(q)) {
       results.push({
         id: m.id,
@@ -445,12 +618,12 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
         title: m.title,
         description: m.summary || "",
         slug: m.slug,
-        url: `/modulos/${m.slug}`
+        url: `/modulos/${m.slug}`,
       });
     }
   }
-  
-  for (const l of (lessons.data ?? [])) {
+
+  for (const l of lessons.data ?? []) {
     if (l.title.toLowerCase().includes(q) || l.description?.toLowerCase().includes(q)) {
       results.push({
         id: l.id,
@@ -460,12 +633,12 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
         moduleTitle: l.modules?.title,
         moduleSlug: l.modules?.slug,
         lessonSlug: l.slug,
-        url: `/modulos/${l.modules?.slug}/aula/${l.slug}`
+        url: `/modulos/${l.modules?.slug}/aula/${l.slug}`,
       });
     }
   }
 
-  for (const qr of (quickRef.data ?? [])) {
+  for (const qr of quickRef.data ?? []) {
     if (qr.title.toLowerCase().includes(q) || qr.summary?.toLowerCase().includes(q)) {
       results.push({
         id: qr.id,
@@ -473,7 +646,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
         title: qr.title,
         description: qr.summary || "",
         category: qr.category,
-        url: `/consulta`
+        url: `/consulta`,
       });
     }
   }

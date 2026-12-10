@@ -27,7 +27,8 @@ export function extractYoutubeId(input?: string | null): string | null {
     candidate = parts[0] ?? null;
   } else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
     if (parts[0] === "watch") candidate = url.searchParams.get("v");
-    else if (["embed", "shorts", "v", "live"].includes(parts[0] ?? "")) candidate = parts[1] ?? null;
+    else if (["embed", "shorts", "v", "live"].includes(parts[0] ?? ""))
+      candidate = parts[1] ?? null;
     else candidate = url.searchParams.get("v");
   }
 

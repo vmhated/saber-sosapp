@@ -1,4 +1,5 @@
-export type CertificateStatus = "CERTIFICATE_AVAILABLE" | "CERTIFICATE_PENDING" | "CERTIFICATE_REVOKED";
+export type CertificateStatus =
+  "CERTIFICATE_AVAILABLE" | "CERTIFICATE_PENDING" | "CERTIFICATE_REVOKED";
 
 export interface ModuleCertificateData {
   id: string;
@@ -64,13 +65,14 @@ export const MOCK_MODULE_CERTIFICATES: ModuleCertificateData[] = [
     verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M01-9F83A2",
     status: "CERTIFICATE_AVAILABLE",
     moduleId: "mod-1",
-    moduleSlug: "suporte-basico-vida"
+    moduleSlug: "suporte-basico-vida",
   },
   {
     id: "mock-cert-2",
     kind: "module",
     studentName: "Victor Manoel de Oliveira Santos Albuquerque",
-    studentPhoto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+    studentPhoto:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
     moduleName: "Atendimento a Hemorragias Graves, Choque Hipovolêmico & Torniquetes Táticos",
     score: 88,
     moduleTime: "6h 15min",
@@ -79,7 +81,7 @@ export const MOCK_MODULE_CERTIFICATES: ModuleCertificateData[] = [
     verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M02-4D78E1",
     status: "CERTIFICATE_AVAILABLE",
     moduleId: "mod-2",
-    moduleSlug: "hemorragias-graves"
+    moduleSlug: "hemorragias-graves",
   },
   {
     id: "mock-cert-3",
@@ -94,8 +96,8 @@ export const MOCK_MODULE_CERTIFICATES: ModuleCertificateData[] = [
     verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M03-B21C77",
     status: "CERTIFICATE_AVAILABLE",
     moduleId: "mod-3",
-    moduleSlug: "desobstrucao-vias-aereas"
-  }
+    moduleSlug: "desobstrucao-vias-aereas",
+  },
 ];
 
 export const MOCK_FINAL_CERTIFICATE: FinalCertificateData = {
@@ -110,5 +112,5 @@ export const MOCK_FINAL_CERTIFICATE: FinalCertificateData = {
   completionDate: "17 de Agosto de 2026",
   certificateCode: "SOS-2026-FINAL-88A31C",
   verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-FINAL-88A31C",
-  status: "CERTIFICATE_AVAILABLE"
+  status: "CERTIFICATE_AVAILABLE",
 };

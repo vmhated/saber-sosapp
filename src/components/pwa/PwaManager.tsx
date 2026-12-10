@@ -63,7 +63,8 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     const handleOffline = () => {
       setIsOffline(true);
       toast.warning("Modo Offline Ativo", {
-        description: "A Biblioteca Inteligente e os Protocolos de Emergência continuam disponíveis sem internet!",
+        description:
+          "A Biblioteca Inteligente e os Protocolos de Emergência continuam disponíveis sem internet!",
         duration: 7000,
         icon: <WifiOff className="w-5 h-5 text-amber-500" />,
       });
@@ -133,10 +134,16 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">App Saber S.O.S</span>
-                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-500 border border-emerald-500/20">Modo Offline</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    App Saber S.O.S
+                  </span>
+                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-500 border border-emerald-500/20">
+                    Modo Offline
+                  </span>
                 </div>
-                <h4 className="mt-0.5 text-sm font-bold text-foreground">Instalar no seu dispositivo</h4>
+                <h4 className="mt-0.5 text-sm font-bold text-foreground">
+                  Instalar no seu dispositivo
+                </h4>
                 <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                   Acesse protocolos de emergência instantaneamente, mesmo sem conexão de internet.
                 </p>

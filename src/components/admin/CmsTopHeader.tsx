@@ -1,10 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  BookOpen,
-  ArrowLeft,
-  Users,
-  ShieldCheck,
-} from "lucide-react";
+import { BookOpen, ArrowLeft, Users, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRole } from "@/hooks/use-platform";
@@ -40,7 +35,10 @@ export function CmsTopHeader() {
             <BookOpen className="size-4" />
           </div>
           <span>CMS Educacional</span>
-          <Badge variant="outline" className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border-primary/30 text-primary bg-primary/10">
+          <Badge
+            variant="outline"
+            className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border-primary/30 text-primary bg-primary/10"
+          >
             PRO CMS
           </Badge>
         </div>
@@ -49,7 +47,9 @@ export function CmsTopHeader() {
       {/* Center Nav Tabs */}
       <nav className="hidden md:flex items-center gap-1 p-1 bg-muted/40 rounded-full border border-border/50">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.href || (item.href === "/admin/modules" && location.pathname.startsWith("/admin/modules"));
+          const isActive =
+            location.pathname === item.href ||
+            (item.href === "/admin/modules" && location.pathname.startsWith("/admin/modules"));
           return (
             <Button
               key={item.href}
@@ -57,7 +57,9 @@ export function CmsTopHeader() {
               variant={isActive ? "secondary" : "ghost"}
               size="sm"
               className={`rounded-full px-4 text-xs font-bold transition-all h-7 ${
-                isActive ? "bg-background text-foreground shadow-xs font-extrabold" : "text-muted-foreground hover:text-foreground"
+                isActive
+                  ? "bg-background text-foreground shadow-xs font-extrabold"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Link to={item.href as any}>{item.label}</Link>

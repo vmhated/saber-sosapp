@@ -17,7 +17,7 @@ interface GuillocheProps {
 export function GuillocheSecurityBorder({
   className = "",
   color = "#E53935",
-  opacity = 0.4
+  opacity = 0.4,
 }: GuillocheProps) {
   return (
     <svg
@@ -27,12 +27,7 @@ export function GuillocheSecurityBorder({
       viewBox="0 0 1120 792"
     >
       <defs>
-        <pattern
-          id="guillocheWavePattern"
-          width="40"
-          height="20"
-          patternUnits="userSpaceOnUse"
-        >
+        <pattern id="guillocheWavePattern" width="40" height="20" patternUnits="userSpaceOnUse">
           <path
             d="M 0 10 C 10 0, 30 20, 40 10 M 0 15 C 10 5, 30 25, 40 15 M 0 5 C 10 -5, 30 15, 40 5"
             fill="none"
@@ -105,7 +100,15 @@ export function GuillocheSecurityBorder({
           strokeWidth="1"
           strokeOpacity={opacity * 0.9}
         />
-        <circle cx="16" cy="16" r="4" fill="none" stroke={color} strokeWidth="1" strokeOpacity={opacity} />
+        <circle
+          cx="16"
+          cy="16"
+          r="4"
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
+          strokeOpacity={opacity}
+        />
         <path d="M6 6 L28 6 M6 6 L6 28" stroke={color} strokeWidth="2" strokeOpacity={opacity} />
       </g>
 
@@ -118,8 +121,21 @@ export function GuillocheSecurityBorder({
           strokeWidth="1"
           strokeOpacity={opacity * 0.9}
         />
-        <circle cx="-16" cy="16" r="4" fill="none" stroke={color} strokeWidth="1" strokeOpacity={opacity} />
-        <path d="M-6 6 L-28 6 M-6 6 L-6 28" stroke={color} strokeWidth="2" strokeOpacity={opacity} />
+        <circle
+          cx="-16"
+          cy="16"
+          r="4"
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
+          strokeOpacity={opacity}
+        />
+        <path
+          d="M-6 6 L-28 6 M-6 6 L-6 28"
+          stroke={color}
+          strokeWidth="2"
+          strokeOpacity={opacity}
+        />
       </g>
 
       {/* Bottom Left */}
@@ -131,8 +147,21 @@ export function GuillocheSecurityBorder({
           strokeWidth="1"
           strokeOpacity={opacity * 0.9}
         />
-        <circle cx="16" cy="-16" r="4" fill="none" stroke={color} strokeWidth="1" strokeOpacity={opacity} />
-        <path d="M6 -6 L28 -6 M6 -6 L6 -28" stroke={color} strokeWidth="2" strokeOpacity={opacity} />
+        <circle
+          cx="16"
+          cy="-16"
+          r="4"
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
+          strokeOpacity={opacity}
+        />
+        <path
+          d="M6 -6 L28 -6 M6 -6 L6 -28"
+          stroke={color}
+          strokeWidth="2"
+          strokeOpacity={opacity}
+        />
       </g>
 
       {/* Bottom Right */}
@@ -144,8 +173,21 @@ export function GuillocheSecurityBorder({
           strokeWidth="1"
           strokeOpacity={opacity * 0.9}
         />
-        <circle cx="-16" cy="-16" r="4" fill="none" stroke={color} strokeWidth="1" strokeOpacity={opacity} />
-        <path d="M-6 -6 L-28 -6 M-6 -6 L-6 -28" stroke={color} strokeWidth="2" strokeOpacity={opacity} />
+        <circle
+          cx="-16"
+          cy="-16"
+          r="4"
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
+          strokeOpacity={opacity}
+        />
+        <path
+          d="M-6 -6 L-28 -6 M-6 -6 L-6 -28"
+          stroke={color}
+          strokeWidth="2"
+          strokeOpacity={opacity}
+        />
       </g>
     </svg>
   );
@@ -157,7 +199,7 @@ export function GuillocheSecurityBorder({
 export function GuillocheRosette({
   size = 120,
   color = "#E53935",
-  className = ""
+  className = "",
 }: {
   size?: number;
   color?: string;
@@ -186,10 +228,43 @@ export function GuillocheRosette({
       height={size}
       className={`select-none pointer-events-none ${className}`}
     >
-      <circle cx="50" cy="50" r="48" fill="none" stroke={color} strokeWidth="0.5" strokeOpacity="0.3" />
-      <circle cx="50" cy="50" r="46" fill="none" stroke={color} strokeWidth="0.8" strokeOpacity="0.5" strokeDasharray="1.5 1.5" />
-      <circle cx="50" cy="50" r="34" fill="none" stroke={color} strokeWidth="0.6" strokeOpacity="0.4" />
-      <circle cx="50" cy="50" r="22" fill="none" stroke={color} strokeWidth="0.75" strokeOpacity="0.6" />
+      <circle
+        cx="50"
+        cy="50"
+        r="48"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.5"
+        strokeOpacity="0.3"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="46"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.8"
+        strokeOpacity="0.5"
+        strokeDasharray="1.5 1.5"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="34"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.6"
+        strokeOpacity="0.4"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="22"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.75"
+        strokeOpacity="0.6"
+      />
 
       {paths.map((dStr, idx) => (
         <path
@@ -232,7 +307,7 @@ export function GuillocheRosette({
 export function CertificateHonorSeal({
   variant = "crimson",
   size = 90,
-  className = ""
+  className = "",
 }: {
   variant?: "crimson" | "gold";
   size?: number;
@@ -249,13 +324,17 @@ export function CertificateHonorSeal({
       <div className="absolute -bottom-3 flex justify-center gap-1.5 w-full pointer-events-none">
         <div
           className={`w-3.5 h-6 rounded-b-xs shadow-md transform -rotate-12 ${
-            isGold ? "bg-gradient-to-b from-amber-600 to-amber-900" : "bg-gradient-to-b from-red-600 to-red-950"
+            isGold
+              ? "bg-gradient-to-b from-amber-600 to-amber-900"
+              : "bg-gradient-to-b from-red-600 to-red-950"
           }`}
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)" }}
         />
         <div
           className={`w-3.5 h-6 rounded-b-xs shadow-md transform rotate-12 ${
-            isGold ? "bg-gradient-to-b from-amber-600 to-amber-900" : "bg-gradient-to-b from-red-600 to-red-950"
+            isGold
+              ? "bg-gradient-to-b from-amber-600 to-amber-900"
+              : "bg-gradient-to-b from-red-600 to-red-950"
           }`}
           style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)" }}
         />
@@ -312,7 +391,7 @@ export function CertificateHonorSeal({
  */
 export function CertificateDigitalStamp({
   code,
-  variant = "crimson"
+  variant = "crimson",
 }: {
   code: string;
   variant?: "crimson" | "gold";

@@ -29,10 +29,14 @@ export function getLevelRankTitle(level: number): string {
   return "Aprendiz de Socorrista";
 }
 
-export function getXpProgressForLevel(xp: number, level: number): { nextLevelXp: number; progressPercent: number } {
+export function getXpProgressForLevel(
+  xp: number,
+  level: number,
+): { nextLevelXp: number; progressPercent: number } {
   const thresholds = [0, 200, 500, 900, 1400, 2000, 2800, 3800, 5000];
   const currentThreshold = thresholds[Math.min(level - 1, thresholds.length - 1)] || 0;
-  const nextThreshold = thresholds[Math.min(level, thresholds.length - 1)] || currentThreshold + 1000;
+  const nextThreshold =
+    thresholds[Math.min(level, thresholds.length - 1)] || currentThreshold + 1000;
   const currentLevelXp = Math.max(0, xp - currentThreshold);
   const xpNeeded = nextThreshold - currentThreshold;
   const progressPercent = Math.min(100, Math.round((currentLevelXp / Math.max(1, xpNeeded)) * 100));
@@ -65,11 +69,7 @@ export function ProfileHero({
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
         {/* Avatar Upload Container */}
         <div className="shrink-0">
-          <AvatarUpload
-            userId={userId}
-            currentAvatarUrl={avatarUrl}
-            userName={displayName}
-          />
+          <AvatarUpload userId={userId} currentAvatarUrl={avatarUrl} userName={displayName} />
         </div>
 
         {/* User Info & Identity */}

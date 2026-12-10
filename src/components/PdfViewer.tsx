@@ -1,7 +1,18 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { 
-  ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Maximize2, Minimize2, 
-  Search, Loader2, Download, List, AlertTriangle, RefreshCw, X 
+import {
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Minimize2,
+  Search,
+  Loader2,
+  Download,
+  List,
+  AlertTriangle,
+  RefreshCw,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +35,7 @@ export const PdfViewer = React.memo(function PdfViewer({
   onLoadSuccess,
   onLoadError,
   allowDownload = true,
-  downloadFileName = "material.pdf"
+  downloadFileName = "material.pdf",
 }: PdfViewerProps) {
   const handlePageChange = (page: number) => {
     if (onPageChange) onPageChange(page);
@@ -35,7 +46,7 @@ export const PdfViewer = React.memo(function PdfViewer({
   const [scale, setScale] = useState<number>(1.0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // UI states
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(() => {
@@ -76,7 +87,8 @@ export const PdfViewer = React.memo(function PdfViewer({
     const onScriptLoad = () => {
       const pdfjsLib = (window as any).pdfjsLib;
       if (pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         setPdfjsLoaded(true);
       }
     };
@@ -86,7 +98,9 @@ export const PdfViewer = React.memo(function PdfViewer({
       if (onLoadErrorRef.current) onLoadErrorRef.current();
     };
 
-    const existingScript = document.querySelector<HTMLScriptElement>(`script[src="${pdfjsCdnUrl}"]`);
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      `script[src="${pdfjsCdnUrl}"]`,
+    );
     if (existingScript) {
       existingScript.addEventListener("load", onScriptLoad);
       existingScript.addEventListener("error", onScriptError);
@@ -130,7 +144,9 @@ export const PdfViewer = React.memo(function PdfViewer({
       } catch (err: any) {
         console.error("PDF.js loading error:", err);
         if (active) {
-          setError("Não foi possível carregar este material. O arquivo pode estar corrompido ou inacessível.");
+          setError(
+            "Não foi possível carregar este material. O arquivo pode estar corrompido ou inacessível.",
+          );
           setLoading(false);
           if (onLoadErrorRef.current) onLoadErrorRef.current();
         }
@@ -145,48 +161,51 @@ export const PdfViewer = React.memo(function PdfViewer({
   }, [pdfjsLoaded, url]);
 
   // Page renderer
-  const renderPage = useCallback(async (pageNum: number, currentScale: number) => {
-    if (!pdf || !canvasRef.current) return;
+  const renderPage = useCallback(
+    async (pageNum: number, currentScale: number) => {
+      if (!pdf || !canvasRef.current) return;
 
-    try {
-      // Cancel previous render task if active
-      if (renderTaskRef.current) {
-        renderTaskRef.current.cancel();
+      try {
+        // Cancel previous render task if active
+        if (renderTaskRef.current) {
+          renderTaskRef.current.cancel();
+        }
+
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: currentScale });
+        const canvas = canvasRef.current;
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = viewport.width * dpr;
+        canvas.height = viewport.height * dpr;
+        canvas.style.width = `${viewport.width}px`;
+        canvas.style.height = `${viewport.height}px`;
+
+        context.scale(dpr, dpr);
+
+        // Render background page color (white)
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, viewport.width, viewport.height);
+
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport,
+        };
+
+        const renderTask = page.render(renderContext);
+        renderTaskRef.current = renderTask;
+        await renderTask.promise;
+        renderTaskRef.current = null;
+      } catch (err: any) {
+        if (err.name !== "RenderingCancelledException") {
+          console.error("Page render error:", err);
+        }
       }
-
-      const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: currentScale });
-      const canvas = canvasRef.current;
-      const context = canvas.getContext("2d", { alpha: false });
-      if (!context) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = viewport.width * dpr;
-      canvas.height = viewport.height * dpr;
-      canvas.style.width = `${viewport.width}px`;
-      canvas.style.height = `${viewport.height}px`;
-
-      context.scale(dpr, dpr);
-
-      // Render background page color (white)
-      context.fillStyle = "#ffffff";
-      context.fillRect(0, 0, viewport.width, viewport.height);
-
-      const renderContext = {
-        canvasContext: context,
-        viewport: viewport
-      };
-
-      const renderTask = page.render(renderContext);
-      renderTaskRef.current = renderTask;
-      await renderTask.promise;
-      renderTaskRef.current = null;
-    } catch (err: any) {
-      if (err.name !== "RenderingCancelledException") {
-        console.error("Page render error:", err);
-      }
-    }
-  }, [pdf]);
+    },
+    [pdf],
+  );
 
   // Re-render page when currentPage or scale changes
   useEffect(() => {
@@ -249,9 +268,10 @@ export const PdfViewer = React.memo(function PdfViewer({
       const unscaledViewport = page.getViewport({ scale: 1 });
       const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
       const scrollbarWidth = 8;
-      const sidebarWidth = (showSidebar && !isMobile) ? 180 : 0;
+      const sidebarWidth = showSidebar && !isMobile ? 180 : 0;
       const padding = isMobile ? 16 : 40;
-      const availableWidth = containerRef.current!.clientWidth - sidebarWidth - scrollbarWidth - padding;
+      const availableWidth =
+        containerRef.current!.clientWidth - sidebarWidth - scrollbarWidth - padding;
       if (availableWidth > 50 && unscaledViewport.width > 0) {
         const newScale = availableWidth / unscaledViewport.width;
         setScale(Number(Math.min(Math.max(newScale, 0.35), 2.5).toFixed(2)));
@@ -386,7 +406,9 @@ export const PdfViewer = React.memo(function PdfViewer({
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 p-8 border border-border rounded-2xl bg-muted/10">
         <Loader2 className="animate-spin size-8 text-primary" />
-        <p className="text-sm font-semibold text-muted-foreground animate-pulse">Carregando visualizador de documentos...</p>
+        <p className="text-sm font-semibold text-muted-foreground animate-pulse">
+          Carregando visualizador de documentos...
+        </p>
       </div>
     );
   }
@@ -400,7 +422,12 @@ export const PdfViewer = React.memo(function PdfViewer({
           <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">{error}</p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="rounded-full">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.location.reload()}
+            className="rounded-full"
+          >
             <RefreshCw className="size-3.5 mr-1.5" /> Recarregar Página
           </Button>
           {allowDownload && (
@@ -414,50 +441,50 @@ export const PdfViewer = React.memo(function PdfViewer({
   }
 
   return (
-    <div 
-      ref={containerRef} 
-      className={`flex flex-col border border-border bg-stone-900 rounded-2xl overflow-hidden shadow-2xl relative select-none ${isFullscreen ? 'fixed inset-0 z-[9999] rounded-none' : 'w-full min-h-[460px] sm:min-h-[550px]'}`}
+    <div
+      ref={containerRef}
+      className={`flex flex-col border border-border bg-stone-900 rounded-2xl overflow-hidden shadow-2xl relative select-none ${isFullscreen ? "fixed inset-0 z-[9999] rounded-none" : "w-full min-h-[460px] sm:min-h-[550px]"}`}
     >
       {/* Top Toolbar */}
       <div className="flex flex-wrap gap-2 items-center justify-between bg-black/90 text-white px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/10 z-10">
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className={`text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8 ${showSidebar ? 'bg-white/15' : ''}`}
-            onClick={() => setShowSidebar(prev => !prev)}
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8 ${showSidebar ? "bg-white/15" : ""}`}
+            onClick={() => setShowSidebar((prev) => !prev)}
             title="Sumário/Miniaturas"
           >
             <List className="size-4 sm:size-4.5" />
           </Button>
-          
+
           <div className="h-4 w-px bg-white/20" />
 
           {/* Page nav */}
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               disabled={currentPage <= 1}
               onClick={handlePrevPage}
               className="text-white hover:bg-white/10 disabled:opacity-30 rounded-full h-7 w-7 sm:h-8 sm:w-8"
             >
               <ChevronLeft className="size-4 sm:size-5" />
             </Button>
-            
+
             <form onSubmit={handlePageInputSubmit} className="flex items-center gap-1">
               <input
                 type="text"
                 value={pageInputValue}
-                onChange={e => setPageInputValue(e.target.value)}
+                onChange={(e) => setPageInputValue(e.target.value)}
                 className="w-8 sm:w-10 bg-white/15 border border-white/15 rounded text-center text-xs py-0.5 font-bold focus:outline-none focus:border-primary text-white"
               />
               <span className="text-[11px] sm:text-xs text-white/60">/ {numPages}</span>
             </form>
 
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               disabled={currentPage >= numPages}
               onClick={handleNextPage}
               className="text-white hover:bg-white/10 disabled:opacity-30 rounded-full h-7 w-7 sm:h-8 sm:w-8"
@@ -469,28 +496,30 @@ export const PdfViewer = React.memo(function PdfViewer({
 
         {/* Center zoom controls */}
         <div className="flex items-center gap-1">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={zoomOut}
             className="text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8"
             title="Afastar"
           >
             <ZoomOut className="size-3.5 sm:size-4.5" />
           </Button>
-          <span className="text-[11px] sm:text-xs font-bold w-10 sm:w-12 text-center text-white/80 font-mono">{Math.round(scale * 100)}%</span>
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <span className="text-[11px] sm:text-xs font-bold w-10 sm:w-12 text-center text-white/80 font-mono">
+            {Math.round(scale * 100)}%
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={zoomIn}
             className="text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8"
             title="Aproximar"
           >
             <ZoomIn className="size-3.5 sm:size-4.5" />
           </Button>
-          <Button 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={fitToWidth}
             className="text-[11px] sm:text-xs text-white/70 hover:bg-white/10 hover:text-white rounded-full px-2 sm:px-2.5 h-6 sm:h-7 ml-0.5 font-bold"
           >
@@ -501,20 +530,20 @@ export const PdfViewer = React.memo(function PdfViewer({
         {/* Right utility buttons */}
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Search trigger */}
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => setSearchOpen(prev => !prev)}
-            className={`rounded-full h-7 w-7 sm:h-8 sm:w-8 text-white hover:bg-white/10 ${searchOpen ? 'bg-primary text-white hover:bg-primary/95' : ''}`}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            className={`rounded-full h-7 w-7 sm:h-8 sm:w-8 text-white hover:bg-white/10 ${searchOpen ? "bg-primary text-white hover:bg-primary/95" : ""}`}
             title="Pesquisar no texto"
           >
             <Search className="size-3.5 sm:size-4.5" />
           </Button>
 
           {allowDownload && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleDownload}
               className="text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8"
               title="Baixar PDF"
@@ -523,14 +552,18 @@ export const PdfViewer = React.memo(function PdfViewer({
             </Button>
           )}
 
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={toggleFullscreen}
             className="text-white hover:bg-white/10 rounded-full h-7 w-7 sm:h-8 sm:w-8"
             title={isFullscreen ? "Sair da Tela Cheia" : "Tela Cheia"}
           >
-            {isFullscreen ? <Minimize2 className="size-3.5 sm:size-4.5" /> : <Maximize2 className="size-3.5 sm:size-4.5" />}
+            {isFullscreen ? (
+              <Minimize2 className="size-3.5 sm:size-4.5" />
+            ) : (
+              <Maximize2 className="size-3.5 sm:size-4.5" />
+            )}
           </Button>
         </div>
       </div>
@@ -544,27 +577,53 @@ export const PdfViewer = React.memo(function PdfViewer({
               type="text"
               placeholder="Pesquisar no PDF..."
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="h-7 sm:h-8 bg-white/10 border-white/10 text-white rounded-lg focus-visible:ring-primary focus-visible:border-primary text-xs"
             />
-            <Button type="submit" size="sm" className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-lg h-7 sm:h-8 text-xs font-bold px-3 shrink-0">
+            <Button
+              type="submit"
+              size="sm"
+              className="bg-[#E53935] hover:bg-[#E53935]/90 rounded-lg h-7 sm:h-8 text-xs font-bold px-3 shrink-0"
+            >
               Buscar
             </Button>
           </form>
 
           {searchResults.length > 0 && (
             <div className="flex items-center gap-1 pl-1.5 border-l border-white/20 text-xs text-white/80 font-semibold shrink-0">
-              <span className="text-[11px]">{currentSearchIdx + 1}/{searchResults.length}</span>
-              <Button variant="ghost" size="icon" onClick={handlePrevSearchMatch} className="h-6 w-6 text-white hover:bg-white/10 rounded-full">
+              <span className="text-[11px]">
+                {currentSearchIdx + 1}/{searchResults.length}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handlePrevSearchMatch}
+                className="h-6 w-6 text-white hover:bg-white/10 rounded-full"
+              >
                 <ChevronLeft className="size-3.5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={handleNextSearchMatch} className="h-6 w-6 text-white hover:bg-white/10 rounded-full">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleNextSearchMatch}
+                className="h-6 w-6 text-white hover:bg-white/10 rounded-full"
+              >
                 <ChevronRight className="size-3.5" />
               </Button>
             </div>
           )}
-          
-          <Button variant="ghost" size="icon" onClick={() => {setSearchOpen(false); setSearchQuery(""); setSearchResults([]); setCurrentSearchIdx(-1);}} className="h-6 w-6 text-white/60 hover:text-white hover:bg-white/10 rounded-full shrink-0">
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              setSearchOpen(false);
+              setSearchQuery("");
+              setSearchResults([]);
+              setCurrentSearchIdx(-1);
+            }}
+            className="h-6 w-6 text-white/60 hover:text-white hover:bg-white/10 rounded-full shrink-0"
+          >
             <X className="size-4" />
           </Button>
         </div>
@@ -576,17 +635,19 @@ export const PdfViewer = React.memo(function PdfViewer({
         {showSidebar && pdf && (
           <>
             {/* Mobile Backdrop */}
-            <div 
-              className="md:hidden absolute inset-0 bg-black/60 z-20 backdrop-blur-xs" 
+            <div
+              className="md:hidden absolute inset-0 bg-black/60 z-20 backdrop-blur-xs"
               onClick={() => setShowSidebar(false)}
             />
             <div className="absolute md:relative inset-y-0 left-0 z-20 w-[190px] bg-stone-950 md:bg-black/45 border-r border-white/10 overflow-y-auto p-4 space-y-4 shrink-0 shadow-2xl md:shadow-none animate-in slide-in-from-left-4 duration-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Páginas ({numPages})</p>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setShowSidebar(false)} 
+                <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">
+                  Páginas ({numPages})
+                </p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowSidebar(false)}
                   className="md:hidden size-6 text-white/60 hover:text-white"
                 >
                   <X className="size-3.5" />
@@ -624,16 +685,16 @@ export const PdfViewer = React.memo(function PdfViewer({
 // ----------------------------------------------------
 // THUMBNAIL RENDERER HELPER COMPONENT (LAZY)
 // ----------------------------------------------------
-function PdfThumbnail({ 
-  pdf, 
-  pageNumber, 
-  active, 
-  onClick 
-}: { 
-  pdf: any; 
-  pageNumber: number; 
-  active: boolean; 
-  onClick: () => void 
+function PdfThumbnail({
+  pdf,
+  pageNumber,
+  active,
+  onClick,
+}: {
+  pdf: any;
+  pageNumber: number;
+  active: boolean;
+  onClick: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [rendered, setRendered] = useState(false);
@@ -669,9 +730,9 @@ function PdfThumbnail({
   }, [pdf, pageNumber]);
 
   return (
-    <div 
+    <div
       onClick={onClick}
-      className={`cursor-pointer p-2 rounded-xl transition-all border flex flex-col items-center justify-center gap-1.5 ${active ? 'bg-[#E53935]/10 border-[#E53935] text-white' : 'bg-white/5 border-transparent text-white/50 hover:bg-white/10 hover:text-white'}`}
+      className={`cursor-pointer p-2 rounded-xl transition-all border flex flex-col items-center justify-center gap-1.5 ${active ? "bg-[#E53935]/10 border-[#E53935] text-white" : "bg-white/5 border-transparent text-white/50 hover:bg-white/10 hover:text-white"}`}
     >
       <div className="relative border border-white/10 shadow bg-white rounded overflow-hidden">
         {!rendered && (
@@ -679,7 +740,10 @@ function PdfThumbnail({
             <Loader2 className="animate-spin size-3.5 text-white/30" />
           </div>
         )}
-        <canvas ref={canvasRef} className={`block max-w-[70px] ${rendered ? 'opacity-100' : 'opacity-0'}`} />
+        <canvas
+          ref={canvasRef}
+          className={`block max-w-[70px] ${rendered ? "opacity-100" : "opacity-0"}`}
+        />
       </div>
       <span className="text-[10px] font-bold">{pageNumber}</span>
     </div>

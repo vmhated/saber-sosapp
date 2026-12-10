@@ -42,7 +42,10 @@ export const Route = createFileRoute("/consulta/")({
         content:
           "Consulte conteúdos práticos de primeiros socorros embasados por diretrizes internacionais (AHA, ERC, PHTLS) e estudos científicos revisados por pares.",
       },
-      { property: "og:title", content: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber" },
+      {
+        property: "og:title",
+        content: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber",
+      },
       {
         property: "og:description",
         content:
@@ -88,7 +91,8 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
   {
     id: "aha-2020-cpr",
     category: "Parada Cardíaca",
-    title: "Diretrizes de Ressuscitação Cardiopulmonar (RCP) e Atendimento Cardiovascular de Emergência",
+    title:
+      "Diretrizes de Ressuscitação Cardiopulmonar (RCP) e Atendimento Cardiovascular de Emergência",
     source: "Circulation Journal / American Heart Association (AHA)",
     institution: "American Heart Association (AHA)",
     doiOrUrl: "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
@@ -96,8 +100,10 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2020",
     keyFinding:
       "Compressões torácicas precoces e ininterruptas (100 a 120 cpm, profundidade 5 a 6 cm) realizadas por leigos aumentam em até 3x a taxa de sobrevivência pré-hospitalar.",
-    practicalAction: "Iniciar compressões no centro do tórax imediatamente ao constatar ausência de resposta e respiração normal.",
-    prohibitedPractice: "Não pausar compressões para verificar pulso se você for socorrista leigo. Evitar compressões lentas ou com menos de 5 cm.",
+    practicalAction:
+      "Iniciar compressões no centro do tórax imediatamente ao constatar ausência de resposta e respiração normal.",
+    prohibitedPractice:
+      "Não pausar compressões para verificar pulso se você for socorrista leigo. Evitar compressões lentas ou com menos de 5 cm.",
   },
   {
     id: "erc-2021-choking",
@@ -110,13 +116,16 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2021",
     keyFinding:
       "A combinação sequencial de 5 golpes nas costas (entre as escápulas) com 5 compressões abdominais (Manobra de Heimlich) alcança 94% de eficácia no desengasgo de adultos conscientes.",
-    practicalAction: "Incline o paciente levemente à frente, aplique 5 golpes secos interescapulares e alterne com 5 compressões subdiafragmáticas.",
-    prohibitedPractice: "NUNCA realizar varredura cega com os dedos na boca da vítima, pois pode empurrar o corpo estranho mais fundo.",
+    practicalAction:
+      "Incline o paciente levemente à frente, aplique 5 golpes secos interescapulares e alterne com 5 compressões subdiafragmáticas.",
+    prohibitedPractice:
+      "NUNCA realizar varredura cega com os dedos na boca da vítima, pois pode empurrar o corpo estranho mais fundo.",
   },
   {
     id: "stop-bleed-2022",
     category: "Hemorragias",
-    title: "Eficácia da Aplicação Precoce de Torniquete no Controle de Hemorragias Exsanguinantes em Membros",
+    title:
+      "Eficácia da Aplicação Precoce de Torniquete no Controle de Hemorragias Exsanguinantes em Membros",
     source: "Journal of Trauma and Acute Care Surgery",
     institution: "American College of Surgeons (ACS-COT)",
     doiOrUrl: "https://www.stopthebleed.org/",
@@ -124,8 +133,10 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2022",
     keyFinding:
       "A aplicação de torniquete tático (CAT/SOFTT) nos primeiros 5 minutos em hemorragias arteriais reduz a mortalidade por choque hipovolêmico de 42% para menos de 3%.",
-    practicalAction: "Posicione o torniquete 5 a 7 cm acima da ferida (nunca sobre articulações) e aperte até a interrupção completa do sangramento.",
-    prohibitedPractice: "Não afrouxar o torniquete periodicamente. O afrouxamento descontrolado pode causar re-sangramento fatal e choque.",
+    practicalAction:
+      "Posicione o torniquete 5 a 7 cm acima da ferida (nunca sobre articulações) e aperte até a interrupção completa do sangramento.",
+    prohibitedPractice:
+      "Não afrouxar o torniquete periodicamente. O afrouxamento descontrolado pode causar re-sangramento fatal e choque.",
   },
   {
     id: "burn-cooling-2021",
@@ -138,13 +149,16 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2021",
     keyFinding:
       "Água corrente limpa em temperatura ambiente (15°C a 25°C) aplicada por 20 minutos reduz significativamente a profundidade do dano tecidual e a necessidade de enxerto.",
-    practicalAction: "Lave a região afetada sob água corrente por 20 minutos e cubra com plástico filme limpo sem apertar.",
-    prohibitedPractice: "NUNCA aplicar gelo diretamente, manteiga, pasta de dente ou óleos. O gelo causa vasoconstrição severa e agrava a necrose.",
+    practicalAction:
+      "Lave a região afetada sob água corrente por 20 minutos e cubra com plástico filme limpo sem apertar.",
+    prohibitedPractice:
+      "NUNCA aplicar gelo diretamente, manteiga, pasta de dente ou óleos. O gelo causa vasoconstrição severa e agrava a necrose.",
   },
   {
     id: "seizure-ilae-2020",
     category: "Convulsões",
-    title: "Protocolo de Segurança e Proteção do Paciente Durante Crises Epileptiformes Generalizadas",
+    title:
+      "Protocolo de Segurança e Proteção do Paciente Durante Crises Epileptiformes Generalizadas",
     source: "Epilepsia Journal / International League Against Epilepsy (ILAE)",
     institution: "ILAE & Ministério da Saúde (BR)",
     doiOrUrl: "https://www.ilae.org/",
@@ -152,8 +166,10 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2020",
     keyFinding:
       "Mais de 85% das crises convulsivas terminam espontaneamente em menos de 3 minutos. A prioridade absoluta é a proteção contra traumas mecânicos e aspiração.",
-    practicalAction: "Proteja a cabeça com apoio macio, afaste objetos perfurantes e posicione o paciente em decúbito lateral assim que cessar os abalos.",
-    prohibitedPractice: "NUNCA tente segurar a língua da vítima ou introduzir colheres/dedos na boca. Isso pode causar fraturas dentárias e amputação traumática dos dedos.",
+    practicalAction:
+      "Proteja a cabeça com apoio macio, afaste objetos perfurantes e posicione o paciente em decúbito lateral assim que cessar os abalos.",
+    prohibitedPractice:
+      "NUNCA tente segurar a língua da vítima ou introduzir colheres/dedos na boca. Isso pode causar fraturas dentárias e amputação traumática dos dedos.",
   },
   {
     id: "phtls-10th-spine",
@@ -166,8 +182,10 @@ const ACADEMIC_STUDIES: AcademicStudy[] = [
     year: "2023",
     keyFinding:
       "A restrição do movimento da coluna orientada por critérios clínicos minimiza complicações pulmonares e úlceras decorrentes da prancha rígida prolongada.",
-    practicalAction: "Estabilize manualmente a cabeça em posição neutra e evite qualquer rotação do pescoço até a chegada da equipe com colar cervical.",
-    prohibitedPractice: "Não tracionar ou hiperestender o pescoço. Não transportar a vítima sem estabilização manual contínua da coluna cervical.",
+    practicalAction:
+      "Estabilize manualmente a cabeça em posição neutra e evite qualquer rotação do pescoço até a chegada da equipe com colar cervical.",
+    prohibitedPractice:
+      "Não tracionar ou hiperestender o pescoço. Não transportar a vítima sem estabilização manual contínua da coluna cervical.",
   },
 ];
 
@@ -240,7 +258,7 @@ function ConsultationPage() {
         toast.info("Abrindo busca geral de UPAs e hospitais 24h no mapa.");
         window.open(fallbackUrl, "_blank", "noopener,noreferrer");
       },
-      { timeout: 6000, enableHighAccuracy: false }
+      { timeout: 6000, enableHighAccuracy: false },
     );
   };
 
@@ -258,7 +276,9 @@ function ConsultationPage() {
             >
               <Link to={user ? "/dashboard" : "/"}>
                 <ArrowLeft className="size-4" />
-                <span className="font-bold text-xs">{user ? "Voltar ao Dashboard" : "Voltar ao Início"}</span>
+                <span className="font-bold text-xs">
+                  {user ? "Voltar ao Dashboard" : "Voltar ao Início"}
+                </span>
               </Link>
             </Button>
 
@@ -276,7 +296,8 @@ function ConsultationPage() {
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
               Consulte conteúdos práticos e artigos científicos baseados nas diretrizes globais da{" "}
-              <strong className="text-foreground">AHA</strong>, <strong className="text-foreground">ERC</strong> e{" "}
+              <strong className="text-foreground">AHA</strong>,{" "}
+              <strong className="text-foreground">ERC</strong> e{" "}
               <strong className="text-foreground">PHTLS</strong>.
             </p>
           </div>
@@ -311,7 +332,9 @@ function ConsultationPage() {
 
           {/* Suggested Quick Tags */}
           <div className="mt-4 flex flex-wrap justify-center items-center gap-2">
-            <span className="text-xs font-bold text-muted-foreground mr-1">Sugestões de busca:</span>
+            <span className="text-xs font-bold text-muted-foreground mr-1">
+              Sugestões de busca:
+            </span>
             {["RCP", "Engasgo", "Torniquete", "Queimadura", "Convulsão", "Trauma"].map((tag) => (
               <button
                 key={tag}
@@ -327,7 +350,6 @@ function ConsultationPage() {
 
       {/* Main Content Area */}
       <div className="mx-auto max-w-6xl px-4 mt-8 space-y-12">
-
         {/* SECTION 1: Standard Emergency Numbers */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -357,7 +379,9 @@ function ConsultationPage() {
                     {n.icon}
                   </div>
                   <div>
-                    <p className="text-[10px] font-black text-primary uppercase tracking-wider mb-0.5">{n.desc}</p>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-wider mb-0.5">
+                      {n.desc}
+                    </p>
                     <p className="text-base font-black text-foreground">{n.name}</p>
                   </div>
                 </div>
@@ -382,7 +406,9 @@ function ConsultationPage() {
                   <h2 className="text-xl font-bold tracking-tight text-foreground">
                     Aulas e Conteúdos da Plataforma para "{searchQuery}"
                   </h2>
-                  <p className="text-xs text-muted-foreground">{filteredResults.length} módulos e aulas encontrados no S.O.S Saber</p>
+                  <p className="text-xs text-muted-foreground">
+                    {filteredResults.length} módulos e aulas encontrados no S.O.S Saber
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -398,7 +424,9 @@ function ConsultationPage() {
                       onClick={() => setActiveFilter(f.id)}
                       className={cn(
                         "rounded-full h-7 text-xs px-3 transition-all",
-                        activeFilter === f.id ? "bg-primary text-primary-foreground font-bold" : "hover:bg-primary/5"
+                        activeFilter === f.id
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "hover:bg-primary/5",
                       )}
                     >
                       {f.label}
@@ -421,7 +449,10 @@ function ConsultationPage() {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-xs text-muted-foreground">Nenhuma aula interna encontrada com esta palavra exata. Veja os estudos científicos abaixo!</p>
+                  <p className="text-xs text-muted-foreground">
+                    Nenhuma aula interna encontrada com esta palavra exata. Veja os estudos
+                    científicos abaixo!
+                  </p>
                 </div>
               )}
             </motion.div>
@@ -439,7 +470,8 @@ function ConsultationPage() {
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground">
-                Estudos pares revisados e diretrizes médicas oficiais que fundamentam os protocolos de suporte básico de vida.
+                Estudos pares revisados e diretrizes médicas oficiais que fundamentam os protocolos
+                de suporte básico de vida.
               </p>
             </div>
 
@@ -449,7 +481,10 @@ function ConsultationPage() {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className={cn("rounded-full h-8 text-xs font-bold px-3.5", selectedCategory === "all" ? "bg-primary" : "hover:bg-primary/5")}
+                className={cn(
+                  "rounded-full h-8 text-xs font-bold px-3.5",
+                  selectedCategory === "all" ? "bg-primary" : "hover:bg-primary/5",
+                )}
               >
                 Todas as Áreas ({ACADEMIC_STUDIES.length})
               </Button>
@@ -459,7 +494,10 @@ function ConsultationPage() {
                   variant={selectedCategory === cat ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory(cat)}
-                  className={cn("rounded-full h-8 text-xs font-semibold px-3", selectedCategory === cat ? "bg-primary" : "hover:bg-primary/5")}
+                  className={cn(
+                    "rounded-full h-8 text-xs font-semibold px-3",
+                    selectedCategory === cat ? "bg-primary" : "hover:bg-primary/5",
+                  )}
                 >
                   {cat}
                 </Button>
@@ -481,7 +519,10 @@ function ConsultationPage() {
                 {/* Card Header & Badges */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5">
+                    <Badge
+                      variant="outline"
+                      className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5"
+                    >
                       {study.badge}
                     </Badge>
                     <span className="text-[10px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full">
@@ -514,7 +555,9 @@ function ConsultationPage() {
                   <div className="flex items-start gap-2 p-2.5 rounded-xl bg-emerald-500/10 text-emerald-950 dark:text-emerald-200 border border-emerald-500/20">
                     <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-bold block text-[11px] text-emerald-700 dark:text-emerald-300">Conduta Recomendada:</strong>
+                      <strong className="font-bold block text-[11px] text-emerald-700 dark:text-emerald-300">
+                        Conduta Recomendada:
+                      </strong>
                       <span className="text-[11px] leading-tight">{study.practicalAction}</span>
                     </div>
                   </div>
@@ -522,7 +565,9 @@ function ConsultationPage() {
                   <div className="flex items-start gap-2 p-2.5 rounded-xl bg-rose-500/10 text-rose-950 dark:text-rose-200 border border-rose-500/20">
                     <XCircle className="size-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-bold block text-[11px] text-rose-700 dark:text-rose-300">Contraindicado / Proibido:</strong>
+                      <strong className="font-bold block text-[11px] text-rose-700 dark:text-rose-300">
+                        Contraindicado / Proibido:
+                      </strong>
                       <span className="text-[11px] leading-tight">{study.prohibitedPractice}</span>
                     </div>
                   </div>
@@ -530,7 +575,9 @@ function ConsultationPage() {
 
                 {/* Card Footer External Link */}
                 <div className="pt-4 border-t border-border/50 flex items-center justify-between text-xs font-bold text-primary">
-                  <span className="text-[11px] font-extrabold text-muted-foreground">{study.institution}</span>
+                  <span className="text-[11px] font-extrabold text-muted-foreground">
+                    {study.institution}
+                  </span>
                   <a
                     href={study.doiOrUrl}
                     target="_blank"
@@ -563,7 +610,9 @@ function ConsultationPage() {
                 <div className="size-12 rounded-xl bg-muted/40 flex items-center justify-center text-3xl mb-2 group-hover:scale-110 transition-transform">
                   {cat.icon}
                 </div>
-                <span className="text-xs font-black tracking-tight text-center text-foreground">{cat.name}</span>
+                <span className="text-xs font-black tracking-tight text-center text-foreground">
+                  {cat.name}
+                </span>
               </motion.button>
             ))}
           </div>
@@ -575,9 +624,12 @@ function ConsultationPage() {
             <div className="inline-flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
               <MapPin className="size-4" /> Localização & Atendimento Próximo
             </div>
-            <h2 className="text-2xl font-black text-foreground">Precisa encontrar um posto de saúde ou UPA?</h2>
+            <h2 className="text-2xl font-black text-foreground">
+              Precisa encontrar um posto de saúde ou UPA?
+            </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-              Localize rapidamente UPAs, hospitais e postos de pronto atendimento 24h próximos à sua localização atual no mapa.
+              Localize rapidamente UPAs, hospitais e postos de pronto atendimento 24h próximos à sua
+              localização atual no mapa.
             </p>
           </div>
 
@@ -592,14 +644,15 @@ function ConsultationPage() {
             Encontrar Unidades 24h
           </Button>
         </div>
-
       </div>
 
       {/* Footer Disclaimer */}
       <footer className="mt-16 border-t border-border/60 pt-8">
         <div className="mx-auto max-w-4xl px-4 text-center space-y-2">
           <p className="text-xs text-muted-foreground leading-relaxed italic max-w-2xl mx-auto">
-            "A Biblioteca Inteligente do S.O.S Saber possui caráter educacional e informativo embasado em consensos científicos internacionais. Não substitui diagnósticos médicos formais ou o acionamento do serviço de emergência (SAMU 192)."
+            "A Biblioteca Inteligente do S.O.S Saber possui caráter educacional e informativo
+            embasado em consensos científicos internacionais. Não substitui diagnósticos médicos
+            formais ou o acionamento do serviço de emergência (SAMU 192)."
           </p>
         </div>
       </footer>

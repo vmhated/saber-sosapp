@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Award, BookOpen, Clock, BarChart3, TrendingUp, CheckCircle, HelpCircle, Activity } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  Clock,
+  BarChart3,
+  TrendingUp,
+  CheckCircle,
+  HelpCircle,
+  Activity,
+} from "lucide-react";
 import { PageHeader } from "@/components/AppShell";
 import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useAttempts, useCertificates, useModules } from "@/hooks/use-platform";
@@ -10,9 +19,15 @@ export const Route = createFileRoute("/_authenticated/progresso")({
   head: () => ({
     meta: [
       { title: "Meu Progresso — S.O.S Saber" },
-      { name: "description", content: "Acompanhe aulas concluídas, tempo de estudo e desempenho nos simulados." },
+      {
+        name: "description",
+        content: "Acompanhe aulas concluídas, tempo de estudo e desempenho nos simulados.",
+      },
       { property: "og:title", content: "Meu Progresso — S.O.S Saber" },
-      { property: "og:description", content: "Acompanhe seu desempenho na formação em primeiros socorros." },
+      {
+        property: "og:description",
+        content: "Acompanhe seu desempenho na formação em primeiros socorros.",
+      },
     ],
   }),
   component: ProgressoPage,
@@ -38,9 +53,10 @@ function ProgressoPage() {
   const completedModules = states.filter((s) => s.passed).length;
   const totalModules = states.length;
 
-  const averageScore = attempts && attempts.length > 0
-    ? Math.round(attempts.reduce((sum, a) => sum + Number(a.score), 0) / attempts.length)
-    : 0;
+  const averageScore =
+    attempts && attempts.length > 0
+      ? Math.round(attempts.reduce((sum, a) => sum + Number(a.score), 0) / attempts.length)
+      : 0;
 
   const passedAttempts = attempts?.filter((a) => a.passed).length ?? 0;
 
@@ -57,7 +73,9 @@ function ProgressoPage() {
         <div className="soft-card border border-border p-5 bg-card flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Aproveitamento</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Aproveitamento
+              </span>
               <p className="text-2xl font-extrabold">{overallPercent}%</p>
             </div>
             <TrendingUp className="size-6 text-primary" />
@@ -71,7 +89,9 @@ function ProgressoPage() {
         <div className="soft-card border border-border p-5 bg-card flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tempo Estudado</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Tempo Estudado
+              </span>
               <p className="text-2xl font-extrabold">{formatDuration(totalSeconds)}</p>
             </div>
             <Clock className="size-6 text-primary" />
@@ -83,8 +103,12 @@ function ProgressoPage() {
         <div className="soft-card border border-border p-5 bg-card flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Módulos Concluídos</span>
-              <p className="text-2xl font-extrabold">{completedModules} / {totalModules}</p>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Módulos Concluídos
+              </span>
+              <p className="text-2xl font-extrabold">
+                {completedModules} / {totalModules}
+              </p>
             </div>
             <BookOpen className="size-6 text-primary" />
           </div>
@@ -97,7 +121,9 @@ function ProgressoPage() {
         <div className="soft-card border border-border p-5 bg-card flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Certificados</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Certificados
+              </span>
               <p className="text-2xl font-extrabold">{certificates?.length ?? 0}</p>
             </div>
             <Award className="size-6 text-primary" />
@@ -114,7 +140,10 @@ function ProgressoPage() {
           </h2>
           <div className="space-y-3">
             {states.map((s, i) => (
-              <div key={s.module.id} className="soft-card border border-border p-4 bg-card/60 flex items-center justify-between gap-4">
+              <div
+                key={s.module.id}
+                className="soft-card border border-border p-4 bg-card/60 flex items-center justify-between gap-4"
+              >
                 <span className="grid size-10 place-items-center rounded-xl bg-accent text-sm font-extrabold text-accent-foreground shrink-0">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -122,7 +151,9 @@ function ProgressoPage() {
                   <div className="flex items-center gap-2">
                     <p className="font-semibold truncate text-sm">{s.module.title}</p>
                     {s.passed && (
-                      <span className="text-[10px] font-bold text-success uppercase">✓ Concluído</span>
+                      <span className="text-[10px] font-bold text-success uppercase">
+                        ✓ Concluído
+                      </span>
                     )}
                   </div>
                   <Progress value={s.percent} className="mt-2 h-1 w-full" />
@@ -141,7 +172,7 @@ function ProgressoPage() {
           <h2 className="text-lg font-extrabold tracking-tight flex items-center gap-2">
             <BarChart3 className="size-5 text-primary" /> Histórico de Simulados
           </h2>
-          
+
           <div className="soft-card border border-border p-5 bg-card/45 space-y-4">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Média das Notas</span>
@@ -160,23 +191,36 @@ function ProgressoPage() {
           <div className="space-y-2 mt-4 max-h-[300px] overflow-y-auto pr-1">
             {attempts && attempts.length > 0 ? (
               attempts.map((attempt) => {
-                const moduleTitle = modules?.find((m) => m.id === attempt.module_id)?.title ?? "Simulado Final";
-                const dateStr = new Date(attempt.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-                
+                const moduleTitle =
+                  modules?.find((m) => m.id === attempt.module_id)?.title ?? "Simulado Final";
+                const dateStr = new Date(attempt.created_at).toLocaleDateString("pt-BR", {
+                  day: "2-digit",
+                  month: "short",
+                });
+
                 return (
-                  <div key={attempt.id} className="p-3 rounded-2xl border border-border bg-card/30 flex items-center justify-between gap-3 text-xs">
+                  <div
+                    key={attempt.id}
+                    className="p-3 rounded-2xl border border-border bg-card/30 flex items-center justify-between gap-3 text-xs"
+                  >
                     <div className="min-w-0 flex-1">
                       <p className="font-bold truncate text-foreground">{moduleTitle}</p>
-                      <p className="text-muted-foreground mt-0.5">{dateStr} · {attempt.correct_count} de {attempt.total_count} acertos</p>
+                      <p className="text-muted-foreground mt-0.5">
+                        {dateStr} · {attempt.correct_count} de {attempt.total_count} acertos
+                      </p>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full font-bold ${attempt.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-bold ${attempt.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}
+                    >
                       {attempt.score}%
                     </span>
                   </div>
                 );
               })
             ) : (
-              <p className="text-xs text-muted-foreground text-center py-6">Nenhum simulado realizado ainda.</p>
+              <p className="text-xs text-muted-foreground text-center py-6">
+                Nenhum simulado realizado ainda.
+              </p>
             )}
           </div>
         </section>

@@ -2,7 +2,13 @@ import React, { useState, useRef } from "react";
 import { AnyCertificateData } from "./types";
 import { CertificateModule } from "./CertificateModule";
 import { CertificateFinal } from "./CertificateFinal";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   Download,
@@ -15,7 +21,7 @@ import {
   Loader2,
   ExternalLink,
   ShieldCheck,
-  Printer
+  Printer,
 } from "lucide-react";
 import { toast } from "sonner";
 import { exportCertificateToPdf } from "@/lib/pdf-export";
@@ -29,7 +35,7 @@ interface CertificatePreviewModalProps {
 export function CertificatePreviewModal({
   certificate,
   open,
-  onOpenChange
+  onOpenChange,
 }: CertificatePreviewModalProps) {
   const [zoomScale, setZoomScale] = useState<number>(() => {
     if (typeof window !== "undefined") {
@@ -49,7 +55,7 @@ export function CertificatePreviewModal({
   React.useEffect(() => {
     if (open && typeof window !== "undefined") {
       const isMobile = window.innerWidth < 768;
-      const optimal = isMobile 
+      const optimal = isMobile
         ? Math.min(0.65, Math.max(0.28, (window.innerWidth - 36) / 1120))
         : 0.78;
       setZoomScale(optimal);
@@ -77,7 +83,7 @@ export function CertificatePreviewModal({
           text: `Confira meu certificado de ${
             isFinal ? "Formação Integral em Primeiros Socorros" : (certificate as any).moduleName
           } no S.O.S Saber!`,
-          url: certificate.verificationUrl
+          url: certificate.verificationUrl,
         });
       } catch (err) {
         // User cancelled share
@@ -181,7 +187,11 @@ export function CertificatePreviewModal({
                 onClick={handleCopyLink}
                 className="rounded-full border-white/15 text-xs font-semibold gap-1.5 h-8 hover:bg-white/10 text-white"
               >
-                {copiedLink ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+                {copiedLink ? (
+                  <Check className="size-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
                 <span className="hidden md:inline">{copiedLink ? "Copiado!" : "Copiar Link"}</span>
               </Button>
 
@@ -230,7 +240,7 @@ export function CertificatePreviewModal({
               className="transition-transform duration-200 ease-out origin-top flex items-center justify-center shrink-0 rounded-2xl"
               style={{
                 transform: `scale(${zoomScale})`,
-                marginBottom: `${Math.max(0, (1 - zoomScale) * -160)}px`
+                marginBottom: `${Math.max(0, (1 - zoomScale) * -160)}px`,
               }}
             >
               <div className="cert-render-target">

@@ -47,7 +47,9 @@ export function ProfileLevelSection({ level = 1, xp = 0 }: ProfileLevelSectionPr
         <div className="space-y-1">
           <div className="flex justify-between text-xs font-bold">
             <span className="text-muted-foreground">Progresso até o Nível {level + 1}</span>
-            <span className="font-mono text-primary">{xp} / {nextLevelXp} XP</span>
+            <span className="font-mono text-primary">
+              {xp} / {nextLevelXp} XP
+            </span>
           </div>
           <Progress value={progressPercent} className="h-2.5 bg-background/50" />
         </div>
@@ -61,7 +63,10 @@ export function ProfileLevelSection({ level = 1, xp = 0 }: ProfileLevelSectionPr
 
         <div className="grid gap-2">
           {xpRules.map((rule, idx) => (
-            <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 text-xs">
+            <div
+              key={idx}
+              className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 text-xs"
+            >
               <span className="font-semibold text-foreground flex items-center gap-2">
                 <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
                 {rule.label}

@@ -16,7 +16,7 @@ function subscribe(callback: () => void) {
 
   if (!initialized) {
     initialized = true;
-    
+
     supabase.auth.getSession().then(({ data }) => {
       globalSession = data.session;
       globalLoading = false;

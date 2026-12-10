@@ -8,12 +8,17 @@ import {
   AlertTriangle,
   Wrench,
   Megaphone,
-  Inbox
+  Inbox,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getUserInboxNotificationsFn, markNotificationAsReadFn, markAllNotificationsAsReadFn, UserInboxNotification } from "@/lib/admin-users.functions";
+import {
+  getUserInboxNotificationsFn,
+  markNotificationAsReadFn,
+  markAllNotificationsAsReadFn,
+  UserInboxNotification,
+} from "@/lib/admin-users.functions";
 import { formatDate } from "@/lib/platform";
 import { toast } from "sonner";
 
@@ -31,7 +36,7 @@ export function NotificationCenter() {
     mutationFn: (notificationId: string) => markNotificationAsReadFn({ data: { notificationId } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["user-inbox-notifications"] });
-    }
+    },
   });
 
   const markAllMutation = useMutation({
@@ -39,7 +44,7 @@ export function NotificationCenter() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["user-inbox-notifications"] });
       toast.success("Todas as notificações foram marcadas como lidas.");
-    }
+    },
   });
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -129,7 +134,9 @@ export function NotificationCenter() {
                 key={n.id}
                 onClick={() => !n.read && markReadMutation.mutate(n.id)}
                 className={`p-4 transition-colors cursor-pointer flex items-start gap-3.5 ${
-                  n.read ? "bg-card/40 opacity-75 hover:bg-muted/20" : "bg-primary/5 hover:bg-primary/10"
+                  n.read
+                    ? "bg-card/40 opacity-75 hover:bg-muted/20"
+                    : "bg-primary/5 hover:bg-primary/10"
                 }`}
               >
                 <div className="size-8 rounded-xl bg-background border border-border/80 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
@@ -138,12 +145,12 @@ export function NotificationCenter() {
 
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h5 className={`text-xs font-bold truncate leading-tight ${!n.read ? "text-foreground font-black" : "text-muted-foreground"}`}>
+                    <h5
+                      className={`text-xs font-bold truncate leading-tight ${!n.read ? "text-foreground font-black" : "text-muted-foreground"}`}
+                    >
                       {n.title}
                     </h5>
-                    {!n.read && (
-                      <span className="size-2 rounded-full bg-[#E53935] shrink-0" />
-                    )}
+                    {!n.read && <span className="size-2 rounded-full bg-[#E53935] shrink-0" />}
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                     {n.body}

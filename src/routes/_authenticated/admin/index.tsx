@@ -26,7 +26,10 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "Central de Gestão & CMS — S.O.S Saber Admin" },
-      { name: "description", content: "Hub central de controle e serviços administrativos do S.O.S Saber." },
+      {
+        name: "description",
+        content: "Hub central de controle e serviços administrativos do S.O.S Saber.",
+      },
     ],
   }),
   component: AdminHubPage,
@@ -58,7 +61,8 @@ function AdminHubPage() {
     {
       id: "content",
       title: "CMS Educacional",
-      description: "Gestão completa de conteúdos, artigos teóricos, materiais de emergência e manuais técnicos.",
+      description:
+        "Gestão completa de conteúdos, artigos teóricos, materiais de emergência e manuais técnicos.",
       href: "/admin/content",
       icon: FileText,
       badge: "Conteúdo & Leitura",
@@ -69,7 +73,8 @@ function AdminHubPage() {
     {
       id: "modules",
       title: "Gerenciar Módulos",
-      description: "Crie, reordene e estruture módulos educacionais, videoaulas e simulados interativos.",
+      description:
+        "Crie, reordene e estruture módulos educacionais, videoaulas e simulados interativos.",
       href: "/admin/modules",
       icon: Layers,
       badge: "Trilhas & Aulas",
@@ -80,7 +85,8 @@ function AdminHubPage() {
     {
       id: "users",
       title: "Painel de Usuários",
-      description: "Gerencie contas de alunos, promova cargos (Admins/Moderadores), acompanhe progresso e status.",
+      description:
+        "Gerencie contas de alunos, promova cargos (Admins/Moderadores), acompanhe progresso e status.",
       href: "/admin/usuarios",
       icon: Users,
       badge: "Super Admin",
@@ -92,7 +98,8 @@ function AdminHubPage() {
     {
       id: "notificacoes",
       title: "Transmissão & Notificações",
-      description: "Dispare comunicados em massa, avisos de novos módulos ou alertas direcionados por cidade ou cargo.",
+      description:
+        "Dispare comunicados em massa, avisos de novos módulos ou alertas direcionados por cidade ou cargo.",
       href: "/admin/notificacoes",
       icon: Megaphone,
       badge: "Comunicação",
@@ -104,7 +111,8 @@ function AdminHubPage() {
     {
       id: "invites",
       title: "Convites Admin",
-      description: "Gere links e convites de acesso seguro para novos instrutores, editores e moderadores.",
+      description:
+        "Gere links e convites de acesso seguro para novos instrutores, editores e moderadores.",
       href: "/admin/invites",
       icon: UserPlus,
       badge: "Equipe",
@@ -115,7 +123,8 @@ function AdminHubPage() {
     {
       id: "auditoria",
       title: "Log de Auditoria",
-      description: "Acompanhe o registro em tempo real de todas as ações administrativas, alterações e disparos efetuados.",
+      description:
+        "Acompanhe o registro em tempo real de todas as ações administrativas, alterações e disparos efetuados.",
       href: "/admin/auditoria",
       icon: ShieldCheck,
       badge: "Segurança",
@@ -130,7 +139,11 @@ function AdminHubPage() {
     if (s.superAdminOnly && !isSuperAdmin) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
-    return s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.badge.toLowerCase().includes(q);
+    return (
+      s.title.toLowerCase().includes(q) ||
+      s.description.toLowerCase().includes(q) ||
+      s.badge.toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -147,35 +160,44 @@ function AdminHubPage() {
               Central de Gestão & Operações
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Escolha abaixo a ferramenta que deseja utilizar para gerenciar conteúdos educacionais, usuários, transmissões ou auditorias da plataforma S.O.S Saber.
+              Escolha abaixo a ferramenta que deseja utilizar para gerenciar conteúdos educacionais,
+              usuários, transmissões ou auditorias da plataforma S.O.S Saber.
             </p>
           </div>
 
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60 backdrop-blur-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total de Alunos</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Total de Alunos
+              </span>
               <p className="text-base sm:text-lg font-black text-foreground">
                 {loadingMetrics ? "..." : metrics?.totalUsers || 0}
               </p>
             </div>
 
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60 backdrop-blur-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Alunos Ativos</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Alunos Ativos
+              </span>
               <p className="text-base sm:text-lg font-black text-emerald-500">
                 {loadingMetrics ? "..." : metrics?.activeUsers || 0}
               </p>
             </div>
 
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60 backdrop-blur-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Certificados</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Certificados
+              </span>
               <p className="text-base sm:text-lg font-black text-amber-500">
                 {loadingMetrics ? "..." : metrics?.totalCertificates || 0}
               </p>
             </div>
 
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/60 backdrop-blur-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Média Quizzes</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Média Quizzes
+              </span>
               <p className="text-base sm:text-lg font-black text-sky-500">
                 {loadingMetrics ? "..." : `${metrics?.avgScore || 0}%`}
               </p>
@@ -226,12 +248,16 @@ function AdminHubPage() {
                 className={`group relative flex flex-col justify-between h-full p-6 rounded-3xl bg-card border border-border/80 shadow-sm transition-all hover:shadow-xl hover:border-primary/40 overflow-hidden`}
               >
                 {/* Subtle Card Background Accent */}
-                <div className={`pointer-events-none absolute top-0 inset-x-0 h-24 bg-gradient-to-b ${service.gradient} opacity-60 group-hover:opacity-100 transition-opacity`} />
+                <div
+                  className={`pointer-events-none absolute top-0 inset-x-0 h-24 bg-gradient-to-b ${service.gradient} opacity-60 group-hover:opacity-100 transition-opacity`}
+                />
 
                 <div className="relative z-10 space-y-4">
                   {/* Card Header: Icon & Badge */}
                   <div className="flex items-center justify-between">
-                    <div className={`size-12 rounded-2xl bg-background border ${service.glowColor} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
+                    <div
+                      className={`size-12 rounded-2xl bg-background border ${service.glowColor} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}
+                    >
                       <Icon className={`size-6 ${service.color}`} />
                     </div>
 

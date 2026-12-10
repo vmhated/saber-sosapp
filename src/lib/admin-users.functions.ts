@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ensureSuperAdminRole, isTargetAccountProtected, recordAuditLog } from "./admin-users.server";
+import {
+  ensureSuperAdminRole,
+  isTargetAccountProtected,
+  recordAuditLog,
+} from "./admin-users.server";
 import { PlatformRole } from "./platform";
 import { interpolateVariables } from "./notification-templates";
 
@@ -40,7 +44,10 @@ async function syncAuthUsersToProfiles(db: any, callerName: string) {
   if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) return;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    const { data: authResult } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
     const authUsers = authResult?.users;
     if (!authUsers || authUsers.length === 0) return;
 
@@ -52,7 +59,10 @@ async function syncAuthUsersToProfiles(db: any, callerName: string) {
       const newProfileRows = missingProfiles.map((u) => ({
         id: u.id,
         email: u.email || null,
-        full_name: u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "Aluno"),
+        full_name:
+          u.user_metadata?.full_name ||
+          u.user_metadata?.name ||
+          (u.email ? u.email.split("@")[0] : "Aluno"),
         avatar_url: u.user_metadata?.avatar_url || null,
         reference_city: u.user_metadata?.reference_city || "Graça",
         status: "active" as const,
@@ -68,7 +78,12 @@ async function syncAuthUsersToProfiles(db: any, callerName: string) {
       await Promise.all(
         profilesNeedingEmail
           .filter((p: any) => emailMap.get(p.id))
-          .map((p: any) => db.from("profiles").update({ email: emailMap.get(p.id) }).eq("id", p.id)),
+          .map((p: any) =>
+            db
+              .from("profiles")
+              .update({ email: emailMap.get(p.id) })
+              .eq("id", p.id),
+          ),
       );
     }
 
@@ -77,9 +92,9 @@ async function syncAuthUsersToProfiles(db: any, callerName: string) {
     const missingRoleUsers = authUsers.filter((u) => !existingRoleUserIds.has(u.id));
 
     if (missingRoleUsers.length > 0) {
-      await db.from("platform_user_roles").insert(
-        missingRoleUsers.map((u) => ({ user_id: u.id, role: "student" as const })),
-      );
+      await db
+        .from("platform_user_roles")
+        .insert(missingRoleUsers.map((u) => ({ user_id: u.id, role: "student" as const })));
     }
   } catch (err) {
     console.error(`[${callerName} Sync Warning]:`, err);
@@ -97,7 +112,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       .object({
         period: z.enum(["7d", "30d", "90d", "1y", "all"]).default("30d"),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -125,9 +140,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     const bannedUsers = profileList.filter((p: any) => p.status === "banned").length;
 
     // 3. Fetch roles distribution
-    const { data: rolesData } = await db
-      .from("platform_user_roles")
-      .select("user_id, role");
+    const { data: rolesData } = await db.from("platform_user_roles").select("user_id, role");
 
     const roleList: any[] = rolesData || [];
 
@@ -157,7 +170,9 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     else if (input.period === "all") cutoffDays = 3650;
 
     const cutoffDate = new Date(now.getTime() - cutoffDays * 24 * 60 * 60 * 1000);
-    const newUsers = profileList.filter((p: any) => p.created_at && new Date(p.created_at) >= cutoffDate).length;
+    const newUsers = profileList.filter(
+      (p: any) => p.created_at && new Date(p.created_at) >= cutoffDate,
+    ).length;
 
     // 5. City distribution
     const cityCounts: Record<string, number> = {
@@ -176,9 +191,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
     });
 
     // 6. Aggregate quiz attempts
-    const { data: attempts } = await db
-      .from("quiz_attempts")
-      .select("score, passed");
+    const { data: attempts } = await db.from("quiz_attempts").select("score, passed");
 
     const attemptList: any[] = attempts || [];
     const totalAttempts = attemptList.length;
@@ -186,7 +199,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       totalAttempts > 0
         ? Math.round(
             attemptList.reduce((acc: number, curr: any) => acc + (Number(curr.score) || 0), 0) /
-              totalAttempts
+              totalAttempts,
           )
         : 0;
 
@@ -196,14 +209,11 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
       .select("*", { count: "exact", head: true });
 
     // 8. Aggregate lesson progress
-    const { data: progressList } = await db
-      .from("lesson_progress")
-      .select("seconds_spent");
+    const { data: progressList } = await db.from("lesson_progress").select("seconds_spent");
 
     const progList: any[] = progressList || [];
     const totalSeconds = progList.reduce((acc: number, p: any) => acc + (p.seconds_spent || 0), 0);
-    const avgStudyMinutes =
-      totalUsers > 0 ? Math.round(totalSeconds / 60 / totalUsers) : 0;
+    const avgStudyMinutes = totalUsers > 0 ? Math.round(totalSeconds / 60 / totalUsers) : 0;
 
     return {
       totalUsers,
@@ -240,7 +250,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
         page: z.number().int().min(1).default(1),
         pageSize: z.number().int().min(5).max(100).default(20),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -254,7 +264,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
       .from("profiles")
       .select(
         "id, email, full_name, avatar_url, reference_city, status, is_protected, created_at, xp, level, last_activity_date",
-        { count: "exact" }
+        { count: "exact" },
       );
 
     // 3. Role Filter (applied AT THE DATABASE LEVEL before pagination)
@@ -279,7 +289,10 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
 
     // 4. Search Filter (searches across name, email, city, or ID)
     if (input.search.trim()) {
-      const s = input.search.trim().slice(0, 100).replace(/[^\p{L}\p{N}@._\- ]/gu, "");
+      const s = input.search
+        .trim()
+        .slice(0, 100)
+        .replace(/[^\p{L}\p{N}@._\- ]/gu, "");
       const isUuid = s.match(/^[0-9a-fA-F-]{36}$/);
       if (isUuid) {
         query = query.eq("id", s);
@@ -347,10 +360,10 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
       const primaryRole: PlatformRole = userRoles.includes("super_admin")
         ? "super_admin"
         : userRoles.includes("editor")
-        ? "editor"
-        : userRoles.includes("moderator")
-        ? "moderator"
-        : "student";
+          ? "editor"
+          : userRoles.includes("moderator")
+            ? "moderator"
+            : "student";
 
       const name = p.full_name || (p.email ? p.email.split("@")[0] : "Aluno");
       const email = p.email || `aluno-${p.id.slice(0, 8)}@sos-saber.app`;
@@ -448,10 +461,10 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
     const primaryRole: PlatformRole = roles.includes("super_admin")
       ? "super_admin"
       : roles.includes("editor")
-      ? "editor"
-      : roles.includes("moderator")
-      ? "moderator"
-      : "student";
+        ? "editor"
+        : roles.includes("moderator")
+          ? "moderator"
+          : "student";
 
     // 4. Progress on lessons
     const { data: progressList } = await db
@@ -500,9 +513,14 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
 
     const modulesProgress = modList.map((m: any) => {
       const moduleAttempts = attemptList.filter((a: any) => a.module_id === m.id);
-      const bestAttempt = moduleAttempts.sort((a: any, b: any) => Number(b.score) - Number(a.score))[0];
+      const bestAttempt = moduleAttempts.sort(
+        (a: any, b: any) => Number(b.score) - Number(a.score),
+      )[0];
       const moduleLessonsProgress = progList.filter((p: any) => p.module_id === m.id);
-      const totalSeconds = moduleLessonsProgress.reduce((acc: number, curr: any) => acc + (curr.seconds_spent || 0), 0);
+      const totalSeconds = moduleLessonsProgress.reduce(
+        (acc: number, curr: any) => acc + (curr.seconds_spent || 0),
+        0,
+      );
       const passed = bestAttempt ? bestAttempt.passed : false;
 
       return {
@@ -517,12 +535,20 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
       };
     });
 
-    const totalSecondsSpent = progList.reduce((acc: number, p: any) => acc + (p.seconds_spent || 0), 0);
+    const totalSecondsSpent = progList.reduce(
+      (acc: number, p: any) => acc + (p.seconds_spent || 0),
+      0,
+    );
     const completedLessonsCount = progList.filter((p: any) => p.reached_end).length;
-    const completedVideoCount = progList.filter((p: any) => p.lesson?.kind === "video" && p.reached_end).length;
+    const completedVideoCount = progList.filter(
+      (p: any) => p.lesson?.kind === "video" && p.reached_end,
+    ).length;
     const averageScore =
       attemptList.length > 0
-        ? Math.round(attemptList.reduce((acc: number, a: any) => acc + Number(a.score), 0) / attemptList.length)
+        ? Math.round(
+            attemptList.reduce((acc: number, a: any) => acc + Number(a.score), 0) /
+              attemptList.length,
+          )
         : 0;
 
     return {
@@ -558,7 +584,13 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
       modulesProgress,
       recentAttempts: attemptList,
       certificates: certList,
-      auditLogs: auditList as Array<{ id: string; action: string; reason: string | null; created_at: string; actor_id: string }>,
+      auditLogs: auditList as Array<{
+        id: string;
+        action: string;
+        reason: string | null;
+        created_at: string;
+        actor_id: string;
+      }>,
     };
   });
 
@@ -575,7 +607,7 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
         newRole: z.enum(["student", "moderator", "editor", "super_admin"]),
         reason: z.string().optional(),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -586,7 +618,9 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     // 1. Guard protected account
     const isProtected = await isTargetAccountProtected(db, input.targetUserId);
     if (isProtected) {
-      throw new Error("Esta conta é uma conta raiz protegida do sistema e não pode ser rebaixada ou modificada.");
+      throw new Error(
+        "Esta conta é uma conta raiz protegida do sistema e não pode ser rebaixada ou modificada.",
+      );
     }
 
     // 2. Fetch current roles
@@ -599,17 +633,12 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     const previousRole = roleList[0]?.role || "student";
 
     // 3. Clear existing roles and insert new role
-    await db
-      .from("platform_user_roles")
-      .delete()
-      .eq("user_id", input.targetUserId);
+    await db.from("platform_user_roles").delete().eq("user_id", input.targetUserId);
 
-    const { error: insertError } = await db
-      .from("platform_user_roles")
-      .insert({
-        user_id: input.targetUserId,
-        role: input.newRole,
-      });
+    const { error: insertError } = await db.from("platform_user_roles").insert({
+      user_id: input.targetUserId,
+      role: input.newRole,
+    });
 
     if (insertError) throw new Error("Erro ao atualizar cargo: " + insertError.message);
 
@@ -655,7 +684,7 @@ export const setUserStatusFn = createServerFn({ method: "POST" })
         durationHours: z.number().optional(),
         reason: z.string().optional(),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -697,7 +726,10 @@ export const setUserStatusFn = createServerFn({ method: "POST" })
     if (updateError) throw new Error("Erro ao alterar status: " + updateError.message);
 
     // 4. Invalidate sessions if service role is present
-    if ((input.status === "suspended" || input.status === "banned") && process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+    if (
+      (input.status === "suspended" || input.status === "banned") &&
+      process.env["SUPABASE_SERVICE_ROLE_KEY"]
+    ) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         await supabaseAdmin.auth.admin.signOut(input.targetUserId);
@@ -711,8 +743,8 @@ export const setUserStatusFn = createServerFn({ method: "POST" })
       input.status === "banned"
         ? "USER_BANNED"
         : input.status === "suspended"
-        ? "USER_SUSPENDED"
-        : "USER_REACTIVATED";
+          ? "USER_SUSPENDED"
+          : "USER_REACTIVATED";
 
     await recordAuditLog(db, {
       actorId: userId,
@@ -766,7 +798,7 @@ export const sendAdminNotificationFn = createServerFn({ method: "POST" })
         body: z.string().min(2),
         category: z.string().default("announcement"),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -875,10 +907,10 @@ export const sendAdminNotificationFn = createServerFn({ method: "POST" })
       const primaryRole = userRoles.includes("super_admin")
         ? "super_admin"
         : userRoles.includes("editor")
-        ? "editor"
-        : userRoles.includes("moderator")
-        ? "moderator"
-        : "student";
+          ? "editor"
+          : userRoles.includes("moderator")
+            ? "moderator"
+            : "student";
 
       const name = profile.full_name || (profile.email ? profile.email.split("@")[0] : "Aluno");
       const roleLabel = roleLabels[primaryRole] || "Aluno";
@@ -938,7 +970,7 @@ export const getAdminAuditLogsFn = createServerFn({ method: "GET" })
         page: z.number().int().min(1).default(1),
         pageSize: z.number().int().min(5).max(100).default(20),
       })
-      .parse(data)
+      .parse(data),
   )
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
@@ -948,9 +980,12 @@ export const getAdminAuditLogsFn = createServerFn({ method: "GET" })
 
     let query = db
       .from("admin_audit_logs")
-      .select("id, actor_id, target_user_id, action, previous_value, new_value, reason, created_at, metadata", {
-        count: "exact",
-      });
+      .select(
+        "id, actor_id, target_user_id, action, previous_value, new_value, reason, created_at, metadata",
+        {
+          count: "exact",
+        },
+      );
 
     if (input.action !== "all") {
       query = query.eq("action", input.action);
@@ -968,9 +1003,10 @@ export const getAdminAuditLogsFn = createServerFn({ method: "GET" })
 
     // Enrich actor and target user names
     const allUserIds = Array.from(
-      new Set(
-        [...logs.map((l: any) => l.actor_id), ...logs.map((l: any) => l.target_user_id).filter(Boolean)]
-      )
+      new Set([
+        ...logs.map((l: any) => l.actor_id),
+        ...logs.map((l: any) => l.target_user_id).filter(Boolean),
+      ]),
     );
 
     let namesMap: Record<string, string> = {};

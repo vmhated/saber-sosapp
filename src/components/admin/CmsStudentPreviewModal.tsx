@@ -26,13 +26,19 @@ export function CmsStudentPreviewModal({
         <div className="bg-amber-500/15 border-b border-amber-500/30 px-6 py-2.5 flex items-center justify-between gap-3 text-xs font-bold text-amber-700 dark:text-amber-300">
           <div className="flex items-center gap-2">
             <Eye className="size-4 shrink-0" />
-            <span><strong>Pré-visualização do aluno:</strong> nenhum progresso será salvo.</span>
+            <span>
+              <strong>Pré-visualização do aluno:</strong> nenhum progresso será salvo.
+            </span>
           </div>
-          <Badge variant="outline" className="border-amber-500/40 text-[10px] uppercase font-black">Sandbox</Badge>
+          <Badge variant="outline" className="border-amber-500/40 text-[10px] uppercase font-black">
+            Sandbox
+          </Badge>
         </div>
 
         <DialogHeader className="p-6 border-b border-border bg-card">
-          <span className="text-[10px] font-black uppercase tracking-widest text-primary block">{moduleTitle}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-primary block">
+            {moduleTitle}
+          </span>
           <DialogTitle className="text-xl font-black text-foreground">{lessonTitle}</DialogTitle>
         </DialogHeader>
 

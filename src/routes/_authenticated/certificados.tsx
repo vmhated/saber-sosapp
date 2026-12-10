@@ -47,9 +47,16 @@ export const Route = createFileRoute("/_authenticated/certificados")({
   head: () => ({
     meta: [
       { title: "Certificados — S.O.S Saber" },
-      { name: "description", content: "Emita, visualize e compartilhe seus certificados oficiais baseados no seu progresso real." },
+      {
+        name: "description",
+        content:
+          "Emita, visualize e compartilhe seus certificados oficiais baseados no seu progresso real.",
+      },
       { property: "og:title", content: "Certificados — S.O.S Saber" },
-      { property: "og:description", content: "Certificados oficiais de conclusão de módulos e formação continuada." },
+      {
+        property: "og:description",
+        content: "Certificados oficiais de conclusão de módulos e formação continuada.",
+      },
     ],
   }),
   component: CertificadosPage,
@@ -93,7 +100,9 @@ function CertificadosPage() {
   const studentPhoto = profile?.avatar_url || null;
 
   // Elegibilidade calculada no servidor para o aluno do token (uma única chamada)
-  const { data: moduleEligibilities, isError: eligibilityError } = useQuery<Record<string, EligibilityResult>>({
+  const { data: moduleEligibilities, isError: eligibilityError } = useQuery<
+    Record<string, EligibilityResult>
+  >({
     queryKey: ["modules-eligibility", user?.id],
     queryFn: () => checkEligibilityFn(),
     enabled: !!user?.id,
@@ -182,7 +191,9 @@ function CertificadosPage() {
   };
 
   // Find issued final certificate from DB
-  const issuedFinalCert = realCertificates?.find((c) => c.kind === "final" && c.status === "active");
+  const issuedFinalCert = realCertificates?.find(
+    (c) => c.kind === "final" && c.status === "active",
+  );
 
   const finalCertificateData: FinalCertificateData | null = useMemo(() => {
     if (issuedFinalCert) {
@@ -245,18 +256,20 @@ function CertificadosPage() {
           {eligibilityError && (
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
               <AlertCircle className="size-4 shrink-0" />
-              Não foi possível verificar os requisitos dos certificados agora. Tente recarregar a página.
+              Não foi possível verificar os requisitos dos certificados agora. Tente recarregar a
+              página.
             </div>
           )}
           {certsLoading || !modules ? (
             <div className="flex h-48 items-center justify-center gap-2 text-muted-foreground text-sm font-semibold">
-              <Loader2 className="size-5 animate-spin text-primary" /> Carregando status dos certificados...
+              <Loader2 className="size-5 animate-spin text-primary" /> Carregando status dos
+              certificados...
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
               {modules.map((module) => {
                 const issuedCert = realCertificates?.find(
-                  (c) => c.module_id === module.id && c.kind === "module" && c.status === "active"
+                  (c) => c.module_id === module.id && c.kind === "module" && c.status === "active",
                 );
                 const eligibility = moduleEligibilities?.[module.id];
                 const statusDetails = eligibility?.status_details;
@@ -297,8 +310,8 @@ function CertificadosPage() {
                         isIssued
                           ? "bg-gradient-to-r from-emerald-500 to-teal-600"
                           : isEligible
-                          ? "bg-gradient-to-r from-[#E53935] to-amber-500"
-                          : "bg-muted"
+                            ? "bg-gradient-to-r from-[#E53935] to-amber-500"
+                            : "bg-muted"
                       }`}
                     />
 
@@ -318,11 +331,17 @@ function CertificadosPage() {
                             isIssued
                               ? "bg-emerald-500/10 text-emerald-600"
                               : isEligible
-                              ? "bg-primary/10 text-primary"
-                              : "bg-muted text-muted-foreground"
+                                ? "bg-primary/10 text-primary"
+                                : "bg-muted text-muted-foreground"
                           }`}
                         >
-                          {isIssued ? <CheckCircle2 className="size-5" /> : isEligible ? <Award className="size-5" /> : <Lock className="size-5" />}
+                          {isIssued ? (
+                            <CheckCircle2 className="size-5" />
+                          ) : isEligible ? (
+                            <Award className="size-5" />
+                          ) : (
+                            <Lock className="size-5" />
+                          )}
                         </div>
                       </div>
 
@@ -332,32 +351,48 @@ function CertificadosPage() {
                           <div className="flex items-center gap-1.5 min-w-0">
                             <User className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">Aluno</dt>
-                              <dd className="font-bold text-foreground truncate">{issuedCert.user_name_snapshot || studentName}</dd>
+                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                                Aluno
+                              </dt>
+                              <dd className="font-bold text-foreground truncate">
+                                {issuedCert.user_name_snapshot || studentName}
+                              </dd>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Award className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">Aproveitamento</dt>
-                              <dd className="font-bold text-emerald-600 truncate">{issuedCert.score}% no simulado</dd>
+                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                                Aproveitamento
+                              </dt>
+                              <dd className="font-bold text-emerald-600 truncate">
+                                {issuedCert.score}% no simulado
+                              </dd>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Clock className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">Tempo Registrado</dt>
-                              <dd className="font-bold text-foreground truncate">{formatStudyTime(issuedCert.study_time_seconds || 0)}</dd>
+                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                                Tempo Registrado
+                              </dt>
+                              <dd className="font-bold text-foreground truncate">
+                                {formatStudyTime(issuedCert.study_time_seconds || 0)}
+                              </dd>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Calendar className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">Emissão</dt>
-                              <dd className="font-bold text-foreground truncate">{formatDate(issuedCert.issued_at)}</dd>
+                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                                Emissão
+                              </dt>
+                              <dd className="font-bold text-foreground truncate">
+                                {formatDate(issuedCert.issued_at)}
+                              </dd>
                             </div>
                           </div>
                         </dl>
@@ -366,7 +401,9 @@ function CertificadosPage() {
                           <div className="space-y-1.5">
                             <div className="flex justify-between items-center text-xs font-bold">
                               <span className="text-muted-foreground">Progresso do Módulo</span>
-                              <span className="font-mono text-foreground">{completionPercentage}%</span>
+                              <span className="font-mono text-foreground">
+                                {completionPercentage}%
+                              </span>
                             </div>
                             <Progress value={completionPercentage} className="h-2" />
                           </div>
@@ -380,10 +417,15 @@ function CertificadosPage() {
                             {hasQuizAttempt ? (
                               <span
                                 className={`flex items-center gap-1 font-bold px-2.5 py-1 rounded-md ${
-                                  isQuizPassed ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
+                                  isQuizPassed
+                                    ? "bg-emerald-500/10 text-emerald-600"
+                                    : "bg-amber-500/10 text-amber-600"
                                 }`}
                               >
-                                Simulado: {statusDetails?.quiz_score}% {isQuizPassed ? "(Aprovado)" : `(Nota mínima: ${statusDetails?.min_required_score ?? 85}%)`}
+                                Simulado: {statusDetails?.quiz_score}%{" "}
+                                {isQuizPassed
+                                  ? "(Aprovado)"
+                                  : `(Nota mínima: ${statusDetails?.min_required_score ?? 85}%)`}
                               </span>
                             ) : (
                               <span className="flex items-center gap-1 font-medium text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md">
@@ -392,18 +434,20 @@ function CertificadosPage() {
                             )}
                           </div>
 
-                          {eligibility && !eligibility.eligible && eligibility.missing_requirements?.length > 0 && (
-                            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 space-y-1">
-                              <span className="font-bold block flex items-center gap-1 text-[11px]">
-                                <AlertCircle className="size-3.5" /> Requisitos Pendentes:
-                              </span>
-                              <ul className="list-disc list-inside space-y-0.5 text-[11px]">
-                                {eligibility.missing_requirements.map((req, idx) => (
-                                  <li key={idx}>{req}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
+                          {eligibility &&
+                            !eligibility.eligible &&
+                            eligibility.missing_requirements?.length > 0 && (
+                              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 space-y-1">
+                                <span className="font-bold block flex items-center gap-1 text-[11px]">
+                                  <AlertCircle className="size-3.5" /> Requisitos Pendentes:
+                                </span>
+                                <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+                                  {eligibility.missing_requirements.map((req, idx) => (
+                                    <li key={idx}>{req}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
                         </div>
                       )}
 
@@ -418,10 +462,13 @@ function CertificadosPage() {
                           </>
                         ) : isEligible ? (
                           <span className="text-primary font-bold flex items-center gap-1">
-                            <Sparkles className="size-3.5" /> Requisitos Atendidos (Pronto para emissão)
+                            <Sparkles className="size-3.5" /> Requisitos Atendidos (Pronto para
+                            emissão)
                           </span>
                         ) : (
-                          <span className="text-muted-foreground italic">Certificado Bloqueado</span>
+                          <span className="text-muted-foreground italic">
+                            Certificado Bloqueado
+                          </span>
                         )}
                       </div>
                     </div>
@@ -495,7 +542,8 @@ function CertificadosPage() {
                   Formação Integral em Primeiros Socorros
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-400 max-w-lg leading-relaxed">
-                  Concedido ao aluno que conclui integralmente a grade curricular e todos os módulos obrigatórios da plataforma.
+                  Concedido ao aluno que conclui integralmente a grade curricular e todos os módulos
+                  obrigatórios da plataforma.
                 </p>
               </div>
 
@@ -511,13 +559,19 @@ function CertificadosPage() {
               <div className="flex justify-between items-center text-xs font-bold">
                 <span className="text-stone-300">Progresso da Formação</span>
                 <span className="text-white font-mono">
-                  {finalEligibility?.completed_modules || 0} de {finalEligibility?.total_required_modules || modules?.length || 0} Módulos Concluídos
+                  {finalEligibility?.completed_modules || 0} de{" "}
+                  {finalEligibility?.total_required_modules || modules?.length || 0} Módulos
+                  Concluídos
                 </span>
               </div>
               <Progress
                 value={
                   finalEligibility?.total_required_modules
-                    ? Math.round((finalEligibility.completed_modules / finalEligibility.total_required_modules) * 100)
+                    ? Math.round(
+                        (finalEligibility.completed_modules /
+                          finalEligibility.total_required_modules) *
+                          100,
+                      )
                     : 0
                 }
                 className="h-2.5 bg-white/10"
@@ -527,34 +581,54 @@ function CertificadosPage() {
             {/* Feature details grid */}
             <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-stone-300">
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">Status</span>
+                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+                  Status
+                </span>
                 <span className="font-bold flex items-center gap-1 text-white">
                   {issuedFinalCert ? (
-                    <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="size-3.5" /> Emitido</span>
+                    <span className="text-emerald-400 flex items-center gap-1">
+                      <CheckCircle2 className="size-3.5" /> Emitido
+                    </span>
                   ) : finalEligibility?.eligible ? (
-                    <span className="text-amber-400 flex items-center gap-1"><Sparkles className="size-3.5" /> Elegível</span>
+                    <span className="text-amber-400 flex items-center gap-1">
+                      <Sparkles className="size-3.5" /> Elegível
+                    </span>
                   ) : (
-                    <span className="text-stone-400 flex items-center gap-1"><Lock className="size-3.5" /> Em Progresso</span>
+                    <span className="text-stone-400 flex items-center gap-1">
+                      <Lock className="size-3.5" /> Em Progresso
+                    </span>
                   )}
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">Aproveitamento</span>
+                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+                  Aproveitamento
+                </span>
                 <span className="font-bold text-white">
-                  {issuedFinalCert ? `${issuedFinalCert.score}% Geral` : `${finalEligibility?.overall_score_percentage || 0}% Geral`}
+                  {issuedFinalCert
+                    ? `${issuedFinalCert.score}% Geral`
+                    : `${finalEligibility?.overall_score_percentage || 0}% Geral`}
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">Tempo Registrado</span>
+                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+                  Tempo Registrado
+                </span>
                 <span className="font-bold text-white">
-                  {formatStudyTime(issuedFinalCert?.study_time_seconds || finalEligibility?.total_study_time_seconds || 0)}
+                  {formatStudyTime(
+                    issuedFinalCert?.study_time_seconds ||
+                      finalEligibility?.total_study_time_seconds ||
+                      0,
+                  )}
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">Autenticidade</span>
+                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+                  Autenticidade
+                </span>
                 <span className="font-bold text-white">Código & QR Code</span>
               </div>
             </div>

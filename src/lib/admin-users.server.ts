@@ -15,7 +15,9 @@ export async function ensureSuperAdminRole(supabase: SupabaseClient<any>, userId
 
   const hasSuperAdmin = roles?.some((r: { role: string }) => r.role === "super_admin");
   if (!hasSuperAdmin) {
-    throw new Error("Acesso negado: você precisa de privilégios de Super Admin para gerenciar usuários.");
+    throw new Error(
+      "Acesso negado: você precisa de privilégios de Super Admin para gerenciar usuários.",
+    );
   }
 
   return userId;
@@ -24,7 +26,10 @@ export async function ensureSuperAdminRole(supabase: SupabaseClient<any>, userId
 /**
  * Checks if a target user account is protected against administrative mutation.
  */
-export async function isTargetAccountProtected(supabaseAdmin: SupabaseClient<any>, targetUserId: string): Promise<boolean> {
+export async function isTargetAccountProtected(
+  supabaseAdmin: SupabaseClient<any>,
+  targetUserId: string,
+): Promise<boolean> {
   const { data: profile, error } = await supabaseAdmin
     .from("profiles")
     .select("is_protected")
@@ -49,7 +54,7 @@ export async function recordAuditLog(
     reason?: string | null;
     ipAddress?: string | null;
     metadata?: Record<string, any>;
-  }
+  },
 ) {
   try {
     await supabaseAdmin.from("admin_audit_logs").insert({
@@ -60,7 +65,7 @@ export async function recordAuditLog(
       new_value: params.newValue || null,
       reason: params.reason || null,
       ip_address: params.ipAddress || null,
-      metadata: params.metadata || {}
+      metadata: params.metadata || {},
     });
   } catch (err) {
     console.error("Failed to write admin audit log:", err);

@@ -1,6 +1,13 @@
 import React, { useState } from "react";
 import { Send, Megaphone, Check, Loader2, Sparkles, Eye, Users, User } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +45,9 @@ export function SendNotificationModal({
   const qc = useQueryClient();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("general_announcement");
   const [title, setTitle] = useState("Comunicado Importante — S.O.S Saber");
-  const [body, setBody] = useState("Olá, {{nome}}! Temos um novo comunicado importante sobre as atividades da plataforma S.O.S Saber.");
+  const [body, setBody] = useState(
+    "Olá, {{nome}}! Temos um novo comunicado importante sobre as atividades da plataforma S.O.S Saber.",
+  );
   const [category, setCategory] = useState("announcement");
   const [showPreview, setShowPreview] = useState(false);
 
@@ -103,16 +112,21 @@ export function SendNotificationModal({
               <Megaphone className="size-5" />
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold">Enviar Notificação Administrativa</DialogTitle>
+              <DialogTitle className="text-lg font-bold">
+                Enviar Notificação Administrativa
+              </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground flex items-center gap-1.5 pt-0.5">
                 {targetType === "individual" ? (
                   <>
-                    <User className="size-3 text-primary" /> Destinatário: <strong>{targetUserName || "Aluno"}</strong>
+                    <User className="size-3 text-primary" /> Destinatário:{" "}
+                    <strong>{targetUserName || "Aluno"}</strong>
                   </>
                 ) : (
                   <>
                     <Users className="size-3 text-primary" /> Público selecionado:{" "}
-                    <strong>{recipientCount ? `${recipientCount} usuários` : "Todos os alunos filtrados"}</strong>
+                    <strong>
+                      {recipientCount ? `${recipientCount} usuários` : "Todos os alunos filtrados"}
+                    </strong>
                   </>
                 )}
               </DialogDescription>

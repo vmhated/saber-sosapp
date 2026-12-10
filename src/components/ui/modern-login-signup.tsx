@@ -53,7 +53,6 @@ export function ModernAuth({
     if (initialName) setName(initialName);
   }, [initialEmail, initialName]);
 
-
   // ─── WebGL animated dot-matrix background ───────────────────────────────────
   useEffect(() => {
     let active = true;
@@ -79,7 +78,9 @@ export function ModernAuth({
         u_opacities: { value: [0.15, 0.15, 0.2, 0.25, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75] },
         u_colors: {
           value: [
-            primaryVec, primaryVec, primaryVec,
+            primaryVec,
+            primaryVec,
+            primaryVec,
             new THREE.Vector3(0.35, 0.35, 0.38),
             new THREE.Vector3(0.35, 0.35, 0.38),
             new THREE.Vector3(0.22, 0.22, 0.24),
@@ -257,20 +258,19 @@ export function ModernAuth({
             {sent
               ? "Confirme seu e-mail"
               : tab === "login"
-              ? "Bem-vindo de volta"
-              : "Crie sua conta"}
+                ? "Bem-vindo de volta"
+                : "Crie sua conta"}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {sent
               ? `Enviamos um link para ${sentEmail}`
               : inviteRole
-              ? `Você foi convidado como ${inviteRole}.`
-              : tab === "login"
-              ? "Continue de onde você parou."
-              : "Leva menos de um minuto."}
+                ? `Você foi convidado como ${inviteRole}.`
+                : tab === "login"
+                  ? "Continue de onde você parou."
+                  : "Leva menos de um minuto."}
           </p>
         </div>
-
 
         {sent ? (
           <div className="space-y-4 text-center">

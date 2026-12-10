@@ -106,7 +106,9 @@ export const validateCertificateCode = createServerFn({ method: "POST" })
 
 export const revokeCertificate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { certificateId: string; reason: string }) => z.object({ certificateId: z.string(), reason: z.string() }).parse(data))
+  .inputValidator((data: { certificateId: string; reason: string }) =>
+    z.object({ certificateId: z.string(), reason: z.string() }).parse(data),
+  )
   .handler(async ({ data, context }) => {
     const res = await (context.supabase as any).rpc("revoke_certificate", {
       p_certificate_id: data.certificateId,

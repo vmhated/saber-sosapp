@@ -16,31 +16,37 @@ O **S.O.S Saber** é uma plataforma educacional de elite voltada para a capacita
 ## 🌟 Principais Funcionalidades
 
 ### 🚨 Central de Emergência & Guia Rápido
+
 - **Acesso Rápido a Procedimentos Críticos:** Guias práticos para intervenções imediatas em situações de Parada Cardíaca (RCP), Engasgos (Manobra de Heimlich), Hemorragias, Queimaduras, Convulsões e Traumas.
 - **Discagem Direta para Serviços de Emergência:** Atalhos e orientações para **SAMU (192)**, **Bombeiros (193)** e **Polícia Militar (190)**.
 - **Busca Inteligente:** Motor de busca global para localizar rapidamente aulas, módulos, procedimentos e protocolos de socorro.
 
 ### 📚 Trilha de Aprendizagem Progressiva
+
 - **Módulos Estruturados:** Do suporte básico de vida (SBV) ao atendimento de emergências clínicas e suporte ao trauma.
 - **Conteúdo Didático Rico:** Aulas com materiais em PDF interativos, ilustrações anatômicas de alta definição e suporte a vídeos explicativos.
 - **Desbloqueio Sequencial:** O aluno progride conforme conclui as etapas teóricas e práticas da formação.
 
 ### 📝 Simulados e Avaliações
+
 - **Avaliações por Módulo:** Questões de múltipla escolha para fixação e validação do conhecimento.
 - **Critério de Aprovação Rigoroso:** Exigência de 85% de acertos para conclusão do módulo e liberação do certificado correspondente.
 - **Feedback Imediato:** Revisão de respostas e explicações didáticas.
 
 ### 🎓 Certificação Digital Verificável
+
 - **Geração Automática em PDF:** Certificados emitidos após a conclusão dos módulos com dados completos do aluno e carga horária.
 - **Validação por QR Code & Código Verificador:** Sistema público de validação de autenticidade (`/certificados/validar/:code`).
 
 ### 🎮 Gamificação & Painel do Aluno
+
 - **Sistema de Níveis & XP:** Recompensas em pontos de experiência por aulas concluídas e simulados realizados.
 - **Ofensiva Diária (Streaks):** Estímulo à constância nos estudos com contagem de dias seguidos de atividade.
 - **Conquistas e Medalhas:** Reconhecimento de marcos atingidos na plataforma.
 - **Estatísticas de Estudo:** Métricas de tempo dedicado, aulas concluídas e taxa de aproveitamento.
 
 ### 🛡️ Painel Administrativo Completo
+
 - **Gestão de Conteúdo:** Criação, edição e publicação de módulos, aulas, PDFs, ilustrações e questões de simulados com editor de texto rico (Tiptap).
 - **Gestão de Usuários e Permissões:** Controle de papéis (Estudante, Instrutor, Administrador) e sistema de convites.
 - **Logs de Auditoria & Histórico de Alterações:** Rastreamento de modificações em conteúdos e ações administrativas.
@@ -95,16 +101,19 @@ saber-sosapp/
 ## 🚀 Como Executar o Projeto Localmente
 
 ### Pré-requisitos
+
 - [Node.js](https://nodejs.org/) (versão 18 ou superior) ou [Bun](https://bun.sh/)
 - Gerenciador de pacotes (`npm`, `yarn` ou `bun`)
 
 ### 1. Clonar o repositório
+
 ```bash
 git clone https://github.com/seu-usuario/saber-sosapp.git
 cd saber-sosapp-main
 ```
 
 ### 2. Instalar as dependências
+
 ```bash
 npm install
 # ou
@@ -112,6 +121,7 @@ bun install
 ```
 
 ### 3. Configurar as variáveis de ambiente
+
 Crie um arquivo `.env` na raiz do projeto (ou edite o existente) com as seguintes credenciais do Supabase:
 
 ```env
@@ -121,6 +131,7 @@ VITE_SUPABASE_PROJECT_ID="seu-id-de-projeto"
 ```
 
 ### 4. Iniciar o servidor de desenvolvimento
+
 ```bash
 npm run dev
 # ou
@@ -133,14 +144,14 @@ Acesse a aplicação no navegador em `http://localhost:5173` (ou porta indicada 
 
 ## 📜 Scripts Disponíveis
 
-| Comando | Descrição |
-| :--- | :--- |
-| `npm run dev` | Inicia o servidor de desenvolvimento Vite |
-| `npm run build` | Compila a aplicação para produção |
-| `npm run preview` | Visualiza o build de produção localmente |
-| `npm run test` | Executa a suíte de testes com Vitest |
-| `npm run lint` | Executa o linter ESLint |
-| `npm run format` | Formata o código com Prettier |
+| Comando           | Descrição                                 |
+| :---------------- | :---------------------------------------- |
+| `npm run dev`     | Inicia o servidor de desenvolvimento Vite |
+| `npm run build`   | Compila a aplicação para produção         |
+| `npm run preview` | Visualiza o build de produção localmente  |
+| `npm run test`    | Executa a suíte de testes com Vitest      |
+| `npm run lint`    | Executa o linter ESLint                   |
+| `npm run format`  | Formata o código com Prettier             |
 
 ---
 

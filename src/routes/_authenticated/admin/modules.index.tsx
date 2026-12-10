@@ -124,13 +124,22 @@ function AdminModulesList() {
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
-                  <Button asChild variant="ghost" size="sm" className="rounded-full text-xs font-bold">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full text-xs font-bold"
+                  >
                     <Link to={`/modulos/${module.slug}` as any}>
                       <Eye className="size-3.5 mr-1.5" /> Visualizar
                     </Link>
                   </Button>
 
-                  <Button asChild size="sm" className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs px-4 gap-1.5 shadow-none transition-all">
+                  <Button
+                    asChild
+                    size="sm"
+                    className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs px-4 gap-1.5 shadow-none transition-all"
+                  >
                     <Link to={`/admin/modules/${module.id}/edit` as any}>
                       <Pencil className="size-3.5" /> Editar
                     </Link>
@@ -143,7 +152,9 @@ function AdminModulesList() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="rounded-2xl w-40">
-                      <DropdownMenuItem className="text-xs font-semibold">Duplicar</DropdownMenuItem>
+                      <DropdownMenuItem className="text-xs font-semibold">
+                        Duplicar
+                      </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-xs font-semibold text-destructive"
                         onClick={() => handleArchive(module.id)}

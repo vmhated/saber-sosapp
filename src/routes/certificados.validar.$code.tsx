@@ -22,16 +22,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { validateCertificateCode, CertificateValidationResult } from "@/lib/certificates.functions";
 import { formatDate } from "@/lib/platform";
-import { CertificateHonorSeal, CertificateDigitalStamp } from "@/components/certificates/CertificateGuilloche";
+import {
+  CertificateHonorSeal,
+  CertificateDigitalStamp,
+} from "@/components/certificates/CertificateGuilloche";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
-import { AnyCertificateData, ModuleCertificateData, FinalCertificateData } from "@/components/certificates/types";
+import {
+  AnyCertificateData,
+  ModuleCertificateData,
+  FinalCertificateData,
+} from "@/components/certificates/types";
 
 export const Route = createFileRoute("/certificados/validar/$code")({
   staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { title: `Validação de Certificado ${params.code} — S.O.S Saber` },
-      { name: "description", content: "Verificação pública de autenticidade do certificado educacional S.O.S Saber." },
+      {
+        name: "description",
+        content: "Verificação pública de autenticidade do certificado educacional S.O.S Saber.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -65,34 +75,47 @@ function CertificateValidationPage() {
   };
 
   // Convert validation result to modal data if valid
-  const modalCertData: AnyCertificateData | null = certResult?.found && certResult.status === "ACTIVE" ? (
-    certResult.kind === "final" ? {
-      id: certResult.id || "cert-final",
-      kind: "final",
-      studentName: certResult.student_name || "Aluno",
-      studentPhoto: certResult.student_photo,
-      completedModules: 8,
-      totalModules: 8,
-      averageScore: certResult.score ?? 100,
-      totalTime: `${certResult.hours || 32} horas`,
-      completionDate: certResult.issued_at ? formatDate(certResult.issued_at) : "Data de Emissão",
-      certificateCode: certResult.code || code,
-      verificationUrl: typeof window !== "undefined" ? window.location.href : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
-      status: "CERTIFICATE_AVAILABLE",
-    } as FinalCertificateData : {
-      id: certResult.id || "cert-mod",
-      kind: "module",
-      studentName: certResult.student_name || "Aluno",
-      studentPhoto: certResult.student_photo,
-      moduleName: certResult.module_name || "Módulo Especializado",
-      score: certResult.score ?? 100,
-      moduleTime: `${certResult.hours || 4} horas`,
-      completionDate: certResult.issued_at ? formatDate(certResult.issued_at) : "Data de Emissão",
-      certificateCode: certResult.code || code,
-      verificationUrl: typeof window !== "undefined" ? window.location.href : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
-      status: "CERTIFICATE_AVAILABLE",
-    } as ModuleCertificateData
-  ) : null;
+  const modalCertData: AnyCertificateData | null =
+    certResult?.found && certResult.status === "ACTIVE"
+      ? certResult.kind === "final"
+        ? ({
+            id: certResult.id || "cert-final",
+            kind: "final",
+            studentName: certResult.student_name || "Aluno",
+            studentPhoto: certResult.student_photo,
+            completedModules: 8,
+            totalModules: 8,
+            averageScore: certResult.score ?? 100,
+            totalTime: `${certResult.hours || 32} horas`,
+            completionDate: certResult.issued_at
+              ? formatDate(certResult.issued_at)
+              : "Data de Emissão",
+            certificateCode: certResult.code || code,
+            verificationUrl:
+              typeof window !== "undefined"
+                ? window.location.href
+                : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
+            status: "CERTIFICATE_AVAILABLE",
+          } as FinalCertificateData)
+        : ({
+            id: certResult.id || "cert-mod",
+            kind: "module",
+            studentName: certResult.student_name || "Aluno",
+            studentPhoto: certResult.student_photo,
+            moduleName: certResult.module_name || "Módulo Especializado",
+            score: certResult.score ?? 100,
+            moduleTime: `${certResult.hours || 4} horas`,
+            completionDate: certResult.issued_at
+              ? formatDate(certResult.issued_at)
+              : "Data de Emissão",
+            certificateCode: certResult.code || code,
+            verificationUrl:
+              typeof window !== "undefined"
+                ? window.location.href
+                : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
+            status: "CERTIFICATE_AVAILABLE",
+          } as ModuleCertificateData)
+      : null;
 
   return (
     <div className="min-h-screen bg-[#070709] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-[#E53935] selection:text-white">
@@ -132,14 +155,18 @@ function CertificateValidationPage() {
                 <div>
                   <h2 className="text-lg font-black text-white">Portal de Validação Pública</h2>
                   <p className="text-xs text-stone-400">
-                    Verifique a autenticidade e validade oficial de certificados emitidos pelo S.O.S Saber.
+                    Verifique a autenticidade e validade oficial de certificados emitidos pelo S.O.S
+                    Saber.
                   </p>
                 </div>
               </div>
 
               <form onSubmit={handleSearch} className="space-y-4">
                 <div className="space-y-2">
-                  <label htmlFor="certCode" className="text-xs font-extrabold uppercase tracking-wider text-stone-300 block">
+                  <label
+                    htmlFor="certCode"
+                    className="text-xs font-extrabold uppercase tracking-wider text-stone-300 block"
+                  >
                     Código de Registro do Certificado
                   </label>
                   <div className="relative">
@@ -167,14 +194,17 @@ function CertificateValidationPage() {
               </form>
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-400 leading-relaxed text-center">
-                A validação consulta diretamente o banco de registros imutável da plataforma S.O.S Saber.
+                A validação consulta diretamente o banco de registros imutável da plataforma S.O.S
+                Saber.
               </div>
             </div>
           ) : isLoading ? (
             /* LOADING STATE */
             <div className="py-16 text-center space-y-3">
               <Loader2 className="size-8 animate-spin text-[#E53935] mx-auto" />
-              <p className="text-sm font-semibold text-stone-300">Consultando chave de segurança no banco de dados...</p>
+              <p className="text-sm font-semibold text-stone-300">
+                Consultando chave de segurança no banco de dados...
+              </p>
             </div>
           ) : !certResult || !certResult.found || certResult.status === "NOT_FOUND" ? (
             /* NOT FOUND STATE */
@@ -186,7 +216,8 @@ function CertificateValidationPage() {
               <div className="space-y-2">
                 <h3 className="text-xl font-black text-white">Certificado Não Encontrado</h3>
                 <p className="text-xs text-stone-400 max-w-md mx-auto leading-relaxed">
-                  O código <strong className="font-mono text-stone-200">{code}</strong> não corresponde a nenhum certificado ativo emitido pela plataforma S.O.S Saber.
+                  O código <strong className="font-mono text-stone-200">{code}</strong> não
+                  corresponde a nenhum certificado ativo emitido pela plataforma S.O.S Saber.
                 </p>
               </div>
 
@@ -196,7 +227,9 @@ function CertificateValidationPage() {
 
               <div className="pt-2">
                 <Button
-                  onClick={() => navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })}
+                  onClick={() =>
+                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
+                  }
                   variant="outline"
                   className="rounded-full border-white/20 text-white font-bold text-xs px-6"
                 >
@@ -212,7 +245,9 @@ function CertificateValidationPage() {
                   <AlertTriangle className="size-6 text-destructive" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm uppercase tracking-wider text-destructive">Certificado Revogado</h3>
+                  <h3 className="font-black text-sm uppercase tracking-wider text-destructive">
+                    Certificado Revogado
+                  </h3>
                   <p className="text-xs text-destructive/80">
                     Este documento não é mais válido e foi oficialmente revogado pela administração.
                   </p>
@@ -240,7 +275,9 @@ function CertificateValidationPage() {
 
               <div className="pt-2 text-center">
                 <Button
-                  onClick={() => navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })}
+                  onClick={() =>
+                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
+                  }
                   variant="outline"
                   className="rounded-full border-white/20 text-white font-bold text-xs px-6"
                 >
@@ -258,7 +295,9 @@ function CertificateValidationPage() {
                     <ShieldCheck className="size-6" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-black text-sm uppercase tracking-wider">Documento Autêntico & Verificado</h3>
+                    <h3 className="font-black text-sm uppercase tracking-wider">
+                      Documento Autêntico & Verificado
+                    </h3>
                     <p className="text-xs text-emerald-300/80 truncate">
                       Registro ativo e emitido eletronicamente pela plataforma S.O.S Saber.
                     </p>
@@ -268,7 +307,9 @@ function CertificateValidationPage() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })}
+                  onClick={() =>
+                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
+                  }
                   className="text-xs text-stone-400 hover:text-white shrink-0"
                 >
                   Outro código
@@ -321,22 +362,36 @@ function CertificateValidationPage() {
                         : "bg-red-500/10 text-red-400 border-red-500/30"
                     }`}
                   >
-                    {certResult.kind === "final" ? "✦ Formação Master Integral" : "Módulo de Especialização"}
+                    {certResult.kind === "final"
+                      ? "✦ Formação Master Integral"
+                      : "Módulo de Especialização"}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs">
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">Aproveitamento</span>
-                    <span className="font-extrabold text-emerald-400 text-sm">{certResult.score}%</span>
+                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                      Aproveitamento
+                    </span>
+                    <span className="font-extrabold text-emerald-400 text-sm">
+                      {certResult.score}%
+                    </span>
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">Carga</span>
-                    <span className="font-extrabold text-white text-sm">{certResult.hours || 1}h</span>
+                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                      Carga
+                    </span>
+                    <span className="font-extrabold text-white text-sm">
+                      {certResult.hours || 1}h
+                    </span>
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">Emissão</span>
-                    <span className="font-extrabold text-white text-xs">{certResult.issued_at ? formatDate(certResult.issued_at) : "Sem data"}</span>
+                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                      Emissão
+                    </span>
+                    <span className="font-extrabold text-white text-xs">
+                      {certResult.issued_at ? formatDate(certResult.issued_at) : "Sem data"}
+                    </span>
                   </div>
                 </div>
 
@@ -354,7 +409,9 @@ function CertificateValidationPage() {
               {/* Educational Disclaimer */}
               <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-400 leading-relaxed text-center">
                 <p>
-                  <strong>Formação educacional em primeiros socorros.</strong> Este certificado eletrônico atesta a conclusão e aprovação conforme diretrizes internacionais de suporte à vida.
+                  <strong>Formação educacional em primeiros socorros.</strong> Este certificado
+                  eletrônico atesta a conclusão e aprovação conforme diretrizes internacionais de
+                  suporte à vida.
                 </p>
               </div>
 
@@ -367,7 +424,11 @@ function CertificateValidationPage() {
                     <Eye className="size-3.5" /> Visualizar Certificado Completo
                   </Button>
                 )}
-                <Button asChild variant="outline" className="w-full sm:w-auto rounded-full border-white/20 text-white font-bold text-xs px-6">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full sm:w-auto rounded-full border-white/20 text-white font-bold text-xs px-6"
+                >
                   <Link to="/modulos">Conhecer a Plataforma S.O.S Saber</Link>
                 </Button>
               </div>

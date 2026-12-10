@@ -37,7 +37,10 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/")({
   head: () => ({
     meta: [
       { title: "Gerenciamento de Usuários — S.O.S Saber Admin" },
-      { name: "description", content: "Gerenciamento administrativo completo de usuários, cargos e acessos." },
+      {
+        name: "description",
+        content: "Gerenciamento administrativo completo de usuários, cargos e acessos.",
+      },
     ],
   }),
   component: AdminUsuariosPage,
@@ -57,8 +60,16 @@ function AdminUsuariosPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modals state
-  const [roleModalUser, setRoleModalUser] = useState<{ id: string; name: string; role: any } | null>(null);
-  const [statusModalUser, setStatusModalUser] = useState<{ id: string; name: string; mode: "suspend" | "ban" | "reactivate" } | null>(null);
+  const [roleModalUser, setRoleModalUser] = useState<{
+    id: string;
+    name: string;
+    role: any;
+  } | null>(null);
+  const [statusModalUser, setStatusModalUser] = useState<{
+    id: string;
+    name: string;
+    mode: "suspend" | "ban" | "reactivate";
+  } | null>(null);
   const [bulkNotifyOpen, setBulkNotifyOpen] = useState(false);
 
   // Debounce search effect (400ms)
@@ -102,7 +113,15 @@ function AdminUsuariosPage() {
     error,
     refetch: refetchUsers,
   } = useQuery({
-    queryKey: ["admin-users-list", debouncedSearch, selectedRole, selectedStatus, selectedCity, selectedPeriod, currentPage],
+    queryKey: [
+      "admin-users-list",
+      debouncedSearch,
+      selectedRole,
+      selectedStatus,
+      selectedCity,
+      selectedPeriod,
+      currentPage,
+    ],
     queryFn: () =>
       getAdminUsersListFn({
         data: {
@@ -121,26 +140,58 @@ function AdminUsuariosPage() {
   const getRoleBadge = (role: string) => {
     switch (role) {
       case "super_admin":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">Super Admin</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
+            Super Admin
+          </span>
+        );
       case "editor":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">Admin</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+            Admin
+          </span>
+        );
       case "moderator":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">Moderador</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+            Moderador
+          </span>
+        );
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Aluno</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+            Aluno
+          </span>
+        );
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "suspended":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Suspenso</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+            Suspenso
+          </span>
+        );
       case "banned":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">Banido</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
+            Banido
+          </span>
+        );
       case "inactive":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-500">Inativo</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-500">
+            Inativo
+          </span>
+        );
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Ativo</span>;
+        return (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+            Ativo
+          </span>
+        );
     }
   };
 
@@ -243,23 +294,28 @@ function AdminUsuariosPage() {
             <MapPin className="size-3.5 text-primary" /> Alunos por Cidade
           </h4>
           <div className="space-y-2 text-xs">
-            {Object.entries(metrics?.cityCounts || { Graça: 0, Mucambo: 0, Pacujá: 0 }).map(([cidade, qtd]) => {
-              const total = Math.max(metrics?.totalUsers || 1, 1);
-              const pct = Math.round((qtd / total) * 100);
-              return (
-                <div key={cidade} className="space-y-1">
-                  <div className="flex justify-between font-bold text-foreground text-[11px]">
-                    <span>{cidade}</span>
-                    <span>
-                      {qtd} ({pct}%)
-                    </span>
+            {Object.entries(metrics?.cityCounts || { Graça: 0, Mucambo: 0, Pacujá: 0 }).map(
+              ([cidade, qtd]) => {
+                const total = Math.max(metrics?.totalUsers || 1, 1);
+                const pct = Math.round((qtd / total) * 100);
+                return (
+                  <div key={cidade} className="space-y-1">
+                    <div className="flex justify-between font-bold text-foreground text-[11px]">
+                      <span>{cidade}</span>
+                      <span>
+                        {qtd} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
         </div>
 
@@ -271,19 +327,27 @@ function AdminUsuariosPage() {
           <div className="grid grid-cols-2 gap-2 text-xs font-bold">
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border space-y-0.5">
               <span className="text-[10px] text-muted-foreground block">Alunos</span>
-              <span className="text-base font-black text-foreground">{metrics?.studentsCount || 0}</span>
+              <span className="text-base font-black text-foreground">
+                {metrics?.studentsCount || 0}
+              </span>
             </div>
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border space-y-0.5">
               <span className="text-[10px] text-muted-foreground block">Moderadores</span>
-              <span className="text-base font-black text-foreground">{metrics?.moderatorsCount || 0}</span>
+              <span className="text-base font-black text-foreground">
+                {metrics?.moderatorsCount || 0}
+              </span>
             </div>
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border space-y-0.5">
               <span className="text-[10px] text-muted-foreground block">Admins</span>
-              <span className="text-base font-black text-foreground">{metrics?.adminsCount || 0}</span>
+              <span className="text-base font-black text-foreground">
+                {metrics?.adminsCount || 0}
+              </span>
             </div>
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border space-y-0.5">
               <span className="text-[10px] text-muted-foreground block">Super Admins</span>
-              <span className="text-base font-black text-foreground">{metrics?.superAdminsCount || 1}</span>
+              <span className="text-base font-black text-foreground">
+                {metrics?.superAdminsCount || 1}
+              </span>
             </div>
           </div>
         </div>
@@ -296,7 +360,9 @@ function AdminUsuariosPage() {
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between items-center p-2 rounded-xl bg-muted/20">
               <span className="font-semibold text-muted-foreground">Tempo Médio Estudo:</span>
-              <span className="font-black text-foreground">{metrics?.avgStudyMinutes || 0} min</span>
+              <span className="font-black text-foreground">
+                {metrics?.avgStudyMinutes || 0} min
+              </span>
             </div>
             <div className="flex justify-between items-center p-2 rounded-xl bg-muted/20">
               <span className="font-semibold text-muted-foreground">Certificados Emitidos:</span>
@@ -450,7 +516,12 @@ function AdminUsuariosPage() {
                         : "Nenhum usuário cadastrado."}
                     </p>
                     {hasActiveFilters && (
-                      <Button variant="outline" size="sm" onClick={clearFilters} className="rounded-full text-xs">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={clearFilters}
+                        className="rounded-full text-xs"
+                      >
                         Limpar Filtros
                       </Button>
                     )}
@@ -492,14 +563,10 @@ function AdminUsuariosPage() {
                     </td>
 
                     {/* Role */}
-                    <td className="py-3.5 px-4">
-                      {getRoleBadge(u.role)}
-                    </td>
+                    <td className="py-3.5 px-4">{getRoleBadge(u.role)}</td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-4">
-                      {getStatusBadge(u.status)}
-                    </td>
+                    <td className="py-3.5 px-4">{getStatusBadge(u.status)}</td>
 
                     {/* Created At */}
                     <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
@@ -530,7 +597,9 @@ function AdminUsuariosPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => setRoleModalUser({ id: u.id, name: u.name, role: u.role })}
+                              onClick={() =>
+                                setRoleModalUser({ id: u.id, name: u.name, role: u.role })
+                              }
                               className="rounded-full text-[11px] font-bold h-7 px-2.5 border-border"
                             >
                               Cargo
@@ -543,7 +612,10 @@ function AdminUsuariosPage() {
                                 setStatusModalUser({
                                   id: u.id,
                                   name: u.name,
-                                  mode: u.status === "suspended" || u.status === "banned" ? "reactivate" : "suspend",
+                                  mode:
+                                    u.status === "suspended" || u.status === "banned"
+                                      ? "reactivate"
+                                      : "suspend",
                                 })
                               }
                               className={`rounded-full text-[11px] font-bold h-7 px-2.5 ${
@@ -552,7 +624,9 @@ function AdminUsuariosPage() {
                                   : "text-amber-600 hover:bg-amber-500/10"
                               }`}
                             >
-                              {u.status === "suspended" || u.status === "banned" ? "Reativar" : "Status"}
+                              {u.status === "suspended" || u.status === "banned"
+                                ? "Reativar"
+                                : "Status"}
                             </Button>
                           </>
                         )}
@@ -575,8 +649,11 @@ function AdminUsuariosPage() {
             const toIndex = Math.min(page * pageSize, total);
             return (
               <span>
-                Mostrando <strong>{fromIndex}–{toIndex}</strong> de{" "}
-                <strong>{total}</strong> usuários
+                Mostrando{" "}
+                <strong>
+                  {fromIndex}–{toIndex}
+                </strong>{" "}
+                de <strong>{total}</strong> usuários
               </span>
             );
           })()}

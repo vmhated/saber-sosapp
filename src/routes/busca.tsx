@@ -19,7 +19,10 @@ export const Route = createFileRoute("/busca")({
       { title: "Busca — S.O.S Saber" },
       { name: "description", content: "Busque conteúdos e aulas no S.O.S Saber." },
       { property: "og:title", content: "Busca — S.O.S Saber" },
-      { property: "og:description", content: "Busque módulos, aulas e protocolos de primeiros socorros." },
+      {
+        property: "og:description",
+        content: "Busque módulos, aulas e protocolos de primeiros socorros.",
+      },
       { name: "robots", content: "noindex, follow" },
     ],
   }),
@@ -75,7 +78,9 @@ function GlobalSearchPage() {
 
         <div className="space-y-4">
           {isLoading ? (
-            Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+            Array(3)
+              .fill(0)
+              .map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
           ) : results && results.length > 0 ? (
             results.map((r) => <SearchResultCard key={`${r.type}-${r.id}`} result={r} />)
           ) : query.trim().length >= 2 ? (

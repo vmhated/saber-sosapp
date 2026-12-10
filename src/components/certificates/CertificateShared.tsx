@@ -8,7 +8,7 @@ interface CertificateBrandHeaderProps {
 
 export function CertificateBrandHeader({
   kind = "module",
-  theme = "light"
+  theme = "light",
 }: CertificateBrandHeaderProps) {
   const isDark = theme === "dark";
 
@@ -82,7 +82,7 @@ export function CertificateBrandHeader({
 
 export function CertificateVitalLine({
   color = "#E53935",
-  className = ""
+  className = "",
 }: {
   color?: string;
   className?: string;
@@ -111,7 +111,7 @@ export function CertificateStudentPhoto({
   photoUrl,
   studentName,
   size = 104,
-  dark = false
+  dark = false,
 }: {
   photoUrl?: string | null;
   studentName: string;
@@ -131,9 +131,7 @@ export function CertificateStudentPhoto({
   return (
     <div
       className={`relative shrink-0 rounded-2xl p-1 shadow-lg ${
-        dark
-          ? "bg-[#18181B] border border-[#F59E0B]/40"
-          : "bg-[#F4F4F5] border border-[#D4D4D8]"
+        dark ? "bg-[#18181B] border border-[#F59E0B]/40" : "bg-[#F4F4F5] border border-[#D4D4D8]"
       }`}
       style={{ width: size, height: size }}
     >
@@ -159,10 +157,18 @@ export function CertificateStudentPhoto({
       </div>
 
       {/* Gold/Crimson corner brackets */}
-      <div className={`absolute -top-1 -left-1 size-2.5 border-t-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
-      <div className={`absolute -top-1 -right-1 size-2.5 border-t-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
-      <div className={`absolute -bottom-1 -left-1 size-2.5 border-b-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
-      <div className={`absolute -bottom-1 -right-1 size-2.5 border-b-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`} />
+      <div
+        className={`absolute -top-1 -left-1 size-2.5 border-t-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`}
+      />
+      <div
+        className={`absolute -top-1 -right-1 size-2.5 border-t-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`}
+      />
+      <div
+        className={`absolute -bottom-1 -left-1 size-2.5 border-b-2 border-l-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`}
+      />
+      <div
+        className={`absolute -bottom-1 -right-1 size-2.5 border-b-2 border-r-2 ${dark ? "border-[#F59E0B]" : "border-[#E53935]"}`}
+      />
     </div>
   );
 }
@@ -170,11 +176,7 @@ export function CertificateStudentPhoto({
 /**
  * Official institutional signature lines with signature scripts and titles
  */
-export function CertificateSignaturesBlock({
-  theme = "light"
-}: {
-  theme?: "light" | "dark";
-}) {
+export function CertificateSignaturesBlock({ theme = "light" }: { theme?: "light" | "dark" }) {
   const isDark = theme === "dark";
 
   return (
@@ -191,11 +193,7 @@ export function CertificateSignaturesBlock({
             Dr. Victor Manoel
           </span>
         </div>
-        <div
-          className={`w-44 h-px mb-1.5 ${
-            isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"
-          }`}
-        />
+        <div className={`w-44 h-px mb-1.5 ${isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"}`} />
         <span
           className={`text-[9.5px] font-extrabold uppercase tracking-wider ${
             isDark ? "text-[#E4E4E7]" : "text-[#27272A]"
@@ -220,11 +218,7 @@ export function CertificateSignaturesBlock({
             Direção S.O.S Saber
           </span>
         </div>
-        <div
-          className={`w-44 h-px mb-1.5 ${
-            isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"
-          }`}
-        />
+        <div className={`w-44 h-px mb-1.5 ${isDark ? "bg-[#52525B]" : "bg-[#A1A1AA]"}`} />
         <span
           className={`text-[9.5px] font-extrabold uppercase tracking-wider ${
             isDark ? "text-[#E4E4E7]" : "text-[#27272A]"
@@ -241,7 +235,7 @@ export function CertificateSignaturesBlock({
 }
 
 export function CertificateEducationalDisclaimer({
-  theme = "light"
+  theme = "light",
 }: {
   theme?: "light" | "dark";
 }) {
@@ -257,7 +251,9 @@ export function CertificateEducationalDisclaimer({
         <strong className={isDark ? "text-[#E4E4E7]" : "text-[#27272A]"}>
           Certificação educacional continuada.
         </strong>{" "}
-        Este certificado eletrônico atesta o cumprimento integral dos módulos teórico-práticos e simulados interativos de primeiros socorros conforme as diretrizes e protocolos de suporte à vida.
+        Este certificado eletrônico atesta o cumprimento integral dos módulos teórico-práticos e
+        simulados interativos de primeiros socorros conforme as diretrizes e protocolos de suporte à
+        vida.
       </p>
     </div>
   );

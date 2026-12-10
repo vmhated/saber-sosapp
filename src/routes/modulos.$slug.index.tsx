@@ -2,8 +2,19 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import {
-  Award, BookOpen, Clock, CheckCircle2, Circle, Lock, Play, ArrowRight,
-  Target, AlertTriangle, Shield, Check, ListChecks
+  Award,
+  BookOpen,
+  Clock,
+  CheckCircle2,
+  Circle,
+  Lock,
+  Play,
+  ArrowRight,
+  Target,
+  AlertTriangle,
+  Shield,
+  Check,
+  ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -31,9 +42,15 @@ export const Route = createFileRoute("/modulos/$slug/")({
     return {
       meta: [
         { title: `${name} — Módulo de Primeiros Socorros | S.O.S Saber` },
-        { name: "description", content: `Estude o módulo ${name}: aulas estruturadas, materiais práticos e simulado final de primeiros socorros no S.O.S Saber.` },
+        {
+          name: "description",
+          content: `Estude o módulo ${name}: aulas estruturadas, materiais práticos e simulado final de primeiros socorros no S.O.S Saber.`,
+        },
         { property: "og:title", content: `${name} — Módulo S.O.S Saber` },
-        { property: "og:description", content: `Aulas, revisão e simulado final do módulo ${name} de primeiros socorros.` },
+        {
+          property: "og:description",
+          content: `Aulas, revisão e simulado final do módulo ${name} de primeiros socorros.`,
+        },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
       ],
@@ -48,7 +65,10 @@ function ModulePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { isStaff, ready: roleReady } = useRole();
-  const isAdminPreview = typeof window !== "undefined" && window.location.search.includes("admin_preview=true") && isStaff;
+  const isAdminPreview =
+    typeof window !== "undefined" &&
+    window.location.search.includes("admin_preview=true") &&
+    isStaff;
   const { states, isLoading } = useLearningPath(isAdminPreview);
   const { data: progress } = useProgress();
   const state = states.find((s) => s.module.slug === slug);
@@ -87,19 +107,29 @@ function ModulePage() {
     );
   }
 
-  const { module, lessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson } = state;
+  const {
+    module,
+    lessons,
+    completedCount,
+    percent,
+    unlocked,
+    passed,
+    bestScore,
+    secondsSpent,
+    nextLesson,
+  } = state;
 
   const allLessonsCompleted = completedCount === lessons.length && lessons.length > 0;
   const completedLessonIds = new Set(
     (progress ?? []).filter((p) => p.completed_at).map((p) => p.lesson_id),
   );
   // The review is recorded on the module's last lesson; accept it on any lesson of this module.
-  const isReviewCompleted = stepProgress?.some(
-    (sp) => sp.step === "module_review" && sp.completed_at
-  ) ?? false;
+  const isReviewCompleted =
+    stepProgress?.some((sp) => sp.step === "module_review" && sp.completed_at) ?? false;
 
   // Requirements description
-  const reqText = "Conclua todas as aulas e atinja pelo menos 85% de aproveitamento no simulado final.";
+  const reqText =
+    "Conclua todas as aulas e atinja pelo menos 85% de aproveitamento no simulado final.";
 
   return (
     <AppShell>
@@ -161,7 +191,9 @@ function ModulePage() {
               <dl className="mt-6 grid grid-cols-2 gap-4 text-sm border-t border-border pt-5">
                 <div>
                   <dt className="text-muted-foreground">Aulas concluídas</dt>
-                  <dd className="text-lg font-bold mt-0.5">{completedCount}/{lessons.length}</dd>
+                  <dd className="text-lg font-bold mt-0.5">
+                    {completedCount}/{lessons.length}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Tempo estudado</dt>
@@ -207,13 +239,14 @@ function ModulePage() {
 
                 let statusIcon = <Circle className="size-5 text-muted-foreground" />;
                 let cardStyle = "border-border hover:bg-card/70";
-                
+
                 if (lessonComplete) {
                   statusIcon = <CheckCircle2 className="size-5 text-success fill-success/10" />;
                   cardStyle = "border-success/20 bg-success/5 hover:bg-success/8";
                 } else if (isActive) {
                   statusIcon = <Play className="size-5 text-primary animate-pulse" />;
-                  cardStyle = "border-primary/45 bg-primary/4 hover:border-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)]";
+                  cardStyle =
+                    "border-primary/45 bg-primary/4 hover:border-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)]";
                 } else if (isLocked) {
                   statusIcon = <Lock className="size-5 text-muted-foreground/60" />;
                   cardStyle = "border-border/50 opacity-60 pointer-events-none";
@@ -225,8 +258,12 @@ function ModulePage() {
                       <div className={`soft-card flex items-center gap-4 border p-4 ${cardStyle}`}>
                         <span className="shrink-0">{statusIcon}</span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-muted-foreground uppercase">Aula {String(i + 1).padStart(2, "0")}</p>
-                          <h3 className="font-bold text-muted-foreground/80 truncate mt-0.5">{lesson.title}</h3>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase">
+                            Aula {String(i + 1).padStart(2, "0")}
+                          </p>
+                          <h3 className="font-bold text-muted-foreground/80 truncate mt-0.5">
+                            {lesson.title}
+                          </h3>
                         </div>
                       </div>
                     ) : (
@@ -259,13 +296,15 @@ function ModulePage() {
 
             <div className="space-y-4">
               {/* Etapa 1: Revisão do Módulo */}
-              <div className={`soft-card border p-5 ${
-                allLessonsCompleted 
-                  ? isReviewCompleted 
-                    ? "border-success/20 bg-success/5" 
-                    : "border-primary/30 bg-primary/4" 
-                  : "opacity-60 border-border/50"
-              }`}>
+              <div
+                className={`soft-card border p-5 ${
+                  allLessonsCompleted
+                    ? isReviewCompleted
+                      ? "border-success/20 bg-success/5"
+                      : "border-primary/30 bg-primary/4"
+                    : "opacity-60 border-border/50"
+                }`}
+              >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5">
                     {isReviewCompleted ? (
@@ -286,7 +325,10 @@ function ModulePage() {
 
                     {allLessonsCompleted && !isReviewCompleted && (
                       <Button asChild size="sm" className="rounded-full w-full">
-                        <Link to="/modulos/$slug/aula/$lessonSlug" params={{ slug, lessonSlug: "revisao" }}>
+                        <Link
+                          to="/modulos/$slug/aula/$lessonSlug"
+                          params={{ slug, lessonSlug: "revisao" }}
+                        >
                           Estudar revisão do módulo
                         </Link>
                       </Button>
@@ -302,13 +344,15 @@ function ModulePage() {
               </div>
 
               {/* Etapa 2: Simulado Final */}
-              <div className={`soft-card border p-5 ${
-                isReviewCompleted 
-                  ? passed 
-                    ? "border-success/20 bg-success/5" 
-                    : "border-primary/30 bg-primary/4" 
-                  : "opacity-60 border-border/50"
-              }`}>
+              <div
+                className={`soft-card border p-5 ${
+                  isReviewCompleted
+                    ? passed
+                      ? "border-success/20 bg-success/5"
+                      : "border-primary/30 bg-primary/4"
+                    : "opacity-60 border-border/50"
+                }`}
+              >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5">
                     {passed ? (
@@ -323,14 +367,24 @@ function ModulePage() {
                     <div>
                       <h3 className="font-bold text-sm">Simulado Final</h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        Teste seus conhecimentos. Exige 85% de acertos para liberação do certificado.
+                        Teste seus conhecimentos. Exige 85% de acertos para liberação do
+                        certificado.
                       </p>
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <Button asChild size="sm" variant={isReviewCompleted ? (passed ? "outline" : "default") : "secondary"} className="rounded-full flex-1">
+                      <Button
+                        asChild
+                        size="sm"
+                        variant={isReviewCompleted ? (passed ? "outline" : "default") : "secondary"}
+                        className="rounded-full flex-1"
+                      >
                         <Link to="/modulos/$slug/simulado" params={{ slug }}>
-                          {passed ? "Refazer simulado" : user ? "Iniciar simulado final" : "🧪 Testar Simulado Livre"}
+                          {passed
+                            ? "Refazer simulado"
+                            : user
+                              ? "Iniciar simulado final"
+                              : "🧪 Testar Simulado Livre"}
                         </Link>
                       </Button>
                     </div>
@@ -340,7 +394,11 @@ function ModulePage() {
                         <div className="text-xs text-success font-medium flex items-center gap-1">
                           ✓ Simulado aprovado com {bestScore}%
                         </div>
-                        <Button asChild size="sm" className="rounded-full w-full bg-success hover:bg-success/90">
+                        <Button
+                          asChild
+                          size="sm"
+                          className="rounded-full w-full bg-success hover:bg-success/90"
+                        >
                           <Link to="/certificados">
                             <Award className="size-4 mr-1.5" /> Ver Certificado
                           </Link>

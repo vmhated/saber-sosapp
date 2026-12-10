@@ -23,7 +23,9 @@ export function AdminCMSLayout() {
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito</h1>
-          <p className="text-muted-foreground">Você precisa de privilégios administrativos para acessar esta área.</p>
+          <p className="text-muted-foreground">
+            Você precisa de privilégios administrativos para acessar esta área.
+          </p>
           <Button asChild className="mt-6 rounded-full">
             <Link to="/dashboard">Voltar ao Dashboard</Link>
           </Button>
@@ -47,7 +49,9 @@ export function AdminCMSLayout() {
       <div className="space-y-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-border pb-6">
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Painel Administrativo</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Painel Administrativo
+            </h1>
             <p className="text-muted-foreground text-xs uppercase font-bold tracking-widest">
               S.O.S Saber • Gestão & Operação da Plataforma
             </p>

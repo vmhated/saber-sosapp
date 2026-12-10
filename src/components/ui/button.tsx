@@ -20,7 +20,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-premium hover:bg-primary/90 hover:shadow-lift",
+        default:
+          "bg-primary text-primary-foreground shadow-premium hover:bg-primary/90 hover:shadow-lift",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/20",
@@ -33,7 +34,6 @@ const buttonVariants = cva(
         sm: "h-11 sm:h-9 rounded-full px-4 text-xs",
         lg: "h-14 rounded-full px-10 text-base",
         icon: "h-11 w-11",
-
       },
     },
     defaultVariants: {

@@ -53,11 +53,7 @@ export const TechOverlays: React.FC = () => {
         const x = (i * 137.5) % 100;
         const y = (i * 153.2) % 100;
         const delay = i * 15;
-        const opacity = interpolate(
-          Math.sin((frame + delay) / 60),
-          [-1, 1],
-          [0.05, 0.2]
-        );
+        const opacity = interpolate(Math.sin((frame + delay) / 60), [-1, 1], [0.05, 0.2]);
 
         return (
           <div

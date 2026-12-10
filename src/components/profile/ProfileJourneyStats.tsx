@@ -26,7 +26,8 @@ export function ProfileJourneyStats({
   avgQuizScore,
   studyTimeSeconds,
 }: ProfileJourneyStatsProps) {
-  const hasData = completedModulesCount > 0 || certificatesCount > 0 || avgQuizScore > 0 || studyTimeSeconds > 0;
+  const hasData =
+    completedModulesCount > 0 || certificatesCount > 0 || avgQuizScore > 0 || studyTimeSeconds > 0;
 
   if (!hasData) {
     return (
@@ -36,7 +37,10 @@ export function ProfileJourneyStats({
         </h3>
         <div className="p-4 rounded-2xl bg-muted/40 text-muted-foreground text-xs font-semibold flex items-center justify-center gap-2">
           <AlertCircle className="size-4 text-primary shrink-0" />
-          <span>Você ainda não possui dados suficientes. Comece suas primeiras aulas para construir seu histórico.</span>
+          <span>
+            Você ainda não possui dados suficientes. Comece suas primeiras aulas para construir seu
+            histórico.
+          </span>
         </div>
       </div>
     );
@@ -84,9 +88,7 @@ export function ProfileJourneyStats({
               <Award className="size-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-foreground font-mono">
-            {certificatesCount}
-          </div>
+          <div className="text-2xl font-black text-foreground font-mono">{certificatesCount}</div>
         </div>
 
         {/* Card 3: Média nos Simulados */}

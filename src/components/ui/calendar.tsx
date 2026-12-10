@@ -45,8 +45,10 @@ function Calendar({
           "h-(--cell-size) w-(--cell-size) select-none p-0 aria-disabled:opacity-50",
         ),
         month_caption: "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
-        dropdowns: "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
-        dropdown_root: "has-focus:border-ring border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] relative rounded-md border",
+        dropdowns:
+          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
+        dropdown_root:
+          "has-focus:border-ring border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] relative rounded-md border",
         dropdown: "bg-popover absolute inset-0 opacity-0",
         caption_label: cn(
           "select-none font-medium",

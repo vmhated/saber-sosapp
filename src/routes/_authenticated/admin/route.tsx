@@ -20,7 +20,9 @@ function AdminRouteLayout() {
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito</h1>
-          <p className="text-muted-foreground">Você precisa de privilégios administrativos para acessar esta área.</p>
+          <p className="text-muted-foreground">
+            Você precisa de privilégios administrativos para acessar esta área.
+          </p>
           <Button asChild className="mt-6 rounded-full">
             <Link to="/dashboard">Voltar ao Dashboard</Link>
           </Button>
@@ -40,7 +42,9 @@ function AdminRouteLayout() {
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito ao Super Admin</h1>
-          <p className="text-muted-foreground">Apenas Super Administradores podem acessar esta seção.</p>
+          <p className="text-muted-foreground">
+            Apenas Super Administradores podem acessar esta seção.
+          </p>
           <Button asChild className="mt-6 rounded-full">
             <Link to="/admin">Voltar ao Painel</Link>
           </Button>

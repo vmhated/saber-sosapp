@@ -19,7 +19,11 @@ export function ProfileContinueCard({ currentState }: ProfileContinueCardProps) 
         <p className="text-xs text-muted-foreground">
           Você concluiu todos os módulos disponíveis ou ainda não iniciou sua primeira aula!
         </p>
-        <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground font-bold text-xs">
+        <Button
+          asChild
+          size="sm"
+          className="rounded-full bg-primary text-primary-foreground font-bold text-xs"
+        >
           <Link to="/modulos">Explorar Módulos</Link>
         </Button>
       </div>
@@ -45,7 +49,8 @@ export function ProfileContinueCard({ currentState }: ProfileContinueCardProps) 
           {smartRecommendation?.label || "Próxima Aula da Formação"}
         </h3>
         <p className="text-xs text-muted-foreground">
-          {smartRecommendation?.description || "Avançar na grade curricular oficial do S.O.S Saber."}
+          {smartRecommendation?.description ||
+            "Avançar na grade curricular oficial do S.O.S Saber."}
         </p>
       </div>
 
@@ -54,22 +59,36 @@ export function ProfileContinueCard({ currentState }: ProfileContinueCardProps) 
       </div>
 
       <div className="pt-2 flex justify-end">
-        {smartRecommendation?.path === "/modulos/$slug/aula/$lessonSlug" && smartRecommendation.params ? (
-          <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2">
+        {smartRecommendation?.path === "/modulos/$slug/aula/$lessonSlug" &&
+        smartRecommendation.params ? (
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2"
+          >
             <Link to="/modulos/$slug/aula/$lessonSlug" params={smartRecommendation.params as any}>
               <span>{smartRecommendation.actionLabel || "Continuar Aula"}</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </Button>
-        ) : smartRecommendation?.path === "/modulos/$slug/simulado" && smartRecommendation.params ? (
-          <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2">
+        ) : smartRecommendation?.path === "/modulos/$slug/simulado" &&
+          smartRecommendation.params ? (
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2"
+          >
             <Link to="/modulos/$slug/simulado" params={smartRecommendation.params as any}>
               <span>Fazer Simulado Final</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </Button>
         ) : (
-          <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2">
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-primary hover:bg-primary/90 text-white font-extrabold text-xs px-5 shadow-sm gap-2"
+          >
             <Link to="/modulos/$slug" params={{ slug: module.slug }}>
               <span>Acessar Módulo</span>
               <ArrowRight className="size-3.5" />

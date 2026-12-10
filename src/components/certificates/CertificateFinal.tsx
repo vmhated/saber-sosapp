@@ -22,11 +22,7 @@ interface CertificateFinalProps {
   className?: string;
 }
 
-export function CertificateFinal({
-  data,
-  scale = 1,
-  className = "",
-}: CertificateFinalProps) {
+export function CertificateFinal({ data, scale = 1, className = "" }: CertificateFinalProps) {
   return (
     <div
       className={`relative w-[1120px] h-[792px] bg-[#0A0A0C] text-white shadow-2xl overflow-hidden select-none rounded-2xl flex flex-col justify-between p-10 print:shadow-none print:m-0 ${className}`}
@@ -125,7 +121,8 @@ export function CertificateFinal({
               {data.studentName}
             </h3>
             <p className="text-[11.5px] text-[#D4D4D8] leading-relaxed">
-              concluiu integralmente com distinção e excelência avaliativa todas as trilhas curriculares, estudos de caso e simulados de suporte à vida.
+              concluiu integralmente com distinção e excelência avaliativa todas as trilhas
+              curriculares, estudos de caso e simulados de suporte à vida.
             </p>
           </div>
         </div>
@@ -145,27 +142,21 @@ export function CertificateFinal({
             <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
               <Trophy className="size-3 text-[#FBBF24]" /> Média Geral
             </span>
-            <span className="text-base font-black text-[#FBBF24] mt-0.5">
-              {data.averageScore}%
-            </span>
+            <span className="text-base font-black text-[#FBBF24] mt-0.5">{data.averageScore}%</span>
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
             <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
               <Clock className="size-3 text-[#FBBF24]" /> Carga Total
             </span>
-            <span className="text-base font-black text-white mt-0.5">
-              {data.totalTime}
-            </span>
+            <span className="text-base font-black text-white mt-0.5">{data.totalTime}</span>
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
             <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FCD34D] flex items-center gap-1">
               <Calendar className="size-3 text-[#FBBF24]" /> Concluído em
             </span>
-            <span className="text-xs font-black text-white mt-1">
-              {data.completionDate}
-            </span>
+            <span className="text-xs font-black text-white mt-1">{data.completionDate}</span>
           </div>
         </div>
 

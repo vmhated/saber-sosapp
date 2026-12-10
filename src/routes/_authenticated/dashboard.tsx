@@ -1,26 +1,31 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useAuth } from '@/hooks/use-auth';
-import { useProfile, useCertificates, useLearningPath, useAchievements } from '@/hooks/use-platform';
-import { ContinuarAprendendoCard } from '@/components/dashboard/ContinuarAprendendoCard';
-import { GamificationCard } from '@/components/dashboard/GamificationCard';
-import { SmartNextStep } from '@/components/dashboard/SmartNextStep';
-import { StatsGrid } from '@/components/dashboard/StatsGrid';
-import { CertificateCard } from '@/components/dashboard/CertificateCard';
-import { 
-  Trophy, 
-  Clock, 
-  Flame, 
-  BookOpen, 
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  useProfile,
+  useCertificates,
+  useLearningPath,
+  useAchievements,
+} from "@/hooks/use-platform";
+import { ContinuarAprendendoCard } from "@/components/dashboard/ContinuarAprendendoCard";
+import { GamificationCard } from "@/components/dashboard/GamificationCard";
+import { SmartNextStep } from "@/components/dashboard/SmartNextStep";
+import { StatsGrid } from "@/components/dashboard/StatsGrid";
+import { CertificateCard } from "@/components/dashboard/CertificateCard";
+import {
+  Trophy,
+  Clock,
+  Flame,
+  BookOpen,
   ChevronRight,
   Medal,
   Calendar,
-  AlertCircle
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useMemo } from 'react';
+  AlertCircle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMemo } from "react";
 
-export const Route = createFileRoute('/_authenticated/dashboard')({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
 });
 
@@ -35,23 +40,38 @@ function DashboardPage() {
   const activeState = useMemo(() => {
     if (!states) return null;
     // Find first unfinished module, or use first module if all finished
-    return states.find(s => s.unlocked && !s.passed) || states[0];
+    return states.find((s) => s.unlocked && !s.passed) || states[0];
   }, [states]);
 
   // Aggregate stats
   const stats = useMemo(() => {
     if (!states || !profile) return [];
-    
+
     const totalLessonsCompleted = states.reduce((sum, s) => sum + s.completedCount, 0);
     const totalSecondsSpent = states.reduce((sum, s) => sum + s.secondsSpent, 0);
-    const hoursSpent = (totalSecondsSpent / 3600).toFixed(1).replace('.', ',');
-    const modulesCompleted = states.filter(s => s.passed).length;
-    
+    const hoursSpent = (totalSecondsSpent / 3600).toFixed(1).replace(".", ",");
+    const modulesCompleted = states.filter((s) => s.passed).length;
+
     return [
       { label: "Aulas Concluídas", value: totalLessonsCompleted, icon: BookOpen },
-      { label: "Horas de Estudo", value: `${hoursSpent}h`, icon: Clock, color: "bg-blue-500/10 text-blue-500" },
-      { label: "Módulos Finalizados", value: modulesCompleted, icon: Trophy, color: "bg-amber-500/10 text-amber-500" },
-      { label: "Ofensiva Atual", value: `${profile.current_streak || 0} ${profile.current_streak === 1 ? 'Dia' : 'Dias'}`, icon: Flame, color: "bg-orange-500/10 text-orange-500" },
+      {
+        label: "Horas de Estudo",
+        value: `${hoursSpent}h`,
+        icon: Clock,
+        color: "bg-blue-500/10 text-blue-500",
+      },
+      {
+        label: "Módulos Finalizados",
+        value: modulesCompleted,
+        icon: Trophy,
+        color: "bg-amber-500/10 text-amber-500",
+      },
+      {
+        label: "Ofensiva Atual",
+        value: `${profile.current_streak || 0} ${profile.current_streak === 1 ? "Dia" : "Dias"}`,
+        icon: Flame,
+        color: "bg-orange-500/10 text-orange-500",
+      },
     ];
   }, [states, profile]);
 
@@ -64,7 +84,9 @@ function DashboardPage() {
         </div>
         <Skeleton className="h-56 sm:h-64 rounded-2xl sm:rounded-[2rem]" />
         <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-          {[1,2,3,4].map(i => <Skeleton key={i} className="h-28 sm:h-32 rounded-2xl sm:rounded-3xl" />)}
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-28 sm:h-32 rounded-2xl sm:rounded-3xl" />
+          ))}
         </div>
       </div>
     );
@@ -75,8 +97,8 @@ function DashboardPage() {
       {/* Top Section: Gamification & Stats */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-4 sm:space-y-6">
-          <GamificationCard 
-            name={profile?.full_name || user?.email?.split('@')[0] || 'Aluno'}
+          <GamificationCard
+            name={profile?.full_name || user?.email?.split("@")[0] || "Aluno"}
             avatarUrl={profile?.avatar_url}
             level={profile?.level || 1}
             xp={profile?.xp || 0}
@@ -84,30 +106,36 @@ function DashboardPage() {
           />
           <SmartNextStep recommendation={activeState?.smartRecommendation || null} />
         </div>
-        
+
         <div className="soft-card p-4 sm:p-6 border border-border/50">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
               <Medal className="size-4 text-primary" /> Conquistas Recentes
             </h3>
-            <Link to="/perfil" className="text-xs font-bold text-primary hover:underline">Ver todas</Link>
+            <Link to="/perfil" className="text-xs font-bold text-primary hover:underline">
+              Ver todas
+            </Link>
           </div>
           <div className="space-y-3 sm:space-y-4">
             {achievements && achievements.length > 0 ? (
               achievements.slice(0, 3).map((achievement) => (
                 <div key={achievement.id} className="flex items-center gap-3">
                   <div className="size-9 sm:size-10 rounded-full bg-accent flex items-center justify-center text-base sm:text-lg shrink-0">
-                    {achievement.icon || '🏆'}
+                    {achievement.icon || "🏆"}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold truncate">{achievement.title}</p>
-                    <p className="text-[11px] sm:text-xs text-muted-foreground">{new Date(achievement.unlocked_at).toLocaleDateString()}</p>
+                    <p className="text-[11px] sm:text-xs text-muted-foreground">
+                      {new Date(achievement.unlocked_at).toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
               ))
             ) : (
               <div className="py-4 text-center">
-                <p className="text-xs text-muted-foreground italic">Continue estudando para desbloquear conquistas!</p>
+                <p className="text-xs text-muted-foreground italic">
+                  Continue estudando para desbloquear conquistas!
+                </p>
               </div>
             )}
           </div>
@@ -116,7 +144,7 @@ function DashboardPage() {
 
       {/* Main Feature: Continuing Learning */}
       {activeState && (
-        <ContinuarAprendendoCard 
+        <ContinuarAprendendoCard
           moduleTitle={activeState.module.title}
           lessonTitle={activeState.nextLesson?.title || activeState.module.title}
           percent={activeState.percent}
@@ -137,26 +165,37 @@ function DashboardPage() {
         <section className="space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl sm:text-2xl font-black tracking-tight">Sua Jornada</h2>
-            <Link to="/modulos" className="text-xs sm:text-sm font-bold text-primary flex items-center gap-1 shrink-0">
+            <Link
+              to="/modulos"
+              className="text-xs sm:text-sm font-bold text-primary flex items-center gap-1 shrink-0"
+            >
               Ver currículo <ChevronRight className="size-3.5 sm:size-4" />
             </Link>
           </div>
-          
+
           <div className="grid gap-4">
             {states?.map((state) => (
-              <Link 
-                key={state.module.id} 
-                to="/modulos/$slug" 
+              <Link
+                key={state.module.id}
+                to="/modulos/$slug"
                 params={{ slug: state.module.slug }}
                 className={`group relative overflow-hidden rounded-2xl border p-5 transition-all hover:scale-[1.01] ${
-                  state.unlocked ? 'bg-card border-border hover:border-primary/40' : 'bg-muted/30 border-transparent opacity-60 cursor-not-allowed'
+                  state.unlocked
+                    ? "bg-card border-border hover:border-primary/40"
+                    : "bg-muted/30 border-transparent opacity-60 cursor-not-allowed"
                 }`}
               >
                 <div className="flex items-center gap-4">
-                  <div className={`size-12 rounded-xl flex items-center justify-center font-black ${
-                    state.passed ? 'bg-green-500/10 text-green-600' : state.unlocked ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-                  }`}>
-                    {state.passed ? '✓' : state.module.order_index}
+                  <div
+                    className={`size-12 rounded-xl flex items-center justify-center font-black ${
+                      state.passed
+                        ? "bg-green-500/10 text-green-600"
+                        : state.unlocked
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {state.passed ? "✓" : state.module.order_index}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold truncate">{state.module.title}</h4>
@@ -175,7 +214,10 @@ function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-black tracking-tight">Certificados</h2>
             {certificates && certificates.length > 0 && (
-              <Link to="/certificados" className="text-sm font-bold text-primary flex items-center gap-1">
+              <Link
+                to="/certificados"
+                className="text-sm font-bold text-primary flex items-center gap-1"
+              >
                 Ver todos <ChevronRight className="size-4" />
               </Link>
             )}
@@ -183,16 +225,18 @@ function DashboardPage() {
 
           <div className="space-y-4">
             {certificates && certificates.length > 0 ? (
-              certificates.slice(0, 3).map((cert) => (
-                <CertificateCard 
-                  key={cert.id}
-                  title={cert.module_title || 'Módulo'}
-                  date={cert.issued_at}
-                  score={cert.score}
-                  moduleId={cert.module_id || ''}
-                  slug={cert.id}
-                />
-              ))
+              certificates
+                .slice(0, 3)
+                .map((cert) => (
+                  <CertificateCard
+                    key={cert.id}
+                    title={cert.module_title || "Módulo"}
+                    date={cert.issued_at}
+                    score={cert.score}
+                    moduleId={cert.module_id || ""}
+                    slug={cert.id}
+                  />
+                ))
             ) : (
               <div className="soft-card p-8 border-dashed border-2 flex flex-col items-center justify-center text-center gap-4">
                 <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
@@ -200,7 +244,9 @@ function DashboardPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-bold">Nenhum certificado ainda</p>
-                  <p className="text-xs text-muted-foreground">Conclua um módulo com 85% de acerto para ganhar seu primeiro certificado.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Conclua um módulo com 85% de acerto para ganhar seu primeiro certificado.
+                  </p>
                 </div>
                 <Button variant="outline" size="sm" className="rounded-full" asChild>
                   <Link to="/modulos">Começar a estudar</Link>
@@ -214,16 +260,23 @@ function DashboardPage() {
             <div className="relative z-10 space-y-4">
               <div className="flex items-center gap-2">
                 <AlertCircle className="size-5" />
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-80">Dica de Ouro</span>
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-80">
+                  Dica de Ouro
+                </span>
               </div>
               <p className="text-sm font-bold leading-relaxed">
-                "Mantenha sempre a calma ao prestar os primeiros socorros. Sua tranquilidade ajuda a vítima a se sentir segura."
+                "Mantenha sempre a calma ao prestar os primeiros socorros. Sua tranquilidade ajuda a
+                vítima a se sentir segura."
               </p>
               <div className="flex items-center justify-between">
                 <span className="text-[10px] opacity-60 flex items-center gap-1">
                   <Calendar className="size-3" /> Hoje
                 </span>
-                <Button variant="link" size="sm" className="text-primary-foreground h-auto p-0 text-[10px] font-bold uppercase tracking-widest opacity-70 hover:opacity-100">
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="text-primary-foreground h-auto p-0 text-[10px] font-bold uppercase tracking-widest opacity-70 hover:opacity-100"
+                >
                   Ver mais dicas
                 </Button>
               </div>

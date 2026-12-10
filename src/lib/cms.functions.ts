@@ -78,11 +78,15 @@ export const getYoutubeMetadata = createServerFn({ method: "GET" })
 
 export const updateModule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({
-    id: z.string().uuid(),
-    updates: moduleUpdateSchema,
-    summary: z.string().optional(),
-  }).parse(data))
+  .inputValidator((data) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        updates: moduleUpdateSchema,
+        summary: z.string().optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);
@@ -110,11 +114,15 @@ export const updateModule = createServerFn({ method: "POST" })
 
 export const updateLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({
-    id: z.string().uuid(),
-    updates: lessonUpdateSchema,
-    summary: z.string().optional(),
-  }).parse(data))
+  .inputValidator((data) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        updates: lessonUpdateSchema,
+        summary: z.string().optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);
@@ -123,7 +131,8 @@ export const updateLesson = createServerFn({ method: "POST" })
     const updates: Record<string, unknown> = pickDefined(data.updates);
 
     if ("video_url" in updates) {
-      const raw = typeof updates.video_url === "string" ? updates.video_url.trim() : updates.video_url;
+      const raw =
+        typeof updates.video_url === "string" ? updates.video_url.trim() : updates.video_url;
       if (!raw) {
         updates.video_url = null;
       } else {
@@ -158,17 +167,21 @@ export const updateLesson = createServerFn({ method: "POST" })
 
 export const createLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({
-    module_id: z.string().uuid(),
-    lesson: z.object({
-      title: z.string(),
-      slug: z.string(),
-      kind: z.literal("video").optional(),
-      description: z.string().optional(),
-      order_index: z.number().optional(),
-      status: z.enum(["draft", "published"]).optional(),
-    }),
-  }).parse(data))
+  .inputValidator((data) =>
+    z
+      .object({
+        module_id: z.string().uuid(),
+        lesson: z.object({
+          title: z.string(),
+          slug: z.string(),
+          kind: z.literal("video").optional(),
+          description: z.string().optional(),
+          order_index: z.number().optional(),
+          status: z.enum(["draft", "published"]).optional(),
+        }),
+      })
+      .parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);
@@ -218,7 +231,10 @@ export const restoreContentVersion = createServerFn({ method: "POST" })
 
     const updates: Record<string, unknown> = {};
     Object.keys(snapshot).forEach((key) => {
-      if (!["id", "created_at", "updated_at"].includes(key) && !(entityType === "lesson" && retiredLessonFields.has(key))) {
+      if (
+        !["id", "created_at", "updated_at"].includes(key) &&
+        !(entityType === "lesson" && retiredLessonFields.has(key))
+      ) {
         updates[key] = snapshot[key];
       }
     });

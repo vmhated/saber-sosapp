@@ -26,7 +26,10 @@ export const Route = createFileRoute("/_authenticated/admin/notificacoes")({
   head: () => ({
     meta: [
       { title: "Central de Comunicação — S.O.S Saber Admin" },
-      { name: "description", content: "Envio de notificações administrativas e comunicados aos alunos." },
+      {
+        name: "description",
+        content: "Envio de notificações administrativas e comunicados aos alunos.",
+      },
     ],
   }),
   component: AdminNotificacoesPage,
@@ -41,7 +44,9 @@ function AdminNotificacoesPage() {
   const [targetCity, setTargetCity] = useState("Graça");
   const [selectedTemplateId, setSelectedTemplateId] = useState("general_announcement");
   const [title, setTitle] = useState("Comunicado Importante — S.O.S Saber");
-  const [body, setBody] = useState("Olá, {{nome}}! Temos um novo comunicado importante sobre as atividades da plataforma S.O.S Saber.");
+  const [body, setBody] = useState(
+    "Olá, {{nome}}! Temos um novo comunicado importante sobre as atividades da plataforma S.O.S Saber.",
+  );
   const [category, setCategory] = useState("announcement");
   const [showPreview, setShowPreview] = useState(false);
 
@@ -93,7 +98,6 @@ function AdminNotificacoesPage() {
     data: new Date().toLocaleDateString("pt-BR"),
   });
 
-
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -102,7 +106,8 @@ function AdminNotificacoesPage() {
           <Megaphone className="size-6 text-primary" /> Central de Comunicação & Notificações
         </h2>
         <p className="text-xs text-muted-foreground">
-          Dispare comunicados em massa, alertas de novos módulos ou avisos para públicos específicos.
+          Dispare comunicados em massa, alertas de novos módulos ou avisos para públicos
+          específicos.
         </p>
       </div>
 
@@ -299,7 +304,8 @@ function AdminNotificacoesPage() {
               Entrega em Lotes Segura
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              O backend processa os envios em lotes de 200 registros simultâneos com inserção direta nas caixas de entrada dos alunos e registro automático no log de auditoria.
+              O backend processa os envios em lotes de 200 registros simultâneos com inserção direta
+              nas caixas de entrada dos alunos e registro automático no log de auditoria.
             </p>
           </div>
         </div>

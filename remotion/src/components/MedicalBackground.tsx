@@ -4,11 +4,7 @@ export const MedicalBackground: React.FC = () => {
   const frame = useCurrentFrame();
 
   // Subtle pulsing light leaks in SOS Saber Red #E53935
-  const lightOpacity = interpolate(
-    Math.sin(frame / 30),
-    [-1, 1],
-    [0.05, 0.15]
-  );
+  const lightOpacity = interpolate(Math.sin(frame / 30), [-1, 1], [0.05, 0.15]);
 
   return (
     <AbsoluteFill style={{ background: "#F8F9FA" }}>

@@ -1,5 +1,14 @@
 import React from "react";
-import { Award, Lock, CheckCircle2, Sparkles, Flame, BookOpen, Target, ShieldCheck } from "lucide-react";
+import {
+  Award,
+  Lock,
+  CheckCircle2,
+  Sparkles,
+  Flame,
+  BookOpen,
+  Target,
+  ShieldCheck,
+} from "lucide-react";
 import { Achievement } from "@/lib/platform";
 
 interface ProfileAchievementsProps {
@@ -105,12 +114,8 @@ export function ProfileAchievements({
 
               <div className="min-w-0 space-y-0.5">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-extrabold text-xs text-foreground truncate">
-                    {ach.title}
-                  </h4>
-                  {isUnlocked && (
-                    <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />
-                  )}
+                  <h4 className="font-extrabold text-xs text-foreground truncate">{ach.title}</h4>
+                  {isUnlocked && <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />}
                 </div>
 
                 <p className="text-[11px] text-muted-foreground leading-snug">

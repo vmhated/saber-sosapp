@@ -32,7 +32,10 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/$id")({
   head: () => ({
     meta: [
       { title: "Perfil do Usuário — S.O.S Saber Admin" },
-      { name: "description", content: "Perfil administrativo detalhado e progresso acadêmico do usuário." },
+      {
+        name: "description",
+        content: "Perfil administrativo detalhado e progresso acadêmico do usuário.",
+      },
     ],
   }),
   component: AdminUserDetailPage,
@@ -43,7 +46,9 @@ function AdminUserDetailPage() {
 
   // Modals state
   const [roleModalOpen, setRoleModalOpen] = useState(false);
-  const [statusModalState, setStatusModalState] = useState<"suspend" | "ban" | "reactivate" | null>(null);
+  const [statusModalState, setStatusModalState] = useState<"suspend" | "ban" | "reactivate" | null>(
+    null,
+  );
   const [notifModalOpen, setNotifModalOpen] = useState(false);
 
   // Fetch full user details from server
@@ -56,7 +61,9 @@ function AdminUserDetailPage() {
   if (isLoading) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <p className="text-muted-foreground text-sm font-semibold">Carregando detalhes do usuário...</p>
+        <p className="text-muted-foreground text-sm font-semibold">
+          Carregando detalhes do usuário...
+        </p>
       </div>
     );
   }
@@ -66,7 +73,9 @@ function AdminUserDetailPage() {
       <div className="p-8 rounded-3xl bg-card border border-destructive/30 text-center space-y-4">
         <AlertTriangle className="size-10 text-destructive mx-auto" />
         <h3 className="text-lg font-bold text-foreground">Usuário não encontrado</h3>
-        <p className="text-xs text-muted-foreground">{(error as any)?.message || "Não foi possível carregar as informações."}</p>
+        <p className="text-xs text-muted-foreground">
+          {(error as any)?.message || "Não foi possível carregar as informações."}
+        </p>
         <Button asChild variant="outline" className="rounded-full">
           <Link to="/admin/usuarios">
             <ArrowLeft className="mr-2 size-4" /> Voltar para Lista
@@ -85,15 +94,18 @@ function AdminUserDetailPage() {
     <div className="space-y-8">
       {/* Top Breadcrumb & Return */}
       <div className="flex items-center justify-between">
-        <Button asChild variant="ghost" size="sm" className="rounded-full text-xs font-semibold gap-1 text-muted-foreground hover:text-foreground">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="rounded-full text-xs font-semibold gap-1 text-muted-foreground hover:text-foreground"
+        >
           <Link to="/admin/usuarios">
             <ArrowLeft className="size-3.5" /> Voltar para Usuários
           </Link>
         </Button>
 
-        <span className="text-[10px] font-mono text-muted-foreground">
-          UUID: {user.id}
-        </span>
+        <span className="text-[10px] font-mono text-muted-foreground">UUID: {user.id}</span>
       </div>
 
       {/* 1. USER PROFILE HEADER CARD */}
@@ -105,7 +117,9 @@ function AdminUserDetailPage() {
               {user.photo ? (
                 <img src={user.photo} alt={user.name} className="size-full object-cover" />
               ) : (
-                <span className="text-2xl font-black text-white">{user.name.slice(0, 2).toUpperCase()}</span>
+                <span className="text-2xl font-black text-white">
+                  {user.name.slice(0, 2).toUpperCase()}
+                </span>
               )}
             </div>
 
@@ -198,7 +212,9 @@ function AdminUserDetailPage() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" />
               <span>
-                <strong>Conta {isBanned ? "Banida Permanentemente" : "Suspensa Temporariamente"}</strong>
+                <strong>
+                  Conta {isBanned ? "Banida Permanentemente" : "Suspensa Temporariamente"}
+                </strong>
                 {user.suspendedUntil && ` (até ${new Date(user.suspendedUntil).toLocaleString()})`}
                 {user.banReason && ` • Motivo: ${user.banReason}`}
               </span>
@@ -213,7 +229,9 @@ function AdminUserDetailPage() {
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
             <Clock className="size-3 text-primary" /> Tempo de Estudo
           </span>
-          <span className="text-xl font-black text-foreground block">{stats.totalHoursFormatted}</span>
+          <span className="text-xl font-black text-foreground block">
+            {stats.totalHoursFormatted}
+          </span>
           <span className="text-[10px] text-muted-foreground">Em todas as aulas</span>
         </div>
 
@@ -224,7 +242,9 @@ function AdminUserDetailPage() {
           <span className="text-xl font-black text-foreground block">
             {stats.completedModulesCount} de {stats.totalModulesCount}
           </span>
-          <span className="text-[10px] text-muted-foreground">{stats.completedLessonsCount} aulas finalizadas</span>
+          <span className="text-[10px] text-muted-foreground">
+            {stats.completedLessonsCount} aulas finalizadas
+          </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
@@ -232,14 +252,18 @@ function AdminUserDetailPage() {
             <Award className="size-3 text-amber-500" /> Média Simulados
           </span>
           <span className="text-xl font-black text-foreground block">{stats.averageScore}%</span>
-          <span className="text-[10px] text-muted-foreground">{stats.totalAttemptsCount} tentativas registradas</span>
+          <span className="text-[10px] text-muted-foreground">
+            {stats.totalAttemptsCount} tentativas registradas
+          </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="size-3 text-[#E53935]" /> Certificados
           </span>
-          <span className="text-xl font-black text-foreground block">{stats.certificatesCount}</span>
+          <span className="text-xl font-black text-foreground block">
+            {stats.certificatesCount}
+          </span>
           <span className="text-[10px] text-muted-foreground">Emitidos e autenticados</span>
         </div>
       </div>
@@ -251,12 +275,15 @@ function AdminUserDetailPage() {
             <BookOpen className="size-4 text-primary" /> Trilha de Aprendizagem & Módulos
           </h3>
           <span className="text-xs font-mono font-bold text-muted-foreground">
-            {Math.round((stats.completedModulesCount / Math.max(stats.totalModulesCount, 1)) * 100)}% Formação Concluída
+            {Math.round((stats.completedModulesCount / Math.max(stats.totalModulesCount, 1)) * 100)}
+            % Formação Concluída
           </span>
         </div>
 
         <Progress
-          value={Math.round((stats.completedModulesCount / Math.max(stats.totalModulesCount, 1)) * 100)}
+          value={Math.round(
+            (stats.completedModulesCount / Math.max(stats.totalModulesCount, 1)) * 100,
+          )}
           className="h-2"
         />
 
@@ -265,15 +292,15 @@ function AdminUserDetailPage() {
             <div
               key={m.id}
               className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                m.passed
-                  ? "bg-emerald-500/5 border-emerald-500/20"
-                  : "bg-muted/20 border-border"
+                m.passed ? "bg-emerald-500/5 border-emerald-500/20" : "bg-muted/20 border-border"
               }`}
             >
               <div className="flex items-center gap-3">
                 <div
                   className={`size-8 rounded-xl flex items-center justify-center font-black text-xs ${
-                    m.passed ? "bg-emerald-500/20 text-emerald-600" : "bg-muted text-muted-foreground"
+                    m.passed
+                      ? "bg-emerald-500/20 text-emerald-600"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {m.passed ? "✓" : m.orderIndex}
@@ -281,7 +308,8 @@ function AdminUserDetailPage() {
                 <div>
                   <h4 className="text-xs font-extrabold text-foreground">{m.title}</h4>
                   <p className="text-[11px] text-muted-foreground">
-                    {m.completedLessonsCount} aulas finalizadas • {Math.floor(m.secondsSpent / 60)} min estudados
+                    {m.completedLessonsCount} aulas finalizadas • {Math.floor(m.secondsSpent / 60)}{" "}
+                    min estudados
                   </p>
                 </div>
               </div>
@@ -314,14 +342,18 @@ function AdminUserDetailPage() {
         </h3>
 
         {auditLogs.length === 0 ? (
-          <p className="text-xs text-muted-foreground italic">Nenhuma ação administrativa registrada para esta conta.</p>
+          <p className="text-xs text-muted-foreground italic">
+            Nenhuma ação administrativa registrada para esta conta.
+          </p>
         ) : (
           <div className="divide-y divide-border/50 text-xs">
             {auditLogs.map((log) => (
               <div key={log.id} className="py-2.5 flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <span className="font-bold text-foreground">{log.action}</span>
-                  {log.reason && <p className="text-[11px] text-muted-foreground">Motivo: {log.reason}</p>}
+                  {log.reason && (
+                    <p className="text-[11px] text-muted-foreground">Motivo: {log.reason}</p>
+                  )}
                 </div>
                 <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                   {formatDate(log.created_at)}

@@ -25,11 +25,7 @@ interface CmsSidebarProps {
   className?: string;
 }
 
-export function CmsSidebar({
-  currentModuleId,
-  currentLessonId,
-  className,
-}: CmsSidebarProps) {
+export function CmsSidebar({ currentModuleId, currentLessonId, className }: CmsSidebarProps) {
   const { data: modules, isLoading: loadingModules } = useModules(true);
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(() => {
     return currentModuleId ? { [currentModuleId]: true } : {};
@@ -42,9 +38,10 @@ export function CmsSidebar({
     setExpandedModules((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const filteredModules = modules?.filter((m) =>
-    m.title.toLowerCase().includes(search.toLowerCase()) ||
-    m.summary?.toLowerCase().includes(search.toLowerCase())
+  const filteredModules = modules?.filter(
+    (m) =>
+      m.title.toLowerCase().includes(search.toLowerCase()) ||
+      m.summary?.toLowerCase().includes(search.toLowerCase()),
   );
 
   const sidebarContent = (
@@ -58,7 +55,10 @@ export function CmsSidebar({
             </div>
             <span>Estrutura Educacional</span>
           </div>
-          <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 rounded-full border-border">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-bold px-2 py-0.5 rounded-full border-border"
+          >
             {modules?.length || 0} Módulos
           </Badge>
         </div>
@@ -87,7 +87,7 @@ export function CmsSidebar({
           </div>
         ) : (
           filteredModules?.map((mod, idx) => {
-            const isExpanded = expandedModules[mod.id] ?? (mod.id === currentModuleId);
+            const isExpanded = expandedModules[mod.id] ?? mod.id === currentModuleId;
             const isSelected = mod.id === currentModuleId && !currentLessonId;
 
             return (
@@ -173,7 +173,7 @@ function ModuleTreeNode({
           "group flex items-center justify-between px-2.5 py-2 rounded-xl transition-all font-bold cursor-pointer",
           isSelected
             ? "bg-primary/10 text-primary border border-primary/20"
-            : "hover:bg-muted/40 text-foreground"
+            : "hover:bg-muted/40 text-foreground",
         )}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -186,7 +186,11 @@ function ModuleTreeNode({
             aria-label={isExpanded ? "Recolher módulo" : "Expandir módulo"}
             className="size-5 rounded-md hover:bg-muted flex items-center justify-center text-muted-foreground shrink-0"
           >
-            {isExpanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+            {isExpanded ? (
+              <ChevronDown className="size-3.5" />
+            ) : (
+              <ChevronRight className="size-3.5" />
+            )}
           </button>
 
           <Link
@@ -207,7 +211,7 @@ function ModuleTreeNode({
             "text-[9px] px-1.5 py-0 font-extrabold uppercase shrink-0 border-border/60",
             module.status === "published"
               ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
           )}
         >
           {module.status === "published" ? "Pub" : "Rasc"}
@@ -233,14 +237,24 @@ function ModuleTreeNode({
                     "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all group",
                     isLessonActive
                       ? "bg-primary text-white font-extrabold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/30",
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {les.kind === "video" ? (
-                      <Video className={cn("size-3 shrink-0", isLessonActive ? "text-white" : "text-primary")} />
+                      <Video
+                        className={cn(
+                          "size-3 shrink-0",
+                          isLessonActive ? "text-white" : "text-primary",
+                        )}
+                      />
                     ) : (
-                      <FileText className={cn("size-3 shrink-0", isLessonActive ? "text-white" : "text-amber-500")} />
+                      <FileText
+                        className={cn(
+                          "size-3 shrink-0",
+                          isLessonActive ? "text-white" : "text-amber-500",
+                        )}
+                      />
                     )}
                     <span className="truncate">
                       {lIdx + 1}. {les.title}

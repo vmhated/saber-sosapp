@@ -22,7 +22,10 @@ export const Route = createFileRoute("/_authenticated/admin/content/")({
   head: () => ({
     meta: [
       { title: "CMS Educacional — S.O.S Saber Admin" },
-      { name: "description", content: "Gestão completa da estrutura educacional, módulos, aulas e materiais." },
+      {
+        name: "description",
+        content: "Gestão completa da estrutura educacional, módulos, aulas e materiais.",
+      },
     ],
   }),
   component: AdminContentDashboard,
@@ -35,7 +38,10 @@ function AdminContentDashboard() {
     totalModules: modules?.length || 0,
     publishedModules: modules?.filter((m) => m.status === "published").length || 0,
     draftModules: modules?.filter((m) => m.status === "draft").length || 0,
-    archivedModules: modules?.filter((m) => (m.status as string) === "archived" || (m.status as string) === "approved").length || 0,
+    archivedModules:
+      modules?.filter(
+        (m) => (m.status as string) === "archived" || (m.status as string) === "approved",
+      ).length || 0,
   };
 
   return (
@@ -59,7 +65,10 @@ function AdminContentDashboard() {
               </p>
             </div>
 
-            <Button asChild className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm gap-2">
+            <Button
+              asChild
+              className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm gap-2"
+            >
               <Link to="/admin/modules">
                 <Plus className="size-4" /> Gerenciar Módulos
               </Link>
@@ -156,13 +165,22 @@ function AdminContentDashboard() {
                   </div>
 
                   <div className="flex items-center gap-2 self-end sm:self-center">
-                    <Button asChild variant="ghost" size="sm" className="rounded-full text-xs font-bold">
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full text-xs font-bold"
+                    >
                       <Link to={`/modulos/${mod.slug}` as any}>
                         <Eye className="size-3.5 mr-1.5" /> Aluno
                       </Link>
                     </Button>
 
-                    <Button asChild size="sm" className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs px-4 gap-1.5 shadow-none transition-all">
+                    <Button
+                      asChild
+                      size="sm"
+                      className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs px-4 gap-1.5 shadow-none transition-all"
+                    >
                       <Link to={`/admin/modules/${mod.id}/edit` as any}>
                         <Pencil className="size-3.5" /> Editar Módulo
                       </Link>

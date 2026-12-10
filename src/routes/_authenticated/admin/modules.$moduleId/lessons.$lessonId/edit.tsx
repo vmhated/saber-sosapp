@@ -8,7 +8,13 @@ import { Eye, Loader2, Pencil, Save, Video, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { updateLesson } from "@/lib/cms.functions";
@@ -19,7 +25,9 @@ import { CmsSidebar } from "@/components/admin/CmsSidebar";
 import { CmsSectionCard, type SectionStatus } from "@/components/admin/CmsSectionCard";
 import { CmsStudentPreviewModal } from "@/components/admin/CmsStudentPreviewModal";
 
-export const Route = createFileRoute("/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit")({
+export const Route = createFileRoute(
+  "/_authenticated/admin/modules/$moduleId/lessons/$lessonId/edit",
+)({
   head: () => ({
     meta: [
       { title: "Editar Aula — CMS Educacional" },
@@ -84,7 +92,9 @@ function AdminLessonEditPage() {
   }
 
   const videoStatus: SectionStatus = formData?.video_url
-    ? extractYoutubeId(formData.video_url) ? "configured" : "attention"
+    ? extractYoutubeId(formData.video_url)
+      ? "configured"
+      : "attention"
     : "not_configured";
 
   return (
@@ -99,33 +109,57 @@ function AdminLessonEditPage() {
         ) : (
           <div className="space-y-8">
             <div className="space-y-4">
-              <CmsBreadcrumb items={[
-                { label: "Módulos", href: "/admin/modules" },
-                { label: module.title, href: `/admin/modules/${moduleId}/edit` },
-                { label: lesson.title, active: true },
-              ]} />
+              <CmsBreadcrumb
+                items={[
+                  { label: "Módulos", href: "/admin/modules" },
+                  { label: module.title, href: `/admin/modules/${moduleId}/edit` },
+                  { label: lesson.title, active: true },
+                ]}
+              />
 
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border/60 pb-6">
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground break-words">{lesson.title}</h1>
-                    <Badge variant="outline" className={formData.status === "published"
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] font-black"
-                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] font-black"}>
+                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground break-words">
+                      {lesson.title}
+                    </h1>
+                    <Badge
+                      variant="outline"
+                      className={
+                        formData.status === "published"
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] font-black"
+                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] font-black"
+                      }
+                    >
                       {formData.status === "published" ? "Publicada" : "Rascunho"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground font-medium">Módulo: <strong>{module.title}</strong> • Aula {formData.order_index}</p>
+                  <p className="text-xs text-muted-foreground font-medium">
+                    Módulo: <strong>{module.title}</strong> • Aula {formData.order_index}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button variant="outline" onClick={() => setStudentPreviewOpen(true)} className="rounded-full text-xs font-bold gap-1.5 border-border shadow-none">
+                  <Button
+                    variant="outline"
+                    onClick={() => setStudentPreviewOpen(true)}
+                    className="rounded-full text-xs font-bold gap-1.5 border-border shadow-none"
+                  >
                     <Eye className="size-3.5 text-primary" /> Visualizar como Aluno
                   </Button>
-                  <Button onClick={() => setActiveEditor("metadata")} variant="outline" className="rounded-full text-xs font-bold gap-1.5 border-border shadow-none">
+                  <Button
+                    onClick={() => setActiveEditor("metadata")}
+                    variant="outline"
+                    className="rounded-full text-xs font-bold gap-1.5 border-border shadow-none"
+                  >
                     <Pencil className="size-3.5" /> Dados da Aula
                   </Button>
-                  <Button onClick={handleSaveLesson} loading={isSaving} loadingText="Salvando..." className="rounded-full font-bold text-xs shadow-sm gap-1.5">
+                  <Button
+                    onClick={handleSaveLesson}
+                    loading={isSaving}
+                    loadingText="Salvando..."
+                    className="rounded-full font-bold text-xs shadow-sm gap-1.5"
+                  >
                     <Save className="size-3.5" /> Salvar Alterações
                   </Button>
                 </div>
@@ -137,7 +171,9 @@ function AdminLessonEditPage() {
                 <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Layers className="size-4 text-primary" /> Seções da Aula
                 </h2>
-                <span className="hidden sm:block text-xs text-muted-foreground font-semibold">Configure os dados e o vídeo apresentado ao aluno.</span>
+                <span className="hidden sm:block text-xs text-muted-foreground font-semibold">
+                  Configure os dados e o vídeo apresentado ao aluno.
+                </span>
               </div>
 
               <div className="grid gap-5 md:grid-cols-2">
@@ -146,67 +182,167 @@ function AdminLessonEditPage() {
                   title="Vídeo da Aula"
                   subtitle="Videoaula principal hospedada no YouTube"
                   status={videoStatus}
-                  statusText={videoStatus === "configured" ? "YouTube Configurado" : videoStatus === "attention" ? "URL Inválido" : "Sem Vídeo"}
-                  summaryInfo={formData.video_url ? (
-                    <div className="space-y-1 min-w-0">
-                      <span className="font-extrabold block truncate">{formData.video_url}</span>
-                      <span className="text-[10px] text-muted-foreground block">Conclusão automática perto do final do vídeo</span>
-                    </div>
-                  ) : <span className="text-muted-foreground italic">Nenhum URL de vídeo cadastrado.</span>}
+                  statusText={
+                    videoStatus === "configured"
+                      ? "YouTube Configurado"
+                      : videoStatus === "attention"
+                        ? "URL Inválido"
+                        : "Sem Vídeo"
+                  }
+                  summaryInfo={
+                    formData.video_url ? (
+                      <div className="space-y-1 min-w-0">
+                        <span className="font-extrabold block truncate">{formData.video_url}</span>
+                        <span className="text-[10px] text-muted-foreground block">
+                          Conclusão automática perto do final do vídeo
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground italic">
+                        Nenhum URL de vídeo cadastrado.
+                      </span>
+                    )
+                  }
                   onEdit={() => setActiveEditor("video")}
                   onPreview={() => setStudentPreviewOpen(true)}
                 />
               </div>
             </div>
 
-            <Dialog open={activeEditor === "metadata"} onOpenChange={(open) => !open && setActiveEditor(null)}>
+            <Dialog
+              open={activeEditor === "metadata"}
+              onOpenChange={(open) => !open && setActiveEditor(null)}
+            >
               <DialogContent className="max-w-xl rounded-3xl p-6 space-y-4">
-                <DialogHeader><DialogTitle className="text-lg font-black flex items-center gap-2"><Pencil className="size-5 text-primary" /> Editar Dados da Aula</DialogTitle></DialogHeader>
+                <DialogHeader>
+                  <DialogTitle className="text-lg font-black flex items-center gap-2">
+                    <Pencil className="size-5 text-primary" /> Editar Dados da Aula
+                  </DialogTitle>
+                </DialogHeader>
                 <div className="space-y-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="title" className="text-xs font-extrabold">Título da Aula</Label>
-                    <Input id="title" value={formData.title} onChange={(event) => setFormData({ ...formData, title: event.target.value })} className="rounded-xl text-xs h-9" />
+                    <Label htmlFor="title" className="text-xs font-extrabold">
+                      Título da Aula
+                    </Label>
+                    <Input
+                      id="title"
+                      value={formData.title}
+                      onChange={(event) => setFormData({ ...formData, title: event.target.value })}
+                      className="rounded-xl text-xs h-9"
+                    />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="slug" className="text-xs font-extrabold">Slug (URL)</Label>
-                    <Input id="slug" value={formData.slug} onChange={(event) => setFormData({ ...formData, slug: event.target.value })} className="rounded-xl text-xs h-9 font-mono" />
+                    <Label htmlFor="slug" className="text-xs font-extrabold">
+                      Slug (URL)
+                    </Label>
+                    <Input
+                      id="slug"
+                      value={formData.slug}
+                      onChange={(event) => setFormData({ ...formData, slug: event.target.value })}
+                      className="rounded-xl text-xs h-9 font-mono"
+                    />
                   </div>
                   <div className="grid gap-2">
                     <Label className="text-xs font-extrabold">Status de Publicação</Label>
-                    <Select value={formData.status} onValueChange={(value: "draft" | "published") => setFormData({ ...formData, status: value })}>
-                      <SelectTrigger className="rounded-xl text-xs h-9"><SelectValue /></SelectTrigger>
-                      <SelectContent className="rounded-xl"><SelectItem value="draft">Rascunho</SelectItem><SelectItem value="published">Publicado</SelectItem></SelectContent>
+                    <Select
+                      value={formData.status}
+                      onValueChange={(value: "draft" | "published") =>
+                        setFormData({ ...formData, status: value })
+                      }
+                    >
+                      <SelectTrigger className="rounded-xl text-xs h-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="draft">Rascunho</SelectItem>
+                        <SelectItem value="published">Publicado</SelectItem>
+                      </SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
-                  <Button variant="ghost" onClick={() => setActiveEditor(null)} className="rounded-full text-xs font-bold">Cancelar</Button>
-                  <Button onClick={async () => { await handleSaveLesson(); setActiveEditor(null); }} loading={isSaving} className="rounded-full font-bold text-xs px-5">Salvar Alterações</Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setActiveEditor(null)}
+                    className="rounded-full text-xs font-bold"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    onClick={async () => {
+                      await handleSaveLesson();
+                      setActiveEditor(null);
+                    }}
+                    loading={isSaving}
+                    className="rounded-full font-bold text-xs px-5"
+                  >
+                    Salvar Alterações
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
 
-            <Dialog open={activeEditor === "video"} onOpenChange={(open) => !open && setActiveEditor(null)}>
+            <Dialog
+              open={activeEditor === "video"}
+              onOpenChange={(open) => !open && setActiveEditor(null)}
+            >
               <DialogContent className="max-w-2xl rounded-3xl p-6 space-y-4">
-                <DialogHeader><DialogTitle className="text-lg font-black flex items-center gap-2"><Video className="size-5 text-primary" /> Editar Vídeo da Aula</DialogTitle></DialogHeader>
+                <DialogHeader>
+                  <DialogTitle className="text-lg font-black flex items-center gap-2">
+                    <Video className="size-5 text-primary" /> Editar Vídeo da Aula
+                  </DialogTitle>
+                </DialogHeader>
                 <div className="space-y-4 py-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="video_url" className="text-xs font-extrabold">URL do Vídeo (YouTube)</Label>
-                    <Input id="video_url" placeholder="https://www.youtube.com/watch?v=..." value={formData.video_url} onChange={(event) => setFormData({ ...formData, video_url: event.target.value })} className="rounded-xl text-xs h-9 font-mono" />
+                    <Label htmlFor="video_url" className="text-xs font-extrabold">
+                      URL do Vídeo (YouTube)
+                    </Label>
+                    <Input
+                      id="video_url"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={formData.video_url}
+                      onChange={(event) =>
+                        setFormData({ ...formData, video_url: event.target.value })
+                      }
+                      className="rounded-xl text-xs h-9 font-mono"
+                    />
                   </div>
                   {formData.video_url && extractYoutubeId(formData.video_url) && (
                     <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-md">
-                      <iframe src={toYoutubeEmbedUrl(formData.video_url)!} title="Pré-visualização do vídeo" className="w-full h-full border-0" allowFullScreen />
+                      <iframe
+                        src={toYoutubeEmbedUrl(formData.video_url)!}
+                        title="Pré-visualização do vídeo"
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                      />
                     </div>
                   )}
                   <div className="p-3.5 rounded-2xl bg-muted/30 border border-border text-xs text-muted-foreground space-y-1">
                     <span className="font-extrabold text-foreground block">Regra de conclusão</span>
-                    <p>A etapa de vídeo é concluída automaticamente quando restarem aproximadamente 2 minutos.</p>
+                    <p>
+                      A etapa de vídeo é concluída automaticamente quando restarem aproximadamente 2
+                      minutos.
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
-                  <Button variant="ghost" onClick={() => setActiveEditor(null)} className="rounded-full text-xs font-bold">Cancelar</Button>
-                  <Button onClick={async () => { await handleSaveLesson(); setActiveEditor(null); }} loading={isSaving} className="rounded-full font-bold text-xs px-5">Salvar Alterações</Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setActiveEditor(null)}
+                    className="rounded-full text-xs font-bold"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    onClick={async () => {
+                      await handleSaveLesson();
+                      setActiveEditor(null);
+                    }}
+                    loading={isSaving}
+                    className="rounded-full font-bold text-xs px-5"
+                  >
+                    Salvar Alterações
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>

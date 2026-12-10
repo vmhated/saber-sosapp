@@ -9,7 +9,7 @@ interface ProfilePerformanceChartProps {
 export function ProfilePerformanceChart({ attempts = [] }: ProfilePerformanceChartProps) {
   // Sort attempts chronologically
   const sortedAttempts = [...attempts].sort(
-    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
   );
 
   const hasEnoughData = sortedAttempts.length >= 2;
@@ -29,7 +29,8 @@ export function ProfilePerformanceChart({ attempts = [] }: ProfilePerformanceCha
         <div className="p-5 rounded-2xl bg-muted/40 text-center space-y-2">
           <AlertCircle className="size-6 text-muted-foreground mx-auto" />
           <p className="text-xs text-muted-foreground font-semibold max-w-sm mx-auto">
-            Ainda não há dados suficientes para gerar o gráfico de evolução. Realize ao menos 2 simulados na plataforma.
+            Ainda não há dados suficientes para gerar o gráfico de evolução. Realize ao menos 2
+            simulados na plataforma.
           </p>
         </div>
       ) : (
@@ -41,7 +42,10 @@ export function ProfilePerformanceChart({ attempts = [] }: ProfilePerformanceCha
               const isPassed = attempt.passed || scoreNum >= 85;
 
               return (
-                <div key={attempt.id || idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                <div
+                  key={attempt.id || idx}
+                  className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group"
+                >
                   <span className="text-[10px] font-mono font-bold text-foreground opacity-90 group-hover:scale-110 transition-transform">
                     {scoreNum}%
                   </span>

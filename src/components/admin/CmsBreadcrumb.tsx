@@ -13,7 +13,10 @@ interface CmsBreadcrumbProps {
 
 export function CmsBreadcrumb({ items }: CmsBreadcrumbProps) {
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground font-semibold flex-wrap">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex items-center gap-1.5 text-xs text-muted-foreground font-semibold flex-wrap"
+    >
       <Link
         to="/admin/content"
         className="flex items-center gap-1 hover:text-foreground transition-colors text-muted-foreground font-bold"

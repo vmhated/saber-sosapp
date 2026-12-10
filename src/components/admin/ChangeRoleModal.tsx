@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, UserCheck, AlertTriangle } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,7 +52,8 @@ const ROLES_INFO: Array<{
   {
     role: "super_admin",
     label: "Super Admin",
-    description: "Controle total da plataforma: gerenciamento de usuários, cargos, auditoria e envio de notificações em massa.",
+    description:
+      "Controle total da plataforma: gerenciamento de usuários, cargos, auditoria e envio de notificações em massa.",
     badgeClass: "bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30",
   },
 ];
@@ -132,7 +140,9 @@ export function ChangeRoleModal({
                 >
                   <div
                     className={`size-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
-                      isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40"
+                      isSelected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-muted-foreground/40"
                     }`}
                   >
                     {isSelected && <div className="size-1.5 rounded-full bg-white" />}
@@ -141,7 +151,9 @@ export function ChangeRoleModal({
                   <div className="flex-1 space-y-0.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold text-foreground">{info.label}</span>
-                      <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${info.badgeClass}`}>
+                      <span
+                        className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${info.badgeClass}`}
+                      >
                         {info.role === currentRole ? "Atual" : info.label}
                       </span>
                     </div>
@@ -162,7 +174,8 @@ export function ChangeRoleModal({
             <div className="text-xs space-y-0.5">
               <strong className="font-extrabold block">Atenção: Ação Crítica</strong>
               <p className="text-stone-300 leading-relaxed">
-                Promover este usuário para Super Admin concede acesso total e irrestrito às configurações, usuários e permissões da plataforma.
+                Promover este usuário para Super Admin concede acesso total e irrestrito às
+                configurações, usuários e permissões da plataforma.
               </p>
             </div>
           </div>

@@ -9,7 +9,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { ModernAuth } from "@/components/ui/modern-login-signup";
 import { fetchInviteByToken, qk } from "@/lib/queries";
 
-
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   validateSearch: z.object({
@@ -20,9 +19,16 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — S.O.S Saber" },
-      { name: "description", content: "Acesse sua conta S.O.S Saber para salvar seu progresso, fazer simulados e emitir certificados." },
+      {
+        name: "description",
+        content:
+          "Acesse sua conta S.O.S Saber para salvar seu progresso, fazer simulados e emitir certificados.",
+      },
       { property: "og:title", content: "Entrar — S.O.S Saber" },
-      { property: "og:description", content: "Acesse sua conta para salvar seu progresso na formação em primeiros socorros." },
+      {
+        property: "og:description",
+        content: "Acesse sua conta para salvar seu progresso na formação em primeiros socorros.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -56,7 +62,6 @@ function AuthPage() {
     enabled: !!inviteToken,
   });
 
-
   useEffect(() => {
     if (ready && user) navigate({ to: destination as any, replace: true });
   }, [ready, user, navigate, destination]);
@@ -68,9 +73,13 @@ function AuthPage() {
 
       if (error) {
         if (error.message.toLowerCase().includes("invalid login credentials")) {
-          toast.error("E-mail ou senha incorretos. Se ainda não possui uma conta, selecione a aba 'Criar conta' abaixo.");
+          toast.error(
+            "E-mail ou senha incorretos. Se ainda não possui uma conta, selecione a aba 'Criar conta' abaixo.",
+          );
         } else if (error.message.toLowerCase().includes("email not confirmed")) {
-          toast.error("Seu e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada.");
+          toast.error(
+            "Seu e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada.",
+          );
         } else {
           toast.error(error.message);
         }
@@ -94,7 +103,9 @@ function AuthPage() {
 
       if (error) {
         if (error.message.toLowerCase().includes("user already registered")) {
-          toast.error("Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.");
+          toast.error(
+            "Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.",
+          );
           setTab("login");
         } else {
           toast.error(error.message);
@@ -117,7 +128,9 @@ function AuthPage() {
   async function handleGoogle() {
     setLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
       if (result?.error) toast.error("Não foi possível entrar com o Google.");
     } finally {
       setLoading(false);
@@ -135,7 +148,10 @@ function AuthPage() {
         loading={loading}
         sent={sent}
         sentEmail={sentEmail}
-        onBackToLogin={() => { setSent(false); setTab("login"); }}
+        onBackToLogin={() => {
+          setSent(false);
+          setTab("login");
+        }}
         initialEmail={invite?.email}
         initialName={invite?.full_name}
         inviteRole={invite?.role}

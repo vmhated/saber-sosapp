@@ -3,7 +3,14 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Mail, UserPlus, UserCheck, Clock, ShieldAlert, MoreVertical, Trash2, Send,
+  Mail,
+  UserPlus,
+  UserCheck,
+  Clock,
+  ShieldAlert,
+  MoreVertical,
+  Trash2,
+  Send,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useInvites, useRole } from "@/hooks/use-platform";
@@ -12,14 +19,28 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { PlatformRole } from "@/lib/platform";
 
 export const Route = createFileRoute("/_authenticated/admin/invites")({
@@ -53,7 +74,7 @@ function AdminInvitesPage() {
   async function handleCreateInvite(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
-    
+
     setIsSubmitting(true);
     try {
       await createInvite(newInvite.email, newInvite.fullName, newInvite.role, user.id);
@@ -80,9 +101,20 @@ function AdminInvitesPage() {
 
   function getStatusBadge(status: string) {
     switch (status) {
-      case "accepted": return <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/10">Aceito</Badge>;
-      case "expired": return <Badge variant="outline" className="text-muted-foreground">Expirado</Badge>;
-      default: return <Badge className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/10">Pendente</Badge>;
+      case "accepted":
+        return (
+          <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/10">Aceito</Badge>
+        );
+      case "expired":
+        return (
+          <Badge variant="outline" className="text-muted-foreground">
+            Expirado
+          </Badge>
+        );
+      default:
+        return (
+          <Badge className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/10">Pendente</Badge>
+        );
     }
   }
 
@@ -128,7 +160,9 @@ function AdminInvitesPage() {
                   <Label htmlFor="role">Papel</Label>
                   <Select
                     value={newInvite.role}
-                    onValueChange={(val) => setNewInvite({ ...newInvite, role: val as PlatformRole })}
+                    onValueChange={(val) =>
+                      setNewInvite({ ...newInvite, role: val as PlatformRole })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um papel" />
@@ -140,11 +174,17 @@ function AdminInvitesPage() {
                     </SelectContent>
                   </Select>
                   <p className="text-[10px] text-muted-foreground">
-                    Super Admin: Controle total | Moderador: Gestão de conteúdo e usuários | Editor: Apenas conteúdo.
+                    Super Admin: Controle total | Moderador: Gestão de conteúdo e usuários | Editor:
+                    Apenas conteúdo.
                   </p>
                 </div>
                 <DialogFooter>
-                  <Button type="submit" loading={isSubmitting} loadingText="Enviando..." className="w-full rounded-full">
+                  <Button
+                    type="submit"
+                    loading={isSubmitting}
+                    loadingText="Enviando..."
+                    className="w-full rounded-full"
+                  >
                     Enviar Convite
                   </Button>
                 </DialogFooter>
@@ -167,7 +207,11 @@ function AdminInvitesPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {isLoading ? (
-                <tr><td colSpan={4} className="px-6 py-10 text-center text-muted-foreground">Carregando convites...</td></tr>
+                <tr>
+                  <td colSpan={4} className="px-6 py-10 text-center text-muted-foreground">
+                    Carregando convites...
+                  </td>
+                </tr>
               ) : invites && invites.length > 0 ? (
                 invites.map((invite) => (
                   <tr key={invite.id} className="group hover:bg-muted/30 transition-colors">
@@ -183,11 +227,11 @@ function AdminInvitesPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <Badge variant="secondary" className="font-medium">{invite.role}</Badge>
+                      <Badge variant="secondary" className="font-medium">
+                        {invite.role}
+                      </Badge>
                     </td>
-                    <td className="px-6 py-4">
-                      {getStatusBadge(invite.status)}
-                    </td>
+                    <td className="px-6 py-4">{getStatusBadge(invite.status)}</td>
                     <td className="px-6 py-4 text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -196,11 +240,13 @@ function AdminInvitesPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onSelect={() => {
-                            const link = `${window.location.origin}/auth?mode=signup&invite=${invite.token}`;
-                            navigator.clipboard.writeText(link);
-                            toast.success("Link copiado para a área de transferência!");
-                          }}>
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              const link = `${window.location.origin}/auth?mode=signup&invite=${invite.token}`;
+                              navigator.clipboard.writeText(link);
+                              toast.success("Link copiado para a área de transferência!");
+                            }}
+                          >
                             <Send className="mr-2 size-4" /> Copiar Link
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -215,7 +261,11 @@ function AdminInvitesPage() {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={4} className="px-6 py-20 text-center text-muted-foreground">Nenhum convite encontrado.</td></tr>
+                <tr>
+                  <td colSpan={4} className="px-6 py-20 text-center text-muted-foreground">
+                    Nenhum convite encontrado.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -230,7 +280,8 @@ function AdminInvitesPage() {
           <div className="space-y-1">
             <h4 className="font-bold text-sm">Segurança e Processo</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              O sistema de convites garante que apenas pessoas autorizadas recebam privilégios administrativos. Cada link é único e vinculado ao e-mail informado.
+              O sistema de convites garante que apenas pessoas autorizadas recebam privilégios
+              administrativos. Cada link é único e vinculado ao e-mail informado.
             </p>
           </div>
         </div>

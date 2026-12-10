@@ -159,7 +159,14 @@ export interface QuizAttempt {
   correct_count: number;
   total_count: number;
   passed: boolean;
-  answers: { question_id: string; prompt: string; options: string[]; chosen: number; correct_index: number; explanation: string | null }[];
+  answers: {
+    question_id: string;
+    prompt: string;
+    options: string[];
+    chosen: number;
+    correct_index: number;
+    explanation: string | null;
+  }[];
   created_at: string;
 }
 
@@ -225,19 +232,48 @@ export interface AdminInvite {
   expires_at: string;
 }
 
-export const LEVEL_META: Record<EmergencyLevel, { label: string; dot: string; chip: string; icon: string }> = {
-  critical: { label: "Emergência crítica", dot: "bg-destructive", chip: "bg-destructive/10 text-destructive border-destructive/25", icon: "🔴" },
-  emergency: { label: "Emergência", dot: "bg-warning", chip: "bg-warning/15 text-warning-foreground border-warning/30", icon: "🟠" },
-  attention: { label: "Atenção", dot: "bg-info", chip: "bg-info/10 text-info border-info/25", icon: "🟡" },
-  basic: { label: "Cuidados básicos", dot: "bg-success", chip: "bg-success/10 text-success border-success/25", icon: "🟢" },
+export const LEVEL_META: Record<
+  EmergencyLevel,
+  { label: string; dot: string; chip: string; icon: string }
+> = {
+  critical: {
+    label: "Emergência crítica",
+    dot: "bg-destructive",
+    chip: "bg-destructive/10 text-destructive border-destructive/25",
+    icon: "🔴",
+  },
+  emergency: {
+    label: "Emergência",
+    dot: "bg-warning",
+    chip: "bg-warning/15 text-warning-foreground border-warning/30",
+    icon: "🟠",
+  },
+  attention: {
+    label: "Atenção",
+    dot: "bg-info",
+    chip: "bg-info/10 text-info border-info/25",
+    icon: "🟡",
+  },
+  basic: {
+    label: "Cuidados básicos",
+    dot: "bg-success",
+    chip: "bg-success/10 text-success border-success/25",
+    icon: "🟢",
+  },
 };
 
 export const STATUS_META: Record<ContentStatus, { label: string; chip: string }> = {
   draft: { label: "Rascunho", chip: "bg-muted text-muted-foreground border-border" },
-  in_review: { label: "Em revisão", chip: "bg-warning/15 text-warning-foreground border-warning/30" },
+  in_review: {
+    label: "Em revisão",
+    chip: "bg-warning/15 text-warning-foreground border-warning/30",
+  },
   approved: { label: "Aprovado", chip: "bg-info/10 text-info border-info/25" },
   published: { label: "Publicado", chip: "bg-success/10 text-success border-success/25" },
-  rejected: { label: "Rejeitado", chip: "bg-destructive/10 text-destructive border-destructive/25" },
+  rejected: {
+    label: "Rejeitado",
+    chip: "bg-destructive/10 text-destructive border-destructive/25",
+  },
 };
 
 export const ROLE_LABEL: Record<PlatformRole, string> = {
@@ -260,7 +296,11 @@ export function formatHours(totalSeconds: number) {
 
 export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  return new Date(value).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 /** Deterministic tip of the day: same tip for everyone during a day, rotating through the bank. */

@@ -1,7 +1,14 @@
 import React, { useState, useRef } from "react";
 import { Camera, Trash2, Upload, ZoomIn, ZoomOut, Check, Loader2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { saveProfile } from "@/lib/queries";
 import { useQueryClient } from "@tanstack/react-query";
@@ -22,11 +29,11 @@ export function AvatarUpload({
   userId,
   currentAvatarUrl,
   userName,
-  onAvatarUpdated
+  onAvatarUpdated,
 }: AvatarUploadProps) {
   const qc = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   // Crop Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null);
@@ -78,7 +85,7 @@ export function AvatarUpload({
     if (!isDragging) return;
     setPan({
       x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y
+      y: e.clientY - dragStart.y,
     });
   };
 
@@ -91,7 +98,7 @@ export function AvatarUpload({
       setIsDragging(true);
       setDragStart({
         x: e.touches[0].clientX - pan.x,
-        y: e.touches[0].clientY - pan.y
+        y: e.touches[0].clientY - pan.y,
       });
     }
   };
@@ -100,7 +107,7 @@ export function AvatarUpload({
     if (!isDragging || e.touches.length !== 1) return;
     setPan({
       x: e.touches[0].clientX - dragStart.x,
-      y: e.touches[0].clientY - dragStart.y
+      y: e.touches[0].clientY - dragStart.y,
     });
   };
 
@@ -161,7 +168,7 @@ export function AvatarUpload({
           else reject(new Error("Erro ao gerar arquivo WebP."));
         },
         "image/webp",
-        0.9
+        0.9,
       );
     });
   };
@@ -181,13 +188,11 @@ export function AvatarUpload({
         .from("avatars")
         .upload(fileName, blob, {
           contentType: "image/webp",
-          upsert: true
+          upsert: true,
         });
 
       if (!uploadError && uploadData) {
-        const { data: urlData } = supabase.storage
-          .from("avatars")
-          .getPublicUrl(uploadData.path);
+        const { data: urlData } = supabase.storage.from("avatars").getPublicUrl(uploadData.path);
         publicUrl = urlData.publicUrl;
       } else {
         // 2. Fallback to 'illustrations' bucket if avatars bucket is not created
@@ -195,7 +200,7 @@ export function AvatarUpload({
           .from("illustrations")
           .upload(`avatars/${fileName}`, blob, {
             contentType: "image/webp",
-            upsert: true
+            upsert: true,
           });
 
         if (!illusError && illusData) {
@@ -353,7 +358,7 @@ export function AvatarUpload({
                   style={{
                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                     transformOrigin: "center center",
-                    transition: isDragging ? "none" : "transform 0.1s ease-out"
+                    transition: isDragging ? "none" : "transform 0.1s ease-out",
                   }}
                 >
                   <img
@@ -368,7 +373,7 @@ export function AvatarUpload({
 
               {/* Circular framing guide overlay */}
               <div className="absolute inset-0 pointer-events-none rounded-full border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]" />
-              
+
               {/* Subtle crosshair lines */}
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-30">
                 <div className="w-full h-px bg-white" />

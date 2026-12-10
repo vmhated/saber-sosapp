@@ -22,11 +22,7 @@ interface CertificateModuleProps {
   className?: string;
 }
 
-export function CertificateModule({
-  data,
-  scale = 1,
-  className = "",
-}: CertificateModuleProps) {
+export function CertificateModule({ data, scale = 1, className = "" }: CertificateModuleProps) {
   return (
     <div
       className={`relative w-[1120px] h-[792px] bg-[#FAF8F5] text-[#18181B] shadow-2xl overflow-hidden select-none rounded-2xl flex flex-col justify-between p-10 print:shadow-none print:m-0 ${className}`}
@@ -59,7 +55,8 @@ export function CertificateModule({
         {/* Certificate Code & Metadata Bar */}
         <div className="flex items-center justify-between text-xs font-mono px-2 pt-0.5">
           <span className="flex items-center gap-1.5 font-sans font-extrabold text-[#27272A] text-[11px]">
-            <CheckCircle2 className="size-3.5 text-[#E53935]" /> MÓDULO DE ESPECIALIZAÇÃO CERTIFICADO
+            <CheckCircle2 className="size-3.5 text-[#E53935]" /> MÓDULO DE ESPECIALIZAÇÃO
+            CERTIFICADO
           </span>
           <div className="flex items-center gap-2">
             <span className="text-[10px] text-[#52525B] font-bold uppercase tracking-wider">
@@ -117,7 +114,8 @@ export function CertificateModule({
               {data.studentName}
             </h2>
             <p className="text-[11.5px] text-[#52525B] leading-relaxed">
-              concluiu com êxito todas as etapas curriculares, simulações interativas e avaliações práticas do módulo:
+              concluiu com êxito todas as etapas curriculares, simulações interativas e avaliações
+              práticas do módulo:
             </p>
           </div>
         </div>
@@ -144,18 +142,14 @@ export function CertificateModule({
             <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#52525B] flex items-center gap-1">
               <Clock className="size-3 text-[#E53935]" /> Carga Registrada
             </span>
-            <span className="text-base font-black text-[#09090B] mt-0.5">
-              {data.moduleTime}
-            </span>
+            <span className="text-base font-black text-[#09090B] mt-0.5">{data.moduleTime}</span>
           </div>
 
           <div className="flex flex-col items-center p-2.5 rounded-xl bg-white border border-[#E4E4E7] shadow-xs">
             <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#52525B] flex items-center gap-1">
               <Calendar className="size-3 text-[#E53935]" /> Data de Emissão
             </span>
-            <span className="text-xs font-black text-[#09090B] mt-1">
-              {data.completionDate}
-            </span>
+            <span className="text-xs font-black text-[#09090B] mt-1">{data.completionDate}</span>
           </div>
         </div>
 
@@ -177,9 +171,7 @@ export function CertificateModule({
             <span className="text-[8.5px] font-black uppercase tracking-widest text-[#B91C1C] block font-mono">
               VALIDAÇÃO DIGITAL
             </span>
-            <span className="text-[9.5px] font-semibold text-[#52525B] block">
-              Aponte a câmera
-            </span>
+            <span className="text-[9.5px] font-semibold text-[#52525B] block">Aponte a câmera</span>
           </div>
 
           <CertificateQRCode value={data.verificationUrl} size={64} />

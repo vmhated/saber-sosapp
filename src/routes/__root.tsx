@@ -1,6 +1,12 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
-  Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, type ErrorComponentProps,
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { Toaster } from "sonner";
@@ -16,8 +22,13 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-extrabold tracking-tight text-primary">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">O conteúdo que você procura não existe ou foi movido.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
+          O conteúdo que você procura não existe ou foi movido.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+        >
           Voltar ao início
         </Link>
       </div>
@@ -34,7 +45,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold">Algo deu errado</h1>
         <p className="mt-2 text-sm text-muted-foreground">{message}</p>
         <button
-          onClick={() => { router.invalidate(); reset(); }}
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
           className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
         >
           Tentar novamente
@@ -52,7 +66,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#E53935" },
       { title: "S.O.S Saber — Plataforma de primeiros socorros" },
-      { name: "description", content: "Aprenda primeiros socorros com módulos progressivos, simulados, consulta rápida de emergências e certificados." },
+      {
+        name: "description",
+        content:
+          "Aprenda primeiros socorros com módulos progressivos, simulados, consulta rápida de emergências e certificados.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "S.O.S Saber" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -67,7 +85,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/logo.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap",
+      },
     ],
     scripts: [{ children: themeBootScript }],
   }),
@@ -80,8 +101,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <head><HeadContent /></head>
-      <body suppressHydrationWarning>{children}<Scripts /></body>
+      <head>
+        <HeadContent />
+      </head>
+      <body suppressHydrationWarning>
+        {children}
+        <Scripts />
+      </body>
     </html>
   );
 }
@@ -97,18 +123,27 @@ function AuthBridge() {
       if (mounted) lastUserId.current = data.session?.user?.id ?? null;
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       const nextUserId = session?.user?.id ?? null;
       const changed = lastUserId.current !== nextUserId;
       lastUserId.current = nextUserId;
-      if (event === "SIGNED_OUT") { qc.clear(); router.invalidate(); return; }
+      if (event === "SIGNED_OUT") {
+        qc.clear();
+        router.invalidate();
+        return;
+      }
       if (event === "SIGNED_IN" && !changed) return;
       router.invalidate();
       qc.invalidateQueries();
     });
 
-    return () => { mounted = false; subscription.unsubscribe(); };
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, [router, qc]);
   return null;
 }
@@ -125,4 +160,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

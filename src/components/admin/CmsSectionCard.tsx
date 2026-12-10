@@ -94,14 +94,19 @@ export function CmsSectionCard({
     <div
       className={cn(
         "group relative rounded-3xl border border-border/80 bg-card p-6 shadow-sm hover:border-primary/40 hover:shadow-md transition-all space-y-4 flex flex-col justify-between",
-        className
+        className,
       )}
     >
       {/* Top Card Header */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={cn("size-11 rounded-2xl flex items-center justify-center shrink-0", iconColor)}>
+            <div
+              className={cn(
+                "size-11 rounded-2xl flex items-center justify-center shrink-0",
+                iconColor,
+              )}
+            >
               <Icon className="size-5" />
             </div>
             <div>
@@ -115,7 +120,11 @@ export function CmsSectionCard({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-8 rounded-full text-muted-foreground hover:text-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                >
                   <MoreVertical className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -145,7 +154,10 @@ export function CmsSectionCard({
                 {onDelete && (
                   <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={onDelete} className="text-xs font-semibold gap-2 text-destructive">
+                    <DropdownMenuItem
+                      onClick={onDelete}
+                      className="text-xs font-semibold gap-2 text-destructive"
+                    >
                       <Trash2 className="size-3.5" /> Excluir
                     </DropdownMenuItem>
                   </>

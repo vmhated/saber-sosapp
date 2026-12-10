@@ -81,7 +81,7 @@ export async function exportCertificateToPdf({
     // Fallback: trigger native print / save as PDF dialog
     window.print();
     throw new Error(
-      "Não foi possível converter automaticamente em imagem. A janela de impressão nativa foi aberta para Salvar em PDF."
+      "Não foi possível converter automaticamente em imagem. A janela de impressão nativa foi aberta para Salvar em PDF.",
     );
   }
 }

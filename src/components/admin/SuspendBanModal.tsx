@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { ShieldCheck, AlertTriangle, Loader2, Check, UserX, Clock } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,8 +71,8 @@ export function SuspendBanModal({
       const msg = isReactivating
         ? `Usuário ${userName} reativado com sucesso.`
         : isBanning
-        ? `Usuário ${userName} banido permanentemente.`
-        : `Usuário ${userName} suspenso temporariamente.`;
+          ? `Usuário ${userName} banido permanentemente.`
+          : `Usuário ${userName} suspenso temporariamente.`;
 
       toast.success(msg);
       onOpenChange(false);
@@ -88,8 +95,8 @@ export function SuspendBanModal({
                 isReactivating
                   ? "bg-success/15 text-success"
                   : isBanning
-                  ? "bg-[#E53935]/20 text-[#E53935]"
-                  : "bg-amber-500/15 text-amber-600"
+                    ? "bg-[#E53935]/20 text-[#E53935]"
+                    : "bg-amber-500/15 text-amber-600"
               }`}
             >
               {isReactivating ? <ShieldCheck className="size-5" /> : <UserX className="size-5" />}
@@ -99,8 +106,8 @@ export function SuspendBanModal({
                 {isReactivating
                   ? "Reativar Conta de Usuário"
                   : isBanning
-                  ? "Banir Usuário Permanentemente"
-                  : "Suspender Conta de Usuário"}
+                    ? "Banir Usuário Permanentemente"
+                    : "Suspender Conta de Usuário"}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
                 Aluno alvo: <strong>{userName}</strong>
@@ -115,21 +122,26 @@ export function SuspendBanModal({
             isReactivating
               ? "bg-success/10 border-success/30 text-success"
               : isBanning
-              ? "bg-[#E53935]/10 border-[#E53935]/30 text-[#E53935]"
-              : "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400"
+                ? "bg-[#E53935]/10 border-[#E53935]/30 text-[#E53935]"
+                : "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400"
           }`}
         >
           <AlertTriangle className="size-4.5 shrink-0 mt-0.5" />
           <div>
             {isReactivating ? (
-              <p>O usuário terá o acesso desbloqueado imediatamente e poderá voltar a acessar a plataforma.</p>
+              <p>
+                O usuário terá o acesso desbloqueado imediatamente e poderá voltar a acessar a
+                plataforma.
+              </p>
             ) : isBanning ? (
               <p>
-                <strong>Ação Irreversível de Segurança:</strong> Todas as sessões ativas do usuário serão revogadas e ele será permanentemente impedido de realizar login.
+                <strong>Ação Irreversível de Segurança:</strong> Todas as sessões ativas do usuário
+                serão revogadas e ele será permanentemente impedido de realizar login.
               </p>
             ) : (
               <p>
-                As sessões ativas serão encerradas imediatamente. O usuário não conseguirá acessar a plataforma até a expiração da suspensão.
+                As sessões ativas serão encerradas imediatamente. O usuário não conseguirá acessar a
+                plataforma até a expiração da suspensão.
               </p>
             )}
           </div>
@@ -186,7 +198,8 @@ export function SuspendBanModal({
         {isBanning && (
           <div className="space-y-2 p-3 rounded-2xl bg-muted/40 border border-border">
             <Label htmlFor="ban-confirm" className="text-xs font-bold text-foreground block">
-              Para confirmar, digite <span className="font-mono text-[#E53935] font-black">BANIR</span> abaixo:
+              Para confirmar, digite{" "}
+              <span className="font-mono text-[#E53935] font-black">BANIR</span> abaixo:
             </Label>
             <Input
               id="ban-confirm"
@@ -225,7 +238,11 @@ export function SuspendBanModal({
             ) : (
               <>
                 <Check className="size-3.5" />
-                {isReactivating ? "Confirmar Reativação" : isBanning ? "Confirmar Banimento" : "Confirmar Suspensão"}
+                {isReactivating
+                  ? "Confirmar Reativação"
+                  : isBanning
+                    ? "Confirmar Banimento"
+                    : "Confirmar Suspensão"}
               </>
             )}
           </Button>

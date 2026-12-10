@@ -21,7 +21,10 @@ export const Route = createFileRoute("/_authenticated/admin/auditoria")({
   head: () => ({
     meta: [
       { title: "Auditoria Administrativa — S.O.S Saber Admin" },
-      { name: "description", content: "Registro histórico e auditoria de ações administrativas na plataforma." },
+      {
+        name: "description",
+        content: "Registro histórico e auditoria de ações administrativas na plataforma.",
+      },
     ],
   }),
   component: AdminAuditoriaPage,
@@ -47,17 +50,41 @@ function AdminAuditoriaPage() {
   const getActionBadge = (action: string) => {
     switch (action) {
       case "ROLE_CHANGE":
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1"><UserCheck className="size-3" /> Alteração de Cargo</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 flex items-center gap-1">
+            <UserCheck className="size-3" /> Alteração de Cargo
+          </span>
+        );
       case "USER_SUSPENDED":
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1"><Clock className="size-3" /> Suspensão</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
+            <Clock className="size-3" /> Suspensão
+          </span>
+        );
       case "USER_BANNED":
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30 flex items-center gap-1"><UserX className="size-3" /> Banimento</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30 flex items-center gap-1">
+            <UserX className="size-3" /> Banimento
+          </span>
+        );
       case "USER_REACTIVATED":
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><ShieldCheck className="size-3" /> Reativação</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+            <ShieldCheck className="size-3" /> Reativação
+          </span>
+        );
       case "NOTIFICATION_SENT":
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1"><Megaphone className="size-3" /> Notificação</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
+            <Megaphone className="size-3" /> Notificação
+          </span>
+        );
       default:
-        return <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600">{action}</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600">
+            {action}
+          </span>
+        );
     }
   };
 
@@ -124,9 +151,7 @@ function AdminAuditoriaPage() {
               ) : (
                 data?.logs.map((log) => (
                   <tr key={log.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="py-3.5 px-4">
-                      {getActionBadge(log.action)}
-                    </td>
+                    <td className="py-3.5 px-4">{getActionBadge(log.action)}</td>
 
                     <td className="py-3.5 px-4">
                       <span className="font-extrabold text-foreground flex items-center gap-1.5">
@@ -139,7 +164,10 @@ function AdminAuditoriaPage() {
                     </td>
 
                     <td className="py-3.5 px-4 text-muted-foreground leading-relaxed max-w-xs">
-                      {log.reason || (log.newValue ? JSON.stringify(log.newValue) : "Sem observações adicionais")}
+                      {log.reason ||
+                        (log.newValue
+                          ? JSON.stringify(log.newValue)
+                          : "Sem observações adicionais")}
                     </td>
 
                     <td className="py-3.5 px-4 text-right text-muted-foreground font-mono text-[11px]">

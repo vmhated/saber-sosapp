@@ -1,6 +1,21 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle, Award, BookOpen, ChevronRight, Download, Home, LogOut, Menu, Moon, Search, ShieldCheck, Sun, TrendingUp, User as UserIcon, WifiOff, X,
+  AlertCircle,
+  Award,
+  BookOpen,
+  ChevronRight,
+  Download,
+  Home,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  TrendingUp,
+  User as UserIcon,
+  WifiOff,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -15,7 +30,11 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 
@@ -63,8 +82,12 @@ function SosCentralButton({ onClick }: { onClick?: () => void }) {
           </span>
         </div>
         <div className="flex flex-col text-left">
-          <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">Central S.O.S</span>
-          <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">Unidades 24h</span>
+          <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">
+            Central S.O.S
+          </span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">
+            Unidades 24h
+          </span>
         </div>
       </div>
       <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
@@ -77,12 +100,19 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   const isActive = pathname === "/";
 
   return (
-    <Link to="/" className="group flex items-center gap-2.5 sm:gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-0.5 sm:px-1">
+    <Link
+      to="/"
+      className="group flex items-center gap-2.5 sm:gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-0.5 sm:px-1"
+    >
       <motion.div
         className="relative flex size-10 sm:size-14 md:size-16 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl overflow-hidden"
         initial={false}
         animate={isActive ? { scale: 1.02, y: -1 } : { scale: 1, y: 0 }}
-        whileHover={{ scale: 1.08, y: -3, boxShadow: "0 12px 28px -8px hsl(var(--primary) / 0.25)" }}
+        whileHover={{
+          scale: 1.08,
+          y: -3,
+          boxShadow: "0 12px 28px -8px hsl(var(--primary) / 0.25)",
+        }}
         whileTap={{ scale: 0.94, y: 0 }}
         transition={{ type: "spring", stiffness: 320, damping: 18 }}
       >
@@ -113,7 +143,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           transition={{ type: "spring", stiffness: 300, damping: 22 }}
         >
           <span className="text-base sm:text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
-            S.O.S <span className="text-primary italic group-hover:text-foreground transition-colors">SABER</span>
+            S.O.S{" "}
+            <span className="text-primary italic group-hover:text-foreground transition-colors">
+              SABER
+            </span>
           </span>
           <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.25em] sm:tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1 sm:mt-1.5 transition-colors group-hover:text-primary/60">
             EDUCAÇÃO DE ELITE
@@ -140,7 +173,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           Navegação Principal
         </div>
         {mainItems.map((item) => {
-          const active = pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`));
+          const active =
+            pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`));
           const Icon = item.icon;
           return (
             <MotionLink
@@ -152,21 +186,24 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                 "relative group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
                 active
                   ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
-                  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
               )}
               whileHover={{ scale: 1.01, x: 3 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               {active && (
-                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]" aria-hidden />
+                <span
+                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]"
+                  aria-hidden
+                />
               )}
               <div
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
                   active
                     ? "bg-primary/15 text-primary"
-                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground"
+                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground",
                 )}
               >
                 <Icon className="size-4" />
@@ -208,14 +245,17 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               "relative group flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               pathname.startsWith("/admin")
                 ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
-                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
             )}
             whileHover={{ scale: 1.01, x: 3 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
           >
             {pathname.startsWith("/admin") && (
-              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]" aria-hidden />
+              <span
+                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]"
+                aria-hidden
+              />
             )}
             <div className="flex items-center gap-3 min-w-0">
               <div
@@ -223,18 +263,27 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                   "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
                   pathname.startsWith("/admin")
                     ? "bg-primary/15 text-primary"
-                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground"
+                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground",
                 )}
               >
                 <ShieldCheck className="size-4" />
               </div>
               <div className="flex flex-col text-left min-w-0">
-                <span className="truncate block font-bold leading-tight text-foreground">Gestão & CMS</span>
-                <span className="text-[9px] font-medium text-muted-foreground block truncate">Hub de Serviços</span>
+                <span className="truncate block font-bold leading-tight text-foreground">
+                  Gestão & CMS
+                </span>
+                <span className="text-[9px] font-medium text-muted-foreground block truncate">
+                  Hub de Serviços
+                </span>
               </div>
             </div>
 
-            <ChevronRight className={cn("size-3.5 text-muted-foreground shrink-0 group-hover:translate-x-0.5 transition-transform", pathname.startsWith("/admin") && "text-primary")} />
+            <ChevronRight
+              className={cn(
+                "size-3.5 text-muted-foreground shrink-0 group-hover:translate-x-0.5 transition-transform",
+                pathname.startsWith("/admin") && "text-primary",
+              )}
+            />
           </MotionLink>
         </div>
       )}
@@ -256,7 +305,9 @@ function UserMenu() {
           <Link to="/auth">Entrar</Link>
         </Button>
         <Button asChild size="sm" className="rounded-full">
-          <Link to="/auth" search={{ mode: "signup" }}>Criar conta</Link>
+          <Link to="/auth" search={{ mode: "signup" }}>
+            Criar conta
+          </Link>
         </Button>
       </div>
     );
@@ -275,10 +326,15 @@ function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted" aria-label="Menu do usuário">
+        <button
+          className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted"
+          aria-label="Menu do usuário"
+        >
           <Avatar className="size-8">
             <AvatarImage src={profile?.avatar_url ?? undefined} alt="" />
-            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
+              {initials}
+            </AvatarFallback>
           </Avatar>
           <span className="hidden max-w-[120px] truncate text-sm font-medium md:block">{name}</span>
         </button>
@@ -287,11 +343,17 @@ function UserMenu() {
         <div className="px-2 py-1.5">
           <p className="truncate text-sm font-semibold">{name}</p>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-primary">{roles.join(" · ")}</p>
+          <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-primary">
+            {roles.join(" · ")}
+          </p>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild><Link to="/perfil">Meu perfil</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/certificados">Certificados</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/perfil">Meu perfil</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/certificados">Certificados</Link>
+        </DropdownMenuItem>
         {isStaff && (
           <DropdownMenuItem asChild>
             <Link to="/admin/usuarios" className="font-bold text-primary">
@@ -311,7 +373,12 @@ function UserMenu() {
 function ThemeToggle() {
   const { theme, toggle } = useTheme();
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggle}
+      aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+    >
       {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
     </Button>
   );
@@ -323,7 +390,10 @@ function SearchBar() {
   return (
     <form
       className="relative hidden flex-1 md:block"
-      onSubmit={(e) => { e.preventDefault(); navigate({ to: "/busca", search: { q: value } }); }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        navigate({ to: "/busca", search: { q: value } });
+      }}
       role="search"
     >
       <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -344,9 +414,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const { isOffline } = usePwa();
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
-  const mobileItems = MOBILE_NAV.filter((i) => (i.to === "/dashboard" || i.to === "/progresso" ? !!user : true));
+  const mobileItems = MOBILE_NAV.filter((i) =>
+    i.to === "/dashboard" || i.to === "/progresso" ? !!user : true,
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -357,7 +431,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mt-2 flex-1 overflow-y-auto px-3.5 scrollbar-none">
           <NavList />
         </div>
-        
+
         <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
           <SosCentralButton />
         </div>
@@ -366,11 +440,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="lg:pl-[256px]">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
           <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-2 sm:gap-4 px-3 sm:px-8">
-            <Button variant="ghost" size="icon" className="lg:hidden shrink-0 size-9" onClick={() => setOpen(true)} aria-label="Abrir menu">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden shrink-0 size-9"
+              onClick={() => setOpen(true)}
+              aria-label="Abrir menu"
+            >
               <Menu className="size-5 sm:size-6" />
             </Button>
-            <div className="lg:hidden shrink-0"><Logo compact /></div>
-            
+            <div className="lg:hidden shrink-0">
+              <Logo compact />
+            </div>
+
             <div className="flex-1 flex justify-center max-w-2xl mx-auto">
               <SearchBar />
             </div>
@@ -383,7 +465,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               )}
               <Button asChild variant="ghost" size="icon" className="md:hidden size-9">
-                <Link to="/busca" search={{ q: "" }} aria-label="Buscar"><Search className="size-4.5" /></Link>
+                <Link to="/busca" search={{ q: "" }} aria-label="Buscar">
+                  <Search className="size-4.5" />
+                </Link>
               </Button>
               {user && <NotificationCenter />}
               <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
@@ -395,20 +479,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-5 sm:px-6 sm:pt-6 lg:pb-16">{children}</main>
+        <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-5 sm:px-6 sm:pt-6 lg:pb-16">
+          {children}
+        </main>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="flex w-[280px] flex-col bg-sidebar/95 backdrop-blur-xl p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <SheetContent
+          side="left"
+          className="flex w-[280px] flex-col bg-sidebar/95 backdrop-blur-xl p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+        >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex items-center justify-between px-5 py-5 border-b border-border/40">
             <Logo />
-            <Button variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Fechar menu"><X className="size-5" /></Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setOpen(false)}
+              aria-label="Fechar menu"
+            >
+              <X className="size-5" />
+            </Button>
           </div>
           <div className="flex flex-1 flex-col overflow-y-auto px-3.5 scrollbar-none">
             <NavList onNavigate={() => setOpen(false)} />
           </div>
-          
+
           <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
             <SosCentralButton onClick={() => setOpen(false)} />
           </div>
@@ -419,7 +515,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur lg:hidden pb-[env(safe-area-inset-bottom)]"
         aria-label="Navegação rápida"
       >
-        <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}>
+        <div
+          className="grid h-full"
+          style={{ gridTemplateColumns: `repeat(${mobileItems.length}, minmax(0, 1fr))` }}
+        >
           {mobileItems.map((item) => {
             const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
             return (
@@ -455,23 +554,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </div>
-
       </nav>
     </div>
   );
 }
 
 export function PageHeader({
-  title, description, actions, eyebrow,
-}: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
+  title,
+  description,
+  actions,
+  eyebrow,
+}: {
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+  eyebrow?: React.ReactNode;
+}) {
   return (
     <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1">
         {eyebrow && <div className="mb-1.5 sm:mb-2">{eyebrow}</div>}
-        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">{title}</h1>
-        {description && <p className="mt-1.5 sm:mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">{description}</p>}
+        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1.5 sm:mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">
+            {description}
+          </p>
+        )}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2 sm:gap-3 self-start sm:self-auto pt-1 sm:pt-0">{actions}</div>}
+      {actions && (
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 self-start sm:self-auto pt-1 sm:pt-0">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

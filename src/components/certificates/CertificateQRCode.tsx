@@ -103,16 +103,9 @@ export function CertificateQRCode({
         {matrix.map((row, r) =>
           row.map((active, c) =>
             active ? (
-              <rect
-                key={`${r}-${c}`}
-                x={c}
-                y={r}
-                width="1"
-                height="1"
-                fill={resolvedFg}
-              />
-            ) : null
-          )
+              <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill={resolvedFg} />
+            ) : null,
+          ),
         )}
       </svg>
     </div>
