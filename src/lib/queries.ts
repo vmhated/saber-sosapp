@@ -371,6 +371,33 @@ export async function upsertLessonStepProgress(input: {
   return res.data as LessonStepProgress;
 }
 
+/* ---------- lesson completion (validated server-side) ---------- */
+
+/** Registers that the student opened the lesson; starts the server-side study clock. */
+export async function startLesson(lessonId: string) {
+  const res = await (db as any).rpc("start_lesson", { p_lesson_id: lessonId });
+  if (res.error) throw new Error(res.error.message);
+}
+
+/** Completes the "video" or "interaction" step; the server checks the elapsed time. */
+export async function completeLessonStep(lessonId: string, step: "video" | "interaction") {
+  const res = await (db as any).rpc("complete_lesson_step", { p_lesson_id: lessonId, p_step: step });
+  if (res.error) throw new Error(res.error.message);
+  return (res.data ?? { completed: false, remaining_seconds: 0 }) as { completed: boolean; remaining_seconds: number };
+}
+
+/** Marks the lesson as completed once video and activity are done. */
+export async function completeLesson(lessonId: string) {
+  const res = await (db as any).rpc("complete_lesson", { p_lesson_id: lessonId });
+  if (res.error) throw new Error(res.error.message);
+}
+
+/** Marks the module review as completed once every lesson is done. */
+export async function completeModuleReview(moduleId: string) {
+  const res = await (db as any).rpc("complete_module_review", { p_module_id: moduleId });
+  if (res.error) throw new Error(res.error.message);
+}
+
 export async function fetchEmergencyServices(city?: string): Promise<EmergencyService[]> {
   let query = db.from("emergency_services").select("*").eq("status", "active");
   if (city) query = query.eq("reference_city", city);

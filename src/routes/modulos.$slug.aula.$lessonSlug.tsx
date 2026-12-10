@@ -5,16 +5,24 @@ import {
   Play, Pause, CheckCircle2, Circle, Lock, ChevronRight, AlertCircle,
   HelpCircle, ArrowLeft, Target, ListChecks, Shield,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  fetchLessonActivities, fetchModuleReview, fetchContentReferences,
-  fetchLessonStepProgress, upsertLessonStepProgress, upsertProgress, checkLessonActivity,
+  fetchLessonActivities, fetchModuleReview, fetchContentReferences, fetchLessonStepProgress, checkLessonActivity,
+  startLesson, completeLessonStep, completeLesson, completeModuleReview,
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
-import { getLessonRequiredSteps } from "@/lib/lesson-steps";
+import { getLessonRequiredSteps, videoRequiredSeconds } from "@/lib/lesson-steps";
+
+function formatRemaining(seconds: number): string {
+  const total = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return minutes > 0 ? `${minutes} min ${rest.toString().padStart(2, "0")} s` : `${rest} s`;
+}
 
 function formatSlugLabel(slug: string): string {
   return slug.split("-").filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -80,62 +88,82 @@ function StudyPage() {
     enabled: !!state?.module.id && (isRevisao || !!lesson?.id),
   });
 
-  const handleStepComplete = useCallback(async (step: string, customSeconds?: number) => {
-    if (!user || !lesson || !state || isAdminPreview) return;
-    const secondsSpent = customSeconds ?? (step === "video" ? Number(lesson.video_duration_seconds) || 300 : 0);
+  // Progress is saved only for logged-in students outside the admin preview.
+  const canSave = !!user && !isAdminPreview;
+  const lessonId = lesson?.id;
+  const inFlightRef = useRef(false);
+  const retryAtRef = useRef(0);
+  const initialStepSetFor = useRef<string | null>(null);
 
-    await upsertLessonStepProgress({
-      userId: user.id,
-      lessonId: lesson.id,
-      moduleId: state.module.id,
-      step,
-      completed: true,
-      secondsSpent,
-    });
+  // Opening the lesson starts the server-side study clock used to validate the video step.
+  useEffect(() => {
+    inFlightRef.current = false;
+    retryAtRef.current = 0;
+    if (!canSave || !lessonId || isRevisao) return;
+    startLesson(lessonId)
+      .then(() => refetchStepProgress())
+      .catch((error) => console.error("start_lesson failed", error));
+  }, [canSave, lessonId, isRevisao, refetchStepProgress]);
 
-    const accumulated = stepProgress?.reduce((total, item) => total + (Number(item.seconds_spent) || 0), 0) ?? 0;
-    await upsertProgress({
-      userId: user.id,
-      lessonId: lesson.id,
-      moduleId: state.module.id,
-      secondsSpent: accumulated + secondsSpent,
-    });
+  /** Completes a step on the server. Returns true when the step is (now) complete. */
+  const handleStepComplete = useCallback(async (step: "video" | "interaction", manual = false): Promise<boolean> => {
+    if (!lesson) return false;
+    if (!canSave) return true;
+    if (inFlightRef.current) return false;
+    if (!manual && Date.now() < retryAtRef.current) return false;
 
-    await refetchStepProgress();
-    await qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] });
-  }, [user, lesson, state, stepProgress, refetchStepProgress, qc, isAdminPreview]);
+    inFlightRef.current = true;
+    try {
+      const result = await completeLessonStep(lesson.id, step);
+      if (!result.completed) {
+        retryAtRef.current = Date.now() + Math.max(5, result.remaining_seconds) * 1000;
+        toast.info(`Continue estudando: faltam ${formatRemaining(result.remaining_seconds)} para concluir o vídeo.`);
+        return false;
+      }
+      await refetchStepProgress();
+      return true;
+    } catch (error: any) {
+      retryAtRef.current = Date.now() + 10_000;
+      toast.error(error?.message ?? "Não foi possível salvar seu progresso.");
+      return false;
+    } finally {
+      inFlightRef.current = false;
+    }
+  }, [lesson, canSave, refetchStepProgress]);
 
   const handleFinishLesson = useCallback(async () => {
-    if (!user || !lesson || !state) return;
-    if (isAdminPreview) {
+    if (!lesson || !state) return;
+    if (!canSave) {
+      if (!isAdminPreview) toast.info("Faça login para salvar seu progresso nas aulas.");
       navigate({ to: "/modulos/$slug", params: { slug } });
       return;
     }
 
-    await handleStepComplete("interaction");
-    await upsertProgress({
-      userId: user.id,
-      lessonId: lesson.id,
-      moduleId: state.module.id,
-      completed: true,
-      reachedEnd: true,
-    });
-    await handleStepComplete("complete");
+    try {
+      await completeLesson(lesson.id);
+    } catch (error: any) {
+      toast.error(error?.message ?? "Não foi possível concluir a aula.");
+      return;
+    }
     await Promise.all([
-      qc.invalidateQueries({ queryKey: ["lesson-step-progress", user.id, lesson.id] }),
-      qc.invalidateQueries({ queryKey: ["lesson-progress", user.id] }),
-      qc.invalidateQueries({ queryKey: ["step-progress", user.id, state.module.id] }),
+      qc.invalidateQueries({ queryKey: ["lesson-step-progress", user!.id, lesson.id] }),
+      qc.invalidateQueries({ queryKey: ["lesson-progress", user!.id] }),
+      qc.invalidateQueries({ queryKey: ["step-progress", user!.id, state.module.id] }),
+      qc.invalidateQueries({ queryKey: ["modules-eligibility", user!.id] }),
     ]);
     navigate({ to: "/modulos/$slug", params: { slug } });
-  }, [user, lesson, state, handleStepComplete, qc, navigate, slug, isAdminPreview]);
+  }, [user, lesson, state, canSave, qc, navigate, slug, isAdminPreview]);
 
+  // Open the first incomplete step once per lesson; later refetches must not move the student.
   useEffect(() => {
-    if (isRevisao || !stepProgress) return;
+    if (isRevisao || !stepProgress || !lessonId) return;
+    if (initialStepSetFor.current === lessonId) return;
+    initialStepSetFor.current = lessonId;
     const firstIncomplete = requiredSteps.find(
       (step) => !stepProgress.some((item) => item.step === step && item.completed_at),
     );
     if (firstIncomplete) setActiveStep(firstIncomplete);
-  }, [stepProgress, requiredSteps, isRevisao]);
+  }, [stepProgress, requiredSteps, isRevisao, lessonId]);
 
   if (pathLoading || (isRevisao && reviewLoading)) {
     return <AppShell><div className="flex h-64 items-center justify-center"><p className="text-muted-foreground">Carregando ambiente de estudos...</p></div></AppShell>;
@@ -151,17 +179,19 @@ function StudyPage() {
   }
 
   if (isRevisao) {
-    const lastLesson = state.lessons[state.lessons.length - 1];
     const completeReview = async () => {
-      if (!user || !lastLesson) return;
-      await upsertLessonStepProgress({
-        userId: user.id,
-        lessonId: lastLesson.id,
-        moduleId: state.module.id,
-        step: "module_review",
-        completed: true,
-      });
-      await qc.invalidateQueries({ queryKey: ["step-progress", user.id, state.module.id] });
+      if (!canSave) {
+        if (!isAdminPreview) toast.info("Faça login para salvar seu progresso.");
+        navigate({ to: "/modulos/$slug", params: { slug } });
+        return;
+      }
+      try {
+        await completeModuleReview(state.module.id);
+      } catch (error: any) {
+        toast.error(error?.message ?? "Não foi possível concluir a revisão.");
+        return;
+      }
+      await qc.invalidateQueries({ queryKey: ["step-progress", user!.id, state.module.id] });
       navigate({ to: "/modulos/$slug", params: { slug } });
     };
 
@@ -314,8 +344,9 @@ function StudyPage() {
           {activeStep === "video" && (
             <VideoStep
               lesson={lesson}
-              onComplete={() => handleStepComplete("video")}
+              onComplete={(manual) => handleStepComplete("video", manual)}
               status={getStepStatus("video")}
+              serverTracked={canSave}
               onNext={() => setActiveStep("interaction")}
             />
           )}
@@ -323,7 +354,7 @@ function StudyPage() {
             <InteractionStep
               lesson={lesson}
               databaseActivities={databaseActivities}
-              onComplete={() => handleStepComplete("interaction")}
+              onComplete={() => handleStepComplete("interaction", true)}
               status={getStepStatus("interaction")}
               onNext={handleFinishLesson}
             />
@@ -363,18 +394,22 @@ function toYoutubeEmbedUrl(url: string | null | undefined): string | null {
   return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
 }
 
-function VideoStep({ lesson, onComplete, status, onNext }: {
+function VideoStep({ lesson, onComplete, status, serverTracked, onNext }: {
   lesson: any;
-  onComplete: () => Promise<void>;
+  onComplete: (manual?: boolean) => Promise<boolean>;
   status: any;
+  serverTracked: boolean;
   onNext: () => void;
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [playbackRate] = useState(1);
+  const [isConfirming, setIsConfirming] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
   const intervalRef = useRef<any>(null);
   const duration = lesson.video_duration_seconds || 300;
+  // Same rule the server applies (80% of the video, at least 30s), capped to the timer length.
+  const requiredTime = Math.min(videoRequiredSeconds(lesson.video_duration_seconds), duration);
 
   useEffect(() => {
     const saved = localStorage.getItem(`video-pos-${lesson.id}`);
@@ -387,7 +422,7 @@ function VideoStep({ lesson, onComplete, status, onNext }: {
         setCurrentTime((previous) => {
           const next = previous + playbackRate;
           localStorage.setItem(`video-pos-${lesson.id}`, String(next));
-          if (duration - next <= 120 && !status.isCompleted) void onComplete();
+          if (next >= requiredTime && !status.isCompleted) void onComplete();
           if (next >= duration) {
             setIsPlaying(false);
             clearInterval(intervalRef.current);
@@ -400,10 +435,17 @@ function VideoStep({ lesson, onComplete, status, onNext }: {
       clearInterval(intervalRef.current);
     }
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [isPlaying, playbackRate, duration, status.isCompleted, lesson.id, onComplete]);
+  }, [isPlaying, playbackRate, duration, requiredTime, status.isCompleted, lesson.id, onComplete]);
 
   const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, "0")}`;
-  const isCompletedAuto = duration - currentTime <= 120 || status.isCompleted;
+  const reachedLocally = currentTime >= requiredTime;
+  // Logged-in students advance only after the server confirms the step.
+  const isCompletedAuto = status.isCompleted || (!serverTracked && reachedLocally);
+  const awaitingServer = serverTracked && reachedLocally && !status.isCompleted;
+  const confirmStep = async () => {
+    setIsConfirming(true);
+    try { await onComplete(true); } finally { setIsConfirming(false); }
+  };
   const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
 
   return (
@@ -441,9 +483,13 @@ function VideoStep({ lesson, onComplete, status, onNext }: {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
         <div className="flex gap-2.5">
           <CheckCircle2 className={`size-5 mt-0.5 shrink-0 ${isCompletedAuto ? "text-success" : "text-muted-foreground/60"}`} />
-          <div><p className="text-sm font-bold">Conclusão da etapa</p><p className="text-xs text-muted-foreground">{isCompletedAuto ? "Etapa concluída. Avance para a atividade." : "Assista ao vídeo para concluir esta etapa automaticamente."}</p></div>
+          <div><p className="text-sm font-bold">Conclusão da etapa</p><p className="text-xs text-muted-foreground">{isCompletedAuto ? "Etapa concluída. Avance para a atividade." : awaitingServer ? "Confirmando seu tempo de estudo. Se ainda faltar tempo, continue assistindo e confirme de novo." : "Assista ao vídeo com a contagem de tempo ativa para concluir esta etapa automaticamente."}</p></div>
         </div>
-        <Button onClick={onNext} disabled={!isCompletedAuto} className="rounded-full shrink-0 w-full sm:w-auto">Avançar para Atividade <ChevronRight className="size-4 ml-1" /></Button>
+        {awaitingServer ? (
+          <Button onClick={confirmStep} loading={isConfirming} loadingText="Confirmando..." className="rounded-full shrink-0 w-full sm:w-auto">Confirmar conclusão do vídeo</Button>
+        ) : (
+          <Button onClick={onNext} disabled={!isCompletedAuto} className="rounded-full shrink-0 w-full sm:w-auto">Avançar para Atividade <ChevronRight className="size-4 ml-1" /></Button>
+        )}
       </div>
     </div>
   );
@@ -452,7 +498,7 @@ function VideoStep({ lesson, onComplete, status, onNext }: {
 function InteractionStep({ lesson, databaseActivities, onComplete, status, onNext }: {
   lesson: any;
   databaseActivities: any;
-  onComplete: () => Promise<void>;
+  onComplete: () => Promise<boolean>;
   status: any;
   onNext: () => Promise<void>;
 }) {

@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { useLearningPath, useRole } from "@/hooks/use-platform";
+import { useLearningPath, useProgress, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDuration } from "@/lib/platform";
@@ -50,6 +50,7 @@ function ModulePage() {
   const { isStaff, ready: roleReady } = useRole();
   const isAdminPreview = typeof window !== "undefined" && window.location.search.includes("admin_preview=true") && isStaff;
   const { states, isLoading } = useLearningPath(isAdminPreview);
+  const { data: progress } = useProgress();
   const state = states.find((s) => s.module.slug === slug);
 
   // Redirect if module is locked and user is not staff
@@ -89,9 +90,12 @@ function ModulePage() {
   const { module, lessons, completedCount, percent, unlocked, passed, bestScore, secondsSpent, nextLesson } = state;
 
   const allLessonsCompleted = completedCount === lessons.length && lessons.length > 0;
-  const lastLesson = lessons[lessons.length - 1];
+  const completedLessonIds = new Set(
+    (progress ?? []).filter((p) => p.completed_at).map((p) => p.lesson_id),
+  );
+  // The review is recorded on the module's last lesson; accept it on any lesson of this module.
   const isReviewCompleted = stepProgress?.some(
-    (sp) => sp.lesson_id === lastLesson?.id && sp.step === "module_review" && sp.completed_at
+    (sp) => sp.step === "module_review" && sp.completed_at
   ) ?? false;
 
   // Requirements description
@@ -195,13 +199,8 @@ function ModulePage() {
             </h2>
             <ol className="space-y-3">
               {lessons.map((lesson, i) => {
-                const isCompleted = state.lessons.slice(0, i).every((prev) => {
-                  const progress = stepProgress?.find((sp) => sp.lesson_id === prev.id && sp.step === "complete");
-                  return !!progress?.completed_at;
-                });
-                const lessonComplete = stepProgress?.some(
-                  (sp) => sp.lesson_id === lesson.id && sp.step === "complete" && sp.completed_at
-                );
+                // Same source the certificate uses: lesson_progress.completed_at.
+                const lessonComplete = completedLessonIds.has(lesson.id);
 
                 const isActive = lesson.id === nextLesson?.id;
                 const isLocked = !lessonComplete && !isActive && i > completedCount;
@@ -331,7 +330,7 @@ function ModulePage() {
                     <div className="flex flex-col sm:flex-row gap-2">
                       <Button asChild size="sm" variant={isReviewCompleted ? (passed ? "outline" : "default") : "secondary"} className="rounded-full flex-1">
                         <Link to="/modulos/$slug/simulado" params={{ slug }}>
-                          {passed ? "Refazer simulado" : isReviewCompleted ? "Iniciar simulado final" : "🧪 Testar Simulado Livre"}
+                          {passed ? "Refazer simulado" : user ? "Iniciar simulado final" : "🧪 Testar Simulado Livre"}
                         </Link>
                       </Button>
                     </div>

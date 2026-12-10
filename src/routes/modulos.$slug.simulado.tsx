@@ -51,7 +51,11 @@ function SimuladoPage() {
   const { states, isLoading: pathLoading } = useLearningPath();
   const { isStaff, ready: roleReady } = useRole();
   const state = states.find((s) => s.module.slug === slug);
-  const [isTestMode, setIsTestMode] = useState(true);
+  // Logged-in students always take the real (recorded) quiz. Practice mode is for
+  // visitors without an account and, on request, for staff testing the content.
+  const [staffPractice, setStaffPractice] = useState(false);
+  const isTestMode = !user || (isStaff && staffPractice);
+  const setIsTestMode = (value: boolean) => setStaffPractice(value);
 
   // Queries to fetch questions
   const { data: dbQuestions, isLoading: questionsLoading } = useQuery({
@@ -59,6 +63,25 @@ function SimuladoPage() {
     queryFn: () => fetchQuestions(state!.module.id),
     enabled: !!state?.module.id,
   });
+  const isMockQuestions = !(dbQuestions && dbQuestions.length > 0);
+
+  // Questions reach the browser without the answer key. Staff can read it (RLS) to grade practice runs.
+  const { data: staffAnswerKey } = useQuery({
+    queryKey: ["questions-answer-key", state?.module.id],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("questions")
+        .select("id, correct_index, explanation")
+        .eq("module_id", state!.module.id);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as { id: string; correct_index: number; explanation: string | null }[];
+    },
+    enabled: isStaff && !!state?.module.id,
+  });
+  const answerKeyById = Object.fromEntries((staffAnswerKey ?? []).map((k) => [k.id, k]));
+  const correctIndexOf = (q: any): number | undefined =>
+    typeof q.correct_index === "number" ? q.correct_index : answerKeyById[q.id]?.correct_index;
+  const explanationOf = (q: any): string => q.explanation ?? answerKeyById[q.id]?.explanation ?? "";
 
   // Local state for the quiz
   const [questions, setQuestions] = useState<any[]>([]);
@@ -68,6 +91,7 @@ function SimuladoPage() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizPassed, setQuizPassed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [finishedAsPractice, setFinishedAsPractice] = useState(false);
   // Graded answer key returned by the server after submission (never available before).
   const [gradedAnswers, setGradedAnswers] = useState<any[]>([]);
   const gradedById = Object.fromEntries(gradedAnswers.map((a: any) => [a.question_id, a]));
@@ -254,7 +278,7 @@ function SimuladoPage() {
   const handleAutoFillTest = () => {
     const newAnswers: Record<string, number> = {};
     questions.forEach((q) => {
-      newAnswers[q.id] = q.correct_index ?? 0;
+      newAnswers[q.id] = correctIndexOf(q) ?? 0;
     });
     setAnswers(newAnswers);
     toast.success("Simulado preenchido com gabarito de teste!");
@@ -265,70 +289,53 @@ function SimuladoPage() {
     setIsSubmitting(true);
 
     try {
-      // MODO DE TESTES: Não grava nada no banco nem altera o progresso do usuário
+      // MODO DE TREINO: corrige localmente e não grava nada no banco.
       if (isTestMode) {
+        if (questions.some((q) => correctIndexOf(q) === undefined)) {
+          toast.error("A correção do treino não está disponível. Entre na sua conta para enviar o simulado e receber a correção.");
+          return;
+        }
         let correctCount = 0;
-        const gradedMock = questions.map((q) => {
+        const gradedLocal = questions.map((q) => {
           const chosen = answers[q.id] ?? -1;
-          const isCorrect = chosen === (q.correct_index ?? 0);
-          if (isCorrect) correctCount++;
+          const correctIndex = correctIndexOf(q)!;
+          if (chosen === correctIndex) correctCount++;
           return {
             question_id: q.id,
             prompt: q.prompt,
             options: q.options,
             chosen,
-            correct_index: q.correct_index ?? 0,
-            explanation: q.explanation ?? "",
+            correct_index: correctIndex,
+            explanation: explanationOf(q),
           };
         });
 
         const score = Math.round((correctCount / questions.length) * 100);
-        const passed = score >= 85;
 
-        setGradedAnswers(gradedMock);
+        setGradedAnswers(gradedLocal);
         setQuizScore(score);
-        setQuizPassed(passed);
+        setQuizPassed(score >= 85);
+        setFinishedAsPractice(true);
         setQuizFinished(true);
 
-        toast.info("Simulado de teste concluído! Nenhum dado foi salvo no seu progresso.");
+        toast.info("Treino concluído! Nenhum dado foi salvo no seu progresso.");
         return;
       }
 
-      // MODO REAL: Envia para o backend e registra no progresso
-      if (!user) {
-        toast.error("Faça login para registrar o simulado no seu progresso.");
+      // MODO REAL: a correção e o registro acontecem no servidor.
+      if (!state.unlocked && !isStaff) {
+        toast.error("Este módulo está bloqueado. Conclua o simulado do módulo anterior primeiro.");
+        return;
+      }
+      if (isMockQuestions) {
+        toast.error("Este módulo ainda não tem questões cadastradas para o simulado oficial. Avise a coordenação.");
         return;
       }
 
-      let attempt: any;
-      try {
-        attempt = await submitQuizAttempt(
-          state.module.id,
-          questions.map((q) => ({ question_id: q.id, chosen: answers[q.id] ?? -1 })),
-        );
-      } catch (e: any) {
-        // Fallback para perguntas locais de teste quando sem UUID no BD
-        let correctCount = 0;
-        const gradedMock = questions.map((q) => {
-          const chosen = answers[q.id] ?? -1;
-          const isCorrect = chosen === (q.correct_index ?? 0);
-          if (isCorrect) correctCount++;
-          return {
-            question_id: q.id,
-            prompt: q.prompt,
-            options: q.options,
-            chosen,
-            correct_index: q.correct_index ?? 0,
-            explanation: q.explanation ?? "",
-          };
-        });
-        const score = Math.round((correctCount / questions.length) * 100);
-        attempt = {
-          score,
-          passed: score >= 85,
-          answers: gradedMock,
-        };
-      }
+      const attempt: any = await submitQuizAttempt(
+        state.module.id,
+        questions.map((q) => ({ question_id: q.id, chosen: answers[q.id] ?? -1 })),
+      );
 
       const graded = (attempt?.answers ?? []) as any[];
       setGradedAnswers(graded);
@@ -346,9 +353,10 @@ function SimuladoPage() {
 
       setQuizScore(score);
       setQuizPassed(passed);
+      setFinishedAsPractice(false);
       setQuizFinished(true);
     } catch (err: any) {
-      toast.error(err?.message ?? "Não foi possível registrar o simulado.");
+      toast.error(`Não foi possível registrar o simulado. Suas respostas continuam aqui; tente enviar de novo. (${err?.message ?? "erro desconhecido"})`);
     } finally {
       setIsSubmitting(false);
     }
@@ -392,10 +400,21 @@ function SimuladoPage() {
                 🎉
               </span>
               <div className="space-y-1">
-                <h1 className="text-2xl md:text-3xl font-extrabold text-foreground">Módulo Concluído com Sucesso!</h1>
-                <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                  Parabéns! Você alcançou {quizScore}% no simulado final e concluiu o módulo de **{state.module.title}**.
-                </p>
+                {finishedAsPractice ? (
+                  <>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-foreground">Treino Aprovado!</h1>
+                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                      Você alcançou {quizScore}% neste treino. Nada foi salvo: {user ? "faça o simulado oficial" : "entre na sua conta e faça o simulado oficial"} para concluir o módulo e liberar o certificado.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-foreground">Simulado Aprovado!</h1>
+                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                      Parabéns! Você alcançou {quizScore}% no simulado final de {state.module.title}. O certificado é liberado quando todas as aulas do módulo estiverem concluídas.
+                    </p>
+                  </>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto text-sm border-t border-b border-border py-4 my-2">
@@ -412,12 +431,26 @@ function SimuladoPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                <Button asChild size="lg" className="rounded-full px-6">
-                  <Link to="/certificados">
-                    <Award className="size-4 mr-2" /> Acessar Certificado
-                  </Link>
-                </Button>
-                {nextModule && (
+                {finishedAsPractice ? (
+                  user ? (
+                    <Button onClick={() => { setIsTestMode(false); handleRetry(); }} size="lg" className="rounded-full px-6">
+                      Fazer simulado oficial
+                    </Button>
+                  ) : (
+                    <Button asChild size="lg" className="rounded-full px-6">
+                      <Link to="/auth" search={{ mode: "login", redirect: `/modulos/${slug}/simulado` }}>
+                        Entrar para fazer o simulado oficial
+                      </Link>
+                    </Button>
+                  )
+                ) : (
+                  <Button asChild size="lg" className="rounded-full px-6">
+                    <Link to="/certificados">
+                      <Award className="size-4 mr-2" /> Acessar Certificado
+                    </Link>
+                  </Button>
+                )}
+                {!finishedAsPractice && nextModule && (
                   <Button asChild size="lg" variant="outline" className="rounded-full px-6">
                     <Link to="/modulos/$slug" params={{ slug: nextModule.slug }}>
                       Ir para próximo módulo <ChevronRight className="size-4 ml-1" />
@@ -534,14 +567,16 @@ function SimuladoPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleAutoFillTest}
-              className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
-            >
-              🧪 Gabarito de Teste
-            </Button>
+            {isStaff && isTestMode && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleAutoFillTest}
+                className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
+              >
+                🧪 Gabarito de Teste
+              </Button>
+            )}
             <div className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-black text-primary flex items-center gap-1.5">
               <Activity className="size-3.5 animate-pulse" />
               <span>Cenário {currentIdx + 1} / {questions.length}</span>
@@ -555,11 +590,11 @@ function SimuladoPage() {
             <div className="flex items-center gap-2.5">
               <span className="text-lg">🧪</span>
               <div>
-                <strong className="font-black block text-amber-900 dark:text-amber-200">Modo de Teste e Treino Livre Ativo</strong>
-                <span>Você pode realizar a simulação livremente. **Nenhum dado é salvo** no seu progresso ou histórico.</span>
+                <strong className="font-black block text-amber-900 dark:text-amber-200">Modo de Treino</strong>
+                <span>Nenhum dado é salvo no seu progresso ou histórico.</span>
               </div>
             </div>
-            {state?.unlocked && user && (
+            {user ? (
               <Button
                 variant="ghost"
                 size="sm"
@@ -568,22 +603,30 @@ function SimuladoPage() {
               >
                 Modo de Certificação Real
               </Button>
+            ) : (
+              <Button asChild variant="ghost" size="sm" className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 underline shrink-0">
+                <Link to="/auth" search={{ mode: "login", redirect: `/modulos/${slug}/simulado` }}>
+                  Entrar para registrar o simulado
+                </Link>
+              </Button>
             )}
           </div>
         ) : (
           <div className="p-3 border border-emerald-500/30 bg-emerald-500/10 rounded-2xl flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
             <div className="flex items-center gap-2">
               <span className="text-base">🏆</span>
-              <span><strong>Modo Real:</strong> O resultado será gravado no seu histórico e emitirá o certificado.</span>
+              <span><strong>Simulado oficial:</strong> o resultado será gravado no seu histórico. Com 85% ou mais e todas as aulas concluídas, o certificado é liberado.</span>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsTestMode(true)}
-              className="text-[11px] font-bold underline shrink-0"
-            >
-              Voltar para Modo de Teste
-            </Button>
+            {isStaff && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsTestMode(true)}
+                className="text-[11px] font-bold underline shrink-0"
+              >
+                Modo de Treino (equipe)
+              </Button>
+            )}
           </div>
         )}
 
