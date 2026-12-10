@@ -1787,6 +1787,12 @@ export type Database = {
           explanation: string
         }[]
       }
+      complete_lesson: { Args: { p_lesson_id: string }; Returns: Json }
+      complete_lesson_step: {
+        Args: { p_lesson_id: string; p_step: string }
+        Returns: Json
+      }
+      complete_module_review: { Args: { p_module_id: string }; Returns: Json }
       duplicate_module: {
         Args: { _module_id: string; _new_title: string; _user_id: string }
         Returns: string
@@ -1828,6 +1834,14 @@ export type Database = {
           options: Json
           prompt: string
         }[]
+      }
+      get_my_final_certificate_eligibility: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_my_modules_certificate_eligibility: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       grant_all_certificates_to_user: {
         Args: { p_email?: string }
@@ -1879,6 +1893,7 @@ export type Database = {
         Args: { _key: string; _value: string }
         Returns: undefined
       }
+      start_lesson: { Args: { p_lesson_id: string }; Returns: undefined }
       submit_quiz_attempt: {
         Args: { _answers: Json; _module_id: string }
         Returns: {
