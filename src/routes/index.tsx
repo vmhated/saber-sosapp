@@ -29,7 +29,7 @@ function HeaderNavLink({ to, children }: { to: string; children: React.ReactNode
     <MotionLink
       to={to}
       className={cn(
-        "relative px-3 py-1.5 text-sm font-black uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full",
+        "relative whitespace-nowrap px-3 py-1.5 text-sm font-black uppercase tracking-widest transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-full",
         active ? "text-primary" : "text-muted-foreground hover:text-primary",
       )}
       whileHover={{ scale: 1.05, y: -1 }}
@@ -199,7 +199,7 @@ function Landing() {
               </motion.h1>
 
               <motion.p
-                className="mt-8 text-balance text-[var(--text-fluid-xl)] font-medium leading-relaxed text-muted-foreground max-w-2xl"
+                className="mt-8 text-balance text-[length:var(--text-fluid-xl)] font-medium leading-relaxed text-muted-foreground max-w-2xl"
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.4 }}
@@ -312,30 +312,30 @@ function Landing() {
         >
           <div className="mb-20 text-center max-w-3xl mx-auto">
             <h2
-              className="text-balance font-black tracking-[-0.06em] leading-[0.9] text-premium-gradient uppercase"
+              className="text-balance font-black tracking-[-0.03em] leading-[0.95] text-premium-gradient uppercase"
               style={{ fontSize: "var(--text-fluid-4xl)" }}
             >
               Capacidades de Elite
             </h2>
-            <p className="mt-6 text-[var(--text-fluid-lg)] text-muted-foreground font-medium">
+            <p className="mt-6 text-[length:var(--text-fluid-lg)] text-muted-foreground font-medium">
               Desenvolvido para profissionais e cidadãos que exigem o melhor em formação técnica.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[320px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(260px,auto)] md:grid-rows-[320px_320px_auto]">
             {/* Main Feature - Large */}
-            <div className="reveal-item md:col-span-2 md:row-span-2 premium-card p-12 flex flex-col justify-end overflow-hidden group relative">
-              <div className="absolute top-0 right-0 p-12 opacity-5 transition-transform group-hover:scale-110 duration-700">
-                <BookOpen className="size-96" strokeWidth={0.5} />
+            <div className="reveal-item md:col-span-2 md:row-span-2 premium-card p-8 sm:p-12 flex flex-col justify-end overflow-hidden group relative min-h-[380px] md:min-h-0">
+              <div className="absolute top-0 right-0 p-6 sm:p-12 opacity-5 transition-transform group-hover:scale-110 duration-700">
+                <BookOpen className="size-48 sm:size-96" strokeWidth={0.5} />
               </div>
               <div className="relative z-10">
-                <div className="size-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-8 shadow-soft">
-                  <BookOpen className="size-8" />
+                <div className="size-14 sm:size-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6 sm:mb-8 shadow-soft">
+                  <BookOpen className="size-7 sm:size-8" />
                 </div>
-                <h3 className="text-4xl font-black tracking-tighter leading-none mb-4 uppercase">
+                <h3 className="text-3xl sm:text-4xl font-black tracking-tight leading-none mb-4 uppercase text-balance">
                   Módulos Estruturados
                 </h3>
-                <p className="text-xl text-muted-foreground max-w-md font-medium leading-relaxed">
+                <p className="text-lg sm:text-xl text-muted-foreground max-w-md font-medium leading-relaxed">
                   Nossa metodologia linear guia você através de procedimentos complexos com
                   simplicidade analítica e rigor técnico.
                 </p>
@@ -351,7 +351,7 @@ function Landing() {
                 </div>
               </div>
               <div>
-                <h3 className="text-3xl font-black tracking-tighter leading-tight mb-4 uppercase">
+                <h3 className="text-3xl font-black tracking-tight leading-tight mb-4 uppercase">
                   Central S.O.S
                 </h3>
                 <p className="text-white/80 font-medium text-sm leading-relaxed">
@@ -372,20 +372,18 @@ function Landing() {
             <div className="reveal-item premium-card p-8 flex flex-col justify-between group">
               <Award className="size-10 text-primary transition-transform group-hover:rotate-12" />
               <div>
-                <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">
-                  Certificação
-                </h3>
+                <h3 className="text-2xl font-black tracking-tight uppercase mb-2">Certificação</h3>
                 <p className="text-muted-foreground text-sm font-medium">
                   Reconhecimento técnico por excelência em formação.
                 </p>
               </div>
             </div>
 
-            {/* Progress */}
-            <div className="reveal-item premium-card p-8 flex flex-col justify-between group">
+            {/* Progress — full-width row so the 2x2 + 1 + 1 layout has no orphan cell */}
+            <div className="reveal-item premium-card p-8 flex flex-col justify-between gap-6 group md:col-span-3 md:flex-row md:items-end">
               <TrendingUp className="size-10 text-primary transition-transform group-hover:scale-110" />
-              <div>
-                <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">
+              <div className="md:text-right md:max-w-md">
+                <h3 className="text-2xl font-black tracking-tight uppercase mb-2">
                   Análise Técnica
                 </h3>
                 <p className="text-muted-foreground text-sm font-medium">
@@ -408,7 +406,7 @@ function Landing() {
                   O PROCESSO
                 </span>
                 <h2
-                  className="text-balance font-black tracking-[-0.06em] leading-[0.9] mb-12 uppercase text-premium-gradient"
+                  className="text-balance font-black tracking-[-0.03em] leading-[0.95] mb-12 uppercase text-premium-gradient"
                   style={{ fontSize: "var(--text-fluid-4xl)" }}
                 >
                   A Jornada da <br />
@@ -441,7 +439,7 @@ function Landing() {
                         {item.step}
                       </span>
                       <div>
-                        <h3 className="text-2xl font-black tracking-tighter uppercase mb-2">
+                        <h3 className="text-2xl font-black tracking-tight uppercase mb-2">
                           {item.title}
                         </h3>
                         <p className="text-muted-foreground font-medium max-w-sm">{item.desc}</p>
@@ -478,10 +476,10 @@ function Landing() {
           className="relative mx-auto max-w-7xl px-6 py-[clamp(6rem,15vh,15rem)] sm:px-8 text-center"
         >
           <div className="relative z-10">
-            <h2 className="text-[var(--text-fluid-hero)] font-black tracking-tighter text-premium-gradient uppercase mb-12">
-              Esteja <span className="text-primary italic">Pronto</span>.
+            <h2 className="text-[length:var(--text-fluid-hero)] leading-none font-black tracking-tight text-premium-gradient uppercase mb-12 py-2">
+              Esteja <span className="text-primary italic pr-[0.08em]">Pronto</span>.
             </h2>
-            <p className="text-[var(--text-fluid-xl)] text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
+            <p className="text-[length:var(--text-fluid-xl)] text-muted-foreground font-medium max-w-2xl mx-auto mb-16">
               A diferença entre o hesitar e o agir com precisão é o seu treinamento.
             </p>
 

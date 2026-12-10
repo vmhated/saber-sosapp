@@ -1,4 +1,3 @@
-import { AppShell } from "@/components/AppShell";
 import {
   ShieldAlert,
   Users,
@@ -19,7 +18,7 @@ export function AdminCMSLayout() {
 
   if (ready && !isSuperAdmin && !isEditor && !isModerator) {
     return (
-      <AppShell>
+      <>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito</h1>
@@ -30,7 +29,7 @@ export function AdminCMSLayout() {
             <Link to="/dashboard">Voltar ao Dashboard</Link>
           </Button>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -45,7 +44,7 @@ export function AdminCMSLayout() {
   ];
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-border pb-6">
           <div className="space-y-1">
@@ -84,6 +83,6 @@ export function AdminCMSLayout() {
         </div>
         <Outlet />
       </div>
-    </AppShell>
+    </>
   );
 }

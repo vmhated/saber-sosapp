@@ -54,7 +54,7 @@ function ModulesPage() {
               </span>
             </div>
             <div className="mt-6">
-              <h2 className="text-2xl font-black text-primary uppercase tracking-tighter group-hover:underline underline-offset-8 transition-all">
+              <h2 className="text-2xl font-black text-primary uppercase tracking-tight group-hover:underline underline-offset-8 transition-all">
                 Central de Emergência
               </h2>
               <p className="mt-2 text-base text-muted-foreground font-medium max-w-xl">
@@ -87,9 +87,7 @@ function ModulesPage() {
                   </span>
                 ) : null}
               </div>
-              <h2 className="mt-8 text-xl font-black uppercase tracking-tighter">
-                {s.module.title}
-              </h2>
+              <h2 className="mt-8 text-xl font-black uppercase tracking-tight">{s.module.title}</h2>
               <p className="mt-2 text-sm text-muted-foreground font-medium line-clamp-2">
                 {s.module.summary}
               </p>

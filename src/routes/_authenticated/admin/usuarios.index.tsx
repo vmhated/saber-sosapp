@@ -141,25 +141,25 @@ function AdminUsuariosPage() {
     switch (role) {
       case "super_admin":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
             Super Admin
           </span>
         );
       case "editor":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
             Admin
           </span>
         );
       case "moderator":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
             Moderador
           </span>
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
             Aluno
           </span>
         );
@@ -170,7 +170,7 @@ function AdminUsuariosPage() {
     switch (status) {
       case "suspended":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
             Suspenso
           </span>
         );

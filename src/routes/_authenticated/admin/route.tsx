@@ -2,7 +2,6 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { ShieldAlert } from "lucide-react";
 import { AdminCMSLayout } from "@/components/admin/CMSLayout";
 import { CmsTopHeader } from "@/components/admin/CmsTopHeader";
-import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/hooks/use-platform";
 
@@ -16,7 +15,7 @@ function AdminRouteLayout() {
 
   if (ready && !isStaff) {
     return (
-      <AppShell>
+      <>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito</h1>
@@ -27,7 +26,7 @@ function AdminRouteLayout() {
             <Link to="/dashboard">Voltar ao Dashboard</Link>
           </Button>
         </div>
-      </AppShell>
+      </>
     );
   }
 
@@ -38,7 +37,7 @@ function AdminRouteLayout() {
 
   if (ready && isSuperAdminRoute && !isSuperAdmin) {
     return (
-      <AppShell>
+      <>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <ShieldAlert className="mb-4 size-12 text-destructive" />
           <h1 className="text-2xl font-bold">Acesso Restrito ao Super Admin</h1>
@@ -49,7 +48,7 @@ function AdminRouteLayout() {
             <Link to="/admin">Voltar ao Painel</Link>
           </Button>
         </div>
-      </AppShell>
+      </>
     );
   }
 
