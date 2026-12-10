@@ -1,20 +1,3 @@
--- Conclusão de aulas pelo servidor.
---
--- Problema corrigido: o aluno gravava o progresso com upsert direto nas tabelas.
--- Os gatilhos BEFORE INSERT zeravam completed_at/reached_end e limitavam
--- seconds_spent, e no upsert esses valores reduzidos chegam ao UPDATE via
--- EXCLUDED. Resultado: nenhuma etapa, aula ou revisão era concluída por alunos
--- (moderadores/super_admin escapavam por is_publisher()), e o certificado nunca
--- ficava disponível.
---
--- Agora o aluno chama RPCs SECURITY DEFINER que validam o tempo pelo relógio do
--- servidor (desde a abertura da aula) e gravam o progresso. Os gatilhos seguem
--- protegendo escritas diretas nas tabelas, mas confiam nas escritas feitas por
--- essas RPCs (flag de transação app.progress_rpc, que o cliente não consegue
--- definir pela API).
-
--- 1. Gatilhos: confiar nas escritas das RPCs de progresso -------------------
-
 CREATE OR REPLACE FUNCTION public.validate_lesson_step_progress()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -142,9 +125,6 @@ GRANT EXECUTE ON FUNCTION public.validate_lesson_step_progress() TO service_role
 REVOKE ALL ON FUNCTION public.validate_lesson_progress() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.validate_lesson_progress() TO service_role;
 
--- 2. RPCs de progresso do aluno ---------------------------------------------
-
--- Abre a aula: registra o início da etapa de vídeo (base do relógio do servidor).
 CREATE OR REPLACE FUNCTION public.start_lesson(p_lesson_id uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -176,8 +156,6 @@ BEGIN
 END;
 $$;
 
--- Conclui a etapa 'video' (exige 80% da duração, mínimo 30s, desde a abertura)
--- ou 'interaction' (exige o vídeo concluído). Devolve {completed, remaining_seconds}.
 CREATE OR REPLACE FUNCTION public.complete_lesson_step(p_lesson_id uuid, p_step text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -249,8 +227,6 @@ BEGIN
 END;
 $$;
 
--- Finaliza a aula: exige vídeo e atividade concluídos; grava a etapa 'complete'
--- e lesson_progress.completed_at (o que conta para o certificado).
 CREATE OR REPLACE FUNCTION public.complete_lesson(p_lesson_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -299,7 +275,6 @@ BEGIN
 END;
 $$;
 
--- Conclui a revisão do módulo: exige todas as aulas publicadas concluídas.
 CREATE OR REPLACE FUNCTION public.complete_module_review(p_module_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -354,3 +329,5 @@ REVOKE ALL ON FUNCTION public.complete_lesson(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.complete_lesson(uuid) TO authenticated, service_role;
 REVOKE ALL ON FUNCTION public.complete_module_review(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.complete_module_review(uuid) TO authenticated, service_role;
+
+NOTIFY pgrst, 'reload schema';
