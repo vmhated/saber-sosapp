@@ -148,7 +148,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
               SABER
             </span>
           </span>
-          <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.25em] sm:tracking-[0.3em] text-muted-foreground/60 leading-tight mt-1 sm:mt-1.5 transition-colors group-hover:text-primary/60">
+          <span className="whitespace-nowrap text-[8px] sm:text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 leading-tight mt-1 sm:mt-1.5 transition-colors group-hover:text-primary/60">
             EDUCAÇÃO DE ELITE
           </span>
         </motion.div>
@@ -574,11 +574,11 @@ export function PageHeader({
     <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1">
         {eyebrow && <div className="mb-1.5 sm:mb-2">{eyebrow}</div>}
-        <h1 className="text-[var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">
+        <h1 className="text-[length:var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 sm:mt-2 max-w-2xl text-[var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">
+          <p className="mt-1.5 sm:mt-2 max-w-2xl text-[length:var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">
             {description}
           </p>
         )}

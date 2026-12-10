@@ -692,7 +692,7 @@ function VideoStep({
       )}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-3.5 sm:p-4 text-xs">
-        <div className="flex items-center justify-between sm:justify-start gap-3">
+        <div className="flex shrink-0 items-center justify-between sm:justify-start gap-3">
           <button
             type="button"
             onClick={() => setIsPlaying((value) => !value)}
@@ -721,7 +721,7 @@ function VideoStep({
             localStorage.setItem(`video-pos-${lesson.id}`, String(value));
           }}
           aria-label="Progresso do tempo de estudo do vídeo"
-          className="w-full sm:w-1/2 h-1.5 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+          className="w-full sm:w-auto sm:flex-1 h-1.5 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
         />
       </div>
 

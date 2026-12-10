@@ -231,7 +231,7 @@ function CertificateValidationPage() {
                     navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
                   }
                   variant="outline"
-                  className="rounded-full border-white/20 text-white font-bold text-xs px-6"
+                  className="rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
                 >
                   Tentar Outro Código
                 </Button>

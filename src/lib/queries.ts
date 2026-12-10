@@ -257,13 +257,23 @@ export async function saveProfile(
 }
 
 export async function fetchHistory() {
+  // content_history.user_id references auth.users, not profiles, so PostgREST
+  // cannot embed profiles; resolve author names with a second query instead.
   const res = await db
     .from("content_history")
-    .select("*, profiles:user_id(full_name)")
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(50);
   if (res.error) throw new Error(res.error.message);
-  return res.data;
+  const rows = (res.data ?? []) as Array<Record<string, unknown> & { user_id: string }>;
+  const userIds = [...new Set(rows.map((r) => r.user_id))];
+  const names = new Map<string, string | null>();
+  if (userIds.length > 0) {
+    const people = await db.from("profiles").select("id, full_name").in("id", userIds);
+    const list = (people.data ?? []) as Array<{ id: string; full_name: string | null }>;
+    for (const p of list) names.set(p.id, p.full_name);
+  }
+  return rows.map((r) => ({ ...r, profiles: { full_name: names.get(r.user_id) ?? null } }));
 }
 
 /* ---------- generic admin CRUD ---------- */

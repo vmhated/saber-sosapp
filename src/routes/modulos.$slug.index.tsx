@@ -34,6 +34,12 @@ function formatSlugLabel(slug: string): string {
     .join(" ");
 }
 
+const LEVEL_LABELS: Record<string, string> = {
+  basico: "Básico",
+  intermediario: "Intermediário",
+  avancado: "Avançado",
+};
+
 export const Route = createFileRoute("/modulos/$slug/")({
   staticData: { sitemap: true },
   head: ({ params }) => {
@@ -149,7 +155,7 @@ function ModulePage() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
-                Módulo {module.level || "Básico"}
+                Módulo {LEVEL_LABELS[module.level ?? ""] ?? (module.level || "Básico")}
               </span>
               {passed && (
                 <span className="rounded-full bg-success/15 border border-success/20 px-3 py-1 text-xs font-bold text-success flex items-center gap-1">
