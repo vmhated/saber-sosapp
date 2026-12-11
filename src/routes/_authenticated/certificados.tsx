@@ -28,9 +28,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCertificates, useProfile, useModules } from "@/hooks/use-platform";
 import { formatDate } from "@/lib/platform";
 import {
-  ModuleCertificateData,
-  FinalCertificateData,
   AnyCertificateData,
+  certificateFromRow,
+  formatStudyTime,
 } from "@/components/certificates/types";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
 import {
@@ -62,16 +62,6 @@ export const Route = createFileRoute("/_authenticated/certificados")({
   component: CertificadosPage,
 });
 
-function formatStudyTime(seconds: number): string {
-  if (!seconds || seconds <= 0) return "0min";
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  if (hours > 0) {
-    return `${hours}h ${minutes > 0 ? `${minutes}min` : ""}`.trim();
-  }
-  return `${minutes}min`;
-}
-
 function CertificadosPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -96,8 +86,17 @@ function CertificadosPage() {
   const [selectedCert, setSelectedCert] = useState<AnyCertificateData | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const studentName = profile?.full_name || user?.email?.split("@")[0] || "Aluno S.O.S Saber";
-  const studentPhoto = profile?.avatar_url || null;
+  const hasFullName = !!profile?.full_name?.trim();
+  const studentName = profile?.full_name?.trim() || "Seu nome";
+
+  // O nome impresso vem do perfil no momento da emissão: sem ele o certificado sairia genérico.
+  function ensureNameBeforeIssue(): boolean {
+    if (hasFullName) return true;
+    toast.error("Preencha seu nome completo no perfil antes de emitir o certificado.", {
+      action: { label: "Abrir perfil", onClick: () => (window.location.href = "/perfil") },
+    });
+    return false;
+  }
 
   // Elegibilidade calculada no servidor para o aluno do token (uma única chamada)
   const { data: moduleEligibilities, isError: eligibilityError } = useQuery<
@@ -114,8 +113,12 @@ function CertificadosPage() {
     enabled: !!user?.id,
   });
 
+  const totalModules = finalEligibility?.total_required_modules || modules?.length || 0;
+  const certCtx = { profile, modules, totalModules };
+
   // Handle Issue Module Certificate
   async function handleIssueModuleCertificate(moduleId: string) {
+    if (!ensureNameBeforeIssue()) return;
     setIssuingModuleId(moduleId);
     try {
       const res = await issueModuleCertFn({ data: { moduleId } });
@@ -125,23 +128,7 @@ function CertificadosPage() {
       await qc.invalidateQueries({ queryKey: ["final-eligibility"] });
 
       if (res.certificate) {
-        const module = modules?.find((m) => m.id === moduleId);
-        const certData: ModuleCertificateData = {
-          id: res.certificate.id,
-          kind: "module",
-          studentName: res.certificate.user_name_snapshot || studentName,
-          studentPhoto: res.certificate.user_photo_snapshot || studentPhoto,
-          moduleName: res.certificate.module_name_snapshot || module?.title || "Módulo Educacional",
-          score: res.certificate.score,
-          moduleTime: formatStudyTime(res.certificate.study_time_seconds || 0),
-          completionDate: formatDate(res.certificate.issued_at),
-          certificateCode: res.certificate.code,
-          verificationUrl: `${window.location.origin}/certificados/validar/${res.certificate.code}`,
-          status: "CERTIFICATE_AVAILABLE",
-          moduleId: res.certificate.module_id,
-          moduleSlug: module?.slug,
-        };
-        setSelectedCert(certData);
+        setSelectedCert(certificateFromRow(res.certificate, certCtx));
         setModalOpen(true);
       }
     } catch (err: any) {
@@ -153,6 +140,7 @@ function CertificadosPage() {
 
   // Handle Issue Final Certificate
   async function handleIssueFinalCertificate() {
+    if (!ensureNameBeforeIssue()) return;
     setIsIssuingFinal(true);
     try {
       const res = await issueFinalCertFn();
@@ -161,21 +149,7 @@ function CertificadosPage() {
       await qc.invalidateQueries({ queryKey: ["final-eligibility"] });
 
       if (res.certificate) {
-        const certData: FinalCertificateData = {
-          id: res.certificate.id,
-          kind: "final",
-          studentName: res.certificate.user_name_snapshot || studentName,
-          studentPhoto: res.certificate.user_photo_snapshot || studentPhoto,
-          completedModules: finalEligibility?.total_required_modules || modules?.length || 8,
-          totalModules: finalEligibility?.total_required_modules || modules?.length || 8,
-          averageScore: res.certificate.score,
-          totalTime: formatStudyTime(res.certificate.study_time_seconds || 0),
-          completionDate: formatDate(res.certificate.issued_at),
-          certificateCode: res.certificate.code,
-          verificationUrl: `${window.location.origin}/certificados/validar/${res.certificate.code}`,
-          status: "CERTIFICATE_AVAILABLE",
-        };
-        setSelectedCert(certData);
+        setSelectedCert(certificateFromRow(res.certificate, certCtx));
         setModalOpen(true);
       }
     } catch (err: any) {
@@ -195,25 +169,11 @@ function CertificadosPage() {
     (c) => c.kind === "final" && c.status === "active",
   );
 
-  const finalCertificateData: FinalCertificateData | null = useMemo(() => {
-    if (issuedFinalCert) {
-      return {
-        id: issuedFinalCert.id,
-        kind: "final",
-        studentName: issuedFinalCert.user_name_snapshot || studentName,
-        studentPhoto: issuedFinalCert.user_photo_snapshot || studentPhoto,
-        completedModules: finalEligibility?.total_required_modules || modules?.length || 8,
-        totalModules: finalEligibility?.total_required_modules || modules?.length || 8,
-        averageScore: issuedFinalCert.score,
-        totalTime: formatStudyTime(issuedFinalCert.study_time_seconds || 0),
-        completionDate: formatDate(issuedFinalCert.issued_at),
-        certificateCode: issuedFinalCert.code,
-        verificationUrl: `${typeof window !== "undefined" ? window.location.origin : "https://sos-saber.app"}/certificados/validar/${issuedFinalCert.code}`,
-        status: "CERTIFICATE_AVAILABLE",
-      };
-    }
-    return null;
-  }, [issuedFinalCert, studentName, studentPhoto, finalEligibility, modules]);
+  const finalCertificateData: AnyCertificateData | null = useMemo(
+    () => (issuedFinalCert ? certificateFromRow(issuedFinalCert, certCtx) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [issuedFinalCert, profile, modules, totalModules],
+  );
 
   return (
     <div className="space-y-8">
@@ -282,22 +242,8 @@ function CertificadosPage() {
                 const studyTimeSeconds = statusDetails?.study_time_seconds ?? 0;
 
                 // Format certificate data for modal if issued
-                const certDataIfIssued: ModuleCertificateData | null = issuedCert
-                  ? {
-                      id: issuedCert.id,
-                      kind: "module",
-                      studentName: issuedCert.user_name_snapshot || studentName,
-                      studentPhoto: issuedCert.user_photo_snapshot || studentPhoto,
-                      moduleName: issuedCert.module_name_snapshot || module.title,
-                      score: issuedCert.score,
-                      moduleTime: formatStudyTime(issuedCert.study_time_seconds || 0),
-                      completionDate: formatDate(issuedCert.issued_at),
-                      certificateCode: issuedCert.code,
-                      verificationUrl: `${window.location.origin}/certificados/validar/${issuedCert.code}`,
-                      status: "CERTIFICATE_AVAILABLE",
-                      moduleId: module.id,
-                      moduleSlug: module.slug,
-                    }
+                const certDataIfIssued = issuedCert
+                  ? certificateFromRow(issuedCert, certCtx)
                   : null;
 
                 return (

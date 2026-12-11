@@ -50,12 +50,8 @@ import { ProfileLevelSection } from "@/components/profile/ProfileLevelSection";
 import { ProfileAchievements } from "@/components/profile/ProfileAchievements";
 import { ProfilePerformanceChart } from "@/components/profile/ProfilePerformanceChart";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
-import {
-  ModuleCertificateData,
-  FinalCertificateData,
-  AnyCertificateData,
-} from "@/components/certificates/types";
-import { formatDate } from "@/lib/platform";
+import { AnyCertificateData, certificateFromRow } from "@/components/certificates/types";
+import type { Certificate } from "@/lib/platform";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => ({
@@ -77,16 +73,6 @@ export const Route = createFileRoute("/_authenticated/perfil")({
 });
 
 const CITIES = ["Graça", "Mucambo", "Pacujá"];
-
-function formatStudyTimeSeconds(totalSeconds: number): string {
-  if (!totalSeconds || totalSeconds <= 0) return "0min";
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  if (hours > 0) {
-    return `${hours}h ${minutes > 0 ? `${minutes}min` : ""}`.trim();
-  }
-  return `${minutes}min`;
-}
 
 function ProfilePage() {
   const { user } = useAuth();
@@ -118,7 +104,7 @@ function ProfilePage() {
 
   // Derived real metrics
   const completedModulesCount = useMemo(() => states.filter((s) => s.passed).length, [states]);
-  const totalModulesCount = modules?.length || states.length || 8;
+  const totalModulesCount = modules?.length || states.length || 0;
   const certificatesCount = realCertificates?.length || 0;
 
   const avgQuizScore = useMemo(() => {
@@ -154,50 +140,10 @@ function ProfilePage() {
     }
   };
 
-  const handleOpenCertificate = (cert: any) => {
-    const isFinal = cert.kind === "final";
-    const module = modules?.find((m) => m.id === cert.module_id);
-
-    const certData: AnyCertificateData = isFinal
-      ? ({
-          id: cert.id,
-          kind: "final",
-          studentName:
-            cert.user_name_snapshot ||
-            profile?.full_name ||
-            user?.email?.split("@")[0] ||
-            "Aluno S.O.S Saber",
-          studentPhoto: cert.user_photo_snapshot || profile?.avatar_url || null,
-          completedModules: totalModulesCount,
-          totalModules: totalModulesCount,
-          averageScore: cert.score,
-          totalTime: formatStudyTimeSeconds(cert.study_time_seconds || totalSeconds),
-          completionDate: formatDate(cert.issued_at),
-          certificateCode: cert.code,
-          verificationUrl: `${window.location.origin}/certificados/validar/${cert.code}`,
-          status: "CERTIFICATE_AVAILABLE",
-        } as FinalCertificateData)
-      : ({
-          id: cert.id,
-          kind: "module",
-          studentName:
-            cert.user_name_snapshot ||
-            profile?.full_name ||
-            user?.email?.split("@")[0] ||
-            "Aluno S.O.S Saber",
-          studentPhoto: cert.user_photo_snapshot || profile?.avatar_url || null,
-          moduleName: cert.module_name_snapshot || module?.title || "Módulo Especializado",
-          score: cert.score,
-          moduleTime: formatStudyTimeSeconds(cert.study_time_seconds || 0),
-          completionDate: formatDate(cert.issued_at),
-          certificateCode: cert.code,
-          verificationUrl: `${window.location.origin}/certificados/validar/${cert.code}`,
-          status: "CERTIFICATE_AVAILABLE",
-          moduleId: cert.module_id,
-          moduleSlug: module?.slug,
-        } as ModuleCertificateData);
-
-    setSelectedCert(certData);
+  const handleOpenCertificate = (cert: Certificate) => {
+    setSelectedCert(
+      certificateFromRow(cert, { profile, modules, totalModules: totalModulesCount }),
+    );
     setCertModalOpen(true);
   };
 

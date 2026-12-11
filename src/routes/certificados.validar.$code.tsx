@@ -27,11 +27,8 @@ import {
   CertificateDigitalStamp,
 } from "@/components/certificates/CertificateGuilloche";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
-import {
-  AnyCertificateData,
-  ModuleCertificateData,
-  FinalCertificateData,
-} from "@/components/certificates/types";
+import { certificateFromValidation } from "@/components/certificates/types";
+import { useModules } from "@/hooks/use-platform";
 
 export const Route = createFileRoute("/certificados/validar/$code")({
   staticData: { sitemap: false },
@@ -74,48 +71,12 @@ function CertificateValidationPage() {
     }
   };
 
-  // Convert validation result to modal data if valid
-  const modalCertData: AnyCertificateData | null =
-    certResult?.found && certResult.status === "ACTIVE"
-      ? certResult.kind === "final"
-        ? ({
-            id: certResult.id || "cert-final",
-            kind: "final",
-            studentName: certResult.student_name || "Aluno",
-            studentPhoto: certResult.student_photo,
-            completedModules: 8,
-            totalModules: 8,
-            averageScore: certResult.score ?? 100,
-            totalTime: `${certResult.hours || 32} horas`,
-            completionDate: certResult.issued_at
-              ? formatDate(certResult.issued_at)
-              : "Data de Emissão",
-            certificateCode: certResult.code || code,
-            verificationUrl:
-              typeof window !== "undefined"
-                ? window.location.href
-                : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
-            status: "CERTIFICATE_AVAILABLE",
-          } as FinalCertificateData)
-        : ({
-            id: certResult.id || "cert-mod",
-            kind: "module",
-            studentName: certResult.student_name || "Aluno",
-            studentPhoto: certResult.student_photo,
-            moduleName: certResult.module_name || "Módulo Especializado",
-            score: certResult.score ?? 100,
-            moduleTime: `${certResult.hours || 4} horas`,
-            completionDate: certResult.issued_at
-              ? formatDate(certResult.issued_at)
-              : "Data de Emissão",
-            certificateCode: certResult.code || code,
-            verificationUrl:
-              typeof window !== "undefined"
-                ? window.location.href
-                : `https://sos-saber.app/certificados/validar/${certResult.code || code}`,
-            status: "CERTIFICATE_AVAILABLE",
-          } as ModuleCertificateData)
-      : null;
+  const { data: modules } = useModules();
+
+  // Certificado ativo vira a mesma folha que o aluno baixa, com os dados registrados na emissão.
+  const modalCertData = certResult
+    ? certificateFromValidation(certResult, code, modules?.length ?? 0)
+    : null;
 
   return (
     <div className="min-h-screen bg-[#070709] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-[#E53935] selection:text-white">

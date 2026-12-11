@@ -1,116 +1,127 @@
-export type CertificateStatus =
-  "CERTIFICATE_AVAILABLE" | "CERTIFICATE_PENDING" | "CERTIFICATE_REVOKED";
+import { formatDate, type Certificate } from "@/lib/platform";
+import type { CertificateValidationResult } from "@/lib/certificates.functions";
 
-export interface ModuleCertificateData {
+interface BaseCertificateData {
   id: string;
-  kind: "module";
   studentName: string;
+  /** URL da foto exibida no certificado (perfil atual ou a registrada na emissão). */
   studentPhoto?: string | null;
-  moduleName: string;
-  score: number; // e.g. 92 (%)
-  moduleTime: string; // e.g. "4h 30min"
-  completionDate: string; // e.g. "17 de Agosto de 2026"
-  certificateCode: string; // e.g. "SOS-2026-M04-89F2A1"
+  completionDate: string;
+  certificateCode: string;
   verificationUrl: string;
-  status: CertificateStatus;
-  moduleId?: string;
+}
+
+export interface ModuleCertificateData extends BaseCertificateData {
+  kind: "module";
+  moduleName: string;
+  score: number;
+  moduleTime: string;
+  moduleId?: string | null;
   moduleSlug?: string;
 }
 
-export interface FinalCertificateData {
-  id: string;
+export interface FinalCertificateData extends BaseCertificateData {
   kind: "final";
-  studentName: string;
-  studentPhoto?: string | null;
-  completedModules: number;
   totalModules: number;
-  averageScore: number; // e.g. 94 (%)
-  totalTime: string; // e.g. "28h 45min"
-  completionDate: string; // e.g. "17 de Agosto de 2026"
-  certificateCode: string; // e.g. "SOS-2026-FINAL-91B47C"
-  verificationUrl: string;
-  status: CertificateStatus;
+  averageScore: number;
+  totalTime: string;
 }
 
 export type AnyCertificateData = ModuleCertificateData | FinalCertificateData;
 
-/**
- * Generates an authentic, unguessable verification code format for S.O.S Saber certificates.
- * Structure: SOS-YEAR-[M01|FINAL]-6HEX
- */
-export function generateCertificateCode(kind: "module" | "final", moduleIndex?: number): string {
-  const year = new Date().getFullYear();
-  const hex = Math.random().toString(16).substring(2, 8).toUpperCase();
-  if (kind === "final") {
-    return `SOS-${year}-FINAL-${hex}`;
-  }
-  const modTag = moduleIndex !== undefined ? `M${String(moduleIndex).padStart(2, "0")}` : "MOD";
-  return `SOS-${year}-${modTag}-${hex}`;
+const FALLBACK_NAME = "Aluno S.O.S Saber";
+
+/** "2h 15min", "45min". */
+export function formatStudyTime(seconds: number | null | undefined): string {
+  const total = Math.max(0, Math.round(seconds ?? 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}min` : `${hours}h`;
+  return `${Math.max(minutes, 1)}min`;
+}
+
+export function certificateVerificationUrl(code: string): string {
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://saber-sosapp.lovable.app";
+  return `${origin}/certificados/validar/${encodeURIComponent(code)}`;
+}
+
+interface OwnerContext {
+  /** Perfil atual do aluno: a foto mais recente tem prioridade sobre a registrada na emissão. */
+  profile?: { full_name?: string | null; avatar_url?: string | null } | null;
+  modules?: { id: string; title: string; slug: string }[] | null;
+  /** Total de módulos da formação, para o certificado final. */
+  totalModules?: number;
 }
 
 /**
- * Mock data fixtures for demonstration, responsiveness, and edge-case inspection.
+ * Converte uma linha de `certificates` (vista pelo próprio aluno) no formato do certificado.
+ * Nome: o registrado na emissão é o oficial; o perfil só entra se ele estiver vazio.
+ * Foto: a do perfil atual, para o aluno sempre se ver como está hoje; a da emissão é o reserva.
  */
-export const MOCK_MODULE_CERTIFICATES: ModuleCertificateData[] = [
-  {
-    id: "mock-cert-1",
-    kind: "module",
-    studentName: "Victor Manoel",
-    studentPhoto: null,
-    moduleName: "Suporte Básico de Vida & RCP",
-    score: 94,
-    moduleTime: "4h 30min",
-    completionDate: "17 de Agosto de 2026",
-    certificateCode: "SOS-2026-M01-9F83A2",
-    verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M01-9F83A2",
-    status: "CERTIFICATE_AVAILABLE",
-    moduleId: "mod-1",
-    moduleSlug: "suporte-basico-vida",
-  },
-  {
-    id: "mock-cert-2",
-    kind: "module",
-    studentName: "Victor Manoel de Oliveira Santos Albuquerque",
-    studentPhoto:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
-    moduleName: "Atendimento a Hemorragias Graves, Choque Hipovolêmico & Torniquetes Táticos",
-    score: 88,
-    moduleTime: "6h 15min",
-    completionDate: "12 de Agosto de 2026",
-    certificateCode: "SOS-2026-M02-4D78E1",
-    verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M02-4D78E1",
-    status: "CERTIFICATE_AVAILABLE",
-    moduleId: "mod-2",
-    moduleSlug: "hemorragias-graves",
-  },
-  {
-    id: "mock-cert-3",
-    kind: "module",
-    studentName: "Mariana Costa",
-    studentPhoto: null,
-    moduleName: "Desobstrução de Vias Aéreas & Engasgo (Manobra de Heimlich)",
-    score: 100,
-    moduleTime: "3h 40min",
-    completionDate: "05 de Agosto de 2026",
-    certificateCode: "SOS-2026-M03-B21C77",
-    verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-M03-B21C77",
-    status: "CERTIFICATE_AVAILABLE",
-    moduleId: "mod-3",
-    moduleSlug: "desobstrucao-vias-aereas",
-  },
-];
+export function certificateFromRow(row: Certificate, ctx: OwnerContext = {}): AnyCertificateData {
+  const base = {
+    id: row.id,
+    studentName: row.user_name_snapshot?.trim() || ctx.profile?.full_name?.trim() || FALLBACK_NAME,
+    studentPhoto: ctx.profile?.avatar_url || row.user_photo_snapshot || null,
+    completionDate: formatDate(row.issued_at),
+    certificateCode: row.code,
+    verificationUrl: certificateVerificationUrl(row.code),
+  };
 
-export const MOCK_FINAL_CERTIFICATE: FinalCertificateData = {
-  id: "mock-final-1",
-  kind: "final",
-  studentName: "Victor Manoel",
-  studentPhoto: null,
-  completedModules: 8,
-  totalModules: 8,
-  averageScore: 92,
-  totalTime: "32h 45min",
-  completionDate: "17 de Agosto de 2026",
-  certificateCode: "SOS-2026-FINAL-88A31C",
-  verificationUrl: "https://sos-saber.app/certificados/validar/SOS-2026-FINAL-88A31C",
-  status: "CERTIFICATE_AVAILABLE",
-};
+  if (row.kind === "final") {
+    return {
+      ...base,
+      kind: "final",
+      totalModules: ctx.totalModules ?? ctx.modules?.length ?? 0,
+      averageScore: Math.round(row.score),
+      totalTime: formatStudyTime(row.study_time_seconds ?? row.hours * 3600),
+    };
+  }
+
+  const module = ctx.modules?.find((m) => m.id === row.module_id);
+  return {
+    ...base,
+    kind: "module",
+    moduleName: row.module_name_snapshot || module?.title || "Módulo S.O.S Saber",
+    score: Math.round(row.score),
+    moduleTime: formatStudyTime(row.study_time_seconds ?? row.hours * 3600),
+    moduleId: row.module_id,
+    moduleSlug: module?.slug,
+  };
+}
+
+/** Certificado montado a partir da validação pública (usa só o que foi registrado na emissão). */
+export function certificateFromValidation(
+  result: CertificateValidationResult,
+  code: string,
+  totalModules: number,
+): AnyCertificateData | null {
+  if (!result.found || result.status !== "ACTIVE") return null;
+  const certCode = result.code || code;
+  const seconds = result.study_time_seconds ?? (result.hours ?? 0) * 3600;
+  const base = {
+    id: result.id || certCode,
+    studentName: result.student_name?.trim() || FALLBACK_NAME,
+    studentPhoto: result.student_photo ?? null,
+    completionDate: formatDate(result.issued_at),
+    certificateCode: certCode,
+    verificationUrl: certificateVerificationUrl(certCode),
+  };
+  if (result.kind === "final") {
+    return {
+      ...base,
+      kind: "final",
+      totalModules,
+      averageScore: Math.round(result.score ?? 0),
+      totalTime: formatStudyTime(seconds),
+    };
+  }
+  return {
+    ...base,
+    kind: "module",
+    moduleName: result.module_name || "Módulo S.O.S Saber",
+    score: Math.round(result.score ?? 0),
+    moduleTime: formatStudyTime(seconds),
+  };
+}

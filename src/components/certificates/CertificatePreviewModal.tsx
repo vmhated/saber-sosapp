@@ -1,30 +1,21 @@
-import React, { useState, useRef } from "react";
-import { AnyCertificateData } from "./types";
-import { CertificateModule } from "./CertificateModule";
-import { CertificateFinal } from "./CertificateFinal";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Download, ExternalLink, ImageDown, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
-  Download,
-  Share2,
-  Copy,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  Check,
-  Loader2,
-  ExternalLink,
-  ShieldCheck,
-  Printer,
-} from "lucide-react";
-import { toast } from "sonner";
-import { exportCertificateToPdf } from "@/lib/pdf-export";
+  certificateFileName,
+  downloadCertificatePdf,
+  downloadCertificatePng,
+} from "@/lib/certificate-export";
+import { CertificateSheet, SHEET_HEIGHT, SHEET_WIDTH } from "./CertificateSheet";
+import type { AnyCertificateData } from "./types";
 
 interface CertificatePreviewModalProps {
   certificate: AnyCertificateData | null;
@@ -32,245 +23,162 @@ interface CertificatePreviewModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const toolButton =
+  "h-9 rounded-full border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white text-xs font-semibold gap-1.5";
+
 export function CertificatePreviewModal({
   certificate,
   open,
   onOpenChange,
 }: CertificatePreviewModalProps) {
-  const [zoomScale, setZoomScale] = useState<number>(() => {
-    if (typeof window !== "undefined") {
-      const isMobile = window.innerWidth < 768;
-      return isMobile ? Math.min(0.65, Math.max(0.3, (window.innerWidth - 40) / 1120)) : 0.78;
+  const sheetHostRef = useRef<HTMLDivElement | null>(null);
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(0.6);
+  const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // Ajusta a folha à largura e à altura disponíveis. O palco é guardado por callback ref
+  // porque o conteúdo do Dialog monta depois do primeiro render.
+  useEffect(() => {
+    if (!stage) return;
+    const fit = () => {
+      const w = stage.clientWidth - 32;
+      const h = stage.clientHeight - 32;
+      setScale(Math.max(0.2, Math.min(1, w / SHEET_WIDTH, h / SHEET_HEIGHT)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [stage]);
+
+  if (!certificate) return null;
+
+  const title =
+    certificate.kind === "final"
+      ? "Formação completa em primeiros socorros"
+      : certificate.moduleName;
+
+  const sheetElement = () =>
+    sheetHostRef.current?.querySelector<HTMLElement>(".sos-cert-sheet") ?? null;
+
+  async function handleDownload(format: "pdf" | "png") {
+    const sheet = sheetElement();
+    if (!sheet || !certificate) return;
+    setBusy(format);
+    try {
+      const name = certificateFileName(certificate.certificateCode, format);
+      if (format === "pdf") await downloadCertificatePdf(sheet, name);
+      else await downloadCertificatePng(sheet, name);
+      toast.success(format === "pdf" ? "PDF baixado." : "Imagem baixada.");
+    } catch (err) {
+      console.error("certificate export", err);
+      toast.error("Não foi possível gerar o arquivo. Recarregue a página e tente de novo.");
+    } finally {
+      setBusy(null);
     }
-    return 0.78;
-  });
-  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
+  }
 
-  const certContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const isFinal = certificate?.kind === "final";
-
-  // Auto-calculate optimal scale when modal opens
-  React.useEffect(() => {
-    if (open && typeof window !== "undefined") {
-      const isMobile = window.innerWidth < 768;
-      const optimal = isMobile
-        ? Math.min(0.65, Math.max(0.28, (window.innerWidth - 36) / 1120))
-        : 0.78;
-      setZoomScale(optimal);
-    }
-  }, [open]);
-
-  const handleCopyLink = async () => {
+  async function handleCopyLink() {
     if (!certificate) return;
     try {
       await navigator.clipboard.writeText(certificate.verificationUrl);
-      setCopiedLink(true);
-      toast.success("Link de autenticação copiado com sucesso!");
-      window.setTimeout(() => setCopiedLink(false), 2000);
+      setCopied(true);
+      toast.success("Link de verificação copiado.");
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Não foi possível copiar o link.");
     }
-  };
+  }
 
-  const handleShare = async () => {
+  async function handleShare() {
     if (!certificate) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `Certificado S.O.S Saber — ${certificate.studentName}`,
-          text: `Confira meu certificado de ${
-            isFinal ? "Formação Integral em Primeiros Socorros" : (certificate as any).moduleName
-          } no S.O.S Saber!`,
-          url: certificate.verificationUrl,
-        });
-      } catch (err) {
-        // User cancelled share
-      }
-    } else {
-      handleCopyLink();
-    }
-  };
-
-  const handlePrint = () => {
-    window.print();
-  };
-
-  const handleDownloadPDF = async () => {
-    if (!certificate) return;
-    setIsGeneratingPDF(true);
-
+    if (!navigator.share) return handleCopyLink();
     try {
-      const targetEl = certContainerRef.current?.querySelector<HTMLElement>(".cert-render-target");
-      if (!targetEl) throw new Error("Elemento do certificado não encontrado.");
-
-      const safeCode = certificate.certificateCode.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-      const fileName = `certificado-sos-saber-${safeCode}.pdf`;
-
-      await exportCertificateToPdf({
-        element: targetEl,
-        fileName,
-        backgroundColor: isFinal ? "#0A0A0C" : "#FAF8F5",
-        scale: 2,
+      await navigator.share({
+        title: `Certificado S.O.S Saber de ${certificate.studentName}`,
+        text: `Concluí ${certificate.kind === "final" ? "a formação completa em primeiros socorros" : `o módulo ${certificate.moduleName}`} no S.O.S Saber.`,
+        url: certificate.verificationUrl,
       });
-
-      toast.success("Download do certificado concluído com sucesso!");
-    } catch (err: any) {
-      console.error("PDF export error:", err);
-      toast.error(`Erro ao gerar o PDF: ${err?.message || "Falha na conversão de imagem."}`);
-    } finally {
-      setIsGeneratingPDF(false);
+    } catch {
+      // compartilhamento cancelado
     }
-  };
+  }
 
   return (
-    <Dialog open={open && !!certificate} onOpenChange={onOpenChange}>
-      {certificate && (
-        <DialogContent className="max-w-[96vw] sm:max-w-6xl h-[94vh] flex flex-col p-0 overflow-hidden bg-stone-950 border-stone-800 text-white rounded-3xl backdrop-blur-2xl shadow-2xl">
-          {/* Top Floating Control Bar */}
-          <DialogHeader className="px-6 py-4 border-b border-white/10 flex flex-row items-center justify-between gap-4 shrink-0 bg-stone-950/80">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-[#E53935]/20 border border-[#E53935]/40 flex items-center justify-center text-[#E53935]">
-                <ShieldCheck className="size-5" />
-              </div>
-              <div className="text-left">
-                <DialogTitle className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                  {isFinal ? "Certificado de Formação Master" : (certificate as any).moduleName}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-stone-400 font-mono">
-                  {certificate.certificateCode} • Emitido em {certificate.completionDate}
-                </DialogDescription>
-              </div>
-            </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[96vw] sm:max-w-6xl h-[92vh] flex flex-col gap-0 p-0 overflow-hidden bg-[#15171C] border-white/10 text-white rounded-3xl">
+        <DialogHeader className="px-5 sm:px-6 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0 shrink-0 pr-12">
+          <div className="min-w-0 text-left">
+            <DialogTitle className="text-base font-bold text-white truncate">{title}</DialogTitle>
+            <DialogDescription className="text-xs text-white/60">
+              {certificate.certificateCode}, emitido em {certificate.completionDate}
+            </DialogDescription>
+          </div>
 
-            {/* Action Toolbar */}
-            <div className="flex items-center gap-2">
-              {/* Zoom Controls */}
-              <div className="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-full px-2 py-1 gap-1">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setZoomScale((prev) => Math.max(0.35, prev - 0.1))}
-                  className="size-7 rounded-full text-white/70 hover:text-white hover:bg-white/10"
-                  title="Reduzir zoom"
-                >
-                  <ZoomOut className="size-3.5" />
-                </Button>
-                <span className="text-[11px] font-mono font-bold w-12 text-center text-white/90">
-                  {Math.round(zoomScale * 100)}%
-                </span>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setZoomScale((prev) => Math.min(1.2, prev + 0.1))}
-                  className="size-7 rounded-full text-white/70 hover:text-white hover:bg-white/10"
-                  title="Aumentar zoom"
-                >
-                  <ZoomIn className="size-3.5" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setZoomScale(0.78)}
-                  className="size-7 rounded-full text-white/70 hover:text-white hover:bg-white/10"
-                  title="Ajustar à tela"
-                >
-                  <Maximize2 className="size-3.5" />
-                </Button>
-              </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" onClick={handleCopyLink} className={toolButton}>
+              {copied ? (
+                <Check className="size-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+              {copied ? "Copiado" : "Copiar link"}
+            </Button>
+            <Button size="sm" variant="outline" onClick={handleShare} className={toolButton}>
+              <Share2 className="size-3.5" /> Compartilhar
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => handleDownload("png")}
+              disabled={busy !== null}
+              className={toolButton}
+            >
+              <ImageDown className="size-3.5" />
+              {busy === "png" ? "Gerando…" : "Baixar imagem"}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => handleDownload("pdf")}
+              disabled={busy !== null}
+              className="h-9 rounded-full bg-[#E53935] hover:bg-[#C8231B] text-white text-xs font-bold gap-1.5 px-4"
+            >
+              <Download className="size-3.5" />
+              {busy === "pdf" ? "Gerando PDF…" : "Baixar PDF"}
+            </Button>
+          </div>
+        </DialogHeader>
 
-              {/* Link Copy */}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleCopyLink}
-                className="rounded-full border-white/15 text-xs font-semibold gap-1.5 h-8 hover:bg-white/10 text-white"
-              >
-                {copiedLink ? (
-                  <Check className="size-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="size-3.5" />
-                )}
-                <span className="hidden md:inline">{copiedLink ? "Copiado!" : "Copiar Link"}</span>
-              </Button>
-
-              {/* Share */}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleShare}
-                className="rounded-full border-white/15 text-xs font-semibold gap-1.5 h-8 hover:bg-white/10 text-white"
-              >
-                <Share2 className="size-3.5" />
-                <span className="hidden md:inline">Compartilhar</span>
-              </Button>
-
-              {/* Print / Save PDF Native */}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handlePrint}
-                className="rounded-full border-white/15 text-xs font-semibold gap-1.5 h-8 hover:bg-white/10 text-white"
-                title="Imprimir ou Salvar em PDF via Navegador"
-              >
-                <Printer className="size-3.5" />
-                <span className="hidden md:inline">Imprimir</span>
-              </Button>
-
-              {/* Download PDF */}
-              <Button
-                size="sm"
-                onClick={handleDownloadPDF}
-                loading={isGeneratingPDF}
-                loadingText={<span className="hidden xs:inline">Gerando...</span>}
-                className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white text-xs font-bold gap-1.5 h-8 px-3 sm:px-4 shadow-lg shadow-[#E53935]/25 shrink-0"
-              >
-                <Download className="size-3.5" /> <span>Baixar PDF</span>
-              </Button>
-            </div>
-          </DialogHeader>
-
-          {/* Scrollable Stage Viewport with responsive scaling */}
+        <div
+          ref={setStage}
+          className="flex-1 min-h-0 overflow-auto flex items-center justify-center p-4 bg-[#0E1014]"
+        >
           <div
-            ref={certContainerRef}
-            className="flex-1 overflow-auto bg-[#070709] p-3 sm:p-6 md:p-8 flex items-start justify-center scrollbar-thin scrollbar-thumb-white/10"
+            style={{ width: SHEET_WIDTH * scale, height: SHEET_HEIGHT * scale }}
+            className="shrink-0 rounded-md shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] overflow-hidden"
           >
             <div
-              className="transition-transform duration-200 ease-out origin-top flex items-center justify-center shrink-0 rounded-2xl"
-              style={{
-                transform: `scale(${zoomScale})`,
-                marginBottom: `${Math.max(0, (1 - zoomScale) * -160)}px`,
-              }}
+              ref={sheetHostRef}
+              style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
             >
-              <div className="cert-render-target">
-                {isFinal ? (
-                  <CertificateFinal data={certificate as any} />
-                ) : (
-                  <CertificateModule data={certificate as any} />
-                )}
-              </div>
+              <CertificateSheet data={certificate} />
             </div>
           </div>
+        </div>
 
-          {/* Bottom helper bar for mobile / validation */}
-          <div className="px-6 py-3 border-t border-white/10 bg-stone-950 flex flex-wrap items-center justify-between text-xs text-stone-400 gap-2 shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="inline-block size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Documento Oficial com Chave Criptográfica & Registro Público</span>
-            </div>
-
-            <a
-              href={certificate.verificationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[#E53935] hover:underline font-semibold"
-            >
-              Abrir página de validação pública <ExternalLink className="size-3" />
-            </a>
-          </div>
-        </DialogContent>
-      )}
+        <div className="px-5 sm:px-6 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-white/60 shrink-0">
+          <span>Qualquer pessoa com o link ou o QR code pode confirmar este certificado.</span>
+          <a
+            href={certificate.verificationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#FF6B66] hover:underline"
+          >
+            Abrir página de verificação <ExternalLink className="size-3" />
+          </a>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }
