@@ -284,9 +284,32 @@ function SimuladoPage() {
           difficulty: "dificil",
         },
       ];
-      setQuestions(mockQuestions);
+      // The fallback list always has the right answer first; shuffle the options so it is not always "A".
+      setQuestions(
+        shuffle(mockQuestions).map((q) => {
+          const order = shuffle(q.options.map((_, i) => i));
+          return {
+            ...q,
+            options: order.map((i) => q.options[i]),
+            correct_index: order.indexOf(q.correct_index),
+          };
+        }),
+      );
     }
   }, [dbQuestions, state?.module.id]);
+
+  if (!pathLoading && !state) {
+    return (
+      <AppShell>
+        <div className="flex h-64 flex-col items-center justify-center gap-4">
+          <p className="text-muted-foreground">Módulo não encontrado.</p>
+          <Button asChild>
+            <Link to="/modulos">Voltar para módulos</Link>
+          </Button>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (pathLoading || questionsLoading || !state) {
     return (
@@ -540,7 +563,8 @@ function SimuladoPage() {
                   Aproveitamento Insuficiente
                 </h1>
                 <p className="text-muted-foreground text-sm max-w-md mx-auto">
-                  Você obteve **{quizScore}%** no simulado. É necessário atingir pelo menos **85%**
+                  Você obteve <strong className="text-foreground">{quizScore}%</strong> no simulado.
+                  É necessário atingir pelo menos <strong className="text-foreground">85%</strong>{" "}
                   de acertos para concluir o módulo e emitir o certificado.
                 </p>
               </div>
@@ -633,6 +657,7 @@ function SimuladoPage() {
             <Link
               to="/modulos/$slug"
               params={{ slug }}
+              aria-label="Voltar para o módulo"
               className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowLeft className="size-4" />
@@ -748,6 +773,8 @@ function SimuladoPage() {
                 <button
                   key={q.id || idx}
                   onClick={() => setCurrentIdx(idx)}
+                  aria-label={`Ir para o cenário ${idx + 1}${isAnswered ? " (respondido)" : ""}`}
+                  aria-current={isCurrent ? "step" : undefined}
                   className={`h-7 sm:h-8 flex-1 min-w-[28px] sm:min-w-0 rounded-xl text-xs flex items-center justify-center transition-all duration-200 ${style}`}
                 >
                   {isAnswered && !isCurrent ? "✓" : idx + 1}

@@ -257,6 +257,11 @@ export function useLearningPath(includeUnpublished = false) {
     current,
     totalSeconds,
     overallPercent,
-    isLoading: modulesQuery.isLoading || lessonsQuery.isLoading,
+    // Unlock state depends on progress and attempts, so wait for them too (disabled for visitors).
+    isLoading:
+      modulesQuery.isLoading ||
+      lessonsQuery.isLoading ||
+      progressQuery.isLoading ||
+      attemptsQuery.isLoading,
   };
 }

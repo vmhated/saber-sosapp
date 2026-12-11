@@ -253,7 +253,7 @@ export function CertificateSheet({ data, animate = true }: CertificateSheetProps
         </header>
 
         {/* Corpo */}
-        <main
+        <div
           style={{
             flex: 1,
             display: "flex",
@@ -379,7 +379,7 @@ export function CertificateSheet({ data, animate = true }: CertificateSheetProps
           >
             {sentence}
           </p>
-        </main>
+        </div>
 
         {/* Rodapé: emissão e assinatura à esquerda, verificação à direita */}
         <footer

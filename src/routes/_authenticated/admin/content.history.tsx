@@ -13,6 +13,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/admin/content/history")({
+  head: () => ({
+    meta: [{ title: "Histórico de Conteúdo — S.O.S Saber Admin" }],
+  }),
   component: AdminHistoryPage,
 });
 
@@ -39,7 +42,7 @@ function AdminHistoryPage() {
   return (
     <div className="flex-1 overflow-y-auto p-6 sm:p-10 space-y-8">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold">Histórico de Alterações</h2>
+        <h1 className="text-xl font-bold">Histórico de Alterações</h1>
       </div>
 
       <div className="relative">

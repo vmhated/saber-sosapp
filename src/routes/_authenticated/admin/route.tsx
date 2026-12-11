@@ -61,9 +61,9 @@ function AdminRouteLayout() {
     return (
       <div className="fixed inset-0 z-50 bg-background flex flex-col h-screen w-screen overflow-hidden text-foreground">
         <CmsTopHeader />
-        <main className="flex-1 flex overflow-hidden min-h-0">
+        <div className="flex-1 flex overflow-hidden min-h-0">
           <Outlet />
-        </main>
+        </div>
       </div>
     );
   }

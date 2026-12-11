@@ -42,7 +42,12 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     };
 
     let hasLoadListener = false;
-    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+    if (import.meta.env.DEV && "serviceWorker" in navigator) {
+      // In development the SW would serve stale source modules after every edit.
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((reg) => void reg.unregister()));
+    } else if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       if (document.readyState === "complete") {
         registerSw();
       } else {

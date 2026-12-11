@@ -506,6 +506,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
+            {/* The header theme toggle is hidden below `sm`, so phones get it here. */}
+            <div className="mb-3 flex items-center justify-between px-1 sm:hidden">
+              <span className="text-xs font-semibold text-muted-foreground">Aparência</span>
+              <ThemeToggle />
+            </div>
             <SosCentralButton onClick={() => setOpen(false)} />
           </div>
         </SheetContent>

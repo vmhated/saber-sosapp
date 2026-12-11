@@ -44,6 +44,9 @@ import {
 import type { PlatformRole } from "@/lib/platform";
 
 export const Route = createFileRoute("/_authenticated/admin/invites")({
+  head: () => ({
+    meta: [{ title: "Gestão de Convites — S.O.S Saber Admin" }],
+  }),
   component: AdminInvitesPage,
 });
 

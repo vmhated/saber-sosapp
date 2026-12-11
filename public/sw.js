@@ -1,5 +1,5 @@
 // Service Worker para Saber S.O.S - PWA & Offline Support
-const CACHE_NAME = "saber-sos-v1";
+const CACHE_NAME = "saber-sos-v2";
 const STATIC_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -69,7 +69,36 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Para navegação HTML (páginas) e arquivos de script/estilo/imagens: Estratégia Stale-While-Revalidate / Network First com Cache Fallback
+  // Páginas HTML: Network First, para que o usuário receba sempre a versão publicada mais recente.
+  // O cache só é usado quando não há conexão.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type === "basic"
+          ) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseToCache));
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          // Offline: a própria página em cache, senão a inicial ou a Central S.O.S pré-cacheadas.
+          return (
+            (await caches.match(request)) ||
+            (await caches.match("/")) ||
+            (await caches.match("/consulta")) ||
+            Response.error()
+          );
+        }),
+    );
+    return;
+  }
+
+  // Scripts, estilos e imagens: Stale-While-Revalidate com fallback do cache quando offline
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)
@@ -88,13 +117,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => {
           // Se falhar por estar offline, retorna o cache se existir
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          // Para navegação de páginas HTML, retorne a página inicial pré-cacheada se offline
-          if (request.mode === "navigate") {
-            return caches.match("/_build/") || caches.match("/") || caches.match("/consulta");
-          }
+          return cachedResponse || Response.error();
         });
 
       // Retorna o cache imediatamente se disponível enquanto atualiza em segundo plano, ou espera a rede se não houver cache

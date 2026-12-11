@@ -14,6 +14,8 @@ interface ContinuarAprendendoCardProps {
   moduleSlug: string;
   lessonSlug?: string;
   isQuiz?: boolean;
+  /** Every lesson done and the quiz passed: nothing left to "continue". */
+  isComplete?: boolean;
 }
 
 export function ContinuarAprendendoCard({
@@ -26,6 +28,7 @@ export function ContinuarAprendendoCard({
   moduleSlug,
   lessonSlug,
   isQuiz,
+  isComplete,
 }: ContinuarAprendendoCardProps) {
   return (
     <section className="relative overflow-hidden rounded-2xl sm:rounded-[2rem] bg-foreground text-background shadow-premium dark:bg-card dark:text-foreground border border-border/10">
@@ -33,15 +36,17 @@ export function ContinuarAprendendoCard({
         <div className="relative z-10 space-y-4 sm:space-y-6">
           <div className="space-y-1">
             <span className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">
-              Continue de onde parou
+              {isComplete ? "Módulo concluído" : "Continue de onde parou"}
             </span>
             <h2 className="text-xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-[1.15] break-words">
               {lessonTitle}
             </h2>
-            <p className="text-xs sm:text-sm font-medium opacity-60 flex items-center gap-1.5 break-words">
-              <BookOpen className="size-3.5 shrink-0" />
-              <span>{moduleTitle}</span>
-            </p>
+            {lessonTitle !== moduleTitle && (
+              <p className="text-xs sm:text-sm font-medium opacity-60 flex items-center gap-1.5 break-words">
+                <BookOpen className="size-3.5 shrink-0" />
+                <span>{moduleTitle}</span>
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
@@ -63,7 +68,8 @@ export function ContinuarAprendendoCard({
                 </Link>
               ) : (
                 <Link to="/modulos/$slug" params={{ slug: moduleSlug }}>
-                  <PlayCircle className="mr-2 size-5" /> Continuar Módulo
+                  <PlayCircle className="mr-2 size-5" />{" "}
+                  {isComplete ? "Rever Módulo" : "Continuar Módulo"}
                 </Link>
               )}
             </Button>

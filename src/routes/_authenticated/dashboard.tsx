@@ -5,7 +5,13 @@ import {
   useCertificates,
   useLearningPath,
   useAchievements,
+  useAttempts,
 } from "@/hooks/use-platform";
+import { getXpProgressForLevel } from "@/components/profile/ProfileHero";
+import {
+  ALL_ACHIEVEMENTS,
+  getUnlockedAchievementKeys,
+} from "@/components/profile/ProfileAchievements";
 import { ContinuarAprendendoCard } from "@/components/dashboard/ContinuarAprendendoCard";
 import { GamificationCard } from "@/components/dashboard/GamificationCard";
 import { SmartNextStep } from "@/components/dashboard/SmartNextStep";
@@ -26,6 +32,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo } from "react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [{ title: "Dashboard — S.O.S Saber" }],
+  }),
   component: DashboardPage,
 });
 
@@ -33,8 +42,21 @@ function DashboardPage() {
   const { user } = useAuth();
   const { data: profile, isLoading: isLoadingProfile } = useProfile();
   const { states, isLoading: isLoadingPath } = useLearningPath();
-  const { data: achievements } = useAchievements();
+  const { data: userAchievements } = useAchievements();
   const { data: certificates } = useCertificates();
+  const { data: attempts } = useAttempts();
+
+  // Same rules as the profile page, so both screens always agree.
+  const unlockedAchievements = useMemo(() => {
+    const keys = getUnlockedAchievementKeys({
+      userAchievements: userAchievements ?? [],
+      completedModulesCount: states.filter((s) => s.passed).length,
+      totalModulesCount: states.length,
+      certificatesCount: certificates?.length ?? 0,
+      highScore: (attempts ?? []).reduce((max, a) => Math.max(max, Number(a.score) || 0), 0),
+    });
+    return ALL_ACHIEVEMENTS.filter((a) => keys.has(a.key));
+  }, [userAchievements, states, certificates, attempts]);
 
   // Calculate current/active learning state
   const activeState = useMemo(() => {
@@ -94,6 +116,7 @@ function DashboardPage() {
 
   return (
     <div className="space-y-6 sm:space-y-10 pb-20">
+      <h1 className="sr-only">Dashboard</h1>
       {/* Top Section: Gamification & Stats */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-4 sm:space-y-6">
@@ -102,7 +125,7 @@ function DashboardPage() {
             avatarUrl={profile?.avatar_url}
             level={profile?.level || 1}
             xp={profile?.xp || 0}
-            nextLevelXp={(profile?.level || 1) * 1000} // Simplified level logic
+            nextLevelXp={getXpProgressForLevel(profile?.xp || 0, profile?.level || 1).nextLevelXp}
           />
           <SmartNextStep recommendation={activeState?.smartRecommendation || null} />
         </div>
@@ -117,16 +140,16 @@ function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-3 sm:space-y-4">
-            {achievements && achievements.length > 0 ? (
-              achievements.slice(0, 3).map((achievement) => (
-                <div key={achievement.id} className="flex items-center gap-3">
-                  <div className="size-9 sm:size-10 rounded-full bg-accent flex items-center justify-center text-base sm:text-lg shrink-0">
-                    {achievement.icon || "🏆"}
+            {unlockedAchievements.length > 0 ? (
+              unlockedAchievements.slice(0, 3).map((achievement) => (
+                <div key={achievement.key} className="flex items-center gap-3">
+                  <div className="size-9 sm:size-10 rounded-full bg-accent flex items-center justify-center shrink-0">
+                    {achievement.icon}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold truncate">{achievement.title}</p>
-                    <p className="text-[11px] sm:text-xs text-muted-foreground">
-                      {new Date(achievement.unlocked_at).toLocaleDateString()}
+                    <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-1">
+                      {achievement.description}
                     </p>
                   </div>
                 </div>
@@ -154,6 +177,7 @@ function DashboardPage() {
           moduleSlug={activeState.module.slug}
           lessonSlug={activeState.nextLesson?.slug}
           isQuiz={!activeState.nextLesson && !activeState.passed}
+          isComplete={!activeState.nextLesson && activeState.passed}
         />
       )}
 
@@ -268,18 +292,9 @@ function DashboardPage() {
                 "Mantenha sempre a calma ao prestar os primeiros socorros. Sua tranquilidade ajuda a
                 vítima a se sentir segura."
               </p>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] opacity-60 flex items-center gap-1">
-                  <Calendar className="size-3" /> Hoje
-                </span>
-                <Button
-                  variant="link"
-                  size="sm"
-                  className="text-primary-foreground h-auto p-0 text-[10px] font-bold uppercase tracking-widest opacity-70 hover:opacity-100"
-                >
-                  Ver mais dicas
-                </Button>
-              </div>
+              <span className="text-[10px] opacity-60 flex items-center gap-1">
+                <Calendar className="size-3" /> Hoje
+              </span>
             </div>
             <div className="absolute -right-4 -bottom-4 size-24 rounded-full bg-white/10 blur-2xl" />
           </div>

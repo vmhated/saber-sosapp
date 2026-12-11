@@ -82,13 +82,21 @@ function StudyPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { isStaff } = useRole();
+  const { isStaff, ready: roleReady } = useRole();
   const isAdminPreview =
     typeof window !== "undefined" &&
     window.location.search.includes("admin_preview=true") &&
     isStaff;
   const { states, isLoading: pathLoading } = useLearningPath(isAdminPreview);
   const state = states.find((item) => item.module.slug === slug);
+  const isLocked = !!state && !state.unlocked && !isStaff;
+
+  // Same sequential-unlock rule as the module page.
+  useEffect(() => {
+    if (pathLoading || !roleReady || !isLocked) return;
+    toast.error("Este módulo está bloqueado. Conclua o módulo anterior primeiro.");
+    navigate({ to: "/modulos", replace: true });
+  }, [pathLoading, roleReady, isLocked, navigate]);
   const isRevisao = lessonSlug === "revisao";
   const lesson = state?.lessons.find((item) => item.slug === lessonSlug) ?? null;
   const requiredSteps = useMemo(() => getLessonRequiredSteps(), []);
@@ -208,7 +216,7 @@ function StudyPage() {
     if (firstIncomplete) setActiveStep(firstIncomplete);
   }, [stepProgress, requiredSteps, isRevisao, lessonId]);
 
-  if (pathLoading || (isRevisao && reviewLoading)) {
+  if (pathLoading || !roleReady || isLocked || (isRevisao && reviewLoading)) {
     return (
       <AppShell>
         <div className="flex h-64 items-center justify-center">

@@ -103,7 +103,21 @@ function ModulePage() {
     enabled: !!user && !!state?.module.id,
   });
 
-  if (isLoading || !state) {
+  if (!isLoading && !state) {
+    return (
+      <AppShell>
+        <div className="flex h-64 flex-col items-center justify-center gap-4">
+          <p className="text-muted-foreground">Módulo não encontrado.</p>
+          <Button asChild>
+            <Link to="/modulos">Voltar para módulos</Link>
+          </Button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // While loading, or while a locked module redirects back to /modulos.
+  if (isLoading || !state || !roleReady || (!state.unlocked && !isStaff)) {
     return (
       <AppShell>
         <div className="flex h-64 items-center justify-center">

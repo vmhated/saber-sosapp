@@ -11,14 +11,17 @@ import {
 } from "lucide-react";
 import { Achievement } from "@/lib/platform";
 
-interface ProfileAchievementsProps {
+interface AchievementProgress {
   userAchievements: Achievement[];
   completedModulesCount: number;
+  totalModulesCount: number;
   certificatesCount: number;
   highScore: number;
 }
 
-interface AchievementDefinition {
+type ProfileAchievementsProps = AchievementProgress;
+
+export interface AchievementDefinition {
   key: string;
   title: string;
   description: string;
@@ -26,7 +29,7 @@ interface AchievementDefinition {
   hint: string;
 }
 
-const ALL_ACHIEVEMENTS: AchievementDefinition[] = [
+export const ALL_ACHIEVEMENTS: AchievementDefinition[] = [
   {
     key: "first_module",
     title: "Primeiro Módulo",
@@ -64,12 +67,14 @@ const ALL_ACHIEVEMENTS: AchievementDefinition[] = [
   },
 ];
 
-export function ProfileAchievements({
+/** Single source for unlocked achievements, shared by the dashboard and the profile. */
+export function getUnlockedAchievementKeys({
   userAchievements = [],
   completedModulesCount = 0,
+  totalModulesCount = 0,
   certificatesCount = 0,
   highScore = 0,
-}: ProfileAchievementsProps) {
+}: AchievementProgress): Set<string> {
   const unlockedKeys = new Set<string>();
 
   // Mark unlocked from DB records
@@ -79,6 +84,14 @@ export function ProfileAchievements({
   if (completedModulesCount >= 1) unlockedKeys.add("first_module");
   if (certificatesCount >= 1) unlockedKeys.add("certified_student");
   if (highScore >= 90) unlockedKeys.add("high_score");
+  if (totalModulesCount > 0 && completedModulesCount >= totalModulesCount)
+    unlockedKeys.add("final_master");
+
+  return unlockedKeys;
+}
+
+export function ProfileAchievements(props: ProfileAchievementsProps) {
+  const unlockedKeys = getUnlockedAchievementKeys(props);
 
   return (
     <div className="soft-card border border-border bg-card/70 backdrop-blur-md rounded-3xl p-6 space-y-4 shadow-xs">
@@ -91,7 +104,7 @@ export function ProfileAchievements({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
         {ALL_ACHIEVEMENTS.map((ach) => {
           const isUnlocked = unlockedKeys.has(ach.key);
 
@@ -114,7 +127,9 @@ export function ProfileAchievements({
 
               <div className="min-w-0 space-y-0.5">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-extrabold text-xs text-foreground truncate">{ach.title}</h4>
+                  <h4 className="font-extrabold text-xs text-foreground break-words">
+                    {ach.title}
+                  </h4>
                   {isUnlocked && <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />}
                 </div>
 

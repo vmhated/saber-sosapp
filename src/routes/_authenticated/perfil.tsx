@@ -188,7 +188,7 @@ function ProfilePage() {
       {/* 2-Column Responsive Layout */}
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         {/* COLUMN 1: MAIN EDUCATIONAL STREAM */}
-        <main className="space-y-8 min-w-0">
+        <div className="space-y-8 min-w-0">
           {/* Journey Stats */}
           <ProfileJourneyStats
             completedModulesCount={completedModulesCount}
@@ -262,7 +262,7 @@ function ProfilePage() {
 
           {/* Performance Chart */}
           <ProfilePerformanceChart attempts={attempts || []} />
-        </main>
+        </div>
 
         {/* COLUMN 2: SECONDARYHub STREAM */}
         <aside className="space-y-8 min-w-0">
@@ -335,6 +335,7 @@ function ProfilePage() {
           <ProfileAchievements
             userAchievements={userAchievements || []}
             completedModulesCount={completedModulesCount}
+            totalModulesCount={totalModulesCount}
             certificatesCount={certificatesCount}
             highScore={highScore}
           />

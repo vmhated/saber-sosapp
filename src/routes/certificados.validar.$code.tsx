@@ -91,7 +91,7 @@ function CertificateValidationPage() {
             <div className="size-9 rounded-xl bg-[#E53935] flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition-transform">
               +
             </div>
-            <span className="font-black text-xl tracking-tight text-white font-serif">
+            <span className="font-black text-xl tracking-tight text-white font-display">
               S.O.S <span className="text-[#E53935]">SABER</span>
             </span>
           </Link>
