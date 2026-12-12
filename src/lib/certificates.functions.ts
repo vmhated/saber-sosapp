@@ -77,7 +77,7 @@ export const getMyFinalCertificateEligibility = createServerFn({ method: "POST" 
 
 export const requestIssueCertificate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { moduleId: string }) => z.object({ moduleId: z.string() }).parse(data))
+  .validator((data: { moduleId: string }) => z.object({ moduleId: z.string() }).parse(data))
   .handler(async ({ data, context }) => {
     const res = await (context.supabase as any).rpc("issue_module_certificate", {
       p_module_id: data.moduleId,
@@ -95,7 +95,7 @@ export const requestIssueFinalCertificate = createServerFn({ method: "POST" })
   });
 
 export const validateCertificateCode = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string }) => z.object({ code: z.string() }).parse(data))
+  .validator((data: { code: string }) => z.object({ code: z.string() }).parse(data))
   .handler(async ({ data }: { data: { code: string } }) => {
     const res = await (supabase as any).rpc("validate_certificate_code", {
       p_code: data.code,
@@ -106,7 +106,7 @@ export const validateCertificateCode = createServerFn({ method: "POST" })
 
 export const revokeCertificate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { certificateId: string; reason: string }) =>
+  .validator((data: { certificateId: string; reason: string }) =>
     z.object({ certificateId: z.string(), reason: z.string() }).parse(data),
   )
   .handler(async ({ data, context }) => {

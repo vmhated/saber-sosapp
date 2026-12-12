@@ -107,7 +107,7 @@ async function syncAuthUsersToProfiles(db: any, callerName: string) {
 
 export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         period: z.enum(["7d", "30d", "90d", "1y", "all"]).default("30d"),
@@ -239,7 +239,7 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
 
 export const getAdminUsersListFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         search: z.string().optional().default(""),
@@ -401,7 +401,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
 
 export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ userId: z.string().uuid() }).parse(data))
+  .validator((data) => z.object({ userId: z.string().uuid() }).parse(data))
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdminRole(supabase, userId);
@@ -600,7 +600,7 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
 
 export const updateUserRoleFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         targetUserId: z.string().uuid(),
@@ -676,7 +676,7 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
 
 export const setUserStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         targetUserId: z.string().uuid(),
@@ -786,7 +786,7 @@ export const setUserStatusFn = createServerFn({ method: "POST" })
 
 export const sendAdminNotificationFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         targetType: z.enum(["individual", "all", "role", "city", "filtered"]),
@@ -963,7 +963,7 @@ export const sendAdminNotificationFn = createServerFn({ method: "POST" })
 
 export const getAdminAuditLogsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         action: z.string().optional().default("all"),
@@ -1088,7 +1088,7 @@ export const getUserInboxNotificationsFn = createServerFn({ method: "GET" })
 
 export const markNotificationAsReadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ notificationId: z.string().uuid() }).parse(data))
+  .validator((data) => z.object({ notificationId: z.string().uuid() }).parse(data))
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
 

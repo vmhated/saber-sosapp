@@ -61,7 +61,7 @@ function pickDefined<T extends Record<string, unknown>>(source: T): Partial<T> {
 }
 
 export const getYoutubeMetadata = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ url: z.string() }).parse(data))
+  .validator((data) => z.object({ url: z.string() }).parse(data))
   .handler(async ({ data }) => {
     const videoId = extractYoutubeId(data.url);
     if (!videoId) throw new Error("Link do YouTube inválido ou não suportado.");
@@ -78,7 +78,7 @@ export const getYoutubeMetadata = createServerFn({ method: "GET" })
 
 export const updateModule = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         id: z.string().uuid(),
@@ -114,7 +114,7 @@ export const updateModule = createServerFn({ method: "POST" })
 
 export const updateLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         id: z.string().uuid(),
@@ -167,7 +167,7 @@ export const updateLesson = createServerFn({ method: "POST" })
 
 export const createLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) =>
+  .validator((data) =>
     z
       .object({
         module_id: z.string().uuid(),
@@ -212,7 +212,7 @@ export const createLesson = createServerFn({ method: "POST" })
 
 export const restoreContentVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ historyId: z.string().uuid() }).parse(data))
+  .validator((data) => z.object({ historyId: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);
@@ -275,7 +275,7 @@ function formatDate(date: string) {
 
 export const duplicateModuleFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ id: z.string().uuid(), newTitle: z.string() }).parse(data))
+  .validator((data) => z.object({ id: z.string().uuid(), newTitle: z.string() }).parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdmin(supabase, userId);

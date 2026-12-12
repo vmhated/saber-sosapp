@@ -1,9 +1,10 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import { AnimatePresence, motion, type HTMLMotionProps } from "framer-motion";
 import { Loader2 } from "lucide-react";
 
+import { useCalmMotion } from "@/hooks/use-calm-motion";
 import { cn } from "@/lib/utils";
 
 const MotionSlot = motion.create(Slot);
@@ -66,7 +67,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const prefersReducedMotion = useCalmMotion();
     const isDisabled = Boolean(disabled || loading);
     const isInteractive = !isDisabled && !prefersReducedMotion;
 
