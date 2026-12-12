@@ -145,7 +145,7 @@ function ProfilePage() {
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Aluno";
 
   return (
-    <div className="space-y-10 sm:space-y-12">
+    <div className="stack-page">
       <ProfileIdentity
         userId={user?.id || ""}
         name={displayName}
@@ -201,7 +201,6 @@ function ProfilePage() {
                 placeholder="Seu nome completo"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="rounded-xl"
               />
             </div>
 
@@ -212,7 +211,7 @@ function ProfilePage() {
                 disabled
                 value={user?.email || ""}
                 aria-describedby="editEmailHint"
-                className="rounded-xl bg-muted"
+                className="bg-muted"
               />
               <p id="editEmailHint" className="text-xs text-muted-foreground">
                 O e-mail da conta não pode ser alterado aqui.
@@ -224,7 +223,7 @@ function ProfilePage() {
               <div className="relative">
                 <select
                   id="editCity"
-                  className="h-10 w-full appearance-none rounded-xl border border-border bg-background px-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="h-11 w-full appearance-none rounded-xl border border-border bg-background px-3.5 pr-9 text-base sm:h-10 sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   value={referenceCity}
                   onChange={(e) => setReferenceCity(e.target.value)}
                 >
@@ -244,12 +243,11 @@ function ProfilePage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+            <div className="grid grid-cols-2 gap-3 border-t border-border pt-5 sm:flex sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setSettingsOpen(false)}
-                className="rounded-full"
               >
                 Cancelar
               </Button>
@@ -257,7 +255,6 @@ function ProfilePage() {
                 type="submit"
                 loading={isSaving}
                 loadingText="Salvando..."
-                className="rounded-full px-6"
               >
                 Salvar perfil
               </Button>

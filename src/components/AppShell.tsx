@@ -1,6 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  AlertCircle,
   Award,
   BookOpen,
   ChevronRight,
@@ -9,6 +8,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Phone,
   Search,
   ShieldCheck,
   Sun,
@@ -25,7 +25,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useRole } from "@/hooks/use-platform";
 import { useTheme } from "@/hooks/use-theme";
 import { usePwa } from "@/components/pwa/PwaManager";
-import { cn } from "@/lib/utils";
+import { cn, initialsOf } from "@/lib/utils";
+import { LogoMark } from "@/components/LogoMark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -54,106 +55,68 @@ const NAV: NavItem[] = [
   { to: "/perfil", label: "Meu Perfil", icon: UserIcon, auth: true },
 ];
 
+// Emergency sits in the middle: it is the one item a phone user may need in a hurry.
 const MOBILE_NAV = [
   { to: "/dashboard", label: "Início", icon: Home },
   { to: "/modulos", label: "Módulos", icon: BookOpen },
+  { to: "/consulta", label: "S.O.S", icon: Phone },
   { to: "/busca", label: "Buscar", icon: Search },
   { to: "/progresso", label: "Progresso", icon: TrendingUp },
 ] as const;
 
-const MotionLink = motion.create(Link);
-
 function SosCentralButton({ onClick }: { onClick?: () => void }) {
   return (
-    <MotionLink
+    <Link
       to="/consulta"
       onClick={onClick}
-      className="relative overflow-hidden flex items-center justify-between gap-3 w-full rounded-2xl bg-gradient-to-r from-[#E53935] via-[#E53935] to-[#D32F2F] p-3.5 text-xs font-black text-white shadow-lg shadow-[#E53935]/25 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 group"
-      whileHover={{ scale: 1.02, y: -2, boxShadow: "0 14px 30px -6px rgba(229, 57, 53, 0.45)" }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 400, damping: 20 }}
+      className="group flex w-full items-center gap-3 rounded-2xl bg-primary p-3 text-white outline-none transition-[background-color,scale] hover:bg-primary/90 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <div className="flex items-center gap-2.5">
-        <div className="relative flex size-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-md">
-          <AlertCircle className="size-4 group-hover:scale-110 transition-transform" />
-          <span className="absolute -top-0.5 -right-0.5 flex size-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-            <span className="relative inline-flex rounded-full size-2 bg-white"></span>
-          </span>
-        </div>
-        <div className="flex flex-col text-left">
-          <span className="text-xs font-black uppercase tracking-tight leading-tight text-white">
-            Central S.O.S
-          </span>
-          <span className="text-[9px] font-bold uppercase tracking-wider text-white/80 leading-tight">
-            Unidades 24h
-          </span>
-        </div>
-      </div>
-      <ChevronRight className="size-4 text-white/70 group-hover:translate-x-0.5 transition-transform" />
-    </MotionLink>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15">
+        <Phone className="size-4" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-left leading-tight">
+        <span className="block text-sm font-bold">Central S.O.S</span>
+        <span className="block text-xs text-white/90">Telefones e unidades 24h</span>
+      </span>
+      <ChevronRight
+        className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
+    </Link>
   );
 }
 
 export function Logo({ compact = false }: { compact?: boolean }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = pathname === "/";
-
   return (
     <Link
       to="/"
-      className="group flex items-center gap-2.5 sm:gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl px-0.5 sm:px-1"
+      aria-label="S.O.S Saber, página inicial"
+      className="flex min-h-11 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
-      <motion.div
-        className="relative flex size-10 sm:size-14 md:size-16 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl overflow-hidden"
-        initial={false}
-        animate={isActive ? { scale: 1.02, y: -1 } : { scale: 1, y: 0 }}
-        whileHover={{
-          scale: 1.08,
-          y: -3,
-          boxShadow: "0 12px 28px -8px hsl(var(--primary) / 0.25)",
-        }}
-        whileTap={{ scale: 0.94, y: 0 }}
-        transition={{ type: "spring", stiffness: 320, damping: 18 }}
-      >
-        <motion.img
-          src="/logo.png"
-          alt="S.O.S SABER"
-          className="h-full w-full object-contain p-0.5 sm:p-1"
-          whileHover={{ rotate: 8, scale: 1.05 }}
-          whileTap={{ rotate: -4, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        />
-        {isActive && (
-          <motion.span
-            className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl ring-2 ring-primary/30 ring-offset-2 ring-offset-background"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            aria-hidden
-          />
-        )}
-      </motion.div>
+      <LogoMark className="h-8 w-10 shrink-0 text-primary sm:h-9 sm:w-11" />
       {!compact && (
-        <motion.div
-          className="flex flex-col"
-          initial={false}
-          animate={isActive ? { x: 2 } : { x: 0 }}
-          whileHover={{ x: 4 }}
-          transition={{ type: "spring", stiffness: 300, damping: 22 }}
-        >
-          <span className="text-base sm:text-xl font-black leading-[0.9] tracking-[-0.04em] text-foreground transition-colors group-hover:text-primary">
-            S.O.S{" "}
-            <span className="text-primary italic group-hover:text-foreground transition-colors">
-              SABER
-            </span>
+        <span className="flex flex-col leading-none">
+          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
+            S.O.S <span className="text-primary">Saber</span>
           </span>
-          <span className="whitespace-nowrap text-[8px] sm:text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 leading-tight mt-1 sm:mt-1.5 transition-colors group-hover:text-primary/60">
-            EDUCAÇÃO DE ELITE
+          <span className="mt-1 hidden whitespace-nowrap text-xs text-muted-foreground sm:block">
+            Educação de elite
           </span>
-        </motion.div>
+        </span>
       )}
     </Link>
+  );
+}
+
+const NAV_LINK =
+  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40";
+
+function navLinkClass(active: boolean) {
+  return cn(
+    NAV_LINK,
+    active
+      ? "bg-primary/10 text-foreground"
+      : "text-muted-foreground hover:bg-muted hover:text-foreground",
   );
 }
 
@@ -164,127 +127,58 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { isInstallable, installPwa } = usePwa();
 
   const mainItems = NAV.filter((item) => !item.auth || !!user);
+  const adminActive = pathname.startsWith("/admin");
 
   return (
-    <nav className="flex flex-col gap-6 py-2" aria-label="Navegação principal">
-      {/* Aluno Section */}
+    <nav className="flex flex-col gap-5 py-3" aria-label="Navegação principal">
       <div className="space-y-1">
-        <div className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
-          Navegação Principal
-        </div>
         {mainItems.map((item) => {
           const active =
             pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`));
           const Icon = item.icon;
           return (
-            <MotionLink
+            <Link
               key={item.to}
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-                active
-                  ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
-                  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-              )}
-              whileHover={{ scale: 1.01, x: 3 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className={navLinkClass(active)}
             >
-              {active && (
-                <span
-                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]"
-                  aria-hidden
-                />
-              )}
-              <div
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
-                  active
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground",
-                )}
-              >
-                <Icon className="size-4" />
-              </div>
+              <Icon className={cn("size-[18px] shrink-0", active && "text-primary")} aria-hidden />
               <span className="truncate">{item.label}</span>
-            </MotionLink>
+            </Link>
           );
         })}
       </div>
 
-      {/* PWA Install Button */}
       {isInstallable && (
-        <div className="px-1">
-          <button
-            onClick={() => {
-              installPwa();
-              if (onNavigate) onNavigate();
-            }}
-            className="w-full flex items-center gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all shadow-sm"
-          >
-            <Download className="size-4 shrink-0 animate-bounce" />
-            <span className="truncate">Instalar App S.O.S</span>
-          </button>
-        </div>
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            installPwa();
+            onNavigate?.();
+          }}
+        >
+          <Download /> Instalar aplicativo
+        </Button>
       )}
 
-      {/* Staff Section */}
       {isStaff && (
-        <div className="space-y-1 pt-3 border-t border-border/40">
-          <div className="px-3 pb-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-primary/80 flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-            Administração
-          </div>
-
-          <MotionLink
+        <div className="border-t border-border/60 pt-4">
+          <Link
             to={"/admin" as any}
             onClick={onNavigate}
-            className={cn(
-              "relative group flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-              pathname.startsWith("/admin")
-                ? "bg-primary/10 text-foreground font-bold border border-primary/20 shadow-sm shadow-primary/5"
-                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-            )}
-            whileHover={{ scale: 1.01, x: 3 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            aria-current={adminActive ? "page" : undefined}
+            className={navLinkClass(adminActive)}
           >
-            {pathname.startsWith("/admin") && (
-              <span
-                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-[0_0_10px_hsl(var(--primary))]"
-                aria-hidden
-              />
-            )}
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
-                  pathname.startsWith("/admin")
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted/40 text-muted-foreground group-hover:bg-muted group-hover:text-foreground",
-                )}
-              >
-                <ShieldCheck className="size-4" />
-              </div>
-              <div className="flex flex-col text-left min-w-0">
-                <span className="truncate block font-bold leading-tight text-foreground">
-                  Gestão & CMS
-                </span>
-                <span className="text-[9px] font-medium text-muted-foreground block truncate">
-                  Hub de Serviços
-                </span>
-              </div>
-            </div>
-
-            <ChevronRight
-              className={cn(
-                "size-3.5 text-muted-foreground shrink-0 group-hover:translate-x-0.5 transition-transform",
-                pathname.startsWith("/admin") && "text-primary",
-              )}
+            <ShieldCheck
+              className={cn("size-[18px] shrink-0", adminActive && "text-primary")}
+              aria-hidden
             />
-          </MotionLink>
+            <span className="min-w-0 flex-1 truncate">Administração</span>
+            <ChevronRight className="size-4 shrink-0" aria-hidden />
+          </Link>
         </div>
       )}
     </nav>
@@ -304,7 +198,7 @@ function UserMenu() {
         <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
           <Link to="/auth">Entrar</Link>
         </Button>
-        <Button asChild size="sm" className="rounded-full">
+        <Button asChild size="sm">
           <Link to="/auth" search={{ mode: "signup" }}>
             Criar conta
           </Link>
@@ -314,7 +208,7 @@ function UserMenu() {
   }
 
   const name = profile?.full_name ?? user.email ?? "Você";
-  const initials = name.slice(0, 2).toUpperCase();
+  const initials = initialsOf(name);
 
   async function signOut() {
     await qc.cancelQueries();
@@ -327,7 +221,7 @@ function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted"
+          className="flex min-h-11 items-center gap-2 rounded-full p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary/40 md:pr-3"
           aria-label="Menu do usuário"
         >
           <Avatar className="size-8">
@@ -343,8 +237,8 @@ function UserMenu() {
         <div className="px-2 py-1.5">
           <p className="truncate text-sm font-semibold">{name}</p>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-primary">
-            {roles.join(" · ")}
+          <p className="mt-1 text-xs font-medium text-primary">
+            {roles.join(", ")}
           </p>
         </div>
         <DropdownMenuSeparator />
@@ -424,62 +318,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[256px] flex-col border-r border-border/60 bg-sidebar/95 backdrop-blur-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
-        <div className="px-5 py-5 border-b border-border/40">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[256px] flex-col border-r border-border/60 bg-sidebar pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
+        <div className="flex h-[72px] items-center px-5">
           <Logo />
         </div>
-        <div className="mt-2 flex-1 overflow-y-auto px-3.5 scrollbar-none">
+        <div className="flex-1 overflow-y-auto px-3">
           <NavList />
         </div>
 
-        <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
+        <div className="p-3">
           <SosCentralButton />
         </div>
       </aside>
 
       <div className="lg:pl-[256px]">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-2xl pt-[env(safe-area-inset-top)] transition-all duration-300">
-          <div className="mx-auto flex h-16 sm:h-20 lg:h-24 max-w-7xl items-center gap-2 sm:gap-4 px-3 sm:px-8">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-xl pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex h-16 lg:h-[72px] max-w-6xl items-center gap-1 sm:gap-3 pl-2 pr-4 sm:px-6">
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden shrink-0 size-9"
+              className="shrink-0 lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Abrir menu"
             >
-              <Menu className="size-5 sm:size-6" />
+              <Menu className="size-5" />
             </Button>
             <div className="lg:hidden shrink-0">
               <Logo compact />
             </div>
 
-            <div className="flex-1 flex justify-center max-w-2xl mx-auto">
+            <div className="min-w-0 flex-1">
               <SearchBar />
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               {isOffline && (
-                <div className="flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-[11px] font-bold text-amber-500 animate-pulse">
+                <div className="flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
                   <WifiOff className="size-3.5" />
-                  <span className="hidden sm:inline">Modo Offline</span>
+                  <span className="sr-only sm:not-sr-only">Sem internet</span>
                 </div>
               )}
-              <Button asChild variant="ghost" size="icon" className="md:hidden size-9">
+              <Button asChild variant="ghost" size="icon" className="md:hidden">
                 <Link to="/busca" search={{ q: "" }} aria-label="Buscar">
-                  <Search className="size-4.5" />
+                  <Search className="size-5" />
                 </Link>
               </Button>
               {user && <NotificationCenter />}
-              <div className="hidden sm:flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
+              <div className="hidden sm:block">
                 <ThemeToggle />
               </div>
-              <div className="h-8 w-px bg-border/20 hidden sm:block" />
               <UserMenu />
             </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-5 sm:px-6 sm:pt-6 lg:pb-16">
+        <main className="mx-auto max-w-6xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-8 lg:pb-16">
           {children}
         </main>
       </div>
@@ -487,10 +380,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="left"
-          className="flex w-[280px] flex-col bg-sidebar/95 backdrop-blur-xl p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+          className="flex w-[280px] flex-col gap-0 bg-sidebar p-0 [&>button]:hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
-          <div className="flex items-center justify-between px-5 py-5 border-b border-border/40">
+          <div className="flex h-16 items-center justify-between pl-4 pr-2">
             <Logo />
             <Button
               variant="ghost"
@@ -501,14 +394,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <X className="size-5" />
             </Button>
           </div>
-          <div className="flex flex-1 flex-col overflow-y-auto px-3.5 scrollbar-none">
+          <div className="flex flex-1 flex-col overflow-y-auto px-3">
             <NavList onNavigate={() => setOpen(false)} />
           </div>
 
-          <div className="mt-auto px-4 pb-6 pt-4 border-t border-border/40 bg-sidebar/50 backdrop-blur-sm">
+          <div className="p-3">
             {/* The header theme toggle is hidden below `sm`, so phones get it here. */}
-            <div className="mb-3 flex items-center justify-between px-1 sm:hidden">
-              <span className="text-xs font-semibold text-muted-foreground">Aparência</span>
+            <div className="mb-2 flex items-center justify-between pl-3 sm:hidden">
+              <span className="text-sm font-semibold text-muted-foreground">Aparência</span>
               <ThemeToggle />
             </div>
             <SosCentralButton onClick={() => setOpen(false)} />
@@ -526,36 +419,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           {mobileItems.map((item) => {
             const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+            const isSos = item.to === "/consulta";
             return (
-              <motion.div
+              <Link
                 key={item.to}
-                className="relative flex min-h-[50px] flex-col items-center justify-center"
-                whileHover={{ scale: 1.08, y: -2 }}
-                whileTap={{ scale: 0.92 }}
-                animate={active ? { scale: 1.05 } : { scale: 1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                to={item.to}
+                search={item.to === "/busca" ? { q: "" } : undefined}
+                className={cn(
+                  "relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40",
+                  active || isSos ? "text-primary" : "text-muted-foreground",
+                )}
+                aria-current={active ? "page" : undefined}
               >
-                <Link
-                  to={item.to}
-                  search={item.to === "/busca" ? { q: "" } : undefined}
+                <span
                   className={cn(
-                    "flex flex-col items-center justify-center gap-0.5 text-[9px] xs:text-[10px] sm:text-[11px] font-bold transition-colors px-0.5 text-center leading-tight outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-inset rounded-none w-full h-full",
-                    active ? "text-primary" : "text-muted-foreground",
+                    "grid h-7 w-12 place-items-center rounded-full",
+                    isSos && "bg-primary text-primary-foreground",
                   )}
-                  aria-current={active ? "page" : undefined}
                 >
-                  <item.icon className="size-4.5 sm:size-[19px]" />
-                  <span className="truncate w-full px-1">{item.label}</span>
-                </Link>
+                  <item.icon className="size-5" aria-hidden />
+                </span>
+                <span className="w-full truncate px-0.5 text-center leading-none">
+                  {item.label}
+                </span>
                 {active && (
                   <motion.span
                     layoutId="mobileActiveIndicator"
-                    className="pointer-events-none absolute -top-px left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-primary"
+                    className="pointer-events-none absolute inset-x-0 -top-px mx-auto h-0.5 w-10 rounded-full bg-primary"
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     aria-hidden
                   />
                 )}
-              </motion.div>
+              </Link>
             );
           })}
         </div>
@@ -576,14 +471,14 @@ export function PageHeader({
   eyebrow?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 sm:mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 flex-1">
-        {eyebrow && <div className="mb-1.5 sm:mb-2">{eyebrow}</div>}
-        <h1 className="text-[length:var(--text-fluid-3xl)] font-black tracking-tight text-foreground break-words leading-[1.1]">
+        {eyebrow && <div className="mb-2">{eyebrow}</div>}
+        <h1 className="text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight text-foreground">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 sm:mt-2 max-w-2xl text-[length:var(--text-fluid-base)] text-muted-foreground leading-relaxed break-words">
+          <p className="mt-2 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground">
             {description}
           </p>
         )}

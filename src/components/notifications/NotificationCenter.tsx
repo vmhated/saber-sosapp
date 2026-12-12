@@ -56,7 +56,7 @@ export function NotificationCenter() {
       case "certificate":
         return <Award className="size-4 text-amber-500" />;
       case "security":
-        return <ShieldAlert className="size-4 text-[#E53935]" />;
+        return <ShieldAlert className="size-4 text-primary" />;
       case "warning":
         return <AlertTriangle className="size-4 text-amber-500" />;
       case "maintenance":
@@ -72,11 +72,11 @@ export function NotificationCenter() {
         <button
           type="button"
           aria-label="Abrir notificações"
-          className="relative size-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+          className="relative size-11 shrink-0 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
           <Bell className="size-5" />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-[#E53935] text-[10px] font-black text-white shadow-sm ring-2 ring-background animate-pulse">
+            <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-white ring-2 ring-background">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -86,14 +86,14 @@ export function NotificationCenter() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-80 sm:w-96 p-0 rounded-3xl bg-card border border-border shadow-2xl overflow-hidden backdrop-blur-xl"
+        className="w-[min(24rem,calc(100vw-1rem))] p-0 rounded-2xl bg-card border border-border shadow-2xl overflow-hidden backdrop-blur-xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-extrabold text-foreground">Notificações</h4>
             {unreadCount > 0 && (
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#E53935]/15 text-[#E53935]">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                 {unreadCount} novas
               </span>
             )}
@@ -105,7 +105,7 @@ export function NotificationCenter() {
               size="sm"
               onClick={() => markAllMutation.mutate()}
               disabled={markAllMutation.isPending}
-              className="h-7 text-[11px] font-semibold text-muted-foreground hover:text-primary gap-1 px-2.5 rounded-full"
+              className="-mr-2 px-3 text-muted-foreground"
             >
               <CheckCheck className="size-3.5" /> Marcar lidas
             </Button>
@@ -146,16 +146,16 @@ export function NotificationCenter() {
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <h5
-                      className={`text-xs font-bold truncate leading-tight ${!n.read ? "text-foreground font-black" : "text-muted-foreground"}`}
+                      className={`truncate text-sm leading-tight ${!n.read ? "font-bold text-foreground" : "font-semibold text-muted-foreground"}`}
                     >
                       {n.title}
                     </h5>
-                    {!n.read && <span className="size-2 rounded-full bg-[#E53935] shrink-0" />}
+                    {!n.read && <span className="size-2 rounded-full bg-primary shrink-0" />}
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                     {n.body}
                   </p>
-                  <span className="text-[10px] text-muted-foreground font-medium block pt-0.5">
+                  <span className="block pt-0.5 text-xs text-muted-foreground">
                     {formatDate(n.created_at)}
                   </span>
                 </div>

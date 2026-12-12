@@ -17,7 +17,7 @@
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
   --radius-2xl: 1.5rem;
-  --radius-3xl: 2.5rem;
+  --radius-3xl: 1.5rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -26,6 +26,8 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  /* Fills need a darker red than text so white labels stay above 4.5:1. */
+  --background-color-primary: var(--primary-fill);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -56,6 +58,28 @@
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-trail-pulse: trail-pulse 2.4s ease-out infinite;
+  --animate-progress-fill: progress-fill 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-nudge: nudge 320ms ease-in-out;
+
+  /* Progress bars grow from empty to the value set inline on the indicator. */
+  @keyframes progress-fill {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Wrong answer. */
+  @keyframes nudge {
+    25% {
+      transform: translateX(-5px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+    }
+  }
 
   @keyframes float {
     0%,
@@ -90,14 +114,15 @@
   --popover: #ffffff;
   --popover-foreground: #18181b;
 
-  /* S.O.S Saber Red: #E53935 */
-  --primary: #e53935;
+  /* S.O.S Saber red, one step darker than #E53935 so text and buttons stay readable. */
+  --primary: #d32f2f;
+  --primary-fill: #d32f2f;
   --primary-foreground: #ffffff;
 
   --secondary: #f4f4f5;
   --secondary-foreground: #27272a;
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #63636c;
   --accent: #fef2f2;
   --accent-foreground: #991b1b;
 
@@ -124,6 +149,11 @@
   --sidebar-primary: #e53935;
   --sidebar-primary-foreground: #ffffff;
 
+  /* Spacing rhythm: between page sections, between blocks, inside cards. */
+  --space-section: clamp(3.5rem, 2.25rem + 5vw, 6.5rem);
+  --space-stack: clamp(1.5rem, 1.2rem + 1.2vw, 2.5rem);
+  --space-card: clamp(1.125rem, 0.95rem + 0.8vw, 1.75rem);
+
   --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.02), 0 8px 30px rgba(0, 0, 0, 0.03);
   --shadow-lift: 0 4px 20px rgba(0, 0, 0, 0.04), 0 20px 50px rgba(0, 0, 0, 0.06);
   --shadow-premium: 0 10px 40px rgba(0, 0, 0, 0.03), 0 20px 80px rgba(0, 0, 0, 0.05);
@@ -136,7 +166,7 @@
   --text-fluid-2xl: clamp(1.35rem, 1.2rem + 1vw, 2rem);
   --text-fluid-3xl: clamp(1.65rem, 1.25rem + 2vw, 3.5rem);
   --text-fluid-4xl: clamp(1.75rem, 1.35rem + 2.2vw, 4rem) !important;
-  --text-fluid-hero: clamp(2rem, 1.25rem + 4.5vw, 5.5rem) !important;
+  --text-fluid-hero: clamp(2rem, 1.25rem + 4.5vw, 4.5rem) !important;
 }
 
 .dark {
@@ -147,7 +177,8 @@
   --popover: #121215;
   --popover-foreground: #fafafa;
 
-  --primary: #e53935;
+  --primary: #f0524e;
+  --primary-fill: #d32f2f;
   --primary-foreground: #ffffff;
 
   --secondary: #18181b;
@@ -252,19 +283,35 @@
 
 @utility premium-card {
   background-color: var(--card);
-  border-radius: var(--radius-3xl);
-  box-shadow: var(--shadow-premium);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-soft);
   border: 1px solid var(--border);
-  transition: all 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@utility section-y {
+  padding-block: var(--space-section);
+}
+
+@utility stack-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack);
+}
+
+@utility card-pad {
+  padding: var(--space-card);
 }
 
 @utility lift-on-hover {
   transition:
-    box-shadow 500ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
-  &:hover {
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-6px);
+    box-shadow 200ms ease-out,
+    border-color 200ms ease-out,
+    transform 200ms ease-out;
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--shadow-lift);
+      transform: translateY(-2px);
+    }
   }
 }
 

@@ -28,19 +28,19 @@ export function SearchResultCard({ result }: { result: SearchResult }) {
   return (
     <Link
       to={result.url as any}
-      className="flex items-start gap-5 p-5 rounded-2xl border border-border bg-white dark:bg-card hover:border-primary/20 hover:shadow-soft transition-all group"
+      className="group flex items-start gap-3 rounded-2xl border border-border bg-card p-4 outline-none transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/40 sm:gap-4 sm:p-5"
     >
       <div
-        className={cn("size-12 rounded-xl flex items-center justify-center shrink-0", typeColors)}
+        className={cn("size-10 sm:size-11 rounded-xl flex items-center justify-center shrink-0", typeColors)}
       >
-        <Icon className="size-6" />
+        <Icon className="size-5" aria-hidden />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <Badge
             variant="outline"
             className={cn(
-              "text-[10px] uppercase font-bold tracking-wider py-0",
+              "py-0.5 text-xs font-semibold",
               typeColors,
               "border-none",
             )}
@@ -48,19 +48,19 @@ export function SearchResultCard({ result }: { result: SearchResult }) {
             {typeLabels[result.type]}
           </Badge>
           {result.moduleTitle && (
-            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
-              • Módulo: {result.moduleTitle}
+            <span className="text-xs text-muted-foreground">
+              {result.moduleTitle}
             </span>
           )}
         </div>
-        <h3 className="text-lg font-bold group-hover:text-primary transition-colors leading-snug text-foreground">
+        <h3 className="text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-lg">
           {result.title}
         </h3>
         <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
           {result.description}
         </p>
       </div>
-      <ChevronRight className="size-5 text-muted-foreground self-center group-hover:text-primary group-hover:translate-x-1 transition-all" />
+      <ChevronRight className="size-5 shrink-0 self-center text-muted-foreground transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 }

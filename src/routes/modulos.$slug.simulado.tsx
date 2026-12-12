@@ -3,24 +3,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import {
   Award,
-  CheckCircle2,
-  AlertCircle,
   RefreshCw,
   ChevronRight,
   ChevronLeft,
-  HelpCircle,
-  Clock,
   ArrowLeft,
-  BookOpen,
-  FileText,
   Check,
   ListChecks,
-  Activity,
-  Siren,
-  ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
@@ -36,6 +28,12 @@ function formatSlugLabel(slug: string): string {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+const DIFFICULTY_LABELS: Record<string, string> = {
+  basico: "nível básico",
+  medio: "nível médio",
+  dificil: "nível difícil",
+};
 
 export const Route = createFileRoute("/modulos/$slug/simulado")({
   staticData: { sitemap: false },
@@ -314,9 +312,7 @@ function SimuladoPage() {
   if (pathLoading || questionsLoading || !state) {
     return (
       <AppShell>
-        <div className="flex h-64 items-center justify-center">
-          <p className="text-muted-foreground">Carregando simulado...</p>
-        </div>
+        <PageSkeleton label="Carregando simulado" />
       </AppShell>
     );
   }
@@ -455,30 +451,30 @@ function SimuladoPage() {
   if (quizFinished) {
     return (
       <AppShell>
-        <div className="max-w-3xl mx-auto space-y-8">
-          <div>
+        <div className="stack-page mx-auto max-w-3xl">
+          <div className="flex">
             <Link
               to="/modulos/$slug"
               params={{ slug }}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              className="-mb-4 -mt-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              ← Voltar para o módulo
+              <ArrowLeft className="size-4" aria-hidden /> Voltar para o módulo
             </Link>
           </div>
 
           {quizPassed ? (
             /* CONGRATS PANEL */
-            <div className="soft-card border border-success/20 bg-success/5 p-6 md:p-8 text-center space-y-4">
-              <span className="inline-grid size-16 place-items-center rounded-2xl bg-success text-success-foreground text-3xl mx-auto">
-                🎉
+            <div className="space-y-5 rounded-3xl border border-success/25 bg-success/5 px-4 py-8 text-center duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 sm:p-8">
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-success text-white">
+                <Check className="size-8" strokeWidth={3} aria-hidden />
               </span>
               <div className="space-y-1">
                 {finishedAsPractice ? (
                   <>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-foreground">
-                      Treino Aprovado!
+                      Treino aprovado
                     </h1>
-                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                    <p className="mx-auto max-w-md text-pretty leading-relaxed text-muted-foreground">
                       Você alcançou {quizScore}% neste treino. Nada foi salvo:{" "}
                       {user
                         ? "faça o simulado oficial"
@@ -489,9 +485,9 @@ function SimuladoPage() {
                 ) : (
                   <>
                     <h1 className="text-2xl md:text-3xl font-extrabold text-foreground">
-                      Simulado Aprovado!
+                      Simulado aprovado
                     </h1>
-                    <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                    <p className="mx-auto max-w-md text-pretty leading-relaxed text-muted-foreground">
                       Parabéns! Você alcançou {quizScore}% no simulado final de {state.module.title}
                       . O certificado é liberado quando todas as aulas do módulo estiverem
                       concluídas.
@@ -500,13 +496,13 @@ function SimuladoPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto text-sm border-t border-b border-border py-4 my-2">
+              <div className="mx-auto grid max-w-sm grid-cols-2 gap-4 border-y border-border py-4 text-sm">
                 <div>
-                  <dt className="text-muted-foreground">Nota Final</dt>
+                  <dt className="text-muted-foreground">Nota final</dt>
                   <dd className="text-lg font-bold text-success">{quizScore}%</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Carga Horária</dt>
+                  <dt className="text-muted-foreground">Carga horária</dt>
                   <dd className="text-lg font-bold text-foreground">
                     {(state.module.estimated_minutes / 60).toFixed(1).replace(".", ",")}h
                   </dd>
@@ -522,12 +518,12 @@ function SimuladoPage() {
                         handleRetry();
                       }}
                       size="lg"
-                      className="rounded-full px-6"
+                      className="w-full sm:w-auto"
                     >
                       Fazer simulado oficial
                     </Button>
                   ) : (
-                    <Button asChild size="lg" className="rounded-full px-6">
+                    <Button asChild size="lg" className="w-full sm:w-auto">
                       <Link
                         to="/auth"
                         search={{ mode: "login", redirect: `/modulos/${slug}/simulado` }}
@@ -537,16 +533,16 @@ function SimuladoPage() {
                     </Button>
                   )
                 ) : (
-                  <Button asChild size="lg" className="rounded-full px-6">
+                  <Button asChild size="lg" className="w-full sm:w-auto">
                     <Link to="/certificados">
-                      <Award className="size-4 mr-2" /> Acessar Certificado
+                      <Award /> Ver certificado
                     </Link>
                   </Button>
                 )}
                 {!finishedAsPractice && nextModule && (
-                  <Button asChild size="lg" variant="outline" className="rounded-full px-6">
+                  <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
                     <Link to="/modulos/$slug" params={{ slug: nextModule.slug }}>
-                      Ir para próximo módulo <ChevronRight className="size-4 ml-1" />
+                      Próximo módulo <ChevronRight />
                     </Link>
                   </Button>
                 )}
@@ -554,15 +550,15 @@ function SimuladoPage() {
             </div>
           ) : (
             /* FAIL PANEL */
-            <div className="soft-card border border-destructive/20 bg-destructive/5 p-6 md:p-8 text-center space-y-4">
-              <span className="inline-grid size-16 place-items-center rounded-2xl bg-destructive text-destructive-foreground text-2xl mx-auto">
-                ⚠️
+            <div className="space-y-5 rounded-3xl border border-border bg-card px-4 py-8 text-center sm:p-8">
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+                <RefreshCw className="size-7" aria-hidden />
               </span>
               <div className="space-y-1">
                 <h1 className="text-2xl font-extrabold text-foreground">
-                  Aproveitamento Insuficiente
+                  Ainda não foi desta vez
                 </h1>
-                <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                <p className="mx-auto max-w-md text-pretty leading-relaxed text-muted-foreground">
                   Você obteve <strong className="text-foreground">{quizScore}%</strong> no simulado.
                   É necessário atingir pelo menos <strong className="text-foreground">85%</strong>{" "}
                   de acertos para concluir o módulo e emitir o certificado.
@@ -570,8 +566,8 @@ function SimuladoPage() {
               </div>
 
               <div className="pt-2">
-                <Button onClick={handleRetry} className="rounded-full px-6">
-                  <RefreshCw className="size-4 mr-2" /> Refazer Simulado
+                <Button onClick={handleRetry} className="w-full sm:w-auto">
+                  <RefreshCw /> Refazer simulado
                 </Button>
               </div>
             </div>
@@ -579,8 +575,8 @@ function SimuladoPage() {
 
           {/* SIMULADO REVIEW SECTION */}
           <section className="space-y-4 border-t border-border pt-6">
-            <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-              <ListChecks className="size-5 text-primary" /> Revisão do Simulado
+            <h2 className="flex items-center gap-2 text-xl font-extrabold">
+              <ListChecks className="size-5 text-primary" aria-hidden /> Revisão das respostas
             </h2>
             <div className="space-y-4">
               {questions.map((q, idx) => {
@@ -592,16 +588,16 @@ function SimuladoPage() {
                 return (
                   <div
                     key={q.id}
-                    className="soft-card border border-border p-5 bg-card/40 space-y-3"
+                    className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5"
                   >
                     <div className="flex gap-2">
-                      <span className="grid size-6 place-items-center rounded-lg bg-muted text-xs font-bold text-muted-foreground uppercase shrink-0">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold text-muted-foreground">
                         {idx + 1}
                       </span>
-                      <h3 className="font-semibold text-sm text-foreground">{q.prompt}</h3>
+                      <h3 className="text-pretty pt-0.5 font-semibold leading-snug text-foreground">{q.prompt}</h3>
                     </div>
 
-                    <div className="pl-8 space-y-2">
+                    <div className="space-y-1.5 sm:pl-9">
                       {q.options.map((opt: string, optIdx: number) => {
                         const isChosen = chosenIdx === optIdx;
                         const isCorrectOpt = optIdx === correctIdx;
@@ -616,7 +612,7 @@ function SimuladoPage() {
                         return (
                           <div
                             key={optIdx}
-                            className={`p-2.5 rounded-xl border text-xs flex gap-2 items-center ${style}`}
+                            className={`flex items-start gap-2 rounded-xl border p-2.5 text-sm leading-snug ${style}`}
                           >
                             <span className="w-4 shrink-0 font-bold">
                               {isCorrectOpt ? "✓" : isChosen ? "✗" : "•"}
@@ -628,8 +624,8 @@ function SimuladoPage() {
                     </div>
 
                     {explanation && (
-                      <div className="pl-8 text-xs text-muted-foreground/90 border-l-2 border-primary/20 bg-muted/20 p-3 rounded-r-xl">
-                        <strong className="text-foreground/80 block mb-0.5">Explicação:</strong>
+                      <div className="rounded-xl bg-muted p-3 text-sm leading-relaxed text-muted-foreground sm:ml-9">
+                        <strong className="text-foreground/80 block mb-0.5">Explicação</strong>
                         {explanation}
                       </div>
                     )}
@@ -646,80 +642,51 @@ function SimuladoPage() {
   // QUIZ ACTIVE COMPONENT
   const activeQuestion = questions[currentIdx];
   const chosenOption = activeQuestion ? answers[activeQuestion.id] : undefined;
-  const progressPercent = Math.round(((currentIdx + 1) / questions.length) * 100);
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
-        {/* TOP COMMAND CONSOLE BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-3xl bg-gradient-to-r from-card via-muted/40 to-card border border-border shadow-sm">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/modulos/$slug"
-              params={{ slug }}
-              aria-label="Voltar para o módulo"
-              className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="size-4" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-2 w-2 rounded-full bg-[#E53935] animate-ping" />
-                <span className="text-[11px] font-black tracking-widest text-[#E53935] uppercase">
-                  Simulação de Emergência APH
-                </span>
-              </div>
-              <h1 className="text-sm font-extrabold text-foreground">{state?.module.title}</h1>
-            </div>
+      <div className="mx-auto flex max-w-3xl flex-col gap-5 sm:gap-6">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/modulos/$slug"
+            params={{ slug }}
+            aria-label="Voltar para o módulo"
+            className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <ArrowLeft className="size-5" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted-foreground">Simulado</p>
+            <h1 className="truncate text-lg font-bold leading-tight">{state?.module.title}</h1>
           </div>
-
-          <div className="flex items-center gap-3">
-            {isStaff && isTestMode && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleAutoFillTest}
-                className="text-xs font-bold border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 rounded-full"
-              >
-                🧪 Gabarito de Teste
-              </Button>
-            )}
-            <div className="px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-black text-primary flex items-center gap-1.5">
-              <Activity className="size-3.5 animate-pulse" />
-              <span>
-                Cenário {currentIdx + 1} / {questions.length}
-              </span>
-            </div>
-          </div>
+          {isStaff && isTestMode && (
+            <Button variant="outline" size="sm" onClick={handleAutoFillTest} className="shrink-0">
+              Preencher gabarito
+            </Button>
+          )}
         </div>
 
         {/* Banner Informativo do Modo de Testes (Sem salvar progresso) */}
         {isTestMode ? (
-          <div className="p-4 border border-amber-500/30 bg-amber-500/10 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-300">
-            <div className="flex items-center gap-2.5">
-              <span className="text-lg">🧪</span>
-              <div>
-                <strong className="font-black block text-amber-900 dark:text-amber-200">
-                  Modo de Treino
-                </strong>
-                <span>Nenhum dado é salvo no seu progresso ou histórico.</span>
-              </div>
-            </div>
+          <div className="flex flex-col justify-between gap-x-4 gap-y-1 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:text-amber-200 sm:flex-row sm:items-center">
+            <p>
+              <strong>Modo de treino:</strong> nada é salvo no seu progresso.
+            </p>
             {user ? (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsTestMode(false)}
-                className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 underline shrink-0"
+                className="-mx-2 shrink-0 self-start px-2 text-amber-900 underline hover:bg-amber-500/20 dark:text-amber-200 sm:mx-0 sm:self-auto"
               >
-                Modo de Certificação Real
+                Fazer simulado oficial
               </Button>
             ) : (
               <Button
                 asChild
                 variant="ghost"
                 size="sm"
-                className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 hover:bg-amber-500/20 underline shrink-0"
+                className="-mx-2 shrink-0 self-start px-2 text-amber-900 underline hover:bg-amber-500/20 dark:text-amber-200 sm:mx-0 sm:self-auto"
               >
                 <Link to="/auth" search={{ mode: "login", redirect: `/modulos/${slug}/simulado` }}>
                   Entrar para registrar o simulado
@@ -728,157 +695,122 @@ function SimuladoPage() {
             )}
           </div>
         ) : (
-          <div className="p-3 border border-emerald-500/30 bg-emerald-500/10 rounded-2xl flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🏆</span>
-              <span>
-                <strong>Simulado oficial:</strong> o resultado será gravado no seu histórico. Com
-                85% ou mais e todas as aulas concluídas, o certificado é liberado.
-              </span>
-            </div>
+          <div className="flex flex-col justify-between gap-x-4 gap-y-1 rounded-2xl bg-success/10 px-4 py-3 text-sm leading-relaxed sm:flex-row sm:items-center">
+            <p>
+              <strong>Simulado oficial:</strong> o resultado será gravado no seu histórico. Com 85%
+              ou mais e todas as aulas concluídas, o certificado é liberado.
+            </p>
             {isStaff && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsTestMode(true)}
-                className="text-[11px] font-bold underline shrink-0"
+                className="-mx-2 shrink-0 self-start px-2 underline sm:mx-0 sm:self-auto"
               >
-                Modo de Treino (equipe)
+                Modo de treino (equipe)
               </Button>
             )}
           </div>
         )}
 
-        {/* STEP TIMELINE TRACKER */}
-        <div className="space-y-2">
-          <div className="flex justify-between items-center text-xs font-bold text-muted-foreground px-1">
-            <span>Progresso da Avaliação Clínica</span>
-            <span className="text-foreground font-mono">{progressPercent}% Concluído</span>
-          </div>
+        <div className="space-y-2.5">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground tabular-nums">
+              Questão {currentIdx + 1} de {questions.length}
+            </span>
+            <span className="tabular-nums">, {Object.keys(answers).length}{" "}
+              {Object.keys(answers).length === 1 ? "respondida" : "respondidas"}
+            </span>
+          </p>
 
-          <div className="flex flex-wrap sm:grid sm:grid-cols-10 gap-1.5">
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
             {questions.map((q, idx) => {
               const isAnswered = answers[q.id] !== undefined;
               const isCurrent = idx === currentIdx;
 
-              let style = "bg-muted text-muted-foreground border-transparent";
+              let style = "border-border bg-card text-muted-foreground hover:border-primary/40";
               if (isCurrent) {
-                style =
-                  "bg-primary text-primary-foreground font-black ring-2 ring-primary/40 shadow-md shadow-primary/20 scale-105";
+                style = "border-primary bg-primary text-primary-foreground";
               } else if (isAnswered) {
-                style = "bg-emerald-500 text-white font-bold border-emerald-600";
+                style = "border-transparent bg-foreground/10 text-foreground";
               }
 
               return (
                 <button
                   key={q.id || idx}
                   onClick={() => setCurrentIdx(idx)}
-                  aria-label={`Ir para o cenário ${idx + 1}${isAnswered ? " (respondido)" : ""}`}
+                  aria-label={`Ir para a questão ${idx + 1}${isAnswered ? " (respondida)" : ""}`}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`h-7 sm:h-8 flex-1 min-w-[28px] sm:min-w-0 rounded-xl text-xs flex items-center justify-center transition-all duration-200 ${style}`}
+                  className={`flex h-11 items-center justify-center gap-1 rounded-xl border text-sm font-semibold tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-9 ${style}`}
                 >
-                  {isAnswered && !isCurrent ? "✓" : idx + 1}
+                  {idx + 1}
+                  {isAnswered && !isCurrent && (
+                    <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* SCENARIO BRIEFING & DECISION MATRIX */}
         {activeQuestion && (
-          <div className="space-y-4 sm:space-y-6">
-            {/* Ocorrência / Chamado APH Card */}
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-primary/20 bg-gradient-to-b from-card via-card/90 to-background p-4 sm:p-8 shadow-xl">
-              <div className="absolute top-0 right-0 p-4 opacity-10 hidden sm:block">
-                <Siren className="size-32 text-primary" />
-              </div>
-
-              <div className="relative space-y-3 sm:space-y-4">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#E53935]/15 border border-[#E53935]/30 text-[#E53935] text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                    <ShieldAlert className="size-3 sm:size-3.5" /> Chamado de Emergência
-                  </span>
-                  {activeQuestion.category && (
-                    <span className="px-2.5 py-0.5 sm:py-1 rounded-full bg-muted text-muted-foreground text-[10px] sm:text-[11px] font-bold">
-                      {activeQuestion.category}
-                    </span>
-                  )}
-                  {activeQuestion.difficulty && (
-                    <span className="px-2 py-0.5 sm:py-1 rounded-full bg-primary/10 text-primary text-[10px] font-extrabold uppercase">
-                      {activeQuestion.difficulty}
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 sm:space-y-2">
-                  <span className="text-[10px] sm:text-xs font-black text-muted-foreground/80 uppercase tracking-widest block">
-                    Cenário Prático #{currentIdx + 1}
-                  </span>
-                  <p className="text-sm sm:text-lg font-bold text-foreground leading-relaxed break-words">
-                    {activeQuestion.prompt}
-                  </p>
-                </div>
-              </div>
+          <div key={activeQuestion.id} className="space-y-5">
+            <div>
+              {(activeQuestion.category || activeQuestion.difficulty) && (
+                <p className="text-sm font-medium text-primary">
+                  {[activeQuestion.category, DIFFICULTY_LABELS[activeQuestion.difficulty]]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+              )}
+              <h2 className="mt-1.5 break-words text-pretty text-lg font-bold leading-snug tracking-tight sm:text-xl">
+                {activeQuestion.prompt}
+              </h2>
             </div>
 
-            {/* Decision Options Matrix */}
-            <div className="space-y-2.5 sm:space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[11px] sm:text-xs font-extrabold text-muted-foreground uppercase tracking-wider">
-                  Selecione a Conduta Técnica:
-                </span>
-                <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
-                  Dica: Toque na opção desejada para selecionar.
-                </span>
-              </div>
+            <div className="grid gap-2.5">
+              {activeQuestion.options.map((option: string, idx: number) => {
+                const isSelected = chosenOption === idx;
 
-              <div className="grid gap-2.5 sm:gap-3">
-                {activeQuestion.options.map((option: string, idx: number) => {
-                  const isSelected = chosenOption === idx;
-                  const letter = String.fromCharCode(65 + idx);
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => handleSelectOption(idx)}
-                      className={`group relative w-full text-left p-3.5 sm:p-5 rounded-2xl border transition-all duration-200 flex gap-3 sm:gap-4 items-center ${
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => handleSelectOption(idx)}
+                    aria-pressed={isSelected}
+                    className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-3.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 sm:p-4 ${
+                      isSelected
+                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                        : "border-border bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors ${
                         isSelected
-                          ? "border-primary bg-primary/10 text-foreground font-bold shadow-md shadow-primary/10 ring-2 ring-primary/30 sm:translate-x-1"
-                          : "border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 text-foreground/90"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
-                      <span
-                        className={`grid size-7 sm:size-9 shrink-0 place-items-center rounded-xl font-black text-xs sm:text-sm uppercase transition-all duration-200 ${
-                          isSelected
-                            ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
-                            : "bg-muted/80 group-hover:bg-primary/20 group-hover:text-primary text-muted-foreground"
-                        }`}
-                      >
-                        {letter}
-                      </span>
-                      <span className="text-xs sm:text-base leading-relaxed flex-1 break-words">
-                        {option}
-                      </span>
-                      {isSelected && (
-                        <CheckCircle2 className="size-4 sm:size-5 text-primary shrink-0 animate-in zoom-in-50 duration-200" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span className="min-w-0 flex-1 break-words text-base leading-snug">
+                      {option}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
         {/* Controls footer */}
-        <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 sm:pt-6 border-t border-border mt-6 sm:mt-8">
+        <div className="grid grid-cols-2 gap-3 border-t border-border pt-5 sm:flex sm:justify-between">
           <Button
             variant="outline"
             onClick={handlePrev}
             disabled={currentIdx === 0}
-            className="rounded-full px-5 font-bold w-full sm:w-auto"
+            className="w-full sm:w-auto"
           >
-            <ChevronLeft className="size-4 mr-1" /> Anterior
+            <ChevronLeft /> Anterior
           </Button>
 
           {currentIdx === questions.length - 1 ? (
@@ -887,17 +819,17 @@ function SimuladoPage() {
               loading={isSubmitting}
               loadingText="Enviando..."
               disabled={Object.keys(answers).length < questions.length}
-              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black px-6 sm:px-8 py-5 sm:py-6 text-xs sm:text-sm shadow-lg shadow-primary/20 w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
-              🏆 Concluir Avaliação Clínica
+              Enviar respostas
             </Button>
           ) : (
             <Button
               onClick={handleNext}
               disabled={chosenOption === undefined}
-              className="rounded-full px-6 font-bold w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
-              Próximo Cenário <ChevronRight className="size-4 ml-1" />
+              Próxima <ChevronRight />
             </Button>
           )}
         </div>

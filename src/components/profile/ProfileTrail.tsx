@@ -90,10 +90,7 @@ export function ProfileTrail({ states }: { states: ModuleState[] }) {
                   <span className="tabular-nums">
                     {completedCount} de {lessons.length} aulas
                   </span>
-                  <span className="mx-2 text-border" aria-hidden>
-                    /
-                  </span>
-                  {detail}
+                  . {detail}
                 </p>
                 {(status === "current" || status === "open") && lessons.length > 0 && (
                   <div className="max-w-sm pt-1.5">
@@ -126,7 +123,7 @@ export function ProfileTrail({ states }: { states: ModuleState[] }) {
                 <Link
                   to="/modulos/$slug"
                   params={{ slug: module.slug }}
-                  className="inline-flex shrink-0 items-center gap-0.5 self-start rounded-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 self-start rounded-md text-sm sm:-mt-2.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {status === "done" ? "Rever módulo" : "Abrir módulo"}
                   <ChevronRight className="size-4" aria-hidden />

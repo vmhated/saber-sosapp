@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { saveProfile } from "@/lib/queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { initialsOf } from "@/lib/utils";
 
 interface AvatarUploadProps {
   userId: string;
@@ -253,12 +254,7 @@ export function AvatarUpload({
   };
 
   // Fallback monogram for empty avatar
-  const initials = (userName || "Aluno")
-    .split(" ")
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase();
+  const initials = initialsOf(userName || "Aluno");
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -294,7 +290,8 @@ export function AvatarUpload({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           title="Alterar foto de perfil"
-          className="absolute bottom-1 right-1 size-9 rounded-full bg-[#E53935] text-white shadow-lg flex items-center justify-center hover:bg-[#E53935]/90 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-[#E53935] focus:ring-offset-2"
+          aria-label="Alterar foto de perfil"
+          className="absolute bottom-0 right-0 size-11 sm:bottom-1 sm:right-1 sm:size-9 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Camera className="size-4.5" />
         </button>
@@ -308,7 +305,7 @@ export function AvatarUpload({
           variant="outline"
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
-          className="rounded-full text-xs font-semibold gap-1.5 h-8 px-3.5 border-border hover:border-primary/40 hover:bg-primary/5"
+          className="gap-1.5"
         >
           <Upload className="size-3.5" />
           {currentAvatarUrl ? "Substituir foto" : "Adicionar foto"}
@@ -321,8 +318,9 @@ export function AvatarUpload({
             variant="ghost"
             onClick={handleRemoveAvatar}
             disabled={isUploading}
-            className="rounded-full text-xs text-destructive hover:bg-destructive/10 hover:text-destructive h-8 px-2.5"
+            className="min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:min-w-9"
             title="Remover foto"
+            aria-label="Remover foto"
           >
             <Trash2 className="size-3.5" />
           </Button>
@@ -411,7 +409,7 @@ export function AvatarUpload({
               size="sm"
               onClick={handleSaveCroppedImage}
               disabled={isUploading}
-              className="rounded-full text-xs font-bold bg-[#E53935] hover:bg-[#E53935]/90 text-white px-5 gap-1.5"
+              className="gap-1.5"
             >
               {isUploading ? (
                 <>

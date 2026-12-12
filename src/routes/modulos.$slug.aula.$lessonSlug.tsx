@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
+  Check,
   Play,
   Pause,
   CheckCircle2,
@@ -9,14 +10,15 @@ import {
   Lock,
   ChevronRight,
   AlertCircle,
-  HelpCircle,
   ArrowLeft,
   Target,
   ListChecks,
   Shield,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { useLearningPath, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
@@ -202,6 +204,7 @@ function StudyPage() {
       qc.invalidateQueries({ queryKey: ["step-progress", user!.id, state.module.id] }),
       qc.invalidateQueries({ queryKey: ["modules-eligibility", user!.id] }),
     ]);
+    toast.success("Aula concluída.");
     navigate({ to: "/modulos/$slug", params: { slug } });
   }, [user, lesson, state, canSave, qc, navigate, slug, isAdminPreview]);
 
@@ -219,9 +222,7 @@ function StudyPage() {
   if (pathLoading || !roleReady || isLocked || (isRevisao && reviewLoading)) {
     return (
       <AppShell>
-        <div className="flex h-64 items-center justify-center">
-          <p className="text-muted-foreground">Carregando ambiente de estudos...</p>
-        </div>
+        <PageSkeleton variant="lesson" label="Carregando aula" />
       </AppShell>
     );
   }
@@ -308,46 +309,43 @@ function StudyPage() {
 
     return (
       <AppShell>
-        <div className="max-w-4xl mx-auto space-y-8">
+        <div className="stack-page mx-auto max-w-4xl">
           <Link
             to="/modulos/$slug"
             params={{ slug }}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+            className="-mb-4 -mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            ← Voltar para o módulo
+            <ArrowLeft className="size-4" aria-hidden /> Voltar para o módulo
           </Link>
-          <div className="space-y-4">
-            <span className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
-              Revisão de Aprendizado
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Revisão do Módulo
+          <div className="space-y-3">
+            <h1 className="text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">
+              Revisão do módulo
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">{reviewData.summary}</p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="soft-card border border-border p-6 bg-card">
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+            <div className="soft-card card-pad">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <CheckCircle2 className="size-5 text-success" /> Conceitos Essenciais
+                <CheckCircle2 className="size-5 text-success" /> Conceitos essenciais
               </h2>
-              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
                 {reviewData.key_concepts.map((concept, index) => (
                   <li key={index} className="flex gap-2.5">
-                    <span className="text-success font-bold shrink-0">•</span>
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-success" aria-hidden />
                     <span>{concept}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="soft-card border border-border p-6 bg-card">
+            <div className="soft-card card-pad">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Target className="size-5 text-primary" /> Pontos Importantes
+                <Target className="size-5 text-primary" /> Pontos importantes
               </h2>
-              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
                 {reviewData.key_points.map((point, index) => (
                   <li key={index} className="flex gap-2.5">
-                    <span className="text-primary font-bold shrink-0">•</span>
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
                     <span>{point}</span>
                   </li>
                 ))}
@@ -356,14 +354,14 @@ function StudyPage() {
           </div>
 
           {reviewData.common_mistakes?.length > 0 && (
-            <div className="soft-card border border-destructive/20 bg-destructive/5 p-6">
+            <div className="card-pad rounded-2xl border border-destructive/20 bg-destructive/5">
               <h2 className="text-lg font-bold text-destructive flex items-center gap-2">
-                <AlertCircle className="size-5" /> Erros Comuns a Evitar
+                <AlertCircle className="size-5" /> Erros comuns a evitar
               </h2>
-              <ul className="mt-4 space-y-3 text-sm text-foreground/80">
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-foreground/80">
                 {reviewData.common_mistakes.map((mistake, index) => (
                   <li key={index} className="flex gap-2.5">
-                    <span className="text-destructive shrink-0">⚠️</span>
+                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden />
                     <span>{mistake}</span>
                   </li>
                 ))}
@@ -374,20 +372,20 @@ function StudyPage() {
           {reviewData.algorithm?.length > 0 && (
             <div className="space-y-4">
               <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-                <ListChecks className="size-5 text-primary" /> Algoritmo Passo a Passo
+                <ListChecks className="size-5 text-primary" /> Passo a passo
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {reviewData.algorithm.map((stepItem, index) => (
                   <div
                     key={index}
-                    className="soft-card border border-border p-5 bg-card/40 flex gap-4"
+                    className="flex gap-3.5 rounded-2xl border border-border bg-card p-4"
                   >
                     <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground font-extrabold shrink-0 text-sm">
                       {stepItem.step}
                     </span>
                     <div className="space-y-1">
-                      <h3 className="font-bold text-sm text-foreground">{stepItem.title}</h3>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
+                      <h3 className="font-bold text-foreground">{stepItem.title}</h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
                         {stepItem.description}
                       </p>
                     </div>
@@ -398,9 +396,9 @@ function StudyPage() {
           )}
 
           <ReferenceList references={references} />
-          <div className="flex justify-end pt-4 border-t border-border">
-            <Button onClick={completeReview} className="rounded-full px-8 font-bold">
-              Concluir revisão do módulo <ChevronRight className="size-4 ml-1.5" />
+          <div className="flex justify-end border-t border-border pt-5">
+            <Button onClick={completeReview} className="w-full sm:w-auto">
+              Concluir revisão <ChevronRight />
             </Button>
           </div>
         </div>
@@ -438,7 +436,7 @@ function StudyPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="flex flex-col gap-5">
         <EditContentButton type="lesson" id={lesson.id} moduleId={state.module.id} />
         {isAdminPreview && (
           <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -464,32 +462,32 @@ function StudyPage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="-mb-3 -mt-2 flex flex-wrap items-center justify-between gap-x-4">
           <Link
             to="/modulos/$slug"
             params={{ slug }}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <ArrowLeft className="size-4" /> Voltar para o módulo
+            <ArrowLeft className="size-4" aria-hidden /> Voltar para o módulo
           </Link>
-          <div className="text-xs font-bold text-muted-foreground uppercase">
+          <div className="hidden text-sm text-muted-foreground sm:block">
             {state.module.title}
           </div>
         </div>
 
         <div>
-          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight break-words">
+          <h1 className="text-balance break-words text-2xl font-extrabold leading-tight sm:text-3xl">
             {lesson.title}
           </h1>
           {lesson.description && (
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 break-words">
+            <p className="mt-2 break-words text-pretty leading-relaxed text-muted-foreground">
               {lesson.description}
             </p>
           )}
         </div>
 
-        <div className="border-b border-border -mx-1 px-1">
-          <div className="flex gap-1 sm:gap-2 overflow-x-auto pb-1">
+        <div className="border-b border-border">
+          <div className="-mb-px flex">
             {requiredSteps.map((step) => {
               const { isCompleted, isUnlocked } = getStepStatus(step);
               const isActive = activeStep === step;
@@ -498,12 +496,12 @@ function StudyPage() {
                   key={step}
                   onClick={() => isUnlocked && setActiveStep(step)}
                   disabled={!isUnlocked}
-                  className={`flex items-center gap-1.5 sm:gap-2 border-b-2 px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold transition-all shrink-0 select-none ${isActive ? "border-primary text-primary" : isCompleted ? "border-transparent text-success" : isUnlocked ? "border-transparent text-muted-foreground hover:text-foreground" : "border-transparent text-muted-foreground/40 cursor-not-allowed"}`}
+                  className={`flex items-center min-h-12 flex-1 justify-center gap-2 border-b-2 px-4 text-sm font-semibold transition-colors select-none outline-none focus-visible:bg-muted sm:flex-none ${isActive ? "border-primary text-primary" : isCompleted ? "border-transparent text-success" : isUnlocked ? "border-transparent text-muted-foreground hover:text-foreground" : "border-transparent text-muted-foreground/70 cursor-not-allowed"}`}
                 >
                   {isCompleted ? (
                     <CheckCircle2 className="size-4 shrink-0" />
                   ) : isActive ? (
-                    <Circle className="size-4 shrink-0 animate-pulse fill-primary/10" />
+                    <Circle className="size-4 shrink-0 fill-primary/10" />
                   ) : (
                     <Lock className="size-4 shrink-0 opacity-60" />
                   )}
@@ -514,7 +512,7 @@ function StudyPage() {
           </div>
         </div>
 
-        <div className="min-h-[360px] sm:min-h-[400px] border border-border rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-card/30 shadow-sm">
+        <div className="sm:card-pad sm:rounded-3xl sm:border sm:border-border sm:bg-card">
           {activeStep === "video" && (
             <VideoStep
               lesson={lesson}
@@ -544,14 +542,14 @@ function StudyPage() {
 function ReferenceList({ references }: { references: any[] | undefined }) {
   if (!references?.length) return null;
   return (
-    <div className="border-t border-border pt-4 mt-6 text-xs text-muted-foreground space-y-1">
-      <p className="font-semibold text-foreground/80 flex items-center gap-1">
-        <Shield className="size-3.5" /> Referências Científicas e Revisão
+    <div className="mt-2 space-y-2 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+      <p className="flex items-center gap-1.5 font-semibold text-foreground">
+        <Shield className="size-4" aria-hidden /> Referências científicas
       </p>
       <ul className="space-y-1">
         {references.map((reference) => (
           <li key={reference.id}>
-            • {reference.organization ? `[${reference.organization}] ` : ""}
+            {reference.organization ? `[${reference.organization}] ` : ""}
             {reference.title}. {reference.source} ({reference.year}).{" "}
             {reference.url && (
               <a
@@ -657,10 +655,10 @@ function VideoStep({
   const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base sm:text-lg font-bold">Vídeo Explicativo</h2>
-        <span className="text-xs text-muted-foreground font-mono">
+        <h2 className="text-lg font-bold">Vídeo explicativo</h2>
+        <span className="text-sm tabular-nums text-muted-foreground">
           Progresso: {Math.round((currentTime / duration) * 100)}%
         </span>
       </div>
@@ -668,7 +666,7 @@ function VideoStep({
       {embedUrl ? (
         <div
           ref={playerRef}
-          className="relative aspect-video rounded-2xl bg-black overflow-hidden shadow-lg border border-border"
+          className="relative -mx-4 aspect-video overflow-hidden bg-black sm:mx-0 sm:rounded-2xl"
         >
           <iframe
             key={embedUrl}
@@ -699,7 +697,7 @@ function VideoStep({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card/50 p-3.5 sm:p-4 text-xs">
+      <div className="flex flex-col items-stretch justify-between gap-2 text-sm sm:flex-row sm:items-center sm:gap-4">
         <div className="flex shrink-0 items-center justify-between sm:justify-start gap-3">
           <button
             type="button"
@@ -709,12 +707,12 @@ function VideoStep({
                 ? "Pausar contagem do tempo de estudo"
                 : "Iniciar contagem do tempo de estudo"
             }
-            className="flex items-center gap-2 font-bold text-primary hover:opacity-80 transition-opacity"
+            className="flex min-h-11 items-center gap-2 rounded-full border border-border px-4 font-semibold outline-none transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
             <span>{isPlaying ? "Pausar contagem" : "Contar tempo"}</span>
           </button>
-          <span className="text-muted-foreground font-mono">
+          <span className="tabular-nums text-muted-foreground">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
@@ -729,18 +727,18 @@ function VideoStep({
             localStorage.setItem(`video-pos-${lesson.id}`, String(value));
           }}
           aria-label="Progresso do tempo de estudo do vídeo"
-          className="w-full sm:w-auto sm:flex-1 h-1.5 bg-muted rounded-full appearance-none cursor-pointer accent-primary focus:outline-none"
+          className="h-11 w-full cursor-pointer accent-primary sm:w-auto sm:flex-1"
         />
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-muted/40 border border-border">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-muted p-4 sm:flex-row sm:items-center">
         <div className="flex gap-2.5">
           <CheckCircle2
             className={`size-5 mt-0.5 shrink-0 ${isCompletedAuto ? "text-success" : "text-muted-foreground/60"}`}
           />
           <div>
-            <p className="text-sm font-bold">Conclusão da etapa</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="font-bold">Conclusão da etapa</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
               {isCompletedAuto
                 ? "Etapa concluída. Avance para a atividade."
                 : awaitingServer
@@ -754,17 +752,17 @@ function VideoStep({
             onClick={confirmStep}
             loading={isConfirming}
             loadingText="Confirmando..."
-            className="rounded-full shrink-0 w-full sm:w-auto"
+            className="w-full shrink-0 sm:w-auto"
           >
-            Confirmar conclusão do vídeo
+            Confirmar conclusão
           </Button>
         ) : (
           <Button
             onClick={onNext}
             disabled={!isCompletedAuto}
-            className="rounded-full shrink-0 w-full sm:w-auto"
+            className="w-full shrink-0 sm:w-auto"
           >
-            Avançar para Atividade <ChevronRight className="size-4 ml-1" />
+            Ir para a atividade <ChevronRight />
           </Button>
         )}
       </div>
@@ -844,39 +842,51 @@ function InteractionStep({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-lg font-bold">Atividade de Fixação</h2>
+    <div className="space-y-5">
+      <div>
         <p className="text-sm text-muted-foreground">
           Escolha a alternativa mais adequada para concluir a aula.
         </p>
+        <h2 className="mt-2 text-pretty text-lg font-bold leading-snug tracking-tight sm:text-xl">
+          {activeActivity.prompt}
+        </h2>
       </div>
-      <div className="soft-card border border-border p-5 bg-card">
-        <h3 className="font-bold text-foreground leading-relaxed flex gap-2">
-          <HelpCircle className="size-5 shrink-0 text-primary mt-0.5" />
-          <span>{activeActivity.prompt}</span>
-        </h3>
-      </div>
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {activeActivity.options.map((option: string, index: number) => {
           const isSelected = selectedIdx === index;
           const isCorrect = revealed ? index === revealed.correct_index : false;
-          let style = "border-border hover:bg-muted/30 text-foreground";
+          let style = "border-border bg-card text-foreground hover:border-primary/40";
           if (submitted) {
-            if (isCorrect) style = "border-success bg-success/10 text-success font-semibold";
-            else if (isSelected) style = "border-destructive bg-destructive/10 text-destructive";
-            else style = "border-border/50 opacity-60";
+            if (isCorrect) style = "border-success bg-success/10 text-foreground";
+            else if (isSelected) style =
+                "border-destructive bg-destructive/10 text-foreground motion-safe:animate-nudge";
+            else style = "border-border text-muted-foreground";
           } else if (isSelected)
-            style = "border-primary bg-primary/5 text-primary font-semibold ring-2 ring-primary/20";
+            style = "border-primary bg-primary/5 text-foreground ring-1 ring-primary";
           return (
             <button
               key={index}
               onClick={() => !submitted && setSelectedIdx(index)}
               disabled={submitted}
-              className={`w-full text-left p-4 rounded-2xl border text-sm transition-all flex gap-3 items-center ${style}`}
+              aria-pressed={isSelected}
+              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-3.5 text-left text-base leading-snug outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 sm:p-4 ${style}`}
             >
-              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold text-muted-foreground uppercase">
-                {String.fromCharCode(65 + index)}
+              <span
+                className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                  isCorrect
+                    ? "bg-success text-white"
+                    : isSelected
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {isCorrect ? (
+                  <Check className="size-4" strokeWidth={3} aria-label="Correta" />
+                ) : revealed && isSelected ? (
+                  <X className="size-4" strokeWidth={3} aria-label="Incorreta" />
+                ) : (
+                  String.fromCharCode(65 + index)
+                )}
               </span>
               <span>{option}</span>
             </button>
@@ -886,17 +896,17 @@ function InteractionStep({
 
       {submitted && revealed && (
         <div
-          className={`p-4 rounded-2xl border ${revealed.correct ? "border-success/20 bg-success/5" : "border-destructive/20 bg-destructive/5"}`}
+          role="status"
+          className={`rounded-2xl border p-4 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 ${revealed.correct ? "border-success/20 bg-success/5" : "border-destructive/20 bg-destructive/5"}`}
         >
-          <p className="text-xs font-bold uppercase tracking-wider">
-            {revealed.correct ? "✓ Resposta Correta!" : "Resposta Incorreta"}
+          <p className="font-bold">
+            {revealed.correct ? "Resposta correta" : "Resposta incorreta"}
           </p>
-          <p className="text-sm mt-1 leading-relaxed text-foreground/80">{revealed.explanation}</p>
+          <p className="mt-1 text-pretty leading-relaxed text-foreground/80">{revealed.explanation}</p>
           {!revealed.correct && (
             <Button
               variant="outline"
-              size="sm"
-              className="mt-3 rounded-full"
+              className="mt-3 w-full sm:w-auto"
               onClick={() => {
                 setSubmitted(false);
                 setSelectedIdx(null);
@@ -909,10 +919,10 @@ function InteractionStep({
         </div>
       )}
 
-      <div className="flex justify-end pt-4 border-t border-border gap-3">
+      <div className="flex justify-end border-t border-border pt-5">
         {!submitted ? (
-          <Button onClick={handleSubmit} disabled={selectedIdx === null} className="rounded-full">
-            Confirmar Resposta
+          <Button onClick={handleSubmit} disabled={selectedIdx === null} className="w-full sm:w-auto">
+            Confirmar resposta
           </Button>
         ) : (
           <Button
@@ -920,9 +930,9 @@ function InteractionStep({
             loading={isFinishing}
             loadingText="Concluindo..."
             disabled={!revealed?.correct && !status.isCompleted}
-            className="rounded-full"
+            className="w-full sm:w-auto"
           >
-            Concluir aula <ChevronRight className="size-4 ml-1" />
+            Concluir aula <ChevronRight />
           </Button>
         )}
       </div>

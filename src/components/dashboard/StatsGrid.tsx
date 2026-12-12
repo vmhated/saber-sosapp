@@ -1,42 +1,30 @@
 import { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface StatsGridProps {
   stats: {
     label: string;
     value: string | number;
     icon: LucideIcon;
-    color?: string;
   }[];
 }
 
+/** One divided panel instead of four floating cards: same numbers, less empty space. */
 export function StatsGrid({ stats }: StatsGridProps) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      {stats.map((stat, i) => (
-        <div
-          key={i}
-          className="soft-card p-3.5 sm:p-5 border border-border/50 flex flex-col justify-between min-h-[105px] sm:min-h-[128px] hover:border-primary/20 transition-colors group"
-        >
-          <div
-            className={cn(
-              "size-8 sm:size-9 rounded-lg sm:rounded-xl flex items-center justify-center transition-colors shrink-0",
-              stat.color ||
-                "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground",
-            )}
-          >
-            <stat.icon className="size-4 sm:size-5" />
-          </div>
-          <div className="mt-2 sm:mt-0">
-            <p className="text-xl sm:text-2xl font-black tracking-tight leading-none font-mono">
-              {stat.value}
-            </p>
-            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground mt-1 truncate">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
+      {stats.map((stat) => (
+        <div key={stat.label} className="flex items-center gap-3 bg-card p-4 sm:p-5">
+          <stat.icon className="size-5 shrink-0 text-primary" aria-hidden />
+          <div className="flex min-w-0 flex-col-reverse">
+            <dt className="mt-1 text-xs leading-snug text-muted-foreground sm:text-sm">
               {stat.label}
-            </p>
+            </dt>
+            <dd className="text-xl font-extrabold leading-none tracking-tight tabular-nums sm:text-2xl">
+              {stat.value}
+            </dd>
           </div>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }

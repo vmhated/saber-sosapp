@@ -15,7 +15,6 @@ import {
   Lock,
   Share2,
   FileCheck,
-  Loader2,
   AlertCircle,
   ChevronRight,
   ExternalLink,
@@ -24,9 +23,9 @@ import {
 import { PageHeader } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useCertificates, useProfile, useModules } from "@/hooks/use-platform";
-import { formatDate } from "@/lib/platform";
 import {
   AnyCertificateData,
   certificateFromRow,
@@ -176,37 +175,37 @@ function CertificadosPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="stack-page">
       {/* Header */}
       <PageHeader
-        title="Seus Certificados Educacionais"
-        description="Acompanhe a elegibilidade e emita os certificados oficiais do S.O.S Saber com autenticidade verificável."
+        title="Seus certificados"
+        description="Veja o que falta e emita seus certificados, com autenticidade verificável."
       />
 
       {/* Tabs Navigation: Modules vs Final */}
-      <div className="flex border-b border-border gap-2">
+      <div className="flex border-b border-border">
         <button
           onClick={() => setActiveTab("modules")}
-          className={`pb-3 px-4 font-bold text-sm border-b-2 transition-all flex items-center gap-2 ${
+          className={`-mb-px flex min-h-12 flex-1 items-center justify-center gap-2 border-b-2 px-3 text-sm font-semibold outline-none transition-colors focus-visible:bg-muted sm:flex-none sm:px-5 ${
             activeTab === "modules"
-              ? "border-[#E53935] text-[#E53935]"
+              ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Award className="size-4" />
-          Certificados de Módulos ({modules?.length || 0})
+          <Award className="size-4 shrink-0" aria-hidden />
+          Módulos
         </button>
 
         <button
           onClick={() => setActiveTab("final")}
-          className={`pb-3 px-4 font-bold text-sm border-b-2 transition-all flex items-center gap-2 ${
+          className={`-mb-px flex min-h-12 flex-1 items-center justify-center gap-2 border-b-2 px-3 text-sm font-semibold outline-none transition-colors focus-visible:bg-muted sm:flex-none sm:px-5 ${
             activeTab === "final"
-              ? "border-[#E53935] text-[#E53935]"
+              ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Sparkles className="size-4" />
-          Certificado Final da Formação
+          <Sparkles className="hidden size-4 shrink-0 sm:block" aria-hidden />
+          <span className="whitespace-nowrap">Formação completa</span>
         </button>
       </div>
 
@@ -214,19 +213,21 @@ function CertificadosPage() {
       {activeTab === "modules" && (
         <div className="space-y-6">
           {eligibilityError && (
-            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-sm text-destructive flex items-center gap-2">
               <AlertCircle className="size-4 shrink-0" />
               Não foi possível verificar os requisitos dos certificados agora. Tente recarregar a
               página.
             </div>
           )}
           {certsLoading || !modules ? (
-            <div className="flex h-48 items-center justify-center gap-2 text-muted-foreground text-sm font-semibold">
-              <Loader2 className="size-5 animate-spin text-primary" /> Carregando status dos
-              certificados...
+            <div className="grid gap-4 md:grid-cols-2" role="status">
+              <span className="sr-only">Carregando certificados</span>
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-64 rounded-2xl" />
+              ))}
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               {modules.map((module) => {
                 const issuedCert = realCertificates?.find(
                   (c) => c.module_id === module.id && c.kind === "module" && c.status === "active",
@@ -249,26 +250,26 @@ function CertificadosPage() {
                 return (
                   <div
                     key={module.id}
-                    className="soft-card border border-border bg-card/60 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="soft-card flex flex-col overflow-hidden"
                   >
                     <div
                       className={`h-1.5 w-full ${
                         isIssued
-                          ? "bg-gradient-to-r from-emerald-500 to-teal-600"
+                          ? "bg-success"
                           : isEligible
-                            ? "bg-gradient-to-r from-[#E53935] to-amber-500"
+                            ? "bg-primary"
                             : "bg-muted"
                       }`}
                     />
 
-                    <div className="p-6 space-y-4">
+                    <div className="card-pad flex-1 space-y-4">
                       {/* Top Title Bar */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1 min-w-0">
-                          <span className="text-[10px] font-black uppercase tracking-[0.15em] flex items-center gap-1 text-muted-foreground">
+                          <span className="text-sm text-muted-foreground">
                             Módulo {module.order_index}
                           </span>
-                          <h3 className="font-extrabold text-base text-foreground leading-snug truncate">
+                          <h3 className="text-lg font-bold leading-snug text-foreground">
                             {module.title}
                           </h3>
                         </div>
@@ -293,72 +294,77 @@ function CertificadosPage() {
 
                       {/* State Details Block */}
                       {isIssued ? (
-                        <dl className="grid grid-cols-2 gap-y-3 gap-x-4 text-xs border-t border-b border-border py-4">
-                          <div className="flex items-center gap-1.5 min-w-0">
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm border-t border-b border-border py-4">
+                          <div className="flex items-start gap-1.5 min-w-0">
                             <User className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                              <dt className="text-xs text-muted-foreground">
                                 Aluno
                               </dt>
-                              <dd className="font-bold text-foreground truncate">
+                              <dd className="font-bold text-foreground break-words">
                                 {issuedCert.user_name_snapshot || studentName}
                               </dd>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-start gap-1.5 min-w-0">
                             <Award className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                              <dt className="text-xs text-muted-foreground">
                                 Aproveitamento
                               </dt>
-                              <dd className="font-bold text-emerald-600 truncate">
+                              <dd className="font-bold text-emerald-600">
                                 {issuedCert.score}% no simulado
                               </dd>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-start gap-1.5 min-w-0">
                             <Clock className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
-                                Tempo Registrado
+                              <dt className="text-xs text-muted-foreground">
+                                Estudo
                               </dt>
-                              <dd className="font-bold text-foreground truncate">
+                              <dd className="font-bold text-foreground break-words">
                                 {formatStudyTime(issuedCert.study_time_seconds || 0)}
                               </dd>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-start gap-1.5 min-w-0">
                             <Calendar className="size-3.5 text-muted-foreground shrink-0" />
                             <div className="min-w-0">
-                              <dt className="text-[9px] text-muted-foreground uppercase tracking-wider font-semibold">
+                              <dt className="text-xs text-muted-foreground">
                                 Emissão
                               </dt>
-                              <dd className="font-bold text-foreground truncate">
-                                {formatDate(issuedCert.issued_at)}
+                              <dd className="font-bold text-foreground">
+                                {new Date(issuedCert.issued_at).toLocaleDateString("pt-BR")}
                               </dd>
                             </div>
                           </div>
                         </dl>
-                      ) : (
+                      ) : eligibility ? (
                         <div className="space-y-3 border-t border-b border-border py-4">
+                          {completionPercentage > 0 && (
                           <div className="space-y-1.5">
-                            <div className="flex justify-between items-center text-xs font-bold">
-                              <span className="text-muted-foreground">Progresso do Módulo</span>
-                              <span className="font-mono text-foreground">
+                            <div className="flex items-center justify-between text-sm font-semibold">
+                              <span className="text-muted-foreground">Progresso do módulo</span>
+                              <span className="tabular-nums text-foreground">
                                 {completionPercentage}%
                               </span>
                             </div>
                             <Progress value={completionPercentage} className="h-2" />
                           </div>
+                          )}
 
-                          <div className="flex flex-wrap gap-2 text-[11px]">
-                            <span className="flex items-center gap-1 font-semibold text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md">
-                              <Clock className="size-3 text-primary" />
-                              Tempo registrado: <strong>{formatStudyTime(studyTimeSeconds)}</strong>
-                            </span>
+                          <div className="flex flex-wrap gap-2 text-xs">
+                            {studyTimeSeconds > 0 && (
+                              <span className="flex items-center gap-1 font-semibold text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-md">
+                                <Clock className="size-3 text-primary" />
+                                Tempo registrado:{" "}
+                                <strong>{formatStudyTime(studyTimeSeconds)}</strong>
+                              </span>
+                            )}
 
                             {hasQuizAttempt ? (
                               <span
@@ -383,11 +389,11 @@ function CertificadosPage() {
                           {eligibility &&
                             !eligibility.eligible &&
                             eligibility.missing_requirements?.length > 0 && (
-                              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 space-y-1">
-                                <span className="font-bold block flex items-center gap-1 text-[11px]">
-                                  <AlertCircle className="size-3.5" /> Requisitos Pendentes:
+                              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm leading-relaxed text-amber-800 dark:text-amber-200 space-y-1">
+                                <span className="flex items-center gap-1.5 font-semibold">
+                                  <AlertCircle className="size-3.5" /> O que falta
                                 </span>
-                                <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+                                <ul className="list-disc space-y-0.5 pl-5">
                                   {eligibility.missing_requirements.map((req, idx) => (
                                     <li key={idx}>{req}</li>
                                   ))}
@@ -395,39 +401,38 @@ function CertificadosPage() {
                               </div>
                             )}
                         </div>
-                      )}
+                      ) : null}
 
                       {/* Footer Code or Status Badge */}
-                      <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         {isIssued ? (
                           <>
-                            <span>CÓD: {issuedCert.code}</span>
+                            <span className="break-all font-mono">{issuedCert.code}</span>
                             <span className="text-emerald-600 font-semibold flex items-center gap-0.5">
-                              <ShieldCheck className="size-3.5" /> Certificado Emitido
+                              <ShieldCheck className="size-3.5" /> Emitido
                             </span>
                           </>
                         ) : isEligible ? (
                           <span className="text-primary font-bold flex items-center gap-1">
-                            <Sparkles className="size-3.5" /> Requisitos Atendidos (Pronto para
-                            emissão)
+                            <Sparkles className="size-3.5" /> Pronto para emitir
                           </span>
                         ) : (
-                          <span className="text-muted-foreground italic">
-                            Certificado Bloqueado
+                          <span>
+                            Ainda bloqueado
                           </span>
                         )}
                       </div>
                     </div>
 
                     {/* Actions Footer */}
-                    <div className="p-4 bg-muted/20 border-t border-border flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 border-t border-border p-3 sm:p-4">
                       {isIssued ? (
                         <>
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => certDataIfIssued && handleOpenPreview(certDataIfIssued)}
-                            className="rounded-full text-xs font-semibold gap-1 text-muted-foreground hover:text-foreground"
+                            className="flex-1"
                           >
                             <Eye className="size-3.5" /> Visualizar
                           </Button>
@@ -435,30 +440,30 @@ function CertificadosPage() {
                           <Button
                             size="sm"
                             onClick={() => certDataIfIssued && handleOpenPreview(certDataIfIssued)}
-                            className="rounded-full text-xs font-bold gap-1.5 bg-[#E53935] hover:bg-[#E53935]/90 text-white shadow-xs"
+                            className="flex-1"
                           >
-                            <Download className="size-3.5" /> Abrir Certificado
+                            <Download className="size-3.5" /> Baixar
                           </Button>
                         </>
                       ) : isEligible ? (
                         <Button
                           size="sm"
                           loading={issuingModuleId === module.id}
-                          loadingText="Emitindo no servidor..."
+                          loadingText="Emitindo..."
                           onClick={() => handleIssueModuleCertificate(module.id)}
-                          className="rounded-full w-full text-xs font-extrabold gap-2 bg-[#E53935] hover:bg-[#E53935]/90 text-white shadow-md"
+                          className="w-full"
                         >
-                          <Award className="size-4" /> Emitir Certificado do Módulo
+                          <Award className="size-4" /> Emitir certificado
                         </Button>
                       ) : (
                         <Button
                           variant="outline"
                           size="sm"
                           asChild
-                          className="rounded-full w-full text-xs font-bold justify-between border-border shadow-none"
+                          className="w-full"
                         >
                           <Link to="/modulos/$slug" params={{ slug: module.slug }}>
-                            <span>Continuar Estudos no Módulo</span>
+                            <span>{completionPercentage > 0 ? "Continuar módulo" : "Ver módulo"}</span>
                             <ChevronRight className="size-4" />
                           </Link>
                         </Button>
@@ -475,39 +480,32 @@ function CertificadosPage() {
       {/* TAB 2: FINAL TRAINING CERTIFICATE */}
       {activeTab === "final" && (
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="soft-card border border-border bg-stone-950 text-white rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden space-y-8">
-            {/* Background luxury gradient glow */}
-            <div className="absolute top-0 right-0 size-96 bg-[#E53935]/15 rounded-full blur-3xl pointer-events-none" />
-
+          <div className="relative space-y-6 overflow-hidden rounded-3xl border border-border bg-stone-950 p-5 text-white sm:space-y-8 sm:p-10">
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E53935]/20 text-[#E53935] border border-[#E53935]/30 text-xs font-extrabold uppercase tracking-widest">
-                  <Sparkles className="size-3.5" /> Certificação Máxima
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                  Formação Integral em Primeiros Socorros
+                <h2 className="text-balance text-2xl font-extrabold leading-tight text-white sm:text-3xl">
+                  Formação integral em primeiros socorros
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-400 max-w-lg leading-relaxed">
+                <p className="max-w-lg text-pretty leading-relaxed text-stone-300">
                   Concedido ao aluno que conclui integralmente a grade curricular e todos os módulos
                   obrigatórios da plataforma.
                 </p>
               </div>
 
-              <div className="size-20 rounded-3xl bg-gradient-to-br from-[#E53935] to-stone-900 p-0.5 shadow-xl shrink-0">
-                <div className="size-full rounded-[22px] bg-stone-950 flex items-center justify-center text-[#E53935]">
-                  <Award className="size-10" />
+              <div className="hidden size-16 shrink-0 sm:block">
+                <div className="grid size-full place-items-center rounded-2xl bg-primary text-white">
+                  <Award className="size-8" />
                 </div>
               </div>
             </div>
 
             {/* Status & Progress Bar */}
-            <div className="relative z-10 space-y-3 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-              <div className="flex justify-between items-center text-xs font-bold">
-                <span className="text-stone-300">Progresso da Formação</span>
-                <span className="text-white font-mono">
+            <div className="relative z-10 space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-semibold">
+                <span className="text-stone-300">Progresso da formação</span>
+                <span className="tabular-nums text-white">
                   {finalEligibility?.completed_modules || 0} de{" "}
-                  {finalEligibility?.total_required_modules || modules?.length || 0} Módulos
-                  Concluídos
+                  {finalEligibility?.total_required_modules || modules?.length || 0} módulos
                 </span>
               </div>
               <Progress
@@ -525,9 +523,9 @@ function CertificadosPage() {
             </div>
 
             {/* Feature details grid */}
-            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-stone-300">
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5 border-y border-white/10 py-5 text-sm text-stone-300">
+              <div className="space-y-1">
+                <span className="block text-xs text-stone-400">
                   Status
                 </span>
                 <span className="font-bold flex items-center gap-1 text-white">
@@ -541,25 +539,25 @@ function CertificadosPage() {
                     </span>
                   ) : (
                     <span className="text-stone-400 flex items-center gap-1">
-                      <Lock className="size-3.5" /> Em Progresso
+                      <Lock className="size-3.5" /> Em progresso
                     </span>
                   )}
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+              <div className="space-y-1">
+                <span className="block text-xs text-stone-400">
                   Aproveitamento
                 </span>
                 <span className="font-bold text-white">
                   {issuedFinalCert
-                    ? `${issuedFinalCert.score}% Geral`
-                    : `${finalEligibility?.overall_score_percentage || 0}% Geral`}
+                    ? `${issuedFinalCert.score}%`
+                    : `${finalEligibility?.overall_score_percentage || 0}%`}
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+              <div className="space-y-1">
+                <span className="block text-xs text-stone-400">
                   Tempo Registrado
                 </span>
                 <span className="font-bold text-white">
@@ -571,17 +569,17 @@ function CertificadosPage() {
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-bold block">
+              <div className="space-y-1">
+                <span className="block text-xs text-stone-400">
                   Autenticidade
                 </span>
-                <span className="font-bold text-white">Código & QR Code</span>
+                <span className="font-bold text-white">Código e QR Code</span>
               </div>
             </div>
 
             {/* Action buttons */}
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
-              <div className="text-xs text-stone-400">
+            <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="text-sm text-stone-400">
                 Aluno: <strong className="text-white">{studentName}</strong>
               </div>
 
@@ -589,26 +587,26 @@ function CertificadosPage() {
                 {issuedFinalCert && finalCertificateData ? (
                   <Button
                     onClick={() => handleOpenPreview(finalCertificateData)}
-                    className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 py-5 w-full sm:w-auto shadow-lg shadow-[#E53935]/30 gap-2"
+                    className="w-full sm:w-auto"
                   >
-                    <Eye className="size-4" /> Visualizar Certificado Final
+                    <Eye className="size-4" /> Ver certificado final
                   </Button>
                 ) : finalEligibility?.eligible ? (
                   <Button
                     loading={isIssuingFinal}
-                    loadingText="Emitindo Certificado Final..."
+                    loadingText="Emitindo..."
                     onClick={handleIssueFinalCertificate}
-                    className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 py-5 w-full sm:w-auto shadow-lg shadow-[#E53935]/30 gap-2"
+                    className="w-full sm:w-auto"
                   >
-                    <Sparkles className="size-4" /> Emitir Certificado Final da Formação
+                    <Sparkles className="size-4" /> Emitir certificado final
                   </Button>
                 ) : (
                   <Button
                     disabled
                     variant="outline"
-                    className="rounded-full border-white/20 text-stone-400 text-xs font-bold px-6 py-5 w-full sm:w-auto"
+                    className="h-auto min-h-11 w-full whitespace-normal border-white/20 bg-transparent leading-tight text-stone-200 sm:w-auto"
                   >
-                    <Lock className="size-4 mr-1.5" /> Conclua os módulos pendentes para desbloquear
+                    <Lock /> Conclua os módulos para desbloquear
                   </Button>
                 )}
               </div>

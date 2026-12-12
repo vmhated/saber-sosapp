@@ -117,7 +117,7 @@ export function ProfileIdentity({
               onClick={() => setShowXp((v) => !v)}
               aria-expanded={showXp}
               aria-controls="xp-breakdown"
-              className="inline-flex items-center gap-1 rounded-md font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md font-medium text-foreground/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Como o XP é calculado
               <ChevronDown

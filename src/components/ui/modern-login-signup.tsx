@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Shield } from "lucide-react";
+import { LogoMark } from "@/components/LogoMark";
 import { Button } from "@/components/ui/button";
 
 export interface ModernAuthProps {
@@ -18,6 +18,8 @@ export interface ModernAuthProps {
   initialEmail?: string;
   initialName?: string;
   inviteRole?: string;
+  /** Shown below the card, in the page flow so it never covers the form on short screens. */
+  footer?: React.ReactNode;
 }
 
 export function ModernAuth({
@@ -34,6 +36,7 @@ export function ModernAuth({
   initialEmail = "",
   initialName = "",
   inviteRole,
+  footer,
 }: ModernAuthProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [internalTab, setInternalTab] = useState<"login" | "signup">(defaultTab);
@@ -228,11 +231,11 @@ export function ModernAuth({
   }
 
   const inputCls =
-    "w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/60 transition-shadow disabled:opacity-50";
+    "h-12 w-full rounded-xl border border-border bg-card px-4 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/60 transition-shadow disabled:opacity-50";
 
   return (
     <div
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden"
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center gap-5 overflow-hidden px-4 py-6"
       style={{ background: "var(--background)", fontFamily: "var(--font-sans)" }}
     >
       {/* WebGL canvas */}
@@ -248,12 +251,10 @@ export function ModernAuth({
       />
 
       {/* Card */}
-      <div className="relative z-[2] mx-4 w-full max-w-[420px] rounded-3xl border border-border bg-card/90 p-8 shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-md">
+      <div className="relative z-[2] w-full max-w-[420px] rounded-3xl border border-border bg-card/95 p-5 backdrop-blur-md sm:p-8">
         {/* Brand */}
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary shadow-md">
-            <Shield className="size-6 text-primary-foreground" />
-          </div>
+          <LogoMark className="mb-3 h-11 w-14 text-primary" />
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             {sent
               ? "Confirme seu e-mail"
@@ -281,7 +282,7 @@ export function ModernAuth({
               type="button"
               variant="outline"
               onClick={onBackToLogin}
-              className="w-full rounded-full border-border bg-card text-sm font-semibold text-foreground hover:bg-muted"
+              className="w-full"
             >
               Voltar ao login
             </Button>
@@ -293,8 +294,9 @@ export function ModernAuth({
               {(["login", "signup"] as const).map((t) => (
                 <button
                   key={t}
+                  type="button"
                   onClick={() => setTab(t)}
-                  className={`rounded-full py-2 text-sm font-semibold transition-colors ${
+                  className={`min-h-11 rounded-full text-sm font-semibold transition-colors ${
                     tab === t
                       ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
@@ -312,6 +314,8 @@ export function ModernAuth({
                   className={inputCls}
                   type="text"
                   placeholder="Nome completo"
+                  aria-label="Nome completo"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -322,6 +326,7 @@ export function ModernAuth({
                 className={inputCls}
                 type="email"
                 placeholder="seu@email.com"
+                aria-label="E-mail"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -332,6 +337,7 @@ export function ModernAuth({
                 className={inputCls}
                 type="password"
                 placeholder="Senha"
+                aria-label="Senha"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -343,7 +349,7 @@ export function ModernAuth({
                 type="submit"
                 loading={loading}
                 loadingText="Aguarde…"
-                className="w-full rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-md"
+                className="h-12 w-full"
               >
                 {tab === "login" ? "Entrar" : "Criar conta"}
               </Button>
@@ -363,14 +369,14 @@ export function ModernAuth({
               onClick={onGoogle}
               loading={loading}
               loadingText="Conectando…"
-              className="w-full rounded-xl border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
+              className="h-12 w-full"
             >
               <GoogleSvg />
               Continuar com Google
             </Button>
 
             {/* Fine print */}
-            <p className="mt-5 text-center text-[0.72rem] leading-relaxed text-muted-foreground">
+            <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
               Ao continuar, você concorda com nossos{" "}
               <a href="#" className="underline hover:text-foreground">
                 Termos de Serviço
@@ -384,6 +390,7 @@ export function ModernAuth({
           </>
         )}
       </div>
+      {footer && <div className="relative z-[2]">{footer}</div>}
     </div>
   );
 }

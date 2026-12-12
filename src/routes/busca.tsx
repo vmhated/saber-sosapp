@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { globalSearch } from "@/lib/queries";
@@ -29,6 +30,8 @@ export const Route = createFileRoute("/busca")({
   component: GlobalSearchPage,
 });
 
+const SUGGESTIONS = ["RCP", "Engasgo", "Hemorragia", "Queimadura", "Convulsão", "Trauma"];
+
 function GlobalSearchPage() {
   const { q } = Route.useSearch();
   const navigate = useNavigate();
@@ -51,24 +54,24 @@ function GlobalSearchPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto py-4 sm:py-8 max-w-4xl">
-        <div className="mb-10 text-center">
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-4">O que você quer aprender?</h1>
-          <div className="relative group max-w-2xl mx-auto">
+      <div className="stack-page mx-auto max-w-3xl">
+        <div>
+          <h1 className="mb-4 text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">O que você quer aprender?</h1>
+          <div className="group relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
             <Input
               value={query}
               onChange={(e) => handleChange(e.target.value)}
               placeholder="RCP, Engasgos, Queimaduras..."
               aria-label="Buscar conteúdos de primeiros socorros"
-              className="h-14 pl-12 pr-12 text-base sm:text-lg rounded-2xl border-primary/10 shadow-premium"
+              className="h-13 bg-card pl-12 pr-12 sm:h-13 md:text-base"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => handleChange("")}
                 aria-label="Limpar busca"
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute inset-y-0 right-1 grid w-11 place-items-center text-muted-foreground transition-colors hover:text-foreground"
               >
                 <X className="size-5" />
               </button>
@@ -76,7 +79,7 @@ function GlobalSearchPage() {
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {isLoading ? (
             Array(3)
               .fill(0)
@@ -84,12 +87,21 @@ function GlobalSearchPage() {
           ) : results && results.length > 0 ? (
             results.map((r) => <SearchResultCard key={`${r.type}-${r.id}`} result={r} />)
           ) : query.trim().length >= 2 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              Nenhum resultado encontrado para "{query}"
-            </div>
+            <p className="rounded-2xl border border-dashed border-border p-5 text-muted-foreground">
+              Nenhum resultado para "{query}". Tente uma palavra mais curta, como "RCP".
+            </p>
           ) : (
-            <div className="text-center py-12 text-muted-foreground">
-              Digite pelo menos 2 caracteres para começar a buscar.
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Digite pelo menos 2 letras ou escolha um assunto:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SUGGESTIONS.map((term) => (
+                  <Button key={term} variant="outline" size="sm" onClick={() => handleChange(term)}>
+                    {term}
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
         </div>

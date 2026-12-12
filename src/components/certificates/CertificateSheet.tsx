@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { AnyCertificateData } from "./types";
 import { CertificateQRCode } from "./CertificateQRCode";
+import { initialsOf } from "@/lib/utils";
 
 /** A4 paisagem a 96 dpi: 297 x 210 mm. */
 export const SHEET_WIDTH = 1123;
@@ -66,13 +67,6 @@ function nameSize(name: string): number {
   if (n <= 30) return 58;
   if (n <= 40) return 48;
   return 40;
-}
-
-function initialsOf(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean);
-  const first = parts[0]?.[0] ?? "";
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return (first + last).toUpperCase() || "SS";
 }
 
 /**
@@ -317,7 +311,7 @@ export function CertificateSheet({ data, animate = true }: CertificateSheetProps
                     fontSize: 40,
                   }}
                 >
-                  {initialsOf(data.studentName)}
+                  {initialsOf(data.studentName, "SS")}
                 </div>
               )}
             </div>

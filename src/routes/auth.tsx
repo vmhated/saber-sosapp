@@ -138,31 +138,30 @@ function AuthPage() {
   }
 
   return (
-    <>
-      <ModernAuth
-        tab={tab}
-        onTabChange={setTab}
-        onLogin={handleLogin}
-        onSignup={handleSignup}
-        onGoogle={handleGoogle}
-        loading={loading}
-        sent={sent}
-        sentEmail={sentEmail}
-        onBackToLogin={() => {
-          setSent(false);
-          setTab("login");
-        }}
-        initialEmail={invite?.email}
-        initialName={invite?.full_name}
-        inviteRole={invite?.role}
-      />
-      {/* "Explore without account" hint — rendered below the card on small screens */}
-      <p className="fixed bottom-4 left-0 right-0 z-10 text-center text-xs text-muted-foreground">
-        Quer só dar uma olhada?{" "}
-        <Link to="/modulos" className="font-semibold text-primary underline">
-          Explore sem cadastro
+    <ModernAuth
+      tab={tab}
+      onTabChange={setTab}
+      onLogin={handleLogin}
+      onSignup={handleSignup}
+      onGoogle={handleGoogle}
+      loading={loading}
+      sent={sent}
+      sentEmail={sentEmail}
+      onBackToLogin={() => {
+        setSent(false);
+        setTab("login");
+      }}
+      initialEmail={invite?.email}
+      initialName={invite?.full_name}
+      inviteRole={invite?.role}
+      footer={
+        <Link
+          to="/modulos"
+          className="flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Explorar sem cadastro
         </Link>
-      </p>
-    </>
+      }
+    />
   );
 }

@@ -16,12 +16,12 @@ export const TACTILE_SPRING = {
 };
 
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-bold cursor-pointer select-none transition-[color,background-color,border-color,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative inline-flex items-center justify-center gap-2 max-w-full whitespace-nowrap rounded-full text-sm font-bold cursor-pointer select-none transition-[color,background-color,border-color,box-shadow,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-premium hover:bg-primary/90 hover:shadow-lift",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/20",
@@ -30,9 +30,10 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-6 py-2",
-        sm: "h-11 sm:h-9 rounded-full px-4 text-xs",
-        lg: "h-14 rounded-full px-10 text-base",
+        default: "h-11 px-5 sm:px-6 py-2",
+        sm: "h-11 sm:h-9 px-4 text-sm sm:text-[13px]",
+        // Long labels may take two lines on phones instead of overflowing the screen.
+        lg: "h-13 sm:h-14 px-6 sm:px-9 text-base leading-tight whitespace-normal sm:whitespace-nowrap text-center",
         icon: "h-11 w-11",
       },
     },
@@ -69,26 +70,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = Boolean(disabled || loading);
     const isInteractive = !isDisabled && !prefersReducedMotion;
 
-    const hoverTarget = !isInteractive
-      ? undefined
-      : variant === "link"
-        ? { scale: 1.02 }
-        : size === "icon"
-          ? { scale: 1.07, y: -1 }
-          : variant === "ghost"
-            ? { scale: 1.02, y: -1 }
-            : { scale: 1.025, y: -1.5 };
-
     const tapTarget = !isInteractive
       ? undefined
       : variant === "link"
         ? { scale: 0.97 }
         : size === "icon"
-          ? { scale: 0.92, y: 0.5 }
-          : { scale: 0.96, y: 0.5 };
+          ? { scale: 0.92 }
+          : { scale: 0.97 };
 
     const motionProps: Partial<HTMLMotionProps<"button">> = {
-      ...(hoverTarget ? { whileHover: hoverTarget } : {}),
       ...(tapTarget ? { whileTap: tapTarget } : {}),
       transition: TACTILE_SPRING,
     };

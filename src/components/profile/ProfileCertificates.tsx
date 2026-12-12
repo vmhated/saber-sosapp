@@ -27,14 +27,14 @@ export function ProfileCertificates({
 
   return (
     <section aria-labelledby="certificados-title" className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 id="certificados-title" className="text-lg font-bold tracking-tight">
           Certificados
         </h2>
         {certificates.length > 0 && (
           <Link
             to="/certificados"
-            className="rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Ver todos
           </Link>
@@ -67,7 +67,7 @@ export function ProfileCertificates({
                 variant="ghost"
                 size="sm"
                 onClick={() => onOpen(cert)}
-                className="h-8 shrink-0 rounded-full px-3 text-xs"
+                className="shrink-0"
               >
                 Ver
               </Button>

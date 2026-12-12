@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { themeBootScript } from "@/hooks/use-theme";
@@ -154,11 +155,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <PwaProvider>
-        <AuthBridge />
-        <Outlet />
-        <Toaster position="top-center" closeButton richColors />
-      </PwaProvider>
+      <MotionConfig reducedMotion="user">
+        <PwaProvider>
+          <AuthBridge />
+          <Outlet />
+          <Toaster position="top-center" closeButton richColors />
+        </PwaProvider>
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

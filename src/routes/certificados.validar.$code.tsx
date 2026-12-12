@@ -87,18 +87,18 @@ function CertificateValidationPage() {
       <div className="w-full max-w-xl space-y-6 relative z-10 animate-in fade-in duration-500">
         {/* Brand logo header */}
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="size-9 rounded-xl bg-[#E53935] flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition-transform">
+          <Link to="/" className="flex min-h-11 items-center gap-2.5 group">
+            <div className="size-9 rounded-xl bg-[#E53935] flex items-center justify-center text-white font-bold text-lg shadow-md group-hover:scale-105 transition-transform">
               +
             </div>
-            <span className="font-black text-xl tracking-tight text-white font-display">
+            <span className="font-bold text-xl tracking-tight text-white font-display">
               S.O.S <span className="text-[#E53935]">SABER</span>
             </span>
           </Link>
 
           <Link
             to="/"
-            className="text-xs font-semibold text-stone-400 hover:text-white flex items-center gap-1 transition-colors"
+            className="flex min-h-11 items-center gap-1 text-sm font-semibold text-stone-400 transition-colors hover:text-white"
           >
             <ArrowLeft className="size-3.5" /> Voltar ao início
           </Link>
@@ -114,7 +114,7 @@ function CertificateValidationPage() {
                   <ShieldCheck className="size-6" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-white">Portal de Validação Pública</h2>
+                  <h2 className="text-lg font-bold text-white">Portal de Validação Pública</h2>
                   <p className="text-xs text-stone-400">
                     Verifique a autenticidade e validade oficial de certificados emitidos pelo S.O.S
                     Saber.
@@ -126,7 +126,7 @@ function CertificateValidationPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="certCode"
-                    className="text-xs font-extrabold uppercase tracking-wider text-stone-300 block"
+                    className="text-xs font-semibold text-stone-300 block"
                   >
                     Código de Registro do Certificado
                   </label>
@@ -140,7 +140,7 @@ function CertificateValidationPage() {
                     />
                     <Search className="absolute right-4 top-1/2 -translate-y-1/2 size-5 text-stone-500 pointer-events-none" />
                   </div>
-                  <p className="text-[11px] text-stone-400 italic">
+                  <p className="text-xs text-stone-400 italic">
                     O código alfanumérico consta no rodapé e no carimbo digital do documento.
                   </p>
                 </div>
@@ -154,7 +154,7 @@ function CertificateValidationPage() {
                 </Button>
               </form>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-400 leading-relaxed text-center">
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400 leading-relaxed text-center">
                 A validação consulta diretamente o banco de registros imutável da plataforma S.O.S
                 Saber.
               </div>
@@ -175,14 +175,14 @@ function CertificateValidationPage() {
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-black text-white">Certificado Não Encontrado</h3>
+                <h3 className="text-xl font-bold text-white">Certificado Não Encontrado</h3>
                 <p className="text-xs text-stone-400 max-w-md mx-auto leading-relaxed">
                   O código <strong className="font-mono text-stone-200">{code}</strong> não
                   corresponde a nenhum certificado ativo emitido pela plataforma S.O.S Saber.
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-400">
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400">
                 Certifique-se de ter digitado o código exatamente como consta no documento.
               </div>
 
@@ -206,7 +206,7 @@ function CertificateValidationPage() {
                   <AlertTriangle className="size-6 text-destructive" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm uppercase tracking-wider text-destructive">
+                  <h3 className="font-bold text-sm uppercase tracking-wider text-destructive">
                     Certificado Revogado
                   </h3>
                   <p className="text-xs text-destructive/80">
@@ -256,7 +256,7 @@ function CertificateValidationPage() {
                     <ShieldCheck className="size-6" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-black text-sm uppercase tracking-wider">
+                    <h3 className="font-bold text-sm uppercase tracking-wider">
                       Documento Autêntico & Verificado
                     </h3>
                     <p className="text-xs text-emerald-300/80 truncate">
@@ -288,16 +288,16 @@ function CertificateValidationPage() {
                         className="size-14 rounded-2xl object-cover border-2 border-[#E53935] shadow-md shrink-0"
                       />
                     ) : (
-                      <div className="size-14 rounded-2xl bg-[#E53935]/20 text-[#E53935] flex items-center justify-center font-black text-xl border border-[#E53935]/40 shrink-0">
+                      <div className="size-14 rounded-2xl bg-[#E53935]/20 text-[#E53935] flex items-center justify-center font-bold text-xl border border-[#E53935]/40 shrink-0">
                         {certResult.student_name?.slice(0, 2).toUpperCase() || "SS"}
                       </div>
                     )}
 
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block">
+                      <span className="text-xs font-bold text-stone-400 block">
                         Aluno Titulado
                       </span>
-                      <h2 className="text-lg sm:text-xl font-black text-white truncate font-serif">
+                      <h2 className="text-lg sm:text-xl font-bold text-white truncate font-serif">
                         {certResult.student_name}
                       </h2>
                     </div>
@@ -310,14 +310,14 @@ function CertificateValidationPage() {
                 </div>
 
                 <div className="border-t border-white/10 pt-3">
-                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block">
+                  <span className="text-xs font-bold text-stone-400 block">
                     Programa Certificado
                   </span>
                   <h4 className="text-sm font-bold text-stone-200 mt-0.5">
                     {certResult.module_name}
                   </h4>
                   <span
-                    className={`inline-flex items-center gap-1 mt-1 text-[9.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                    className={`inline-flex items-center gap-1 mt-1 text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
                       certResult.kind === "final"
                         ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
                         : "bg-red-500/10 text-red-400 border-red-500/30"
@@ -331,7 +331,7 @@ function CertificateValidationPage() {
 
                 <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs">
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                    <span className="text-xs text-stone-400 block">
                       Aproveitamento
                     </span>
                     <span className="font-extrabold text-emerald-400 text-sm">
@@ -339,7 +339,7 @@ function CertificateValidationPage() {
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                    <span className="text-xs text-stone-400 block">
                       Carga
                     </span>
                     <span className="font-extrabold text-white text-sm">
@@ -347,7 +347,7 @@ function CertificateValidationPage() {
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-[9px] text-stone-400 uppercase tracking-wider font-bold block">
+                    <span className="text-xs text-stone-400 block">
                       Emissão
                     </span>
                     <span className="font-extrabold text-white text-xs">
@@ -357,7 +357,7 @@ function CertificateValidationPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-stone-400">
-                  <span className="font-mono text-[11px] font-bold text-stone-300">
+                  <span className="font-mono text-xs font-bold text-stone-300">
                     CÓD: {certResult.code}
                   </span>
                   <CertificateDigitalStamp
@@ -368,7 +368,7 @@ function CertificateValidationPage() {
               </div>
 
               {/* Educational Disclaimer */}
-              <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-stone-400 leading-relaxed text-center">
+              <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400 leading-relaxed text-center">
                 <p>
                   <strong>Formação educacional em primeiros socorros.</strong> Este certificado
                   eletrônico atesta a conclusão e aprovação conforme diretrizes internacionais de
