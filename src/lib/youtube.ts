@@ -49,9 +49,10 @@ export function toYoutubeEmbedUrl(input?: string | null): string | null {
   return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
 }
 
+/** Capa 16:9 pequena (320x180), sem as faixas pretas de "hqdefault". */
 export function youtubeThumbnail(input?: string | null): string | null {
   const id = extractYoutubeId(input);
-  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
 }
 
 export function youtubeWatchUrl(input?: string | null): string | null {

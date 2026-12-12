@@ -1,22 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import {
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Circle,
-  Lock,
-  Play,
-  ArrowLeft,
-  ChevronRight,
-  Target,
-  Shield,
-  ListChecks,
-} from "lucide-react";
+import { Award, CheckCircle2, Circle, Lock, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { LessonList } from "@/components/lesson/LessonList";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { useLearningPath, useProgress, useRole } from "@/hooks/use-platform";
@@ -119,7 +108,7 @@ function ModulePage() {
   if (isLoading || !state || !roleReady || (!state.unlocked && !isStaff)) {
     return (
       <AppShell>
-        <PageSkeleton label="Carregando módulo" />
+        <PageSkeleton variant="trail" label="Carregando módulo" />
       </AppShell>
     );
   }
@@ -173,7 +162,9 @@ function ModulePage() {
                 </span>
               )}
             </div>
-            <h1 className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">{module.title}</h1>
+            <h1 className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">
+              {module.title}
+            </h1>
             <p className="text-pretty text-base leading-relaxed text-muted-foreground">
               {module.description || module.summary || "Sem descrição disponível."}
             </p>
@@ -181,17 +172,31 @@ function ModulePage() {
             {/* Objetivos de Aprendizagem */}
             {module.objectives && module.objectives.length > 0 && (
               <div className="pt-2">
-                <h2 className="flex items-center gap-2 text-base font-bold">
-                  <Target className="size-4 text-primary" aria-hidden /> O que você vai aprender
-                </h2>
+                <h2 className="text-base font-bold">O que você vai aprender</h2>
                 <ul className="mt-3 grid gap-x-6 gap-y-2 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2">
                   {module.objectives.map((obj, index) => (
                     <li key={index} className="flex items-start gap-2">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                      <span
+                        className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                        aria-hidden
+                      />
                       <span>{obj}</span>
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {nextLesson && (
+              <div className="pt-1">
+                <Button asChild size="lg" className="w-full sm:w-auto">
+                  <Link
+                    to="/modulos/$slug/aula/$lessonSlug"
+                    params={{ slug, lessonSlug: nextLesson.slug }}
+                  >
+                    {completedCount > 0 ? "Continuar aula" : "Começar aula"}
+                  </Link>
+                </Button>
               </div>
             )}
           </div>
@@ -201,7 +206,9 @@ function ModulePage() {
             <div>
               <div className="flex items-end justify-between">
                 <span className="text-sm font-semibold text-muted-foreground">Seu progresso</span>
-                <span className="text-3xl font-extrabold leading-none tabular-nums">{percent}%</span>
+                <span className="text-3xl font-extrabold leading-none tabular-nums">
+                  {percent}%
+                </span>
               </div>
               <Progress value={percent} className="mt-3 h-2" aria-label="Seu progresso no módulo" />
               <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
@@ -227,12 +234,9 @@ function ModulePage() {
             </div>
 
             <div className="mt-4 border-t border-border pt-4">
-              <div className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
-                <Shield className="size-4 shrink-0 text-primary mt-0.5" />
-                <div>
-                  <p className="font-semibold text-foreground">Para concluir</p>
-                  <p>{reqText}</p>
-                </div>
+              <div className="text-sm leading-relaxed text-muted-foreground">
+                <p className="font-semibold text-foreground">Para concluir</p>
+                <p>{reqText}</p>
               </div>
             </div>
           </div>
@@ -241,74 +245,21 @@ function ModulePage() {
         {/* Grade de Conteúdo */}
         <div className="grid items-start gap-8 pt-2 lg:grid-cols-[1.6fr_0.9fr]">
           {/* Lista de Aulas */}
-          <section className="space-y-4">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <BookOpen className="size-5 text-primary" aria-hidden /> Aulas
-            </h2>
-            <ol className="space-y-2.5">
-              {lessons.map((lesson, i) => {
-                // Same source the certificate uses: lesson_progress.completed_at.
-                const lessonComplete = completedLessonIds.has(lesson.id);
-
-                const isActive = lesson.id === nextLesson?.id;
-                const isLocked = !lessonComplete && !isActive && i > completedCount;
-
-                let statusIcon = <Circle className="size-5 text-muted-foreground" />;
-                let cardStyle = "border-border bg-card hover:border-primary/40";
-
-                if (lessonComplete) {
-                  statusIcon = <CheckCircle2 className="size-5 text-success fill-success/10" />;
-                  cardStyle = "border-success/25 bg-success/5 hover:border-success/50";
-                } else if (isActive) {
-                  statusIcon = <Play className="size-5 fill-current text-primary" />;
-                  cardStyle = "border-primary/45 bg-primary/5 hover:border-primary";
-                } else if (isLocked) {
-                  statusIcon = <Lock className="size-5 text-muted-foreground/60" />;
-                  cardStyle = "border-dashed border-border";
-                }
-
-                return (
-                  <li key={lesson.id}>
-                    {isLocked ? (
-                      <div className={`flex min-h-16 items-center gap-3.5 rounded-2xl border p-4 ${cardStyle}`}>
-                        <span className="shrink-0">{statusIcon}</span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Aula {i + 1}, bloqueada
-                          </p>
-                          <h3 className="mt-0.5 font-semibold leading-snug text-muted-foreground">
-                            {lesson.title}
-                          </h3>
-                        </div>
-                      </div>
-                    ) : (
-                      <Link
-                        to="/modulos/$slug/aula/$lessonSlug"
-                        params={{ slug, lessonSlug: lesson.slug }}
-                        className={`flex min-h-16 items-center gap-3.5 rounded-2xl border p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ${cardStyle}`}
-                      >
-                        <span className="shrink-0">{statusIcon}</span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Aula {i + 1}
-                            {lessonComplete ? ", concluída" : isActive ? ", próxima" : ""}
-                          </p>
-                          <h3 className="mt-0.5 font-bold leading-snug">{lesson.title}</h3>
-                        </div>
-                        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+          <section className="space-y-3">
+            <h2 className="text-xl font-extrabold">Aulas</h2>
+            <div className="sm:soft-card max-sm:-mx-2 sm:p-3">
+              <LessonList
+                moduleSlug={slug}
+                lessons={lessons}
+                completedIds={completedLessonIds}
+                size="md"
+              />
+            </div>
           </section>
 
           {/* Etapas Finais do Módulo */}
-          <section className="space-y-4">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <ListChecks className="size-5 text-primary" aria-hidden /> Conclusão do módulo
-            </h2>
+          <section className="space-y-3">
+            <h2 className="text-xl font-extrabold">Conclusão do módulo</h2>
 
             <div className="space-y-2.5">
               {/* Etapa 1: Revisão do Módulo */}
@@ -409,10 +360,7 @@ function ModulePage() {
                         <div className="flex items-center gap-1 text-sm font-medium text-success">
                           Simulado aprovado com {bestScore}%
                         </div>
-                        <Button
-                          asChild
-                          className="w-full"
-                        >
+                        <Button asChild className="w-full">
                           <Link to="/certificados">
                             <Award /> Ver certificado
                           </Link>

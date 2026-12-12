@@ -1,26 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import {
-  Check,
-  Play,
-  Pause,
-  CheckCircle2,
-  Circle,
-  Lock,
-  ChevronRight,
-  AlertCircle,
-  ArrowLeft,
-  Target,
-  ListChecks,
-  Shield,
-  X,
-} from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, AlertCircle, ArrowLeft, Shield, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { LessonList } from "@/components/lesson/LessonList";
+import { LessonSteps } from "@/components/lesson/LessonSteps";
+import { VideoStep, type StepResult } from "@/components/lesson/VideoStep";
 import { Button } from "@/components/ui/button";
-import { useLearningPath, useRole } from "@/hooks/use-platform";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLearningPath, useProgress, useRole } from "@/hooks/use-platform";
 import { useAuth } from "@/hooks/use-auth";
 import {
   fetchLessonActivities,
@@ -34,14 +24,7 @@ import {
   completeModuleReview,
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
-import { getLessonRequiredSteps, videoRequiredSeconds } from "@/lib/lesson-steps";
-
-function formatRemaining(seconds: number): string {
-  const total = Math.max(0, Math.ceil(seconds));
-  const minutes = Math.floor(total / 60);
-  const rest = total % 60;
-  return minutes > 0 ? `${minutes} min ${rest.toString().padStart(2, "0")} s` : `${rest} s`;
-}
+import { getLessonRequiredSteps, type ActiveLessonStep } from "@/lib/lesson-steps";
 
 function formatSlugLabel(slug: string): string {
   return slug
@@ -90,6 +73,11 @@ function StudyPage() {
     window.location.search.includes("admin_preview=true") &&
     isStaff;
   const { states, isLoading: pathLoading } = useLearningPath(isAdminPreview);
+  const { data: progress } = useProgress();
+  const completedIds = useMemo(
+    () => new Set((progress ?? []).filter((p) => p.completed_at).map((p) => p.lesson_id)),
+    [progress],
+  );
   const state = states.find((item) => item.module.slug === slug);
   const isLocked = !!state && !state.unlocked && !isStaff;
 
@@ -102,7 +90,7 @@ function StudyPage() {
   const isRevisao = lessonSlug === "revisao";
   const lesson = state?.lessons.find((item) => item.slug === lessonSlug) ?? null;
   const requiredSteps = useMemo(() => getLessonRequiredSteps(), []);
-  const [activeStep, setActiveStep] = useState<string>("video");
+  const [activeStep, setActiveStep] = useState<ActiveLessonStep>("video");
 
   const { data: moduleReview, isLoading: reviewLoading } = useQuery({
     queryKey: ["module-review", state?.module.id],
@@ -116,7 +104,7 @@ function StudyPage() {
     enabled: !isRevisao && !!user && !!lesson?.id,
   });
 
-  const { data: databaseActivities } = useQuery({
+  const { data: databaseActivities, isLoading: activitiesLoading } = useQuery({
     queryKey: ["lesson-activities", lesson?.id],
     queryFn: () => fetchLessonActivities(lesson!.id),
     enabled: !isRevisao && !!lesson?.id,
@@ -140,49 +128,40 @@ function StudyPage() {
   const canSave = !!user && !isAdminPreview;
   const lessonId = lesson?.id;
   const inFlightRef = useRef(false);
-  const retryAtRef = useRef(0);
   const initialStepSetFor = useRef<string | null>(null);
 
   // Opening the lesson starts the server-side study clock used to validate the video step.
   useEffect(() => {
     inFlightRef.current = false;
-    retryAtRef.current = 0;
     if (!canSave || !lessonId || isRevisao) return;
     startLesson(lessonId)
       .then(() => refetchStepProgress())
       .catch((error) => console.error("start_lesson failed", error));
   }, [canSave, lessonId, isRevisao, refetchStepProgress]);
 
-  /** Completes a step on the server. Returns true when the step is (now) complete. */
+  /** Completes a step on the server, or tells how much study time is still missing. */
   const handleStepComplete = useCallback(
-    async (step: "video" | "interaction", manual = false): Promise<boolean> => {
-      if (!lesson) return false;
-      if (!canSave) return true;
-      if (inFlightRef.current) return false;
-      if (!manual && Date.now() < retryAtRef.current) return false;
+    async (step: ActiveLessonStep): Promise<StepResult> => {
+      const notSaved = { completed: false, remainingSeconds: null };
+      if (!lessonId) return notSaved;
+      if (!canSave) return { completed: true, remainingSeconds: 0 };
+      if (inFlightRef.current) return notSaved;
 
       inFlightRef.current = true;
       try {
-        const result = await completeLessonStep(lesson.id, step);
-        if (!result.completed) {
-          retryAtRef.current = Date.now() + Math.max(5, result.remaining_seconds) * 1000;
-          toast.info(
-            `Continue estudando: faltam ${formatRemaining(result.remaining_seconds)} para concluir o vídeo.`,
-          );
-          return false;
-        }
-        await refetchStepProgress();
-        return true;
+        const result = await completeLessonStep(lessonId, step);
+        if (result.completed) await refetchStepProgress();
+        return { completed: result.completed, remainingSeconds: result.remaining_seconds };
       } catch (error: any) {
-        retryAtRef.current = Date.now() + 10_000;
         toast.error(error?.message ?? "Não foi possível salvar seu progresso.");
-        return false;
+        return notSaved;
       } finally {
         inFlightRef.current = false;
       }
     },
-    [lesson, canSave, refetchStepProgress],
+    [lessonId, canSave, refetchStepProgress],
   );
+  const completeVideo = useCallback(() => handleStepComplete("video"), [handleStepComplete]);
 
   const handleFinishLesson = useCallback(async () => {
     if (!lesson || !state) return;
@@ -207,6 +186,9 @@ function StudyPage() {
     toast.success("Aula concluída.");
     navigate({ to: "/modulos/$slug", params: { slug } });
   }, [user, lesson, state, canSave, qc, navigate, slug, isAdminPreview]);
+
+  // The lesson list moves between lessons without leaving this page.
+  useEffect(() => setActiveStep("video"), [lessonId]);
 
   // Open the first incomplete step once per lesson; later refetches must not move the student.
   useEffect(() => {
@@ -315,7 +297,9 @@ function StudyPage() {
             params={{ slug }}
             className="-mb-4 -mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <ArrowLeft className="size-4" aria-hidden /> Voltar para o módulo
+            <ArrowLeft className="size-4 shrink-0" aria-hidden />
+            <span className="sr-only">Voltar para o módulo </span>
+            {state.module.title}
           </Link>
           <div className="space-y-3">
             <h1 className="text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">
@@ -326,9 +310,7 @@ function StudyPage() {
 
           <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
             <div className="soft-card card-pad">
-              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <CheckCircle2 className="size-5 text-success" /> Conceitos essenciais
-              </h2>
+              <h2 className="text-lg font-bold">Conceitos essenciais</h2>
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
                 {reviewData.key_concepts.map((concept, index) => (
                   <li key={index} className="flex gap-2.5">
@@ -339,9 +321,7 @@ function StudyPage() {
               </ul>
             </div>
             <div className="soft-card card-pad">
-              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Target className="size-5 text-primary" /> Pontos importantes
-              </h2>
+              <h2 className="text-lg font-bold">Pontos importantes</h2>
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
                 {reviewData.key_points.map((point, index) => (
                   <li key={index} className="flex gap-2.5">
@@ -361,7 +341,10 @@ function StudyPage() {
               <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-foreground/80">
                 {reviewData.common_mistakes.map((mistake, index) => (
                   <li key={index} className="flex gap-2.5">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden />
+                    <span
+                      className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive"
+                      aria-hidden
+                    />
                     <span>{mistake}</span>
                   </li>
                 ))}
@@ -370,28 +353,30 @@ function StudyPage() {
           )}
 
           {reviewData.algorithm?.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-                <ListChecks className="size-5 text-primary" /> Passo a passo
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {reviewData.algorithm.map((stepItem, index) => (
-                  <div
-                    key={index}
-                    className="flex gap-3.5 rounded-2xl border border-border bg-card p-4"
-                  >
-                    <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground font-extrabold shrink-0 text-sm">
-                      {stepItem.step}
-                    </span>
-                    <div className="space-y-1">
-                      <h3 className="font-bold text-foreground">{stepItem.title}</h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-5">
+              <h2 className="text-xl font-extrabold">Passo a passo</h2>
+              <ol>
+                {reviewData.algorithm.map((stepItem, index) => {
+                  const isLast = index === reviewData.algorithm.length - 1;
+                  return (
+                    <li key={index} className={`relative pl-14 ${isLast ? "" : "pb-7"}`}>
+                      {!isLast && (
+                        <span
+                          className="absolute bottom-0 left-[17px] top-5 w-0.5 bg-border"
+                          aria-hidden
+                        />
+                      )}
+                      <span className="absolute left-0 top-0 grid size-9 place-items-center rounded-full bg-primary text-sm font-bold tabular-nums text-primary-foreground ring-4 ring-background">
+                        {stepItem.step}
+                      </span>
+                      <h3 className="pt-1.5 font-bold leading-snug">{stepItem.title}</h3>
+                      <p className="mt-1 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
                         {stepItem.description}
                       </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
           )}
 
@@ -421,18 +406,29 @@ function StudyPage() {
     );
   }
 
-  const getStepStatus = (step: string) => {
-    const isCompleted =
-      stepProgress?.some((item) => item.step === step && item.completed_at) ?? false;
-    const stepIndex = requiredSteps.indexOf(step as "video" | "interaction");
-    const isUnlocked = requiredSteps
-      .slice(0, stepIndex)
-      .every(
-        (previous) =>
-          stepProgress?.some((item) => item.step === previous && item.completed_at) ?? false,
-      );
-    return { isCompleted, isUnlocked };
-  };
+  const isStepComplete = (step: ActiveLessonStep) =>
+    stepProgress?.some((item) => item.step === step && item.completed_at) ?? false;
+  const steps = requiredSteps.map((step, index) => ({
+    step,
+    isCompleted: isStepComplete(step),
+    isUnlocked: requiredSteps.slice(0, index).every(isStepComplete),
+  }));
+
+  const lessonHeader = (
+    <div className="space-y-4 sm:space-y-5">
+      <div>
+        <h1 className="text-balance break-words text-2xl font-extrabold leading-tight sm:text-3xl">
+          {lesson.title}
+        </h1>
+        {lesson.description && (
+          <p className="mt-2 break-words text-pretty leading-relaxed text-muted-foreground">
+            {lesson.description}
+          </p>
+        )}
+      </div>
+      <LessonSteps steps={steps} activeStep={activeStep} onSelect={setActiveStep} />
+    </div>
+  );
 
   return (
     <AppShell>
@@ -462,78 +458,70 @@ function StudyPage() {
           </div>
         )}
 
-        <div className="-mb-3 -mt-2 flex flex-wrap items-center justify-between gap-x-4">
-          <Link
-            to="/modulos/$slug"
-            params={{ slug }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
+        <Link
+          to="/modulos/$slug"
+          params={{ slug }}
+          className="-mb-3 -mt-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden />
+          <span className="sr-only">Voltar para o módulo </span>
+          {state.module.title}
+        </Link>
+
+        <div className="grid items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-6">
+            {activeStep === "video" ? (
+              <VideoStep
+                key={lesson.id}
+                lesson={lesson}
+                isCompleted={isStepComplete("video")}
+                serverTracked={canSave}
+                onComplete={completeVideo}
+                onNext={() => setActiveStep("interaction")}
+              >
+                {lessonHeader}
+              </VideoStep>
+            ) : (
+              <div className="space-y-5 sm:space-y-6">
+                {lessonHeader}
+                {activitiesLoading ? (
+                  <Skeleton className="h-80 w-full rounded-2xl" />
+                ) : (
+                  <InteractionStep
+                    key={lesson.id}
+                    databaseActivities={databaseActivities}
+                    onComplete={() => handleStepComplete("interaction")}
+                    isCompleted={isStepComplete("interaction")}
+                    onNext={handleFinishLesson}
+                  />
+                )}
+              </div>
+            )}
+            <ReferenceList references={references} />
+          </div>
+
+          <aside
+            aria-labelledby="module-lessons"
+            className="sm:soft-card max-sm:border-t max-sm:border-border max-sm:pt-5 sm:p-3"
           >
-            <ArrowLeft className="size-4" aria-hidden /> Voltar para o módulo
-          </Link>
-          <div className="hidden text-sm text-muted-foreground sm:block">
-            {state.module.title}
-          </div>
+            <div className="flex items-baseline justify-between gap-3 sm:px-2 sm:pt-1.5">
+              <h2 id="module-lessons" className="text-base font-bold">
+                Aulas do módulo
+              </h2>
+              <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                {state.completedCount} de {state.lessons.length}
+              </span>
+            </div>
+            <div className="mt-2 max-sm:-mx-2">
+              <LessonList
+                moduleSlug={slug}
+                lessons={state.lessons}
+                completedIds={completedIds}
+                currentLessonId={lesson.id}
+              />
+            </div>
+          </aside>
         </div>
-
-        <div>
-          <h1 className="text-balance break-words text-2xl font-extrabold leading-tight sm:text-3xl">
-            {lesson.title}
-          </h1>
-          {lesson.description && (
-            <p className="mt-2 break-words text-pretty leading-relaxed text-muted-foreground">
-              {lesson.description}
-            </p>
-          )}
-        </div>
-
-        <div className="border-b border-border">
-          <div className="-mb-px flex">
-            {requiredSteps.map((step) => {
-              const { isCompleted, isUnlocked } = getStepStatus(step);
-              const isActive = activeStep === step;
-              return (
-                <button
-                  key={step}
-                  onClick={() => isUnlocked && setActiveStep(step)}
-                  disabled={!isUnlocked}
-                  className={`flex items-center min-h-12 flex-1 justify-center gap-2 border-b-2 px-4 text-sm font-semibold transition-colors select-none outline-none focus-visible:bg-muted sm:flex-none ${isActive ? "border-primary text-primary" : isCompleted ? "border-transparent text-success" : isUnlocked ? "border-transparent text-muted-foreground hover:text-foreground" : "border-transparent text-muted-foreground/70 cursor-not-allowed"}`}
-                >
-                  {isCompleted ? (
-                    <CheckCircle2 className="size-4 shrink-0" />
-                  ) : isActive ? (
-                    <Circle className="size-4 shrink-0 fill-primary/10" />
-                  ) : (
-                    <Lock className="size-4 shrink-0 opacity-60" />
-                  )}
-                  <span>{step === "video" ? "Vídeo" : "Atividade"}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="sm:card-pad sm:rounded-3xl sm:border sm:border-border sm:bg-card">
-          {activeStep === "video" && (
-            <VideoStep
-              lesson={lesson}
-              onComplete={(manual) => handleStepComplete("video", manual)}
-              status={getStepStatus("video")}
-              serverTracked={canSave}
-              onNext={() => setActiveStep("interaction")}
-            />
-          )}
-          {activeStep === "interaction" && (
-            <InteractionStep
-              lesson={lesson}
-              databaseActivities={databaseActivities}
-              onComplete={() => handleStepComplete("interaction", true)}
-              status={getStepStatus("interaction")}
-              onNext={handleFinishLesson}
-            />
-          )}
-        </div>
-
-        <ReferenceList references={references} />
       </div>
     </AppShell>
   );
@@ -568,219 +556,15 @@ function ReferenceList({ references }: { references: any[] | undefined }) {
   );
 }
 
-function toYoutubeEmbedUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const clean = url.trim();
-  const embedMatch = clean.match(/youtube\.com\/embed\/([^?&]+)/);
-  if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}?rel=0&modestbranding=1`;
-  const regExp =
-    /^.*(?:(?:youtu\.be\/|v\/|vi\/|u\/\w\/|embed\/|shorts\/)|(?:(?:watch)?\?v(?:i)?=|\&v(?:i)?=))([^#\&\?]*).*/;
-  const match = clean.match(regExp);
-  const id =
-    match && match[1].length === 11
-      ? match[1]
-      : clean.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(clean)
-        ? clean
-        : null;
-  return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
-}
-
-function VideoStep({
-  lesson,
-  onComplete,
-  status,
-  serverTracked,
-  onNext,
-}: {
-  lesson: any;
-  onComplete: (manual?: boolean) => Promise<boolean>;
-  status: any;
-  serverTracked: boolean;
-  onNext: () => void;
-}) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [playbackRate] = useState(1);
-  const [isConfirming, setIsConfirming] = useState(false);
-  const playerRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<any>(null);
-  const duration = lesson.video_duration_seconds || 300;
-  // Same rule the server applies (80% of the video, at least 30s), capped to the timer length.
-  const requiredTime = Math.min(videoRequiredSeconds(lesson.video_duration_seconds), duration);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(`video-pos-${lesson.id}`);
-    if (saved) setCurrentTime(Math.min(Number(saved), Math.max(0, duration - 5)));
-  }, [lesson.id, duration]);
-
-  useEffect(() => {
-    if (isPlaying) {
-      intervalRef.current = setInterval(() => {
-        setCurrentTime((previous) => {
-          const next = previous + playbackRate;
-          localStorage.setItem(`video-pos-${lesson.id}`, String(next));
-          if (next >= requiredTime && !status.isCompleted) void onComplete();
-          if (next >= duration) {
-            setIsPlaying(false);
-            clearInterval(intervalRef.current);
-            return duration;
-          }
-          return next;
-        });
-      }, 1000);
-    } else if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isPlaying, playbackRate, duration, requiredTime, status.isCompleted, lesson.id, onComplete]);
-
-  const formatTime = (seconds: number) =>
-    `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60)
-      .toString()
-      .padStart(2, "0")}`;
-  const reachedLocally = currentTime >= requiredTime;
-  // Logged-in students advance only after the server confirms the step.
-  const isCompletedAuto = status.isCompleted || (!serverTracked && reachedLocally);
-  const awaitingServer = serverTracked && reachedLocally && !status.isCompleted;
-  const confirmStep = async () => {
-    setIsConfirming(true);
-    try {
-      await onComplete(true);
-    } finally {
-      setIsConfirming(false);
-    }
-  };
-  const embedUrl = toYoutubeEmbedUrl(lesson.video_url);
-
-  return (
-    <div className="space-y-4 sm:space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Vídeo explicativo</h2>
-        <span className="text-sm tabular-nums text-muted-foreground">
-          Progresso: {Math.round((currentTime / duration) * 100)}%
-        </span>
-      </div>
-
-      {embedUrl ? (
-        <div
-          ref={playerRef}
-          className="relative -mx-4 aspect-video overflow-hidden bg-black sm:mx-0 sm:rounded-2xl"
-        >
-          <iframe
-            key={embedUrl}
-            className="absolute inset-0 h-full w-full"
-            src={embedUrl}
-            title={lesson.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        </div>
-      ) : lesson.video_url ? (
-        <div className="aspect-video rounded-2xl border border-border bg-muted/40 flex flex-col items-center justify-center gap-3 text-center p-6">
-          <AlertCircle className="size-8 text-muted-foreground" />
-          <p className="text-sm font-bold">Não foi possível exibir este vídeo aqui.</p>
-          <a
-            href={lesson.video_url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-bold text-primary underline"
-          >
-            Abrir vídeo no YouTube
-          </a>
-        </div>
-      ) : (
-        <div className="aspect-video rounded-2xl border border-dashed border-border bg-muted/30 flex flex-col items-center justify-center gap-2 text-center p-6">
-          <Play className="size-10 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">Nenhum vídeo cadastrado para esta aula.</p>
-        </div>
-      )}
-
-      <div className="flex flex-col items-stretch justify-between gap-2 text-sm sm:flex-row sm:items-center sm:gap-4">
-        <div className="flex shrink-0 items-center justify-between sm:justify-start gap-3">
-          <button
-            type="button"
-            onClick={() => setIsPlaying((value) => !value)}
-            aria-label={
-              isPlaying
-                ? "Pausar contagem do tempo de estudo"
-                : "Iniciar contagem do tempo de estudo"
-            }
-            className="flex min-h-11 items-center gap-2 rounded-full border border-border px-4 font-semibold outline-none transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40"
-          >
-            {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
-            <span>{isPlaying ? "Pausar contagem" : "Contar tempo"}</span>
-          </button>
-          <span className="tabular-nums text-muted-foreground">
-            {formatTime(currentTime)} / {formatTime(duration)}
-          </span>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max={duration}
-          value={currentTime}
-          onChange={(event) => {
-            const value = Number(event.target.value);
-            setCurrentTime(value);
-            localStorage.setItem(`video-pos-${lesson.id}`, String(value));
-          }}
-          aria-label="Progresso do tempo de estudo do vídeo"
-          className="h-11 w-full cursor-pointer accent-primary sm:w-auto sm:flex-1"
-        />
-      </div>
-
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-muted p-4 sm:flex-row sm:items-center">
-        <div className="flex gap-2.5">
-          <CheckCircle2
-            className={`size-5 mt-0.5 shrink-0 ${isCompletedAuto ? "text-success" : "text-muted-foreground/60"}`}
-          />
-          <div>
-            <p className="font-bold">Conclusão da etapa</p>
-            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
-              {isCompletedAuto
-                ? "Etapa concluída. Avance para a atividade."
-                : awaitingServer
-                  ? "Confirmando seu tempo de estudo. Se ainda faltar tempo, continue assistindo e confirme de novo."
-                  : "Assista ao vídeo com a contagem de tempo ativa para concluir esta etapa automaticamente."}
-            </p>
-          </div>
-        </div>
-        {awaitingServer ? (
-          <Button
-            onClick={confirmStep}
-            loading={isConfirming}
-            loadingText="Confirmando..."
-            className="w-full shrink-0 sm:w-auto"
-          >
-            Confirmar conclusão
-          </Button>
-        ) : (
-          <Button
-            onClick={onNext}
-            disabled={!isCompletedAuto}
-            className="w-full shrink-0 sm:w-auto"
-          >
-            Ir para a atividade <ChevronRight />
-          </Button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function InteractionStep({
-  lesson,
   databaseActivities,
   onComplete,
-  status,
+  isCompleted,
   onNext,
 }: {
-  lesson: any;
   databaseActivities: any;
-  onComplete: () => Promise<boolean>;
-  status: any;
+  onComplete: () => Promise<StepResult>;
+  isCompleted: boolean;
   onNext: () => Promise<void>;
 }) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -842,14 +626,12 @@ function InteractionStep({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="sm:soft-card sm:card-pad space-y-5">
       <div>
-        <p className="text-sm text-muted-foreground">
-          Escolha a alternativa mais adequada para concluir a aula.
-        </p>
-        <h2 className="mt-2 text-pretty text-lg font-bold leading-snug tracking-tight sm:text-xl">
+        <h2 className="text-pretty text-lg font-bold leading-snug tracking-tight sm:text-xl">
           {activeActivity.prompt}
         </h2>
+        <p className="mt-2 text-sm text-muted-foreground">Escolha a alternativa mais adequada.</p>
       </div>
       <div className="space-y-2.5">
         {activeActivity.options.map((option: string, index: number) => {
@@ -858,7 +640,8 @@ function InteractionStep({
           let style = "border-border bg-card text-foreground hover:border-primary/40";
           if (submitted) {
             if (isCorrect) style = "border-success bg-success/10 text-foreground";
-            else if (isSelected) style =
+            else if (isSelected)
+              style =
                 "border-destructive bg-destructive/10 text-foreground motion-safe:animate-nudge";
             else style = "border-border text-muted-foreground";
           } else if (isSelected)
@@ -902,7 +685,9 @@ function InteractionStep({
           <p className="font-bold">
             {revealed.correct ? "Resposta correta" : "Resposta incorreta"}
           </p>
-          <p className="mt-1 text-pretty leading-relaxed text-foreground/80">{revealed.explanation}</p>
+          <p className="mt-1 text-pretty leading-relaxed text-foreground/80">
+            {revealed.explanation}
+          </p>
           {!revealed.correct && (
             <Button
               variant="outline"
@@ -921,7 +706,11 @@ function InteractionStep({
 
       <div className="flex justify-end border-t border-border pt-5">
         {!submitted ? (
-          <Button onClick={handleSubmit} disabled={selectedIdx === null} className="w-full sm:w-auto">
+          <Button
+            onClick={handleSubmit}
+            disabled={selectedIdx === null}
+            className="w-full sm:w-auto"
+          >
             Confirmar resposta
           </Button>
         ) : (
@@ -929,7 +718,7 @@ function InteractionStep({
             onClick={finish}
             loading={isFinishing}
             loadingText="Concluindo..."
-            disabled={!revealed?.correct && !status.isCompleted}
+            disabled={!revealed?.correct && !isCompleted}
             className="w-full sm:w-auto"
           >
             Concluir aula <ChevronRight />
