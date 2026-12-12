@@ -1,146 +1,92 @@
-import React from "react";
-import {
-  Award,
-  Lock,
-  CheckCircle2,
-  Sparkles,
-  Flame,
-  BookOpen,
-  Target,
-  ShieldCheck,
-} from "lucide-react";
-import { Achievement } from "@/lib/platform";
+import type { ReactNode } from "react";
+import { Award, BookOpen, Flame, GraduationCap, Target } from "lucide-react";
+import type { AchievementKey, AchievementStatus } from "@/lib/gamification";
+import { cn } from "@/lib/utils";
 
-interface AchievementProgress {
-  userAchievements: Achievement[];
-  completedModulesCount: number;
-  totalModulesCount: number;
-  certificatesCount: number;
-  highScore: number;
+export const ACHIEVEMENT_ICONS: Record<AchievementKey, (className?: string) => ReactNode> = {
+  first_module: (c) => <BookOpen className={c} />,
+  high_score: (c) => <Target className={c} />,
+  certified_student: (c) => <Award className={c} />,
+  study_streak: (c) => <Flame className={c} />,
+  final_master: (c) => <GraduationCap className={c} />,
+};
+
+function progressLabel(a: AchievementStatus): string {
+  if (a.unit === "percent") return `Melhor nota: ${a.current}% de ${a.target}%`;
+  if (a.unit === "days") return `${a.current} de ${a.target} dias`;
+  return `${a.current} de ${a.target}`;
 }
 
-type ProfileAchievementsProps = AchievementProgress;
-
-export interface AchievementDefinition {
-  key: string;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  hint: string;
-}
-
-export const ALL_ACHIEVEMENTS: AchievementDefinition[] = [
-  {
-    key: "first_module",
-    title: "Primeiro Módulo",
-    description: "Concluiu seu primeiro módulo de primeiros socorros.",
-    icon: <BookOpen className="size-5 text-amber-500" />,
-    hint: "Conclua seu primeiro módulo para desbloquear.",
-  },
-  {
-    key: "high_score",
-    title: "Excelência no Simulado",
-    description: "Atingiu 90% ou mais no simulado final de um módulo.",
-    icon: <Target className="size-5 text-emerald-500" />,
-    hint: "Obtenha nota igual ou superior a 90% em um simulado.",
-  },
-  {
-    key: "certified_student",
-    title: "Aluno Certificado",
-    description: "Emitiu seu primeiro certificado educacional oficial.",
-    icon: <ShieldCheck className="size-5 text-primary" />,
-    hint: "Emitir seu primeiro certificado oficial no sistema.",
-  },
-  {
-    key: "study_streak",
-    title: "Sequência de Estudos",
-    description: "Manteve frequência e constância de estudos na plataforma.",
-    icon: <Flame className="size-5 text-orange-500" />,
-    hint: "Estude por dias consecutivos para manter a sequência.",
-  },
-  {
-    key: "final_master",
-    title: "Formação Integral",
-    description: "Concluiu integralmente todos os módulos do S.O.S Saber.",
-    icon: <Sparkles className="size-5 text-amber-400" />,
-    hint: "Conclua todos os módulos da grade curricular.",
-  },
-];
-
-/** Single source for unlocked achievements, shared by the dashboard and the profile. */
-export function getUnlockedAchievementKeys({
-  userAchievements = [],
-  completedModulesCount = 0,
-  totalModulesCount = 0,
-  certificatesCount = 0,
-  highScore = 0,
-}: AchievementProgress): Set<string> {
-  const unlockedKeys = new Set<string>();
-
-  // Mark unlocked from DB records
-  userAchievements.forEach((a) => unlockedKeys.add(a.achievement_key));
-
-  // Also auto-evaluate real progression thresholds
-  if (completedModulesCount >= 1) unlockedKeys.add("first_module");
-  if (certificatesCount >= 1) unlockedKeys.add("certified_student");
-  if (highScore >= 90) unlockedKeys.add("high_score");
-  if (totalModulesCount > 0 && completedModulesCount >= totalModulesCount)
-    unlockedKeys.add("final_master");
-
-  return unlockedKeys;
-}
-
-export function ProfileAchievements(props: ProfileAchievementsProps) {
-  const unlockedKeys = getUnlockedAchievementKeys(props);
+export function ProfileAchievements({ achievements }: { achievements: AchievementStatus[] }) {
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  // Unlocked first, so the page opens on what the student already earned.
+  const ordered = [...achievements].sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
 
   return (
-    <div className="soft-card border border-border bg-card/70 backdrop-blur-md rounded-3xl p-6 space-y-4 shadow-xs">
-      <div className="flex items-center justify-between">
-        <h3 className="font-extrabold text-base text-foreground flex items-center gap-2">
-          <Award className="size-4 text-amber-500" /> Conquistas Educacionais
-        </h3>
-        <span className="text-xs font-mono font-bold text-muted-foreground">
-          {unlockedKeys.size} de {ALL_ACHIEVEMENTS.length} Desbloqueadas
+    <section aria-labelledby="conquistas-title" className="space-y-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="conquistas-title" className="text-lg font-bold tracking-tight">
+          Conquistas
+        </h2>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {unlockedCount} de {achievements.length}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-        {ALL_ACHIEVEMENTS.map((ach) => {
-          const isUnlocked = unlockedKeys.has(ach.key);
-
+      <ul className="space-y-4">
+        {ordered.map((a) => {
+          const percent = a.target > 0 ? Math.round((a.current / a.target) * 100) : 0;
           return (
-            <div
-              key={ach.key}
-              className={`p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${
-                isUnlocked
-                  ? "bg-card border-border shadow-xs"
-                  : "bg-muted/30 border-dashed border-border opacity-70"
-              }`}
-            >
-              <div
-                className={`size-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                  isUnlocked ? "bg-muted/80" : "bg-muted/50 text-muted-foreground"
-                }`}
+            <li key={a.key} className="flex items-start gap-3.5">
+              <span
+                className={cn(
+                  "grid size-11 shrink-0 place-items-center rounded-full",
+                  a.unlocked
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
+                    : "border border-dashed border-border text-muted-foreground/60",
+                )}
+                aria-hidden
               >
-                {isUnlocked ? ach.icon : <Lock className="size-4 text-muted-foreground" />}
-              </div>
-
-              <div className="min-w-0 space-y-0.5">
-                <div className="flex items-center gap-1.5">
-                  <h4 className="font-extrabold text-xs text-foreground break-words">
-                    {ach.title}
-                  </h4>
-                  {isUnlocked && <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />}
-                </div>
-
-                <p className="text-[11px] text-muted-foreground leading-snug">
-                  {isUnlocked ? ach.description : ach.hint}
+                {ACHIEVEMENT_ICONS[a.key]("size-[18px]")}
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <p
+                  className={cn(
+                    "text-sm font-semibold leading-snug",
+                    !a.unlocked && "text-muted-foreground",
+                  )}
+                >
+                  {a.title}
+                  <span className="sr-only">{a.unlocked ? " (desbloqueada)" : " (bloqueada)"}</span>
                 </p>
+                <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+                  {a.unlocked ? a.description : a.hint}
+                </p>
+                {!a.unlocked && (
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <div
+                      className="h-1 flex-1 overflow-hidden rounded-full bg-muted"
+                      role="progressbar"
+                      aria-valuenow={percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Progresso: ${progressLabel(a)}`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-primary/60"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {progressLabel(a)}
+                    </span>
+                  </div>
+                )}
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

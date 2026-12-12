@@ -55,6 +55,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
 
   --animate-float: float 6s ease-in-out infinite;
+  --animate-trail-pulse: trail-pulse 2.4s ease-out infinite;
 
   @keyframes float {
     0%,
@@ -63,6 +64,17 @@
     }
     50% {
       transform: translateY(-20px);
+    }
+  }
+
+  /* Current stop on the profile learning path. */
+  @keyframes trail-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 40%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 10px transparent;
     }
   }
 }

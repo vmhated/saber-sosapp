@@ -7,7 +7,10 @@ interface GamificationCardProps {
   avatarUrl?: string | null;
   level: number;
   xp: number;
-  nextLevelXp: number;
+  xpToNext: number;
+  /** Progress inside the current level, 0–100. */
+  progressPercent: number;
+  isMaxLevel?: boolean;
 }
 
 export function GamificationCard({
@@ -15,9 +18,11 @@ export function GamificationCard({
   avatarUrl,
   level,
   xp,
-  nextLevelXp,
+  xpToNext,
+  progressPercent,
+  isMaxLevel,
 }: GamificationCardProps) {
-  const percent = Math.min(100, Math.round((xp / nextLevelXp) * 100));
+  const percent = progressPercent;
   const initials = name.slice(0, 2).toUpperCase();
 
   return (
@@ -44,7 +49,7 @@ export function GamificationCard({
               <Zap className="size-2.5 sm:size-3 text-amber-500 fill-amber-500" /> {xp} XP
             </span>
             <span className="truncate">
-              {nextLevelXp - xp} XP para nv. {level + 1}
+              {isMaxLevel ? "Nível máximo" : `${xpToNext} XP para nv. ${level + 1}`}
             </span>
           </div>
           <Progress value={percent} className="h-1.5 bg-primary/5" />

@@ -1,17 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  useProfile,
-  useCertificates,
-  useLearningPath,
-  useAchievements,
-  useAttempts,
-} from "@/hooks/use-platform";
-import { getXpProgressForLevel } from "@/components/profile/ProfileHero";
-import {
-  ALL_ACHIEVEMENTS,
-  getUnlockedAchievementKeys,
-} from "@/components/profile/ProfileAchievements";
+import { useProfile, useCertificates, useLearningPath } from "@/hooks/use-platform";
+import { useGamification } from "@/hooks/use-gamification";
+import { ACHIEVEMENT_ICONS } from "@/components/profile/ProfileAchievements";
 import { ContinuarAprendendoCard } from "@/components/dashboard/ContinuarAprendendoCard";
 import { GamificationCard } from "@/components/dashboard/GamificationCard";
 import { SmartNextStep } from "@/components/dashboard/SmartNextStep";
@@ -42,21 +33,10 @@ function DashboardPage() {
   const { user } = useAuth();
   const { data: profile, isLoading: isLoadingProfile } = useProfile();
   const { states, isLoading: isLoadingPath } = useLearningPath();
-  const { data: userAchievements } = useAchievements();
   const { data: certificates } = useCertificates();
-  const { data: attempts } = useAttempts();
-
-  // Same rules as the profile page, so both screens always agree.
-  const unlockedAchievements = useMemo(() => {
-    const keys = getUnlockedAchievementKeys({
-      userAchievements: userAchievements ?? [],
-      completedModulesCount: states.filter((s) => s.passed).length,
-      totalModulesCount: states.length,
-      certificatesCount: certificates?.length ?? 0,
-      highScore: (attempts ?? []).reduce((max, a) => Math.max(max, Number(a.score) || 0), 0),
-    });
-    return ALL_ACHIEVEMENTS.filter((a) => keys.has(a.key));
-  }, [userAchievements, states, certificates, attempts]);
+  // Same XP and achievement rules as the profile page, so both screens always agree.
+  const gamification = useGamification();
+  const unlockedAchievements = gamification.achievements.filter((a) => a.unlocked);
 
   // Calculate current/active learning state
   const activeState = useMemo(() => {
@@ -123,9 +103,11 @@ function DashboardPage() {
           <GamificationCard
             name={profile?.full_name || user?.email?.split("@")[0] || "Aluno"}
             avatarUrl={profile?.avatar_url}
-            level={profile?.level || 1}
-            xp={profile?.xp || 0}
-            nextLevelXp={getXpProgressForLevel(profile?.xp || 0, profile?.level || 1).nextLevelXp}
+            level={gamification.level.level}
+            xp={gamification.xp.total}
+            xpToNext={gamification.level.xpToNext}
+            progressPercent={gamification.level.progressPercent}
+            isMaxLevel={gamification.level.nextThreshold === null}
           />
           <SmartNextStep recommendation={activeState?.smartRecommendation || null} />
         </div>
@@ -144,7 +126,7 @@ function DashboardPage() {
               unlockedAchievements.slice(0, 3).map((achievement) => (
                 <div key={achievement.key} className="flex items-center gap-3">
                   <div className="size-9 sm:size-10 rounded-full bg-accent flex items-center justify-center shrink-0">
-                    {achievement.icon}
+                    {ACHIEVEMENT_ICONS[achievement.key]("size-[18px] text-primary")}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold truncate">{achievement.title}</p>
