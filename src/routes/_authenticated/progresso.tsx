@@ -70,7 +70,7 @@ function ProgressoPage() {
         ]}
       />
 
-      <div className="grid items-start gap-10 pt-2 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 items-start gap-10 pt-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         {/* Module breakdown */}
         <section className="space-y-4">
           <h2 className="flex items-center gap-2 text-xl font-extrabold">

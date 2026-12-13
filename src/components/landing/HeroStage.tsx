@@ -58,11 +58,11 @@ export function HeroStage({ facts }: { facts: { value: string; label: string }[]
       >
         <dl className="grid grid-cols-3 py-3 sm:py-4">
           {facts.map((fact) => (
-            <div key={fact.label} className="flex min-w-0 flex-col-reverse justify-end px-3 sm:px-5">
+            <div key={fact.label} className="flex min-w-0 flex-col-reverse justify-end px-2 sm:px-5">
               <dt className="text-xs font-medium leading-snug text-foreground/80 sm:text-sm">
                 {fact.label}
               </dt>
-              <dd className="whitespace-nowrap text-lg font-extrabold tracking-tight sm:text-2xl">
+              <dd className="whitespace-nowrap text-[clamp(1rem,5vw,1.125rem)] font-extrabold tracking-tight sm:text-2xl">
                 {fact.value}
               </dd>
             </div>

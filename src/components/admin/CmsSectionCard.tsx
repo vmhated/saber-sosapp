@@ -93,14 +93,14 @@ export function CmsSectionCard({
   return (
     <div
       className={cn(
-        "group relative rounded-3xl border border-border/80 bg-card p-6 shadow-sm hover:border-primary/40 hover:shadow-md transition-all space-y-4 flex flex-col justify-between",
+        "group relative min-w-0 rounded-3xl border border-border/80 bg-card p-4 sm:p-6 shadow-sm hover:border-primary/40 hover:shadow-md transition-all space-y-4 flex flex-col justify-between",
         className,
       )}
     >
       {/* Top Card Header */}
       <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-3">
             <div
               className={cn(
                 "size-11 rounded-2xl flex items-center justify-center shrink-0",
@@ -115,7 +115,7 @@ export function CmsSectionCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex w-full shrink-0 items-center justify-between gap-1 sm:w-auto">
             {getStatusBadge()}
 
             <DropdownMenu>
@@ -123,7 +123,7 @@ export function CmsSectionCard({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                  className="rounded-full sm:size-8 text-muted-foreground hover:text-foreground"
                 >
                   <MoreVertical className="size-4" />
                 </Button>
@@ -169,7 +169,7 @@ export function CmsSectionCard({
 
         {/* Summary Details Body */}
         {summaryInfo && (
-          <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/50 text-xs text-foreground font-medium space-y-1">
+          <div className="min-w-0 p-3.5 rounded-2xl bg-muted/20 border border-border/50 text-xs text-foreground font-medium space-y-1">
             {summaryInfo}
           </div>
         )}
@@ -184,7 +184,7 @@ export function CmsSectionCard({
         <Button
           onClick={onEdit}
           size="sm"
-          className="rounded-full font-bold text-xs px-4 h-8 bg-primary/10 hover:bg-primary text-primary hover:text-white transition-all gap-1.5 shadow-none"
+          className="rounded-full font-bold text-xs px-4 sm:h-8 bg-primary/10 hover:bg-primary text-primary hover:text-white transition-all gap-1.5 shadow-none"
         >
           <Pencil className="size-3.5" /> Editar
         </Button>

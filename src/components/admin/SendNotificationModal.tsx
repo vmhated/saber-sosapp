@@ -200,7 +200,7 @@ export function SendNotificationModal({
           </div>
         )}
 
-        <DialogFooter className="flex flex-row justify-end gap-2 pt-2 border-t border-border">
+        <DialogFooter className="flex flex-row flex-wrap justify-end gap-2 pt-2 border-t border-border">
           <Button
             variant="outline"
             size="sm"

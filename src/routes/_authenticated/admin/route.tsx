@@ -59,7 +59,7 @@ function AdminRouteLayout() {
 
   if (isCmsRoute) {
     return (
-      <div className="fixed inset-0 z-50 bg-background flex flex-col h-screen w-screen overflow-hidden text-foreground">
+      <div className="fixed inset-0 z-50 bg-background flex flex-col overflow-hidden text-foreground">
         <CmsTopHeader />
         <div className="flex-1 flex overflow-hidden min-h-0">
           <Outlet />

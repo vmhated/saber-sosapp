@@ -201,14 +201,15 @@ function AdminUsuariosPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
-            <Users className="size-6 text-primary" /> Gerenciamento Administrativo de Usuários
+            <Users className="size-6 shrink-0 text-primary" /> Gerenciamento Administrativo de
+            Usuários
           </h2>
           <p className="text-xs text-muted-foreground">
             Controle completo de perfis reais, cargos, permissões e sanções operacionais.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           <Button
             size="sm"
             onClick={() => setBulkNotifyOpen(true)}
@@ -220,7 +221,7 @@ function AdminUsuariosPage() {
           <select
             value={metricPeriod}
             onChange={(e) => setMetricPeriod(e.target.value as any)}
-            className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-card appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="h-11 px-4 text-xs font-semibold rounded-full border border-border bg-card sm:h-9 sm:px-3 appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="7d">Últimos 7 dias</option>
             <option value="30d">Últimos 30 dias</option>
@@ -234,7 +235,7 @@ function AdminUsuariosPage() {
       {/* 1. OVERVIEW METRICS CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
             Total Usuários <Users className="size-3.5 text-primary" />
           </span>
           <span className="text-2xl font-black text-foreground block">
@@ -246,7 +247,7 @@ function AdminUsuariosPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
             Alunos Ativos <UserCheck className="size-3.5 text-emerald-500" />
           </span>
           <span className="text-2xl font-black text-foreground block">
@@ -256,7 +257,7 @@ function AdminUsuariosPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
             Suspensos <Clock className="size-3.5 text-amber-500" />
           </span>
           <span className="text-2xl font-black text-foreground block">
@@ -266,7 +267,7 @@ function AdminUsuariosPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
             Banidos <UserX className="size-3.5 text-[#E53935]" />
           </span>
           <span className="text-2xl font-black text-foreground block">
@@ -276,7 +277,7 @@ function AdminUsuariosPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1 col-span-2 sm:col-span-1">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
             Média Geral <Award className="size-3.5 text-purple-500" />
           </span>
           <span className="text-2xl font-black text-foreground block">
@@ -377,24 +378,24 @@ function AdminUsuariosPage() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative w-full md:w-80">
-            <Search className="absolute left-3.5 top-2.5 size-4 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Buscar por nome, e-mail, cidade ou ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 text-xs rounded-2xl h-9"
+              className="h-11 pl-9 text-xs rounded-2xl sm:h-9"
             />
           </div>
 
           {/* Filter Selects */}
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center md:w-auto">
             <select
               value={selectedRole}
               onChange={(e) => {
                 setSelectedRole(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-background appearance-none"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todos os Cargos</option>
               <option value="student">Alunos</option>
@@ -409,7 +410,7 @@ function AdminUsuariosPage() {
                 setSelectedStatus(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-background appearance-none"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todos os Status</option>
               <option value="active">Ativos</option>
@@ -424,7 +425,7 @@ function AdminUsuariosPage() {
                 setSelectedCity(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-background appearance-none"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todas as Cidades</option>
               <option value="Graça">Graça</option>
@@ -438,7 +439,7 @@ function AdminUsuariosPage() {
                 setSelectedPeriod(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3 text-xs font-semibold rounded-full border border-border bg-background appearance-none"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todo o Cadastro</option>
               <option value="today">Hoje</option>
@@ -465,7 +466,7 @@ function AdminUsuariosPage() {
       {/* 4. REAL USERS LIST TABLE */}
       <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="table-cards w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
                 <th className="py-3.5 px-4">Usuário</th>
@@ -547,10 +548,10 @@ function AdminUsuariosPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <span className="font-extrabold text-foreground block truncate max-w-[180px]">
+                          <span className="font-extrabold text-foreground block truncate md:max-w-[180px]">
                             {u.name}
                           </span>
-                          <span className="text-[11px] text-muted-foreground block truncate max-w-[180px]">
+                          <span className="text-[11px] text-muted-foreground block truncate md:max-w-[180px]">
                             {u.email}
                           </span>
                         </div>
@@ -558,34 +559,47 @@ function AdminUsuariosPage() {
                     </td>
 
                     {/* City */}
-                    <td className="py-3.5 px-4 font-semibold text-muted-foreground">
+                    <td
+                      data-label="Cidade"
+                      className="py-3.5 px-4 font-semibold text-muted-foreground"
+                    >
                       {u.city || "Não informado"}
                     </td>
 
                     {/* Role */}
-                    <td className="py-3.5 px-4">{getRoleBadge(u.role)}</td>
+                    <td data-label="Cargo" className="py-3.5 px-4">
+                      {getRoleBadge(u.role)}
+                    </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-4">{getStatusBadge(u.status)}</td>
+                    <td data-label="Status" className="py-3.5 px-4">
+                      {getStatusBadge(u.status)}
+                    </td>
 
                     {/* Created At */}
-                    <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
+                    <td
+                      data-label="Cadastro"
+                      className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]"
+                    >
                       {formatDate(u.createdAt)}
                     </td>
 
                     {/* Last Seen At */}
-                    <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
+                    <td
+                      data-label="Último acesso"
+                      className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]"
+                    >
                       {u.lastSeenAt ? formatDate(u.lastSeenAt) : "Nunca"}
                     </td>
 
                     {/* Actions */}
                     <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5 max-md:pt-2 md:flex-nowrap md:justify-end">
                         <Button
                           asChild
                           variant="ghost"
                           size="sm"
-                          className="rounded-full text-xs font-semibold h-7 px-3 gap-1"
+                          className="rounded-full text-xs font-semibold h-11 border border-border px-3 gap-1 md:h-7 md:border-0"
                         >
                           <Link to="/admin/usuarios/$id" params={{ id: u.id }}>
                             <Eye className="size-3.5" /> Detalhes
@@ -600,7 +614,7 @@ function AdminUsuariosPage() {
                               onClick={() =>
                                 setRoleModalUser({ id: u.id, name: u.name, role: u.role })
                               }
-                              className="rounded-full text-[11px] font-bold h-7 px-2.5 border-border"
+                              className="rounded-full text-[11px] font-bold h-11 px-4 border-border md:h-7 md:px-2.5"
                             >
                               Cargo
                             </Button>
@@ -618,7 +632,7 @@ function AdminUsuariosPage() {
                                       : "suspend",
                                 })
                               }
-                              className={`rounded-full text-[11px] font-bold h-7 px-2.5 ${
+                              className={`rounded-full text-[11px] font-bold h-11 px-4 md:h-7 md:px-2.5 ${
                                 u.status === "suspended" || u.status === "banned"
                                   ? "text-emerald-600 hover:bg-emerald-500/10"
                                   : "text-amber-600 hover:bg-amber-500/10"
@@ -640,7 +654,7 @@ function AdminUsuariosPage() {
         </div>
 
         {/* Pagination Controls */}
-        <div className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs text-muted-foreground bg-muted/20">
+        <div className="px-4 sm:px-5 py-3.5 border-t border-border flex items-center justify-between gap-3 text-xs text-muted-foreground bg-muted/20">
           {(() => {
             const total = usersData?.totalCount || 0;
             const pageSize = usersData?.pageSize || 20;
@@ -664,12 +678,12 @@ function AdminUsuariosPage() {
               size="sm"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1 || usersLoading}
-              className="size-8 p-0 rounded-full"
+              className="size-11 shrink-0 p-0 rounded-full sm:size-8"
             >
               <ChevronLeft className="size-4" />
             </Button>
 
-            <span className="font-mono font-bold text-foreground">
+            <span className="whitespace-nowrap font-mono font-bold text-foreground">
               {currentPage} / {usersData?.totalPages || 1}
             </span>
 
@@ -678,7 +692,7 @@ function AdminUsuariosPage() {
               size="sm"
               onClick={() => setCurrentPage((p) => p + 1)}
               disabled={currentPage >= (usersData?.totalPages || 1) || usersLoading}
-              className="size-8 p-0 rounded-full"
+              className="size-11 shrink-0 p-0 rounded-full sm:size-8"
             >
               <ChevronRight className="size-4" />
             </Button>

@@ -105,7 +105,7 @@ function CertificateValidationPage() {
         </div>
 
         {/* Validation Card */}
-        <div className="bg-stone-900/90 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-2xl space-y-6 relative overflow-hidden">
+        <div className="bg-stone-900/90 border border-white/10 rounded-3xl p-4 sm:p-8 shadow-2xl backdrop-blur-2xl space-y-6 relative overflow-hidden">
           {isSearchMode ? (
             /* SEARCH FORM MODE */
             <div className="space-y-6">
@@ -240,7 +240,7 @@ function CertificateValidationPage() {
                     navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
                   }
                   variant="outline"
-                  className="rounded-full border-white/20 text-white font-bold text-xs px-6"
+                  className="rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
                 >
                   Nova Consulta
                 </Button>
@@ -250,7 +250,7 @@ function CertificateValidationPage() {
             /* VALID & AUTHENTIC STATE */
             <>
               {/* Top Banner Verification Status */}
-              <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+              <div className="flex flex-col gap-2 p-4 rounded-2xl bg-emerald-500/10 sm:flex-row sm:items-center sm:justify-between sm:gap-3 border border-emerald-500/30 text-emerald-400">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="size-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
                     <ShieldCheck className="size-6" />
@@ -259,7 +259,7 @@ function CertificateValidationPage() {
                     <h3 className="font-bold text-sm uppercase tracking-wider">
                       Documento Autêntico & Verificado
                     </h3>
-                    <p className="text-xs text-emerald-300/80 truncate">
+                    <p className="text-xs text-emerald-300/80">
                       Registro ativo e emitido eletronicamente pela plataforma S.O.S Saber.
                     </p>
                   </div>
@@ -271,16 +271,16 @@ function CertificateValidationPage() {
                   onClick={() =>
                     navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
                   }
-                  className="text-xs text-stone-400 hover:text-white shrink-0"
+                  className="text-xs text-stone-400 hover:text-white shrink-0 self-start sm:self-auto"
                 >
                   Outro código
                 </Button>
               </div>
 
               {/* Verified Certificate Showcase Card */}
-              <div className="relative rounded-2xl p-5 border border-white/10 bg-gradient-to-b from-white/5 to-transparent space-y-4">
+              <div className="relative rounded-2xl p-4 sm:p-5 border border-white/10 bg-gradient-to-b from-white/5 to-transparent space-y-4">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-3.5">
                     {certResult.student_photo ? (
                       <img
                         src={certResult.student_photo}
@@ -297,7 +297,7 @@ function CertificateValidationPage() {
                       <span className="text-xs font-bold text-stone-400 block">
                         Aluno Titulado
                       </span>
-                      <h2 className="text-lg sm:text-xl font-bold text-white truncate font-serif">
+                      <h2 className="text-lg sm:text-xl font-bold text-white break-words font-serif">
                         {certResult.student_name}
                       </h2>
                     </div>
@@ -329,7 +329,7 @@ function CertificateValidationPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs">
+                <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-3 text-xs sm:grid-cols-3">
                   <div className="p-2 rounded-xl bg-white/5 text-center">
                     <span className="text-xs text-stone-400 block">
                       Aproveitamento
@@ -346,7 +346,7 @@ function CertificateValidationPage() {
                       {certResult.hours || 1}h
                     </span>
                   </div>
-                  <div className="p-2 rounded-xl bg-white/5 text-center">
+                  <div className="col-span-2 p-2 rounded-xl bg-white/5 text-center sm:col-span-1">
                     <span className="text-xs text-stone-400 block">
                       Emissão
                     </span>
@@ -357,7 +357,7 @@ function CertificateValidationPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-stone-400">
-                  <span className="font-mono text-xs font-bold text-stone-300">
+                  <span className="min-w-0 break-all font-mono text-xs font-bold text-stone-300">
                     CÓD: {certResult.code}
                   </span>
                   <CertificateDigitalStamp
@@ -388,7 +388,7 @@ function CertificateValidationPage() {
                 <Button
                   asChild
                   variant="outline"
-                  className="w-full sm:w-auto rounded-full border-white/20 text-white font-bold text-xs px-6"
+                  className="w-full sm:w-auto rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
                 >
                   <Link to="/modulos">Conhecer a Plataforma S.O.S Saber</Link>
                 </Button>

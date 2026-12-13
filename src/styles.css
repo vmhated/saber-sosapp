@@ -339,6 +339,45 @@
   padding: var(--space-card);
 }
 
+/* Table that becomes a list of cards on phones. Cells with data-label show it beside the value. */
+@utility table-cards {
+  @media (width < 48rem) {
+    &,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    thead {
+      display: none;
+    }
+    tr {
+      padding: 1rem;
+    }
+    td:not([colspan]) {
+      max-width: none;
+      padding: 0.375rem 0;
+      text-align: left;
+    }
+    td[data-label] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+    td[data-label]::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+  }
+}
+
 @utility lift-on-hover {
   transition:
     box-shadow 200ms ease-out,
@@ -463,6 +502,15 @@
 
 @utility will-change-transform {
   will-change: transform;
+}
+
+/* iOS zooms the page when a focused field has text under 16px. Outside a layer so it beats text-xs. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
 }
 
 .prose-lesson {

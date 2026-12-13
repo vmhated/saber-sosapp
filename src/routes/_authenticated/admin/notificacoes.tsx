@@ -231,7 +231,7 @@ function AdminNotificacoesPage() {
               <button
                 type="button"
                 onClick={() => setShowPreview((p) => !p)}
-                className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
+                className="-my-2 flex min-h-11 items-center gap-1 text-[11px] font-bold text-primary hover:underline"
               >
                 <Eye className="size-3" /> {showPreview ? "Ocultar Preview" : "Ver Preview"}
               </button>

@@ -148,7 +148,7 @@ function AdminModuleEditPage() {
       <CmsSidebar currentModuleId={moduleId} />
 
       {/* Main Content Workspace */}
-      <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8">
+      <div className="min-w-0 flex-1 overflow-y-auto p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8 space-y-8">
         {!module ? (
           <div className="p-12 text-center text-muted-foreground font-semibold flex items-center justify-center gap-2">
             <Loader2 className="size-5 animate-spin text-primary" />
@@ -167,8 +167,8 @@ function AdminModuleEditPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h1 className="min-w-0 break-words text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                       {module.title}
                     </h1>
                     <Badge
@@ -187,7 +187,7 @@ function AdminModuleEditPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Button variant="outline" asChild className="rounded-full text-xs font-bold">
                     <Link to={`/modulos/${module.slug}` as any}>
                       <Eye className="mr-1.5 size-3.5" /> Visualizar como Aluno
@@ -206,10 +206,10 @@ function AdminModuleEditPage() {
             </div>
 
             {/* Main Grid */}
-            <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
               {/* Left Column: Data & Lessons */}
               <div className="space-y-8">
-                <div className="p-6 rounded-3xl border border-border/80 bg-card space-y-6 shadow-xs">
+                <div className="p-4 sm:p-6 rounded-3xl border border-border/80 bg-card space-y-6 shadow-xs">
                   <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <BookOpen className="size-4 text-primary" /> Informações do Módulo
                   </h3>
@@ -268,7 +268,7 @@ function AdminModuleEditPage() {
 
                 {/* Lessons Section */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                       <Layers className="size-4 text-primary" /> Grade de Aulas do Módulo
                     </h3>
@@ -286,10 +286,10 @@ function AdminModuleEditPage() {
                     {lessons?.map((lesson, idx) => (
                       <div
                         key={lesson.id}
-                        className="p-4 rounded-3xl border border-border/80 bg-card flex items-center justify-between hover:border-primary/40 hover:shadow-xs transition-all group"
+                        className="p-4 rounded-3xl border border-border/80 bg-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between hover:border-primary/40 hover:shadow-xs transition-all group"
                       >
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className="cursor-grab opacity-30 group-hover:opacity-100 transition-opacity">
+                        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                          <div className="hidden cursor-grab sm:block opacity-30 group-hover:opacity-100 transition-opacity">
                             <GripVertical className="size-4 text-muted-foreground" />
                           </div>
                           <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
@@ -300,7 +300,7 @@ function AdminModuleEditPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <h4 className="font-extrabold text-sm text-foreground truncate">
+                            <h4 className="font-extrabold text-sm text-foreground break-words sm:truncate">
                               {lesson.title}
                             </h4>
                             <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
@@ -310,11 +310,11 @@ function AdminModuleEditPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex shrink-0 items-center justify-end gap-2">
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-xs font-bold rounded-full h-8"
+                            className="text-xs font-bold rounded-full sm:h-8"
                             onClick={() => handleToggleLessonStatus(lesson.id, lesson.status)}
                           >
                             {lesson.status === "published" ? "Despublicar" : "Publicar"}
@@ -322,7 +322,7 @@ function AdminModuleEditPage() {
                           <Button
                             asChild
                             size="sm"
-                            className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs h-8 px-3.5 gap-1.5 shadow-none transition-all"
+                            className="rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold text-xs sm:h-8 px-3.5 gap-1.5 shadow-none transition-all"
                           >
                             <Link
                               to={`/admin/modules/${moduleId}/lessons/${lesson.id}/edit` as any}

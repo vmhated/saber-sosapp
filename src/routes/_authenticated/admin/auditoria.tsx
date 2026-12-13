@@ -94,7 +94,8 @@ function AdminAuditoriaPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
-            <History className="size-6 text-primary" /> Registro de Auditoria Administrativa
+            <History className="size-6 shrink-0 text-primary" /> Registro de Auditoria
+            Administrativa
           </h2>
           <p className="text-xs text-muted-foreground">
             Trilha de auditoria imutável de todas as ações de segurança, permissões e comunicação.
@@ -103,14 +104,14 @@ function AdminAuditoriaPage() {
 
         {/* Action Filter */}
         <div className="flex items-center gap-2">
-          <Filter className="size-4 text-muted-foreground" />
+          <Filter className="size-4 shrink-0 text-muted-foreground" />
           <select
             value={selectedAction}
             onChange={(e) => {
               setSelectedAction(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-9 px-3 text-xs font-semibold rounded-xl border border-border bg-card appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="h-11 min-w-0 flex-1 px-3 text-xs font-semibold rounded-xl border border-border bg-card sm:h-9 sm:flex-none appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Todas as Ações</option>
             <option value="ROLE_CHANGE">Alteração de Cargo</option>
@@ -125,7 +126,7 @@ function AdminAuditoriaPage() {
       {/* Audit Logs Table */}
       <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="table-cards w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
                 <th className="py-3.5 px-4">Ação</th>
@@ -153,24 +154,31 @@ function AdminAuditoriaPage() {
                   <tr key={log.id} className="hover:bg-muted/20 transition-colors">
                     <td className="py-3.5 px-4">{getActionBadge(log.action)}</td>
 
-                    <td className="py-3.5 px-4">
+                    <td data-label="Administrador" className="py-3.5 px-4">
                       <span className="font-extrabold text-foreground flex items-center gap-1.5">
-                        <User className="size-3.5 text-primary" /> {log.actorName}
+                        <User className="size-3.5 shrink-0 text-primary max-md:hidden" />{" "}
+                        {log.actorName}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-bold text-foreground">
+                    <td data-label="Usuário alvo" className="py-3.5 px-4 font-bold text-foreground">
                       {log.targetUserName || "Público Geral / Sistema"}
                     </td>
 
-                    <td className="py-3.5 px-4 text-muted-foreground leading-relaxed max-w-xs">
+                    <td
+                      data-label="Motivo"
+                      className="py-3.5 px-4 text-muted-foreground leading-relaxed max-w-xs"
+                    >
                       {log.reason ||
                         (log.newValue
                           ? JSON.stringify(log.newValue)
                           : "Sem observações adicionais")}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-muted-foreground font-mono text-[11px]">
+                    <td
+                      data-label="Data e hora"
+                      className="py-3.5 px-4 text-right text-muted-foreground font-mono text-[11px]"
+                    >
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
                   </tr>
@@ -181,7 +189,7 @@ function AdminAuditoriaPage() {
         </div>
 
         {/* Pagination Bar */}
-        <div className="px-5 py-3.5 border-t border-border flex items-center justify-between text-xs text-muted-foreground bg-muted/20">
+        <div className="px-4 sm:px-5 py-3.5 border-t border-border flex items-center justify-between gap-3 text-xs text-muted-foreground bg-muted/20">
           <span>
             Mostrando <strong>{data?.logs.length || 0}</strong> de{" "}
             <strong>{data?.totalCount || 0}</strong> registros
@@ -193,11 +201,11 @@ function AdminAuditoriaPage() {
               size="sm"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1 || isLoading}
-              className="size-8 p-0 rounded-full"
+              className="size-11 shrink-0 p-0 rounded-full sm:size-8"
             >
               <ChevronLeft className="size-4" />
             </Button>
-            <span className="font-mono font-bold text-foreground">
+            <span className="whitespace-nowrap font-mono font-bold text-foreground">
               {currentPage} / {data?.totalPages || 1}
             </span>
             <Button
@@ -205,7 +213,7 @@ function AdminAuditoriaPage() {
               size="sm"
               onClick={() => setCurrentPage((p) => p + 1)}
               disabled={currentPage >= (data?.totalPages || 1) || isLoading}
-              className="size-8 p-0 rounded-full"
+              className="size-11 shrink-0 p-0 rounded-full sm:size-8"
             >
               <ChevronRight className="size-4" />
             </Button>

@@ -113,7 +113,7 @@ export function NotificationCenter() {
         </div>
 
         {/* Notifications List */}
-        <div className="max-h-[380px] overflow-y-auto divide-y divide-border/40 scrollbar-thin">
+        <div className="max-h-[min(380px,calc(var(--radix-popover-content-available-height)-5rem))] overflow-y-auto divide-y divide-border/40 scrollbar-thin">
           {isLoading ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
               Carregando notificações...

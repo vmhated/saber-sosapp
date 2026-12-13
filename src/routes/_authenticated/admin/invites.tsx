@@ -199,7 +199,7 @@ function AdminInvitesPage() {
 
       <div className="rounded-3xl border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="table-cards w-full text-left">
             <thead className="border-b border-border bg-muted/50">
               <tr className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <th className="px-6 py-4">Convidado</th>
@@ -220,25 +220,32 @@ function AdminInvitesPage() {
                   <tr key={invite.id} className="group hover:bg-muted/30 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="size-10 rounded-full bg-accent flex items-center justify-center text-primary">
+                        <div className="size-10 shrink-0 rounded-full bg-accent flex items-center justify-center text-primary">
                           <Mail className="size-5" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-bold text-sm">{invite.full_name}</p>
-                          <p className="text-xs text-muted-foreground">{invite.email}</p>
+                          <p className="break-all text-xs text-muted-foreground">{invite.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Papel" className="px-6 py-4">
                       <Badge variant="secondary" className="font-medium">
                         {invite.role}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4">{getStatusBadge(invite.status)}</td>
-                    <td className="px-6 py-4 text-right">
+                    <td data-label="Status" className="px-6 py-4">
+                      {getStatusBadge(invite.status)}
+                    </td>
+                    <td data-label="Ações" className="px-6 py-4 text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="rounded-full">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="rounded-full"
+                            aria-label={`Ações do convite de ${invite.full_name}`}
+                          >
                             <MoreVertical className="size-4" />
                           </Button>
                         </DropdownMenuTrigger>

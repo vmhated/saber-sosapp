@@ -45,7 +45,7 @@ export function CmsSidebar({ currentModuleId, currentLessonId, className }: CmsS
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-card border-r border-border/80 text-foreground w-72 shrink-0 select-none">
+    <div className="flex flex-col h-full bg-card border-r border-border/80 text-foreground w-72 shrink-0 select-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:p-0">
       {/* Sidebar Header */}
       <div className="p-4 border-b border-border/60 space-y-3">
         <div className="flex items-center justify-between">
@@ -123,10 +123,10 @@ export function CmsSidebar({ currentModuleId, currentLessonId, className }: CmsS
       <div className={cn("hidden lg:block h-full", className)}>{sidebarContent}</div>
 
       {/* Mobile Drawer Button */}
-      <div className="lg:hidden fixed bottom-4 left-4 z-40">
+      <div className="lg:hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40">
         <Button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-full shadow-lg font-bold text-xs bg-primary text-white gap-2 h-10 px-4"
+          className="rounded-full shadow-lg font-bold text-xs bg-primary text-white gap-2 h-11 px-4"
         >
           {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           <span>Estrutura</span>

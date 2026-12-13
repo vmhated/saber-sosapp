@@ -93,7 +93,7 @@ function AdminUserDetailPage() {
   return (
     <div className="space-y-8">
       {/* Top Breadcrumb & Return */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           asChild
           variant="ghost"
@@ -105,13 +105,15 @@ function AdminUserDetailPage() {
           </Link>
         </Button>
 
-        <span className="text-[10px] font-mono text-muted-foreground">UUID: {user.id}</span>
+        <span className="break-all text-[10px] font-mono text-muted-foreground">
+          UUID: {user.id}
+        </span>
       </div>
 
       {/* 1. USER PROFILE HEADER CARD */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border/80 shadow-sm space-y-6">
+      <div className="p-4 sm:p-8 rounded-3xl bg-card border border-border/80 shadow-sm space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col items-start gap-4 max-lg:min-w-0 sm:flex-row sm:items-center sm:gap-5">
             {/* Avatar Frame */}
             <div className="size-20 sm:size-24 rounded-3xl overflow-hidden bg-stone-900 border-2 border-border shadow-md shrink-0 flex items-center justify-center">
               {user.photo ? (
@@ -126,7 +128,7 @@ function AdminUserDetailPage() {
             {/* Basic Info */}
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight truncate">
+                <h2 className="text-xl sm:text-2xl font-black min-w-0 break-words text-foreground tracking-tight sm:truncate">
                   {user.name}
                 </h2>
                 {user.isProtected && (
@@ -136,13 +138,13 @@ function AdminUserDetailPage() {
                 )}
               </div>
 
-              <p className="text-xs text-muted-foreground font-mono">{user.email}</p>
+              <p className="break-all text-xs text-muted-foreground font-mono">{user.email}</p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground font-semibold">
                 <span className="flex items-center gap-1">
                   <MapPin className="size-3.5 text-primary" /> {user.city}
                 </span>
-                <span>•</span>
+                <span className="hidden sm:inline">•</span>
                 <span className="flex items-center gap-1">
                   <Calendar className="size-3.5" /> Cadastrado em {formatDate(user.createdAt)}
                 </span>
@@ -156,7 +158,7 @@ function AdminUserDetailPage() {
               size="sm"
               variant="outline"
               onClick={() => setNotifModalOpen(true)}
-              className="rounded-full text-xs font-bold gap-1.5 h-9 px-4 border-border hover:bg-primary/5"
+              className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 border-border hover:bg-primary/5"
             >
               <Send className="size-3.5 text-primary" /> Notificação
             </Button>
@@ -167,7 +169,7 @@ function AdminUserDetailPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setRoleModalOpen(true)}
-                  className="rounded-full text-xs font-bold gap-1.5 h-9 px-4 border-border hover:bg-primary/5"
+                  className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 border-border hover:bg-primary/5"
                 >
                   <ShieldCheck className="size-3.5 text-purple-500" /> Alterar Cargo
                 </Button>
@@ -176,7 +178,7 @@ function AdminUserDetailPage() {
                   <Button
                     size="sm"
                     onClick={() => setStatusModalState("reactivate")}
-                    className="rounded-full text-xs font-bold gap-1.5 h-9 px-4 bg-emerald-600 hover:bg-emerald-600/90 text-white"
+                    className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 bg-emerald-600 hover:bg-emerald-600/90 text-white"
                   >
                     <CheckCircle2 className="size-3.5" /> Reativar Conta
                   </Button>
@@ -186,7 +188,7 @@ function AdminUserDetailPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => setStatusModalState("suspend")}
-                      className="rounded-full text-xs font-bold gap-1.5 h-9 px-4 text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+                      className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
                     >
                       <Clock className="size-3.5" /> Suspender
                     </Button>
@@ -195,7 +197,7 @@ function AdminUserDetailPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => setStatusModalState("ban")}
-                      className="rounded-full text-xs font-bold gap-1.5 h-9 px-4 text-[#E53935] hover:bg-[#E53935]/10"
+                      className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 text-[#E53935] hover:bg-[#E53935]/10"
                     >
                       <UserX className="size-3.5" /> Banir
                     </Button>
@@ -227,7 +229,7 @@ function AdminUserDetailPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-            <Clock className="size-3 text-primary" /> Tempo de Estudo
+            <Clock className="size-3 shrink-0 text-primary" /> Tempo de Estudo
           </span>
           <span className="text-xl font-black text-foreground block">
             {stats.totalHoursFormatted}
@@ -237,7 +239,7 @@ function AdminUserDetailPage() {
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-            <BookOpen className="size-3 text-blue-500" /> Módulos Concluídos
+            <BookOpen className="size-3 shrink-0 text-blue-500" /> Módulos Concluídos
           </span>
           <span className="text-xl font-black text-foreground block">
             {stats.completedModulesCount} de {stats.totalModulesCount}
@@ -249,7 +251,7 @@ function AdminUserDetailPage() {
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-            <Award className="size-3 text-amber-500" /> Média Simulados
+            <Award className="size-3 shrink-0 text-amber-500" /> Média Simulados
           </span>
           <span className="text-xl font-black text-foreground block">{stats.averageScore}%</span>
           <span className="text-[10px] text-muted-foreground">
@@ -259,7 +261,7 @@ function AdminUserDetailPage() {
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="size-3 text-[#E53935]" /> Certificados
+            <Sparkles className="size-3 shrink-0 text-[#E53935]" /> Certificados
           </span>
           <span className="text-xl font-black text-foreground block">
             {stats.certificatesCount}
@@ -269,10 +271,10 @@ function AdminUserDetailPage() {
       </div>
 
       {/* 3. VISUAL EDUCATIONAL PROGRESS BREAKDOWN */}
-      <div className="p-6 rounded-3xl bg-card border border-border/80 space-y-5">
-        <div className="flex items-center justify-between">
+      <div className="p-4 sm:p-6 rounded-3xl bg-card border border-border/80 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-extrabold text-foreground flex items-center gap-2">
-            <BookOpen className="size-4 text-primary" /> Trilha de Aprendizagem & Módulos
+            <BookOpen className="size-4 shrink-0 text-primary" /> Trilha de Aprendizagem & Módulos
           </h3>
           <span className="text-xs font-mono font-bold text-muted-foreground">
             {Math.round((stats.completedModulesCount / Math.max(stats.totalModulesCount, 1)) * 100)}
@@ -297,7 +299,7 @@ function AdminUserDetailPage() {
             >
               <div className="flex items-center gap-3">
                 <div
-                  className={`size-8 rounded-xl flex items-center justify-center font-black text-xs ${
+                  className={`size-8 shrink-0 rounded-xl flex items-center justify-center font-black text-xs ${
                     m.passed
                       ? "bg-emerald-500/20 text-emerald-600"
                       : "bg-muted text-muted-foreground"
@@ -336,7 +338,7 @@ function AdminUserDetailPage() {
       </div>
 
       {/* 4. AUDIT LOGS FOR THIS USER */}
-      <div className="p-6 rounded-3xl bg-card border border-border/80 space-y-4">
+      <div className="p-4 sm:p-6 rounded-3xl bg-card border border-border/80 space-y-4">
         <h3 className="text-sm font-extrabold text-foreground flex items-center gap-2">
           <History className="size-4 text-primary" /> Histórico de Auditoria do Usuário
         </h3>
@@ -348,7 +350,10 @@ function AdminUserDetailPage() {
         ) : (
           <div className="divide-y divide-border/50 text-xs">
             {auditLogs.map((log) => (
-              <div key={log.id} className="py-2.5 flex items-center justify-between gap-4">
+              <div
+                key={log.id}
+                className="py-2.5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
                 <div className="space-y-0.5">
                   <span className="font-bold text-foreground">{log.action}</span>
                   {log.reason && (

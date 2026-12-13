@@ -40,7 +40,7 @@ function AdminHistoryPage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 sm:p-10 space-y-8">
+    <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-10 space-y-8">
       <div className="flex justify-between items-center">
         <h1 className="text-xl font-bold">Histórico de Alterações</h1>
       </div>
@@ -60,10 +60,10 @@ function AdminHistoryPage() {
                 {/* Timeline indicator */}
                 <div className="absolute left-6 top-6 size-3 rounded-full bg-primary border-4 border-background ring-4 ring-primary/10 hidden md:block" />
 
-                <div className="md:ml-12 flex-1 soft-card border border-border p-6 bg-card/40 hover:bg-card/60 transition-all hover:translate-x-1">
+                <div className="md:ml-12 flex-1 soft-card min-w-0 border border-border p-4 sm:p-6 bg-card/40 hover:bg-card/60 transition-all hover:translate-x-1">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="size-10 rounded-xl bg-accent flex items-center justify-center text-primary">
+                      <div className="size-10 shrink-0 rounded-xl bg-accent flex items-center justify-center text-primary">
                         {event.change_type === "update" ? (
                           <FileEdit className="size-5" />
                         ) : event.change_type === "restore" ? (
@@ -77,10 +77,15 @@ function AdminHistoryPage() {
                           {event.summary ||
                             `${event.change_type === "update" ? "Editou" : "Alterou"} ${event.entity_type}`}
                         </h4>
-                        <p className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
-                          <User className="size-3" /> {event.profiles?.full_name || "Desconhecido"}
-                          <span className="opacity-30">•</span>
-                          <Clock className="size-3" /> {formatDate(event.created_at)}
+                        <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                          <span className="flex items-center gap-2">
+                            <User className="size-3 shrink-0" />
+                            {event.profiles?.full_name || "Desconhecido"}
+                          </span>
+                          <span className="hidden opacity-30 sm:inline">•</span>
+                          <span className="flex items-center gap-2">
+                            <Clock className="size-3 shrink-0" /> {formatDate(event.created_at)}
+                          </span>
                         </p>
                       </div>
                     </div>
@@ -101,8 +106,8 @@ function AdminHistoryPage() {
                   </div>
 
                   {event.entity_id && (
-                    <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
-                      <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
+                    <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between gap-3">
+                      <p className="min-w-0 break-all text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
                         {event.entity_type}: {event.entity_id}
                       </p>
                       <Badge variant="outline" className="text-[9px] uppercase font-bold px-2">

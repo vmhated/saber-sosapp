@@ -60,7 +60,7 @@ function AdminModulesList() {
       <CmsSidebar />
 
       {/* Main Area */}
-      <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8">
+      <div className="min-w-0 flex-1 overflow-y-auto p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8 space-y-8">
         <div className="space-y-4">
           <CmsBreadcrumb items={[{ label: "Gerenciamento de Módulos", active: true }]} />
 
@@ -80,7 +80,7 @@ function AdminModulesList() {
           </div>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {isLoading ? (
             <div className="p-12 text-center text-muted-foreground font-semibold">
               Carregando módulos...
@@ -93,15 +93,15 @@ function AdminModulesList() {
             modules?.map((module, idx) => (
               <div
                 key={module.id}
-                className="group rounded-3xl border border-border/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card hover:border-primary/40 hover:shadow-md transition-all"
+                className="group rounded-3xl border border-border/80 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card hover:border-primary/40 hover:shadow-md transition-all"
               >
-                <div className="flex items-start sm:items-center gap-4">
+                <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
                   <div className="size-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-black text-sm shrink-0">
                     M{idx + 1}
                   </div>
 
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h3 className="font-extrabold text-foreground text-base group-hover:text-primary transition-colors">
                         {module.title}
                       </h3>
@@ -123,7 +123,7 @@ function AdminModulesList() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-center">
+                <div className="flex shrink-0 items-center gap-1 self-end sm:gap-2 sm:self-center">
                   <Button
                     asChild
                     variant="ghost"
@@ -147,7 +147,7 @@ function AdminModulesList() {
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8 rounded-full">
+                      <Button variant="ghost" size="icon" className="rounded-full sm:size-8">
                         <MoreVertical className="size-4" />
                       </Button>
                     </DropdownMenuTrigger>

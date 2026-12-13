@@ -19,19 +19,19 @@ export function CmsBreadcrumb({ items }: CmsBreadcrumbProps) {
     >
       <Link
         to="/admin/content"
-        className="flex items-center gap-1 hover:text-foreground transition-colors text-muted-foreground font-bold"
+        className="flex min-h-8 items-center gap-1 hover:text-foreground transition-colors text-muted-foreground font-bold"
       >
         <BookOpen className="size-3.5 text-primary" />
         <span>CMS Educacional</span>
       </Link>
 
       {items.map((item, idx) => (
-        <div key={idx} className="flex items-center gap-1.5">
+        <div key={idx} className="flex min-w-0 items-center gap-1.5">
           <ChevronRight className="size-3 text-muted-foreground/60 shrink-0" />
           {item.href && !item.active ? (
             <Link
               to={item.href as any}
-              className="hover:text-foreground transition-colors font-semibold text-foreground/80 max-w-[200px] truncate"
+              className="max-w-[200px] truncate py-2 font-semibold text-foreground/80 transition-colors hover:text-foreground"
             >
               {item.label}
             </Link>

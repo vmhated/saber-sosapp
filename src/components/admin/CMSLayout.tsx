@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   ShieldAlert,
   Users,
@@ -15,6 +16,24 @@ import { Button } from "@/components/ui/button";
 export function AdminCMSLayout() {
   const { isSuperAdmin, isEditor, isModerator, ready } = useRole();
   const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the tabs scroll sideways, so bring the current one into view.
+  useEffect(() => {
+    let cancelled = false;
+    const showCurrent = () => {
+      const nav = navRef.current;
+      const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
+      if (cancelled || !nav || !current) return;
+      nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    };
+    showCurrent();
+    // The web font changes the tab widths when it arrives.
+    void document.fonts?.ready.then(showCurrent);
+    return () => {
+      cancelled = true;
+    };
+  }, [location.pathname, isSuperAdmin]);
 
   if (ready && !isSuperAdmin && !isEditor && !isModerator) {
     return (
@@ -56,7 +75,11 @@ export function AdminCMSLayout() {
             </p>
           </div>
 
-          <nav className="flex flex-wrap gap-1.5 p-1 bg-muted/40 rounded-2xl sm:rounded-full border border-border/50">
+          <nav
+            ref={navRef}
+            aria-label="Administração"
+            className="relative flex gap-1.5 overflow-x-auto rounded-full border border-border/50 bg-muted/40 p-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+          >
             {navItems.map((item) => {
               if (item.superAdminOnly && !isSuperAdmin) return null;
               const isActive = item.exact
@@ -68,11 +91,11 @@ export function AdminCMSLayout() {
                   asChild
                   variant={isActive ? "secondary" : "ghost"}
                   size="sm"
-                  className={`rounded-full px-4 text-xs font-bold transition-all ${
+                  className={`shrink-0 rounded-full px-4 text-xs font-bold transition-all ${
                     isActive ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
                   }`}
                 >
-                  <Link to={item.href as any}>
+                  <Link to={item.href as any} activeOptions={{ exact: !!item.exact }}>
                     <item.icon className="mr-1.5 size-3.5" />
                     {item.label}
                   </Link>

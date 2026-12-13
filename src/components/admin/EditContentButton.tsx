@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/hooks/use-platform";
+import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 
 interface EditContentButtonProps {
@@ -25,11 +26,15 @@ export function EditContentButton({ type, id, moduleId, className }: EditContent
       asChild
       size="sm"
       variant="outline"
-      className={`fixed bottom-6 right-6 z-[60] h-12 rounded-full border-primary/20 bg-background/80 px-6 font-bold shadow-xl backdrop-blur-md hover:bg-primary hover:text-primary-foreground transition-all duration-300 group ${className}`}
+      // Below `lg` it is a round button that sits above the bottom navigation.
+      className={cn(
+        "group fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-20 size-12 rounded-full border-primary/20 bg-background/80 p-0 font-bold shadow-xl backdrop-blur-md transition-all duration-300 hover:bg-primary hover:text-primary-foreground sm:h-12 lg:bottom-6 lg:right-6 lg:h-9 lg:w-auto lg:px-6",
+        className,
+      )}
     >
-      <Link to={editPath as any}>
-        <Pencil className="mr-2 size-4 group-hover:rotate-12 transition-transform" />
-        ✏️ Editar conteúdo
+      <Link to={editPath as any} aria-label="Editar conteúdo">
+        <Pencil className="size-4 transition-transform group-hover:rotate-12" />
+        <span className="hidden lg:inline">Editar conteúdo</span>
       </Link>
     </Button>
   );
