@@ -1,23 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  Award,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Phone,
-  Play,
-  QrCode,
-  X,
-} from "lucide-react";
+import { Award, Check, ChevronLeft, ChevronRight, Phone, QrCode, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
-import { LightField, LiquidGlass } from "@/components/landing/LiquidGlass";
-import { useCalmMotion } from "@/hooks/use-calm-motion";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import { LightField } from "@/components/landing/LiquidGlass";
 import { cn } from "@/lib/utils";
-
-const AUTOPLAY_MS = 5500;
 
 const EMERGENCY = [
   { number: "192", name: "SAMU" },
@@ -89,7 +81,10 @@ function QuizVisual() {
           );
         })}
       </div>
-      <p className="mt-2.5 flex min-h-6 items-center gap-1.5 text-sm font-medium" aria-live="polite">
+      <p
+        className="mt-2.5 flex min-h-6 items-center gap-1.5 text-sm font-medium"
+        aria-live="polite"
+      >
         {picked !== null &&
           (right ? (
             <>
@@ -126,7 +121,14 @@ function ScoreVisual({ active }: { active: boolean }) {
     <div className="flex w-full items-center gap-5">
       <div className="relative grid size-28 shrink-0 place-items-center">
         <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r="42" fill="none" strokeWidth="9" className="stroke-foreground/10" />
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            strokeWidth="9"
+            className="stroke-foreground/10"
+          />
           <circle
             cx="50"
             cy="50"
@@ -201,11 +203,8 @@ function buildSlides(moduleTitles: string[]): Slide[] {
 }
 
 export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
-  const reduced = useCalmMotion();
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const hovering = useRef(false);
   const slides = buildSlides(moduleTitles);
 
   // Side cards shrink and fade by how far they are from the centre, including while dragging.
@@ -231,34 +230,17 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
   useEffect(() => {
     if (!api) return;
     const onSelect = () => setSelected(api.selectedScrollSnap());
-    const stop = () => setPlaying(false);
     onSelect();
     applyDepth();
-    api.on("select", onSelect).on("pointerDown", stop).on("slideFocusStart", stop);
-    api.on("scroll", applyDepth).on("reInit", applyDepth);
+    api.on("select", onSelect).on("scroll", applyDepth).on("reInit", applyDepth);
     return () => {
-      api.off("select", onSelect).off("pointerDown", stop).off("slideFocusStart", stop);
-      api.off("scroll", applyDepth).off("reInit", applyDepth);
+      api.off("select", onSelect).off("scroll", applyDepth).off("reInit", applyDepth);
     };
   }, [api, applyDepth]);
 
-  const autoplay = playing && !reduced;
-  useEffect(() => {
-    if (!api || !autoplay) return;
-    const timer = setInterval(() => {
-      if (!hovering.current && !document.hidden) api.scrollNext();
-    }, AUTOPLAY_MS);
-    return () => clearInterval(timer);
-  }, [api, autoplay]);
-
-  function go(move: (api: NonNullable<CarouselApi>) => void) {
-    setPlaying(false);
-    if (api) move(api);
-  }
-
   return (
     <section className="relative py-[var(--space-section)]" aria-labelledby="capacidades-title">
-      <LightField className="opacity-70 dark:opacity-40" />
+      <LightField className="opacity-70 [mask-image:linear-gradient(transparent,#000_35%)] dark:opacity-40" />
       <div className="relative mx-auto flex max-w-6xl items-end justify-between gap-6 px-4 sm:px-6">
         <div className="max-w-2xl">
           <h2
@@ -278,8 +260,6 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
         opts={{ align: "center", loop: true }}
         aria-label="Recursos da plataforma"
         className="mt-6 sm:mt-8"
-        onPointerEnter={() => (hovering.current = true)}
-        onPointerLeave={() => (hovering.current = false)}
       >
         <CarouselContent className="ml-0 py-5">
           {slides.map((slide, i) => (
@@ -288,10 +268,10 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
               aria-label={`${i + 1} de ${slides.length}: ${slide.title}`}
               className="basis-[88%] px-1.5 sm:basis-[440px] sm:px-2.5 lg:basis-[500px]"
             >
-              <LiquidGlass
+              <div
                 className={cn(
-                  "flex h-full flex-col rounded-3xl p-5 sm:p-7",
-                  slide.red && "bg-primary !bg-none text-white before:opacity-25 after:opacity-40",
+                  "flex h-full flex-col rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7",
+                  slide.red && "border-transparent bg-primary text-white",
                 )}
               >
                 <div className="flex min-h-40 items-center sm:min-h-44">
@@ -317,19 +297,19 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
                 >
                   {slide.cta}
                 </Button>
-              </LiquidGlass>
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>
 
         <div className="mt-1 flex justify-center px-4">
-          <LiquidGlass className="flex items-center rounded-full p-1">
+          <div className="flex items-center rounded-full border border-border bg-card p-1">
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label="Cartão anterior"
-              onClick={() => go((a) => a.scrollPrev())}
+              onClick={() => api?.scrollPrev()}
             >
               <ChevronLeft />
             </Button>
@@ -339,7 +319,7 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
                 type="button"
                 aria-label={`Ir para ${slide.title}`}
                 aria-current={selected === i || undefined}
-                onClick={() => go((a) => a.scrollTo(i))}
+                onClick={() => api?.scrollTo(i)}
                 className="grid h-11 w-6 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
@@ -355,22 +335,11 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
               variant="ghost"
               size="icon"
               aria-label="Próximo cartão"
-              onClick={() => go((a) => a.scrollNext())}
+              onClick={() => api?.scrollNext()}
             >
               <ChevronRight />
             </Button>
-            {!reduced && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={playing ? "Pausar a troca automática" : "Retomar a troca automática"}
-                onClick={() => setPlaying((p) => !p)}
-              >
-                {playing ? <Pause /> : <Play />}
-              </Button>
-            )}
-          </LiquidGlass>
+          </div>
         </div>
       </Carousel>
     </section>

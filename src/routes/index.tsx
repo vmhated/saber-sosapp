@@ -8,7 +8,6 @@ import { FeatureCarousel } from "@/components/landing/FeatureCarousel";
 import { HERO_IMAGE, HeroStage } from "@/components/landing/HeroStage";
 import { JourneySteps } from "@/components/landing/JourneySteps";
 import { LightField, LiquidGlass } from "@/components/landing/LiquidGlass";
-import { RhythmTrainer } from "@/components/landing/RhythmTrainer";
 import { cn } from "@/lib/utils";
 import React from "react";
 
@@ -40,12 +39,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificação profissional.",
+          "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificado verificável por QR Code.",
       },
       { property: "og:title", content: "S.O.S Saber — Excelência em Primeiros Socorros" },
       {
         property: "og:description",
-        content: "Transforme conhecimento em ação imediata com nossa metodologia premiada.",
+        content:
+          "Transforme conhecimento em ação imediata com módulos em sequência, simulados e certificado verificável.",
       },
       { property: "og:url", content: "https://saber-sosapp.lovable.app/" },
       { name: "twitter:title", content: "S.O.S Saber Premium" },
@@ -156,14 +156,13 @@ function Landing() {
           </div>
         </section>
 
-        <RhythmTrainer />
         <FeatureCarousel moduleTitles={(modules ?? []).map((m) => m.title)} />
         <JourneySteps />
 
         <section className="section-y mx-auto max-w-6xl px-4 sm:px-6">
           <div className="relative isolate overflow-hidden rounded-3xl bg-primary px-5 py-12 text-center text-white sm:px-10 sm:py-20">
             <div
-              className="absolute -left-1/4 -top-1/2 -z-10 aspect-square w-full rounded-full bg-[radial-gradient(closest-side,rgb(255_138_101/0.75),transparent)] motion-safe:animate-drift"
+              className="absolute -left-1/4 -top-1/2 -z-10 aspect-square w-full rounded-full bg-[radial-gradient(closest-side,rgb(255_138_101/0.75),transparent)]"
               aria-hidden
             />
             <h2 className="text-balance text-[length:var(--text-fluid-3xl)] font-extrabold leading-tight">

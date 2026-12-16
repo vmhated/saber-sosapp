@@ -1,411 +1,164 @@
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ShieldCheck,
-  Award,
-  Calendar,
-  Clock,
-  User,
-  ArrowLeft,
-  AlertTriangle,
-  FileX,
-  Loader2,
-  Search,
-  FileCheck,
-  Sparkles,
-  Eye,
-  CheckCircle2,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { validateCertificateCode, CertificateValidationResult } from "@/lib/certificates.functions";
-import { formatDate } from "@/lib/platform";
-import {
-  CertificateHonorSeal,
-  CertificateDigitalStamp,
-} from "@/components/certificates/CertificateGuilloche";
+import { ArrowLeft, Search } from "lucide-react";
+import { Logo } from "@/components/AppShell";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
 import { certificateFromValidation } from "@/components/certificates/types";
+import { ValidationResult } from "@/components/certificates/ValidationResult";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useModules } from "@/hooks/use-platform";
+import { parseCertificateCode } from "@/lib/certificate-code";
+import { validateCertificateCode } from "@/lib/certificates.functions";
 
 export const Route = createFileRoute("/certificados/validar/$code")({
   staticData: { sitemap: false },
-  head: ({ params }) => ({
-    meta: [
-      { title: `Validação de Certificado ${params.code} — S.O.S Saber` },
-      {
-        name: "description",
-        content: "Verificação pública de autenticidade do certificado educacional S.O.S Saber.",
-      },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  head: ({ params }) => {
+    const code = parseCertificateCode(params.code);
+    return {
+      meta: [
+        { title: `${code ? `Certificado ${code}` : "Validar certificado"} — S.O.S Saber` },
+        {
+          name: "description",
+          content: "Confira se um certificado do S.O.S Saber é verdadeiro e continua válido.",
+        },
+        { name: "robots", content: "noindex, nofollow" },
+      ],
+    };
+  },
   component: CertificateValidationPage,
 });
 
 function CertificateValidationPage() {
-  const { code } = Route.useParams();
+  const code = parseCertificateCode(Route.useParams().code);
   const navigate = useNavigate();
-  const validateCodeFn = useServerFn(validateCertificateCode);
+  const validate = useServerFn(validateCertificateCode);
 
-  const [searchInput, setSearchInput] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
+  const [input, setInput] = useState(code);
+  const [missing, setMissing] = useState(false);
+  const [certificateOpen, setCertificateOpen] = useState(false);
 
-  const isSearchMode = code === "CONSULTA" || code === "index" || code === "buscar";
+  // The address can change without this page unmounting: a new search, or the back button.
+  useEffect(() => {
+    setInput(code);
+    setMissing(false);
+    setCertificateOpen(false);
+  }, [code]);
 
-  const { data: certResult, isLoading } = useQuery<CertificateValidationResult>({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["validate-certificate", code],
     queryFn: async () => {
-      return await validateCodeFn({ data: { code } });
+      const result = await validate({ data: { code } });
+      if (!result?.status) throw new Error("Resposta de validação vazia");
+      return result;
     },
-    enabled: !!code && !isSearchMode,
+    enabled: !!code,
+    // Offline, fail and say so instead of waiting for the connection behind a placeholder.
+    networkMode: "always",
   });
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchInput.trim().toUpperCase();
-    if (trimmed) {
-      navigate({ to: "/certificados/validar/$code", params: { code: trimmed } });
-    }
-  };
-
   const { data: modules } = useModules();
+  const totalModules = modules?.length ?? 0;
+  const certificate = data ? certificateFromValidation(data, code, totalModules) : null;
 
-  // Certificado ativo vira a mesma folha que o aluno baixa, com os dados registrados na emissão.
-  const modalCertData = certResult
-    ? certificateFromValidation(certResult, code, modules?.length ?? 0)
-    : null;
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const next = parseCertificateCode(input);
+    setMissing(!next);
+    if (!next) return;
+    setInput(next);
+    if (next === code) void refetch();
+    else void navigate({ to: "/certificados/validar/$code", params: { code: next } });
+  }
 
   return (
-    <div className="min-h-screen bg-[#070709] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-[#E53935] selection:text-white">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 -left-32 size-96 rounded-full bg-[#E53935]/15 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 size-96 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Logo />
+          <Button asChild variant="ghost" className="px-3">
+            <Link to="/">
+              <ArrowLeft /> Início
+            </Link>
+          </Button>
+        </div>
+      </header>
 
-      <div className="w-full max-w-xl space-y-6 relative z-10 animate-in fade-in duration-500">
-        {/* Brand logo header */}
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex min-h-11 items-center gap-2.5 group">
-            <div className="size-9 rounded-xl bg-[#E53935] flex items-center justify-center text-white font-bold text-lg shadow-md group-hover:scale-105 transition-transform">
-              +
-            </div>
-            <span className="font-bold text-xl tracking-tight text-white font-display">
-              S.O.S <span className="text-[#E53935]">SABER</span>
-            </span>
-          </Link>
+      <main className="mx-auto max-w-3xl px-4 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 sm:pt-14">
+        <h1 className="text-balance text-[length:var(--text-fluid-3xl)] font-extrabold leading-tight">
+          Validar certificado
+        </h1>
+        <p className="mt-2 max-w-xl text-pretty leading-relaxed text-muted-foreground">
+          Confira se um certificado do S.O.S Saber é verdadeiro e continua válido.
+        </p>
 
-          <Link
-            to="/"
-            className="flex min-h-11 items-center gap-1 text-sm font-semibold text-stone-400 transition-colors hover:text-white"
+        <form onSubmit={onSubmit} className="mt-6 sm:mt-8" noValidate>
+          <label htmlFor="codigo" className="text-sm font-semibold">
+            Código ou link do certificado
+          </label>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <Input
+              id="codigo"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                setMissing(false);
+              }}
+              placeholder="SOS-2026-FINAL-88A31C"
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              aria-invalid={missing || undefined}
+              aria-describedby="codigo-ajuda"
+              className="h-12 bg-card font-semibold placeholder:font-normal sm:h-12 md:text-base"
+            />
+            <Button type="submit" size="lg" className="h-12 shrink-0 sm:h-12">
+              <Search /> Validar
+            </Button>
+          </div>
+          <p
+            id="codigo-ajuda"
+            className={
+              missing
+                ? "mt-2 text-sm font-medium text-primary"
+                : "mt-2 text-sm text-muted-foreground"
+            }
+            aria-live="polite"
           >
-            <ArrowLeft className="size-3.5" /> Voltar ao início
-          </Link>
-        </div>
+            {missing
+              ? "Digite o código ou cole o link do certificado."
+              : "O código fica no certificado, junto do QR Code."}
+          </p>
+        </form>
 
-        {/* Validation Card */}
-        <div className="bg-stone-900/90 border border-white/10 rounded-3xl p-4 sm:p-8 shadow-2xl backdrop-blur-2xl space-y-6 relative overflow-hidden">
-          {isSearchMode ? (
-            /* SEARCH FORM MODE */
-            <div className="space-y-6">
-              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-white/5 border border-white/10">
-                <div className="size-12 rounded-2xl bg-[#E53935]/20 text-[#E53935] flex items-center justify-center shrink-0 border border-[#E53935]/30">
-                  <ShieldCheck className="size-6" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-white">Portal de Validação Pública</h2>
-                  <p className="text-xs text-stone-400">
-                    Verifique a autenticidade e validade oficial de certificados emitidos pelo S.O.S
-                    Saber.
-                  </p>
-                </div>
-              </div>
+        {code && (
+          <section
+            className="mt-8"
+            aria-label="Resultado da consulta"
+            aria-live="polite"
+            aria-busy={isFetching}
+          >
+            <ValidationResult
+              code={code}
+              result={data}
+              failed={isError && !isFetching}
+              totalModules={totalModules}
+              onRetry={() => void refetch()}
+              onOpenCertificate={() => setCertificateOpen(true)}
+            />
+          </section>
+        )}
+      </main>
 
-              <form onSubmit={handleSearch} className="space-y-4">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="certCode"
-                    className="text-xs font-semibold text-stone-300 block"
-                  >
-                    Código de Registro do Certificado
-                  </label>
-                  <div className="relative">
-                    <Input
-                      id="certCode"
-                      placeholder="Ex: SOS-2026-M01-89F2A1 ou SOS-2026-FINAL-88A31C"
-                      value={searchInput}
-                      onChange={(e) => setSearchInput(e.target.value)}
-                      className="bg-stone-950/80 border-white/20 text-white font-mono text-sm h-12 rounded-2xl pl-4 pr-12 placeholder:text-stone-600 uppercase"
-                    />
-                    <Search className="absolute right-4 top-1/2 -translate-y-1/2 size-5 text-stone-500 pointer-events-none" />
-                  </div>
-                  <p className="text-xs text-stone-400 italic">
-                    O código alfanumérico consta no rodapé e no carimbo digital do documento.
-                  </p>
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={!searchInput.trim()}
-                  className="w-full h-12 rounded-2xl bg-[#E53935] hover:bg-[#E53935]/90 text-white font-extrabold text-sm shadow-lg shadow-[#E53935]/20 gap-2"
-                >
-                  <FileCheck className="size-4" /> Validar Documento Oficial
-                </Button>
-              </form>
-
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400 leading-relaxed text-center">
-                A validação consulta diretamente o banco de registros imutável da plataforma S.O.S
-                Saber.
-              </div>
-            </div>
-          ) : isLoading ? (
-            /* LOADING STATE */
-            <div className="py-16 text-center space-y-3">
-              <Loader2 className="size-8 animate-spin text-[#E53935] mx-auto" />
-              <p className="text-sm font-semibold text-stone-300">
-                Consultando chave de segurança no banco de dados...
-              </p>
-            </div>
-          ) : !certResult || !certResult.found || certResult.status === "NOT_FOUND" ? (
-            /* NOT FOUND STATE */
-            <div className="py-8 text-center space-y-6">
-              <div className="size-16 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
-                <FileX className="size-8" />
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-xl font-bold text-white">Certificado Não Encontrado</h3>
-                <p className="text-xs text-stone-400 max-w-md mx-auto leading-relaxed">
-                  O código <strong className="font-mono text-stone-200">{code}</strong> não
-                  corresponde a nenhum certificado ativo emitido pela plataforma S.O.S Saber.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400">
-                Certifique-se de ter digitado o código exatamente como consta no documento.
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  onClick={() =>
-                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
-                  }
-                  variant="outline"
-                  className="rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
-                >
-                  Tentar Outro Código
-                </Button>
-              </div>
-            </div>
-          ) : certResult.status === "REVOKED" ? (
-            /* REVOKED STATE */
-            <div className="py-6 space-y-6">
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-destructive/10 border border-destructive/30 text-destructive">
-                <div className="size-10 rounded-xl bg-destructive/20 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="size-6 text-destructive" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm uppercase tracking-wider text-destructive">
-                    Certificado Revogado
-                  </h3>
-                  <p className="text-xs text-destructive/80">
-                    Este documento não é mais válido e foi oficialmente revogado pela administração.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3 text-xs text-stone-300 border-t border-white/10 pt-4">
-                <div className="flex justify-between border-b border-white/10 pb-2">
-                  <span className="text-stone-400">Código de Registro:</span>
-                  <span className="font-mono font-bold text-white">{certResult.code}</span>
-                </div>
-                <div className="flex justify-between border-b border-white/10 pb-2">
-                  <span className="text-stone-400">Data de Revogação:</span>
-                  <span className="font-semibold text-white">
-                    {certResult.revoked_at ? formatDate(certResult.revoked_at) : "Sem registro"}
-                  </span>
-                </div>
-                <div className="space-y-1 pt-1">
-                  <span className="text-stone-400 block">Motivo da Revogação:</span>
-                  <p className="p-3 rounded-xl bg-white/5 border border-white/10 italic text-stone-300">
-                    "{certResult.revocation_reason}"
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 text-center">
-                <Button
-                  onClick={() =>
-                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
-                  }
-                  variant="outline"
-                  className="rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
-                >
-                  Nova Consulta
-                </Button>
-              </div>
-            </div>
-          ) : (
-            /* VALID & AUTHENTIC STATE */
-            <>
-              {/* Top Banner Verification Status */}
-              <div className="flex flex-col gap-2 p-4 rounded-2xl bg-emerald-500/10 sm:flex-row sm:items-center sm:justify-between sm:gap-3 border border-emerald-500/30 text-emerald-400">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="size-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="size-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-bold text-sm uppercase tracking-wider">
-                      Documento Autêntico & Verificado
-                    </h3>
-                    <p className="text-xs text-emerald-300/80">
-                      Registro ativo e emitido eletronicamente pela plataforma S.O.S Saber.
-                    </p>
-                  </div>
-                </div>
-
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    navigate({ to: "/certificados/validar/$code", params: { code: "CONSULTA" } })
-                  }
-                  className="text-xs text-stone-400 hover:text-white shrink-0 self-start sm:self-auto"
-                >
-                  Outro código
-                </Button>
-              </div>
-
-              {/* Verified Certificate Showcase Card */}
-              <div className="relative rounded-2xl p-4 sm:p-5 border border-white/10 bg-gradient-to-b from-white/5 to-transparent space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-3.5">
-                    {certResult.student_photo ? (
-                      <img
-                        src={certResult.student_photo}
-                        alt={certResult.student_name}
-                        className="size-14 rounded-2xl object-cover border-2 border-[#E53935] shadow-md shrink-0"
-                      />
-                    ) : (
-                      <div className="size-14 rounded-2xl bg-[#E53935]/20 text-[#E53935] flex items-center justify-center font-bold text-xl border border-[#E53935]/40 shrink-0">
-                        {certResult.student_name?.slice(0, 2).toUpperCase() || "SS"}
-                      </div>
-                    )}
-
-                    <div className="min-w-0">
-                      <span className="text-xs font-bold text-stone-400 block">
-                        Aluno Titulado
-                      </span>
-                      <h2 className="text-lg sm:text-xl font-bold text-white break-words font-serif">
-                        {certResult.student_name}
-                      </h2>
-                    </div>
-                  </div>
-
-                  <CertificateHonorSeal
-                    variant={certResult.kind === "final" ? "gold" : "crimson"}
-                    size={64}
-                  />
-                </div>
-
-                <div className="border-t border-white/10 pt-3">
-                  <span className="text-xs font-bold text-stone-400 block">
-                    Programa Certificado
-                  </span>
-                  <h4 className="text-sm font-bold text-stone-200 mt-0.5">
-                    {certResult.module_name}
-                  </h4>
-                  <span
-                    className={`inline-flex items-center gap-1 mt-1 text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                      certResult.kind === "final"
-                        ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
-                        : "bg-red-500/10 text-red-400 border-red-500/30"
-                    }`}
-                  >
-                    {certResult.kind === "final"
-                      ? "✦ Formação Master Integral"
-                      : "Módulo de Especialização"}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-3 text-xs sm:grid-cols-3">
-                  <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-xs text-stone-400 block">
-                      Aproveitamento
-                    </span>
-                    <span className="font-extrabold text-emerald-400 text-sm">
-                      {certResult.score}%
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-white/5 text-center">
-                    <span className="text-xs text-stone-400 block">
-                      Carga
-                    </span>
-                    <span className="font-extrabold text-white text-sm">
-                      {certResult.hours || 1}h
-                    </span>
-                  </div>
-                  <div className="col-span-2 p-2 rounded-xl bg-white/5 text-center sm:col-span-1">
-                    <span className="text-xs text-stone-400 block">
-                      Emissão
-                    </span>
-                    <span className="font-extrabold text-white text-xs">
-                      {certResult.issued_at ? formatDate(certResult.issued_at) : "Sem data"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-1 border-t border-white/10 text-xs text-stone-400">
-                  <span className="min-w-0 break-all font-mono text-xs font-bold text-stone-300">
-                    CÓD: {certResult.code}
-                  </span>
-                  <CertificateDigitalStamp
-                    code={certResult.code || code}
-                    variant={certResult.kind === "final" ? "gold" : "crimson"}
-                  />
-                </div>
-              </div>
-
-              {/* Educational Disclaimer */}
-              <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-stone-400 leading-relaxed text-center">
-                <p>
-                  <strong>Formação educacional em primeiros socorros.</strong> Este certificado
-                  eletrônico atesta a conclusão e aprovação conforme diretrizes internacionais de
-                  suporte à vida.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                {modalCertData && (
-                  <Button
-                    onClick={() => setModalOpen(true)}
-                    className="w-full sm:w-auto rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 gap-1.5"
-                  >
-                    <Eye className="size-3.5" /> Visualizar Certificado Completo
-                  </Button>
-                )}
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full sm:w-auto rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-bold text-xs px-6"
-                >
-                  <Link to="/modulos">Conhecer a Plataforma S.O.S Saber</Link>
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Modal preview when viewing the full certificate */}
-      {modalCertData && (
-        <CertificatePreviewModal
-          certificate={modalCertData}
-          open={modalOpen}
-          onOpenChange={setModalOpen}
-        />
-      )}
+      <CertificatePreviewModal
+        certificate={certificate}
+        open={certificateOpen}
+        onOpenChange={setCertificateOpen}
+      />
     </div>
   );
 }

@@ -1,29 +1,48 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { CheckCircle2 } from "lucide-react";
-import { LiquidGlass } from "@/components/landing/LiquidGlass";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 import { useCalmMotion } from "@/hooks/use-calm-motion";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
-  { title: "Absorção", desc: "Teoria de alta densidade apresentada de forma minimalista." },
-  { title: "Visualização", desc: "Demonstrações em vídeo com foco em precisão gestual." },
-  { title: "Simulação", desc: "Ambientes interativos para prática sob pressão cognitiva." },
+  {
+    title: "Absorção",
+    desc: "Teoria de alta densidade apresentada de forma minimalista.",
+    image: "/images/jornada-absorcao.webp",
+    alt: "Estudante fazendo anotações em um caderno ao lado do notebook",
+  },
+  {
+    title: "Visualização",
+    desc: "Demonstrações em vídeo com foco em precisão gestual.",
+    image: "/images/jornada-visualizacao.webp",
+    alt: "Pessoa assistindo a um vídeo no computador enquanto anota",
+  },
+  {
+    title: "Simulação",
+    desc: "Ambientes interativos para prática sob pressão cognitiva.",
+    image: "/images/jornada-simulacao.webp",
+    alt: "Mãos fazendo compressões torácicas em um manequim de treinamento",
+  },
 ];
 
-function StepLine({ progress, index }: { progress: MotionValue<number>; index: number }) {
-  const gaps = STEPS.length - 1;
-  const scaleY = useTransform(progress, [index / gaps, (index + 1) / gaps], [0, 1]);
+function StepLine({ travelled, index }: { travelled: MotionValue<number>; index: number }) {
+  const scaleY = useTransform(travelled, [index, index + 1], [0, 1]);
   return (
     <span
-      className="absolute bottom-1 left-[19px] top-11 w-0.5 overflow-hidden rounded-full bg-border"
+      className="absolute -bottom-1 left-[27px] top-[3.25rem] w-0.5 overflow-hidden rounded-full bg-border sm:left-[31px]"
       aria-hidden
     >
       <motion.span className="block h-full origin-top bg-primary" style={{ scaleY }} />
@@ -31,79 +50,171 @@ function StepLine({ progress, index }: { progress: MotionValue<number>; index: n
   );
 }
 
-/** The path draws itself as the reader scrolls, and each number lights up when it is reached. */
+/**
+ * The section holds still while the reader scrolls: the path draws itself, each number lights up
+ * when it is reached and the photo follows. Swiping the photo or choosing a step moves the page to
+ * that point, so scroll stays the single source of truth. On very short screens, or with reduced
+ * motion, nothing is pinned (see the `pinned` variant) and the steps work as a plain carousel.
+ */
 export function JourneySteps() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const photoRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const reduced = useCalmMotion();
-  const [reached, setReached] = useState(0);
+  const [api, setApi] = useState<CarouselApi>();
+  const [selected, setSelected] = useState(0);
+  const selectedRef = useRef(0);
 
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 70%", "end 55%"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
-  useMotionValueEvent(scrollYProgress, "change", (v) =>
-    setReached(Math.floor(v * (STEPS.length - 1) + 0.02)),
+  /** Distance along the path, in steps. */
+  const travelled = useMotionValue(0);
+  const smoothTravelled = useSpring(travelled, { stiffness: 140, damping: 28 });
+
+  const isPinned = () =>
+    !!stageRef.current && getComputedStyle(stageRef.current).position === "sticky";
+
+  const reach = useCallback(
+    (distance: number) => {
+      travelled.set(distance);
+      selectedRef.current = Math.min(STEPS.length - 1, Math.floor(distance));
+      setSelected(selectedRef.current);
+    },
+    [travelled],
   );
 
-  const { scrollYProgress: photoProgress } = useScroll({
-    target: photoRef,
-    offset: ["start end", "end start"],
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (isPinned()) reach(v * STEPS.length);
   });
-  const photoY = useTransform(photoProgress, [0, 1], ["-6%", "6%"]);
+
+  const goTo = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      if (!track || !isPinned()) return reach(index);
+      const start = track.getBoundingClientRect().top + window.scrollY;
+      const distance = track.offsetHeight - window.innerHeight;
+      // Slightly past the point where the step lights up.
+      const top = start + (distance * (index + 0.2)) / STEPS.length;
+      window.scrollTo({ top, behavior: "smooth" });
+    },
+    [reach],
+  );
+
+  useEffect(() => {
+    api?.scrollTo(selected, reduced);
+  }, [api, selected, reduced]);
+
+  useEffect(() => {
+    if (!api) return;
+    // The page only ever moves the photo to the current step, so anything else is the visitor.
+    const onSelect = () => {
+      const index = api.selectedScrollSnap();
+      if (index !== selectedRef.current) goTo(index);
+    };
+    api.on("select", onSelect);
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api, goTo]);
 
   return (
-    <section className="section-y border-y border-border bg-surface/60">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight">
+    <section
+      ref={trackRef}
+      className="border-y border-border bg-surface/60 pinned:h-[260svh]"
+      aria-labelledby="jornada-title"
+    >
+      <div
+        ref={stageRef}
+        className="section-y pinned:sticky pinned:top-0 pinned:flex pinned:h-svh pinned:items-center pinned:pb-4 pinned:pt-20"
+      >
+        <Carousel
+          setApi={setApi}
+          aria-labelledby="jornada-title"
+          className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-4 px-4 sm:gap-y-6 sm:px-6 lg:grid-cols-2 lg:content-center"
+        >
+          <h2
+            id="jornada-title"
+            className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight lg:self-end"
+          >
             A jornada da maestria
           </h2>
-          <ol ref={listRef} className="mt-6 sm:mt-8">
+
+          <div className="min-w-0 self-center overflow-hidden rounded-3xl lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <CarouselContent className="ml-0 cursor-grab active:cursor-grabbing">
+              {STEPS.map((step, i) => (
+                <CarouselItem
+                  key={step.title}
+                  aria-label={`${i + 1} de ${STEPS.length}: ${step.title}`}
+                  className="pl-0"
+                >
+                  <img
+                    src={step.image}
+                    alt={step.alt}
+                    width={960}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="aspect-[16/10] max-h-[38svh] w-full object-cover lg:aspect-[4/3] lg:max-h-[70svh]"
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </div>
+
+          <ol className="-mx-2 sm:-mx-3">
             {STEPS.map((step, i) => {
-              const lit = reduced || i <= reached;
+              const current = selected === i;
               return (
-                <li key={step.title} className="relative flex gap-4 pb-8 last:pb-0">
-                  {i < STEPS.length - 1 && <StepLine progress={progress} index={i} />}
-                  <span
-                    className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-full font-bold transition-[background-color,color,box-shadow] duration-300",
-                      lit
-                        ? "bg-primary text-white shadow-[0_0_0_5px_rgb(211_47_47/0.14)]"
-                        : "bg-card text-muted-foreground shadow-[inset_0_0_0_2px_var(--border)]",
-                    )}
-                    aria-hidden
+                <li key={step.title} className="relative">
+                  {i < STEPS.length - 1 && (
+                    <StepLine travelled={reduced ? travelled : smoothTravelled} index={i} />
+                  )}
+                  <button
+                    type="button"
+                    aria-current={current ? "step" : undefined}
+                    onClick={() => goTo(i)}
+                    className="flex w-full cursor-pointer gap-4 rounded-2xl p-2 text-left outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring sm:px-3 lg:pb-6"
                   >
-                    {i + 1}
-                  </span>
-                  <div className="pt-1.5">
-                    <h3 className="text-lg font-bold">{step.title}</h3>
-                    <p className="mt-1 text-pretty leading-relaxed text-muted-foreground">
-                      {step.desc}
-                    </p>
-                  </div>
+                    <span
+                      className={cn(
+                        "grid size-10 shrink-0 place-items-center rounded-full font-bold transition-[background-color,color,box-shadow] duration-300",
+                        i <= selected
+                          ? "bg-primary text-white"
+                          : "bg-card text-muted-foreground shadow-[inset_0_0_0_2px_var(--border)]",
+                        current && "shadow-[0_0_0_5px_rgb(211_47_47/0.14)]",
+                      )}
+                      aria-hidden
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="pt-1.5">
+                      <span
+                        className={cn(
+                          "block text-lg font-bold transition-colors duration-300",
+                          current && "text-primary",
+                        )}
+                      >
+                        {step.title}
+                      </span>
+                      {/* Phones open one description at a time, so the whole scene fits the screen. */}
+                      <span
+                        className={cn(
+                          "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+                          !current && "pinned:max-lg:grid-rows-[0fr] pinned:max-lg:opacity-0",
+                        )}
+                      >
+                        <span className="overflow-hidden">
+                          <span className="block pt-1 text-pretty leading-relaxed text-muted-foreground">
+                            {step.desc}
+                          </span>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
                 </li>
               );
             })}
           </ol>
-        </div>
-
-        <figure ref={photoRef} className="relative overflow-hidden rounded-3xl">
-          <div className="aspect-[4/3] w-full overflow-hidden">
-            <motion.img
-              src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=900"
-              alt="Treinamento prático de primeiros socorros"
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover"
-              style={{ scale: 1.14, y: reduced ? 0 : photoY }}
-            />
-          </div>
-          <LiquidGlass refract className="!absolute bottom-3 left-3 rounded-full bg-white/25 dark:bg-black/70 sm:bottom-4 sm:left-4">
-            <figcaption className="flex min-h-11 items-center gap-2 px-4 text-sm font-semibold">
-              <CheckCircle2 className="size-4 text-success" aria-hidden />
-              Certificado verificável
-            </figcaption>
-          </LiquidGlass>
-        </figure>
+        </Carousel>
       </div>
     </section>
   );

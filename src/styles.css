@@ -4,6 +4,12 @@
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
+/* Scroll-told sections stay pinned only with room for the scene and no request for less motion. */
+@custom-variant pinned {
+  @media (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
 
 @theme inline {
   --breakpoint-xs: 360px;
@@ -60,42 +66,6 @@
   --animate-trail-pulse: trail-pulse 2.4s ease-out infinite;
   --animate-progress-fill: progress-fill 700ms cubic-bezier(0.23, 1, 0.32, 1);
   --animate-nudge: nudge 320ms ease-in-out;
-  --animate-drift: drift 16s ease-in-out infinite alternate;
-  --animate-ripple: ripple 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  /* 110 beats per minute, the middle of the CPR range. */
-  --animate-cpr-guide: cpr-guide 545ms ease-out infinite;
-
-  /* Light moving behind glass surfaces. */
-  @keyframes drift {
-    from {
-      transform: translate3d(-6%, -4%, 0) scale(1);
-    }
-    to {
-      transform: translate3d(10%, 8%, 0) scale(1.15);
-    }
-  }
-
-  @keyframes ripple {
-    from {
-      opacity: 0.7;
-      transform: scale(0.9);
-    }
-    to {
-      opacity: 0;
-      transform: scale(2.1);
-    }
-  }
-
-  @keyframes cpr-guide {
-    0% {
-      opacity: 0.9;
-      transform: scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.28);
-    }
-  }
 
   /* Progress bars grow from empty to the value set inline on the indicator. */
   @keyframes progress-fill {

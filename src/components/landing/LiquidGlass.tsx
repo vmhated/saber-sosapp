@@ -120,13 +120,16 @@ export function LiquidGlass({
   );
 }
 
-/** Slow red light for glass to sit on. Gradients instead of blur filters, so it stays cheap. */
+/** Still red light for glass to sit on. Gradients instead of blur filters, so it stays cheap. */
 export function LightField({ className }: { className?: string }) {
   return (
-    <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)} aria-hidden>
-      <div className="absolute -left-[15%] top-[-20%] aspect-square w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(239_83_80/0.42),transparent)] motion-safe:animate-drift" />
-      <div className="absolute -right-[10%] top-[10%] aspect-square w-[60%] rounded-full bg-[radial-gradient(closest-side,rgb(255_138_101/0.36),transparent)] [animation-delay:-6s] [animation-duration:21s] motion-safe:animate-drift" />
-      <div className="absolute bottom-[-35%] left-[25%] aspect-square w-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(211_47_47/0.32),transparent)] [animation-delay:-11s] [animation-duration:26s] motion-safe:animate-drift" />
+    <div
+      className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
+      aria-hidden
+    >
+      <div className="absolute -left-[15%] top-[-20%] aspect-square w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(239_83_80/0.42),transparent)]" />
+      <div className="absolute -right-[10%] top-[10%] aspect-square w-[60%] rounded-full bg-[radial-gradient(closest-side,rgb(255_138_101/0.36),transparent)]" />
+      <div className="absolute bottom-[-35%] left-[25%] aspect-square w-[55%] rounded-full bg-[radial-gradient(closest-side,rgb(211_47_47/0.32),transparent)]" />
     </div>
   );
 }
