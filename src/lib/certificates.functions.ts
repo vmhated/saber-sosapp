@@ -101,7 +101,20 @@ export const validateCertificateCode = createServerFn({ method: "POST" })
       p_code: data.code,
     });
     if (res.error) throw new Error(res.error.message);
-    return res.data as CertificateValidationResult;
+    const result = res.data as CertificateValidationResult;
+
+    if (result?.status === "ACTIVE" && result.id) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { currentStudentPhoto } = await import("./certificates.server");
+        const photo = await currentStudentPhoto(supabaseAdmin, result.id);
+        if (photo) result.student_photo = photo;
+      } catch (err) {
+        // The answer is still right without it; the photo from the issue date stays.
+        console.error("[certificates] current photo unavailable", err);
+      }
+    }
+    return result;
   });
 
 export const revokeCertificate = createServerFn({ method: "POST" })

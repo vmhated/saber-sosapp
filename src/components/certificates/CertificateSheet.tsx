@@ -49,7 +49,7 @@ const DISPLAY = "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-ser
 const TEXT = "'Plus Jakarta Sans', system-ui, sans-serif";
 
 /** Traçado de ECG: linha de base com complexos P-QRS-T a ~80 bpm (25 mm/s). */
-function ecgPath(width: number, baseline: number, beats: number[]): string {
+export function ecgPath(width: number, baseline: number, beats: number[]): string {
   let d = `M0 ${baseline}`;
   for (const x of beats) {
     const y = baseline;

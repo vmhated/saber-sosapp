@@ -108,7 +108,7 @@ export function CertificatePreviewModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[96vw] sm:max-w-6xl h-[92vh] flex flex-col gap-0 p-0 overflow-hidden bg-[#15171C] border-white/10 text-white rounded-3xl">
-        <DialogHeader className="px-5 sm:px-6 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0 shrink-0 pr-12">
+        <DialogHeader className="px-5 sm:px-6 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0 shrink-0 pr-12 sm:pr-14">
           <div className="min-w-0 text-left">
             <DialogTitle className="text-base font-bold text-white truncate">{title}</DialogTitle>
             <DialogDescription className="text-xs text-white/60">

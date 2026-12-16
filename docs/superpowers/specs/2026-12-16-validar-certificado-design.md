@@ -19,7 +19,13 @@ de falso um certificado que ela não conseguiu consultar.
   Falha de consulta nunca vira "não encontrado".
 - **Campo:** aceita código ou link, em qualquer caixa, com espaços ou traços longos.
 - **Dados:** vêm da mesma conversão usada na folha do certificado, para nunca divergirem.
-- **Foto:** aparece a quem tem o código, para ajudar a confirmar a pessoa.
+- **Foto:** a atual do perfil, lida no servidor; a da emissão é a reserva. Aparece a quem tem o
+  código, para ajudar a confirmar a pessoa.
+- **Voltar:** retorna à página de origem. Em aba nova ou vindo do QR Code, leva o aluno logado aos
+  certificados dele e os demais ao site.
+- **Visual:** o papel de eletrocardiograma do próprio certificado. O traçado responde junto com o
+  texto: batimento regular no válido, linha que para no revogado, sem sinal nos demais. O
+  certificado real fica ao lado do resultado.
 - **Textos:** sem "registro imutável" nem "conforme diretrizes internacionais".
 - **Endereços:** `/certificados/validar/:code` e `/certificados/validar/CONSULTA` continuam iguais.
 

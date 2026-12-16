@@ -40,7 +40,9 @@ function show(props: Partial<Parameters<typeof ValidationResult>[0]>) {
 describe("ValidationResult", () => {
   it("never calls a certificate missing when the lookup failed", () => {
     const { onRetry } = show({ failed: true });
-    expect(screen.getByRole("heading").textContent).toBe("Não foi possível consultar agora");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Não foi possível consultar agora",
+    );
     expect(screen.queryByText(/não encontrado/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /tentar de novo/i }));
     expect(onRetry).toHaveBeenCalledOnce();
@@ -48,14 +50,15 @@ describe("ValidationResult", () => {
 
   it("keeps a confirmed answer when a later refresh fails", () => {
     show({ result: valid, failed: true });
-    expect(screen.getByRole("heading").textContent).toBe("Certificado válido");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Certificado válido");
   });
 
   it("shows the real study time, as the certificate does, not whole hours", () => {
     const { onOpenCertificate } = show({ result: valid });
-    expect(screen.getByText("Maria Silva")).toBeTruthy();
-    expect(screen.getByText("45min")).toBeTruthy();
-    expect(screen.getByText("92%")).toBeTruthy();
+    // Once in the answer and once on the certificate next to it.
+    expect(screen.getAllByText("Maria Silva")).toHaveLength(2);
+    expect(screen.getAllByText("45min")).toHaveLength(2);
+    expect(screen.getAllByText("92%")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: /ver certificado completo/i }));
     expect(onOpenCertificate).toHaveBeenCalledOnce();
   });
@@ -71,14 +74,16 @@ describe("ValidationResult", () => {
         message: "",
       },
     });
-    expect(screen.getByRole("heading").textContent).toBe("Certificado revogado");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Certificado revogado");
     expect(screen.getByText("Emitido por engano.")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows the code that was not found", () => {
     show({ code: "SOS-X", result: { found: false, status: "NOT_FOUND", message: "" } });
-    expect(screen.getByRole("heading").textContent).toBe("Certificado não encontrado");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Certificado não encontrado",
+    );
     expect(screen.getByText("SOS-X")).toBeTruthy();
   });
 });
