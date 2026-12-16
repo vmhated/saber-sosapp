@@ -35,29 +35,46 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "S.O.S Saber — Domine os Primeiros Socorros com Excelência" },
+      { title: "S.O.S Saber | Aprenda primeiros socorros com aulas e simulados" },
       {
         name: "description",
         content:
-          "A plataforma definitiva para aprendizado de primeiros socorros. Módulos imersivos, simulados de elite e certificado verificável por QR Code.",
+          "Aprenda primeiros socorros no S.O.S Saber com vídeos, atividades e simulados. Consulte a biblioteca de emergências e conquiste certificados por módulo.",
       },
-      { property: "og:title", content: "S.O.S Saber — Excelência em Primeiros Socorros" },
+      { property: "og:title", content: "S.O.S Saber | Ensino de primeiros socorros" },
       {
         property: "og:description",
-        content:
-          "Transforme conhecimento em ação imediata com módulos em sequência, simulados e certificado verificável.",
+        content: "Vídeos, atividades, simulados e biblioteca de primeiros socorros. Aprenda no seu ritmo com a trilha do S.O.S Saber.",
       },
       { property: "og:url", content: "https://saber-sosapp.lovable.app/" },
-      { name: "twitter:title", content: "S.O.S Saber Premium" },
+      { property: "og:type", content: "website" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "S.O.S Saber | Ensino de primeiros socorros" },
       {
         name: "twitter:description",
-        content: "Aprenda com os melhores, salve vidas com precisão.",
+        content: "Aprenda primeiros socorros com vídeos, atividades e simulados. Consulte emergências e acompanhe sua formação.",
       },
     ],
     links: [
       { rel: "canonical", href: "https://saber-sosapp.lovable.app/" },
       { rel: "preload", as: "image", href: HERO_IMAGE, fetchPriority: "high" },
     ],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://saber-sosapp.lovable.app/#webpage",
+        url: "https://saber-sosapp.lovable.app/",
+        name: "S.O.S Saber | Ensino de primeiros socorros",
+        description: "Aprendizado de primeiros socorros com vídeos, atividades, simulados e certificados.",
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": "https://saber-sosapp.lovable.app/#website" },
+        about: { "@type": "Thing", name: "Primeiros socorros" },
+        keywords: ["S.O.S Saber", "SOS Saber", "ensino de primeiros socorros", "simulados de primeiros socorros"],
+      }),
+    }],
   }),
   component: Landing,
 });

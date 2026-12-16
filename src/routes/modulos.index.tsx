@@ -13,7 +13,7 @@ export const Route = createFileRoute("/modulos/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Módulos — S.O.S Saber" },
+      { title: "Módulos de primeiros socorros e simulados | S.O.S Saber" },
       {
         name: "description",
         content:
@@ -25,8 +25,35 @@ export const Route = createFileRoute("/modulos/")({
         content: "Trilha progressiva de primeiros socorros com aulas e simulados.",
       },
       { property: "og:url", content: "https://saber-sosapp.lovable.app/modulos" },
+      { property: "og:site_name", content: "S.O.S Saber" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { property: "og:image:secure_url", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
+      { name: "twitter:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { name: "twitter:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
+      { property: "og:type", content: "website" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Módulos de primeiros socorros | S.O.S Saber" },
+      { name: "twitter:description", content: "Trilha progressiva de primeiros socorros com vídeos, atividades e simulados por módulo." },
     ],
     links: [{ rel: "canonical", href: "https://saber-sosapp.lovable.app/modulos" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        url: "https://saber-sosapp.lovable.app/modulos",
+        name: "Módulos de primeiros socorros — S.O.S Saber",
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": "https://saber-sosapp.lovable.app/#website" },
+        about: { "@type": "Thing", name: "Aprendizado de primeiros socorros" },
+      }),
+    }],
   }),
   component: ModulesPage,
 });

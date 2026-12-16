@@ -25,11 +25,11 @@ export const Route = createFileRoute("/consulta/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber" },
+      { title: "Primeiros socorros: biblioteca e telefones de emergência | S.O.S Saber" },
       {
         name: "description",
         content:
-          "Consulte conteúdos práticos de primeiros socorros embasados por diretrizes internacionais (AHA, ERC, PHTLS) e estudos científicos revisados por pares.",
+          "Consulte a biblioteca de primeiros socorros sobre RCP, engasgo, hemorragias e queimaduras. Acesse SAMU 192, Bombeiros 193 e a busca de unidades 24h.",
       },
       {
         property: "og:title",
@@ -41,8 +41,35 @@ export const Route = createFileRoute("/consulta/")({
           "Protocolos de primeiros socorros, telefones de emergência 24h e evidências científicas (AHA, ERC, PHTLS).",
       },
       { property: "og:url", content: "https://saber-sosapp.lovable.app/consulta" },
+      { property: "og:site_name", content: "S.O.S Saber" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { property: "og:image:secure_url", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
+      { name: "twitter:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { name: "twitter:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
+      { property: "og:type", content: "website" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Biblioteca e emergência | S.O.S Saber" },
+      { name: "twitter:description", content: "Consulte primeiros socorros, telefones de emergência e unidades 24h." },
     ],
     links: [{ rel: "canonical", href: "https://saber-sosapp.lovable.app/consulta" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        url: "https://saber-sosapp.lovable.app/consulta",
+        name: "Biblioteca de primeiros socorros e emergência — S.O.S Saber",
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": "https://saber-sosapp.lovable.app/#website" },
+        about: ["Primeiros socorros", "Ressuscitação cardiopulmonar", "Engasgo", "Hemorragias", "Queimaduras"].map((name) => ({ "@type": "Thing", name })),
+      }),
+    }],
   }),
   component: ConsultationPage,
 });
