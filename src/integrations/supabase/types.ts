@@ -1660,6 +1660,27 @@ export type Database = {
         }
         Relationships: []
       }
+      tester_overrides: {
+        Row: {
+          achievement_keys: string[]
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          achievement_keys?: string[]
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          achievement_keys?: string[]
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achievement_key: string
@@ -1915,6 +1936,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      tester_reset: { Args: Record<PropertyKey, never>; Returns: undefined }
+      tester_set_demo_certificates: {
+        Args: { p_include_final: boolean; p_module_ids: string[] }
+        Returns: Json
+      }
       validate_certificate_code: { Args: { p_code: string }; Returns: Json }
     }
     Enums: {
@@ -1942,7 +1968,12 @@ export type Database = {
         | "rejected"
         | "reimbursed"
       lesson_kind: "text" | "video" | "pdf"
-      platform_role: "student" | "editor" | "moderator" | "super_admin"
+      platform_role:
+        | "student"
+        | "editor"
+        | "moderator"
+        | "super_admin"
+        | "tester"
       receipt_job_status: "queued" | "processing" | "done" | "failed"
       report_status:
         | "draft"
@@ -2106,7 +2137,7 @@ export const Constants = {
         "reimbursed",
       ],
       lesson_kind: ["text", "video", "pdf"],
-      platform_role: ["student", "editor", "moderator", "super_admin"],
+      platform_role: ["student", "editor", "moderator", "super_admin", "tester"],
       receipt_job_status: ["queued", "processing", "done", "failed"],
       report_status: [
         "draft",
