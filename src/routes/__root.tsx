@@ -14,6 +14,7 @@ import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { themeBootScript } from "@/hooks/use-theme";
 import { PwaProvider } from "@/components/pwa/PwaManager";
+import { CelebrationHost } from "@/components/celebrations/CelebrationHost";
 
 import appCss from "../styles.css?url";
 
@@ -190,6 +191,7 @@ function RootComponent() {
           <AuthBridge />
           <Outlet />
           <Toaster position="top-center" closeButton richColors />
+          <CelebrationHost />
         </PwaProvider>
       </MotionConfig>
     </QueryClientProvider>
