@@ -24,6 +24,8 @@ import {
   completeModuleReview,
 } from "@/lib/queries";
 import { EditContentButton } from "@/components/admin/EditContentButton";
+import { LessonCompleteBurst } from "@/components/celebrations/LessonCompleteBurst";
+import { XP_RULES } from "@/lib/gamification";
 import { getLessonRequiredSteps, type ActiveLessonStep } from "@/lib/lesson-steps";
 
 function formatSlugLabel(slug: string): string {
@@ -91,6 +93,7 @@ function StudyPage() {
   const lesson = state?.lessons.find((item) => item.slug === lessonSlug) ?? null;
   const requiredSteps = useMemo(() => getLessonRequiredSteps(), []);
   const [activeStep, setActiveStep] = useState<ActiveLessonStep>("video");
+  const [lessonFinished, setLessonFinished] = useState(false);
 
   const { data: moduleReview, isLoading: reviewLoading } = useQuery({
     queryKey: ["module-review", state?.module.id],
@@ -183,8 +186,8 @@ function StudyPage() {
       qc.invalidateQueries({ queryKey: ["step-progress", user!.id, state.module.id] }),
       qc.invalidateQueries({ queryKey: ["modules-eligibility", user!.id] }),
     ]);
-    toast.success("Aula concluída.");
-    navigate({ to: "/modulos/$slug", params: { slug } });
+    // The burst says "done" and then goes back to the module, as the toast used to.
+    setLessonFinished(true);
   }, [user, lesson, state, canSave, qc, navigate, slug, isAdminPreview]);
 
   // The lesson list moves between lessons without leaving this page.
@@ -523,6 +526,12 @@ function StudyPage() {
           </aside>
         </div>
       </div>
+      {lessonFinished && (
+        <LessonCompleteBurst
+          xp={XP_RULES.lesson}
+          onDone={() => navigate({ to: "/modulos/$slug", params: { slug } })}
+        />
+      )}
     </AppShell>
   );
 }
