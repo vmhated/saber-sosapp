@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Award, BookOpen, Flame, GraduationCap, Target } from "lucide-react";
+import { Award, BookOpen, Clock, Flame, GraduationCap, Medal, Milestone, Play, Star, Target } from "lucide-react";
 import type { AchievementKey, AchievementStatus } from "@/lib/gamification";
 import { cn } from "@/lib/utils";
 
@@ -9,11 +9,18 @@ export const ACHIEVEMENT_ICONS: Record<AchievementKey, (className?: string) => R
   certified_student: (c) => <Award className={c} />,
   study_streak: (c) => <Flame className={c} />,
   final_master: (c) => <GraduationCap className={c} />,
+  first_lesson: (c) => <Play className={c} />,
+  first_try: (c) => <Medal className={c} />,
+  perfect_score: (c) => <Star className={c} />,
+  week_streak: (c) => <Flame className={c} />,
+  study_hours: (c) => <Clock className={c} />,
+  halfway: (c) => <Milestone className={c} />,
 };
 
 function progressLabel(a: AchievementStatus): string {
   if (a.unit === "percent") return `Melhor nota: ${a.current}% de ${a.target}%`;
   if (a.unit === "days") return `${a.current} de ${a.target} dias`;
+  if (a.unit === "hours") return `${a.current} de ${a.target} horas`;
   return `${a.current} de ${a.target}`;
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACHIEVEMENT_KEYS,
   activeTesterOverrides,
   applyTesterOverrides,
   evaluateAchievements,
@@ -75,6 +76,9 @@ describe("evaluateAchievements", () => {
     certificates: 0,
     highScore: 0,
     longestStreak: 0,
+    lessonsCompleted: 0,
+    firstTryPass: false,
+    studySeconds: 0,
     unlockedKeys: new Set<string>(),
   };
   const byKey = (input: typeof base) =>
@@ -90,9 +94,50 @@ describe("evaluateAchievements", () => {
       completedModules: 4,
       certificates: 5,
       highScore: 100,
-      longestStreak: 3,
+      longestStreak: 7,
+      lessonsCompleted: 12,
+      firstTryPass: true,
+      studySeconds: 5 * 3600,
     });
     expect(Object.values(a).every((x) => x.unlocked)).toBe(true);
+  });
+
+  it("lists the eleven achievements in order", () => {
+    expect(evaluateAchievements(base).map((a) => a.key)).toEqual([...ACHIEVEMENT_KEYS]);
+    expect(ACHIEVEMENT_KEYS).toHaveLength(11);
+  });
+
+  it("unlocks the new achievements from real data", () => {
+    const all = byKey({
+      ...base,
+      lessonsCompleted: 1,
+      firstTryPass: true,
+      highScore: 100,
+      longestStreak: 7,
+      studySeconds: 5 * 3600,
+      completedModules: 2,
+      totalModules: 4,
+    });
+    for (const k of [
+      "first_lesson",
+      "first_try",
+      "perfect_score",
+      "week_streak",
+      "study_hours",
+      "halfway",
+    ] as const)
+      expect(all[k].unlocked).toBe(true);
+  });
+
+  it("halfway rounds up and never unlocks without modules", () => {
+    expect(byKey({ ...base, completedModules: 1, totalModules: 3 }).halfway.unlocked).toBe(false);
+    expect(byKey({ ...base, completedModules: 2, totalModules: 3 }).halfway.unlocked).toBe(true);
+    expect(byKey({ ...base, totalModules: 0 }).halfway.unlocked).toBe(false);
+  });
+
+  it("counts study time in whole hours", () => {
+    const s = byKey({ ...base, studySeconds: 3 * 3600 + 1800 }).study_hours;
+    expect([s.current, s.target, s.unit, s.unlocked]).toEqual([3, 5, "hours", false]);
   });
 
   it("reports partial progress for locked achievements", () => {
@@ -151,6 +196,9 @@ describe("applyTesterOverrides", () => {
       certificates: 0,
       highScore: 0,
       longestStreak: 0,
+      lessonsCompleted: 0,
+      firstTryPass: false,
+      studySeconds: 0,
       unlockedKeys: new Set(),
     }),
   };

@@ -102,18 +102,30 @@ export function levelFromXp(xp: number): LevelInfo {
 }
 
 export type AchievementKey =
+  | "first_lesson"
   | "first_module"
+  | "first_try"
   | "high_score"
+  | "perfect_score"
   | "certified_student"
   | "study_streak"
+  | "week_streak"
+  | "study_hours"
+  | "halfway"
   | "final_master";
 
 /** Every achievement, in the order `evaluateAchievements` lists them. */
 export const ACHIEVEMENT_KEYS: readonly AchievementKey[] = [
+  "first_lesson",
   "first_module",
+  "first_try",
   "high_score",
+  "perfect_score",
   "certified_student",
   "study_streak",
+  "week_streak",
+  "study_hours",
+  "halfway",
   "final_master",
 ];
 
@@ -127,7 +139,7 @@ export interface AchievementStatus {
   current: number;
   target: number;
   /** How to read current/target, e.g. "%" for a score. */
-  unit: "count" | "percent" | "days";
+  unit: "count" | "percent" | "days" | "hours";
 }
 
 export interface AchievementInput {
@@ -136,12 +148,19 @@ export interface AchievementInput {
   certificates: number;
   highScore: number;
   longestStreak: number;
+  lessonsCompleted: number;
+  /** Passed a final test on the first attempt. */
+  firstTryPass: boolean;
+  /** Study time recorded across all lessons. */
+  studySeconds: number;
   /** Achievement keys recorded in the database. */
   unlockedKeys: ReadonlySet<string>;
 }
 
 export const STREAK_TARGET_DAYS = 3;
+export const WEEK_STREAK_DAYS = 7;
 export const HIGH_SCORE_TARGET = 90;
+export const STUDY_HOURS_TARGET = 5;
 
 export function evaluateAchievements(input: AchievementInput): AchievementStatus[] {
   const make = (
@@ -159,6 +178,17 @@ export function evaluateAchievements(input: AchievementInput): AchievementStatus
 
   return [
     make(
+      "first_lesson",
+      {
+        title: "Primeira aula",
+        description: "Concluiu a primeira aula.",
+        hint: "Conclua uma aula.",
+        unit: "count",
+      },
+      input.lessonsCompleted,
+      1,
+    ),
+    make(
       "first_module",
       {
         title: "Primeiro módulo",
@@ -167,6 +197,17 @@ export function evaluateAchievements(input: AchievementInput): AchievementStatus
         unit: "count",
       },
       input.completedModules,
+      1,
+    ),
+    make(
+      "first_try",
+      {
+        title: "Aprovado de primeira",
+        description: "Passou em um simulado na primeira tentativa.",
+        hint: "Passe em um simulado na primeira tentativa.",
+        unit: "count",
+      },
+      input.firstTryPass ? 1 : 0,
       1,
     ),
     make(
@@ -179,6 +220,17 @@ export function evaluateAchievements(input: AchievementInput): AchievementStatus
       },
       input.highScore,
       HIGH_SCORE_TARGET,
+    ),
+    make(
+      "perfect_score",
+      {
+        title: "Nota máxima",
+        description: "Tirou 100% em um simulado final.",
+        hint: "Tire 100% em um simulado final.",
+        unit: "percent",
+      },
+      input.highScore,
+      100,
     ),
     make(
       "certified_student",
@@ -201,6 +253,39 @@ export function evaluateAchievements(input: AchievementInput): AchievementStatus
       },
       input.longestStreak,
       STREAK_TARGET_DAYS,
+    ),
+    make(
+      "week_streak",
+      {
+        title: "Uma semana de estudo",
+        description: `Estudou ${WEEK_STREAK_DAYS} dias seguidos.`,
+        hint: `Estude ${WEEK_STREAK_DAYS} dias seguidos.`,
+        unit: "days",
+      },
+      input.longestStreak,
+      WEEK_STREAK_DAYS,
+    ),
+    make(
+      "study_hours",
+      {
+        title: "Cinco horas de estudo",
+        description: `Registrou ${STUDY_HOURS_TARGET} horas de estudo.`,
+        hint: `Registre ${STUDY_HOURS_TARGET} horas de estudo.`,
+        unit: "hours",
+      },
+      Math.floor(input.studySeconds / 3600),
+      STUDY_HOURS_TARGET,
+    ),
+    make(
+      "halfway",
+      {
+        title: "Meio caminho",
+        description: "Concluiu metade dos módulos da formação.",
+        hint: "Conclua metade dos módulos da formação.",
+        unit: "count",
+      },
+      input.completedModules,
+      Math.ceil(input.totalModules / 2),
     ),
     make(
       "final_master",

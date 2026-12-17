@@ -22,13 +22,28 @@ import {
  * A tester sees the values chosen in the test mode instead (`overridden`).
  */
 export function useGamification() {
-  const { states } = useLearningPath();
-  const { data: profile } = useProfile();
-  const { data: certificates } = useCertificates();
-  const { data: attempts } = useAttempts();
-  const { data: storedAchievements } = useAchievements();
-  const { roles } = useRole();
-  const { data: testerRow } = useTesterOverrides();
+  const { states, totalSeconds, isLoading: pathLoading } = useLearningPath();
+  const profileQuery = useProfile();
+  const certificatesQuery = useCertificates();
+  const attemptsQuery = useAttempts();
+  const achievementsQuery = useAchievements();
+  const { roles, isTester, ready: rolesReady } = useRole();
+  const testerQuery = useTesterOverrides();
+  const profile = profileQuery.data;
+  const certificates = certificatesQuery.data;
+  const attempts = attemptsQuery.data;
+  const storedAchievements = achievementsQuery.data;
+  const testerRow = testerQuery.data;
+
+  // Everything the numbers depend on has arrived, so they will not jump on the next render.
+  const ready =
+    rolesReady &&
+    !pathLoading &&
+    profileQuery.isSuccess &&
+    certificatesQuery.isSuccess &&
+    attemptsQuery.isSuccess &&
+    achievementsQuery.isSuccess &&
+    (!isTester || testerQuery.isSuccess);
 
   return useMemo(() => {
     const input = xpInputFromStates(states);
@@ -45,11 +60,17 @@ export function useGamification() {
       certificates: certificates?.length ?? 0,
       highScore,
       longestStreak: streak,
+      lessonsCompleted: input.lessonsCompleted,
+      firstTryPass: (attempts ?? []).some((a) => a.passed && a.attempt_number === 1),
+      studySeconds: totalSeconds,
       unlockedKeys: new Set((storedAchievements ?? []).map((a) => a.achievement_key)),
     });
-    return applyTesterOverrides(
-      { input, xp, level, achievements, highScore },
-      activeTesterOverrides(roles, testerRow),
-    );
-  }, [states, profile, certificates, attempts, storedAchievements, roles, testerRow]);
+    return {
+      ...applyTesterOverrides(
+        { input, xp, level, achievements, highScore },
+        activeTesterOverrides(roles, testerRow),
+      ),
+      ready,
+    };
+  }, [states, totalSeconds, profile, certificates, attempts, storedAchievements, roles, testerRow, ready]);
 }
