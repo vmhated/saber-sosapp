@@ -71,3 +71,24 @@ export async function recordAuditLog(
     console.error("Failed to write admin audit log:", err);
   }
 }
+
+/** True when someone who had the Tester role is being given a different one. */
+export function leavesTesterRole(previousRoles: readonly string[], newRole: string): boolean {
+  return previousRoles.includes("tester") && newRole !== "tester";
+}
+
+/**
+ * Removes what the test mode created for a person, so an ex-tester is a normal account again:
+ * the demo certificates would otherwise block the real ones and nobody could delete them.
+ */
+export async function clearTesterData(supabaseAdmin: SupabaseClient<any>, userId: string) {
+  const certs = await supabaseAdmin
+    .from("certificates")
+    .delete()
+    .eq("user_id", userId)
+    .eq("status", "demo");
+  if (certs.error) throw new Error("Erro ao remover certificados de demonstração: " + certs.error.message);
+
+  const overrides = await supabaseAdmin.from("tester_overrides").delete().eq("user_id", userId);
+  if (overrides.error) throw new Error("Erro ao remover ajustes de teste: " + overrides.error.message);
+}

@@ -5,6 +5,8 @@ import {
   ensureSuperAdminRole,
   isTargetAccountProtected,
   recordAuditLog,
+  leavesTesterRole,
+  clearTesterData,
 } from "./admin-users.server";
 import { PlatformRole, primaryRole as pickPrimaryRole } from "./platform";
 import { interpolateVariables } from "./notification-templates";
@@ -204,9 +206,11 @@ export const getAdminUserMetricsFn = createServerFn({ method: "GET" })
         : 0;
 
     // 7. Aggregate certificates
+    // Only genuine certificates: demo ones come from Tester accounts and prove nothing.
     const { count: certsCount } = await db
       .from("certificates")
-      .select("*", { count: "exact", head: true });
+      .select("*", { count: "exact", head: true })
+      .eq("status", "active");
 
     // 8. Aggregate lesson progress
     const { data: progressList } = await db.from("lesson_progress").select("seconds_spent");
@@ -567,7 +571,7 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
         completedVideoCount,
         totalAttemptsCount: attemptList.length,
         averageScore,
-        certificatesCount: certList.length,
+        certificatesCount: certList.filter((c: any) => c.status === "active").length,
       },
       modulesProgress,
       recentAttempts: attemptList,
@@ -629,6 +633,11 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     });
 
     if (insertError) throw new Error("Erro ao atualizar cargo: " + insertError.message);
+
+    // An ex-tester goes back to a normal account: demo certificates would block the real ones.
+    if (leavesTesterRole(roleList.map((r: any) => r.role), input.newRole)) {
+      await clearTesterData(db, input.targetUserId);
+    }
 
     // 4. Record in audit log
     await recordAuditLog(db, {
