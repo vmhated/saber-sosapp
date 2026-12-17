@@ -18,6 +18,8 @@ import type {
   AdminInvite,
 } from "./platform";
 
+import type { AchievementKey } from "./gamification";
+
 import { z } from "zod";
 
 // bridge to untyped platform tables while schema generation is pending
@@ -57,6 +59,7 @@ export const qk = {
   invites: () => ["admin-invites"] as const,
   invite: (token: string) => ["admin-invite", token] as const,
   history: () => ["content-history"] as const,
+  testerOverrides: (userId?: string) => ["tester-overrides", userId ?? "anon"] as const,
 };
 
 function unwrap<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
@@ -185,7 +188,7 @@ export async function fetchCertificates(
     .from("certificates")
     .select("*, modules(title)")
     .eq("user_id", userId)
-    .eq("status", "active")
+    .in("status", ["active", "demo"])
     .order("issued_at", { ascending: false });
 
   if (res.error) throw new Error(res.error.message);
@@ -204,6 +207,55 @@ export async function fetchAchievements(userId: string): Promise<Achievement[]> 
       .eq("user_id", userId)
       .order("unlocked_at", { ascending: false }),
   );
+}
+
+export interface TesterOverridesRow {
+  xp: number;
+  achievement_keys: string[];
+}
+
+/** Ajustes do modo de teste do Testador logado; null quando ele não definiu nenhum. */
+export async function fetchTesterOverrides(userId: string): Promise<TesterOverridesRow | null> {
+  const res = await db
+    .from("tester_overrides")
+    .select("xp, achievement_keys")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (res.error) throw new Error(res.error.message);
+  return (res.data as TesterOverridesRow | null) ?? null;
+}
+
+export interface TesterModeInput {
+  xp: number;
+  achievementKeys: AchievementKey[];
+  moduleIds: string[];
+  includeFinal: boolean;
+}
+
+/** Grava os ajustes e troca os certificados de demonstração pelos marcados. */
+export async function applyTesterMode(userId: string, input: TesterModeInput): Promise<void> {
+  const saved = await db.from("tester_overrides").upsert(
+    {
+      user_id: userId,
+      xp: input.xp,
+      achievement_keys: input.achievementKeys,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+  if (saved.error) throw new Error(saved.error.message);
+
+  const res = await (db as any).rpc("tester_set_demo_certificates", {
+    p_module_ids: input.moduleIds,
+    p_include_final: input.includeFinal,
+  });
+  if (res.error) throw new Error(res.error.message);
+}
+
+/** Apaga os ajustes e os certificados de demonstração do Testador logado. */
+export async function resetTesterMode(): Promise<void> {
+  const res = await (db as any).rpc("tester_reset");
+  if (res.error) throw new Error(res.error.message);
 }
 
 /**

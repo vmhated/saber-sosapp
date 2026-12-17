@@ -15,6 +15,7 @@ import {
   fetchAchievements,
   fetchInvites,
   fetchHistory,
+  fetchTesterOverrides,
 } from "@/lib/queries";
 import type {
   Lesson,
@@ -42,7 +43,20 @@ export function useRole() {
     isSuperAdmin: roles.includes("super_admin"),
     isModerator: roles.includes("moderator"),
     isEditor: roles.includes("editor"),
+    isTester: roles.includes("tester"),
   };
+}
+
+/** Ajustes do modo de teste; só é buscado para quem tem o cargo Testador. */
+export function useTesterOverrides() {
+  const { user } = useAuth();
+  const { isTester } = useRole();
+  return useQuery({
+    queryKey: qk.testerOverrides(user?.id),
+    queryFn: () => fetchTesterOverrides(user!.id),
+    enabled: !!user && isTester,
+    staleTime: 30_000,
+  });
 }
 
 export function useModules(includeUnpublished = false) {
