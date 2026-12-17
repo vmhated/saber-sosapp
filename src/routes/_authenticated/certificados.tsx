@@ -30,6 +30,7 @@ import {
   AnyCertificateData,
   certificateFromRow,
   formatStudyTime,
+  isIssuedCertificate,
 } from "@/components/certificates/types";
 import { CertificatePreviewModal } from "@/components/certificates/CertificatePreviewModal";
 import {
@@ -165,7 +166,7 @@ function CertificadosPage() {
 
   // Find issued final certificate from DB
   const issuedFinalCert = realCertificates?.find(
-    (c) => c.kind === "final" && c.status === "active",
+    (c) => c.kind === "final" && isIssuedCertificate(c),
   );
 
   const finalCertificateData: AnyCertificateData | null = useMemo(
@@ -230,7 +231,7 @@ function CertificadosPage() {
             <div className="grid gap-4 md:grid-cols-2">
               {modules.map((module) => {
                 const issuedCert = realCertificates?.find(
-                  (c) => c.module_id === module.id && c.kind === "module" && c.status === "active",
+                  (c) => c.module_id === module.id && c.kind === "module" && isIssuedCertificate(c),
                 );
                 const eligibility = moduleEligibilities?.[module.id];
                 const statusDetails = eligibility?.status_details;

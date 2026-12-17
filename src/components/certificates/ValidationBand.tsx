@@ -16,6 +16,8 @@ const TRACE: Record<ValidationStatus, { d: string; dashed?: boolean }> = {
   loading: { d: steady },
   valid: { d: steady },
   revoked: { d: stopped },
+  // A demonstration proves nothing, so it gets no signal either.
+  demo: { d: flat, dashed: true },
   missing: { d: flat, dashed: true },
   failed: { d: flat, dashed: true },
 };

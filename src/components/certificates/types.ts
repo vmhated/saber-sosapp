@@ -9,6 +9,8 @@ interface BaseCertificateData {
   completionDate: string;
   certificateCode: string;
   verificationUrl: string;
+  /** Criado no modo de teste do cargo Testador: não tem validade. */
+  demo?: boolean;
 }
 
 export interface ModuleCertificateData extends BaseCertificateData {
@@ -46,6 +48,11 @@ export function certificateVerificationUrl(code: string): string {
   return `${origin}/certificados/validar/${encodeURIComponent(code)}`;
 }
 
+/** Emitido e em vigor para quem o vê: ativo ou de demonstração, nunca revogado. */
+export function isIssuedCertificate(certificate: { status: string }): boolean {
+  return certificate.status === "active" || certificate.status === "demo";
+}
+
 interface OwnerContext {
   /** Perfil atual do aluno: a foto mais recente tem prioridade sobre a registrada na emissão. */
   profile?: { full_name?: string | null; avatar_url?: string | null } | null;
@@ -67,6 +74,7 @@ export function certificateFromRow(row: Certificate, ctx: OwnerContext = {}): An
     completionDate: formatDate(row.issued_at),
     certificateCode: row.code,
     verificationUrl: certificateVerificationUrl(row.code),
+    demo: row.status === "demo",
   };
 
   if (row.kind === "final") {

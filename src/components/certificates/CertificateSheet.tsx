@@ -168,7 +168,7 @@ export function CertificateSheet({ data, animate = true }: CertificateSheetProps
       data-photo-state={photo.status}
       style={root}
       role="img"
-      aria-label={`${title} de ${data.studentName}`}
+      aria-label={`${title} de ${data.studentName}${data.demo ? " (demonstração, sem validade)" : ""}`}
     >
       <style>{`
         @keyframes sos-ecg-draw-${uid} { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -429,6 +429,31 @@ export function CertificateSheet({ data, animate = true }: CertificateSheetProps
           </div>
         </footer>
       </div>
+
+      {data.demo && (
+        // Atravessa a folha inteira para nenhum recorte ou impressão esconder a marca.
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            width: SHEET_WIDTH * 1.5,
+            transform: "translate(-50%, -50%) rotate(-24deg)",
+            padding: "18px 0",
+            background: "rgba(180, 83, 9, 0.82)",
+            color: "#FFFFFF",
+            fontFamily: TEXT,
+            fontSize: 64,
+            fontWeight: 800,
+            letterSpacing: "0.32em",
+            textAlign: "center",
+            pointerEvents: "none",
+          }}
+        >
+          DEMONSTRAÇÃO
+        </div>
+      )}
     </div>
   );
 }

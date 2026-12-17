@@ -86,4 +86,19 @@ describe("ValidationResult", () => {
     );
     expect(screen.getByText("SOS-X")).toBeTruthy();
   });
+
+  it("never calls a demo certificate valid", () => {
+    show({ result: { found: true, status: "DEMO", code: "SOS-2026-MDEMO1", message: "" } });
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Certificado de demonstração",
+    );
+    expect(
+      screen.getByText(
+        "Gerado por uma conta de teste do S.O.S Saber. Não comprova nenhum curso e não tem validade.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("SOS-2026-MDEMO1")).toBeTruthy();
+    expect(screen.queryByText(/certificado válido/i)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });

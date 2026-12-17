@@ -41,7 +41,7 @@ export interface FinalEligibilityResult {
 
 export interface CertificateValidationResult {
   found: boolean;
-  status: "ACTIVE" | "REVOKED" | "NOT_FOUND";
+  status: "ACTIVE" | "REVOKED" | "DEMO" | "NOT_FOUND";
   id?: string;
   code?: string;
   kind?: "module" | "final";

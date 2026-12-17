@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Ban, Check, CloudOff, Eye, RotateCw, SearchX } from "lucide-react";
+import { Ban, Check, CloudOff, Eye, FlaskConical, RotateCw, SearchX } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,7 +9,14 @@ import { cn, initialsOf } from "@/lib/utils";
 import { CertificateThumb } from "./CertificateThumb";
 import { certificateFromValidation } from "./types";
 
-export type ValidationStatus = "idle" | "loading" | "failed" | "valid" | "revoked" | "missing";
+export type ValidationStatus =
+  | "idle"
+  | "loading"
+  | "failed"
+  | "valid"
+  | "revoked"
+  | "demo"
+  | "missing";
 
 /** `failed` means the lookup itself failed. It says nothing about the certificate. */
 export function validationStatus(
@@ -20,6 +27,7 @@ export function validationStatus(
   if (!code) return "idle";
   if (!result) return failed ? "failed" : "loading";
   if (result.status === "REVOKED") return "revoked";
+  if (result.status === "DEMO") return "demo";
   return result.found && result.status === "ACTIVE" ? "valid" : "missing";
 }
 
@@ -165,6 +173,23 @@ export function ValidationResult({
               value={result.revocation_reason || "Não informado"}
               className="sm:col-span-2"
             />
+          </dl>
+        </Verdict>
+      </div>
+    );
+  }
+
+  if (status === "demo") {
+    return (
+      <div className="max-w-2xl">
+        <Verdict
+          seal={<FlaskConical />}
+          tone="text-amber-700"
+          title="Certificado de demonstração"
+          text="Gerado por uma conta de teste do S.O.S Saber. Não comprova nenhum curso e não tem validade."
+        >
+          <dl>
+            <Fact label="Código" value={result.code ?? code} />
           </dl>
         </Verdict>
       </div>

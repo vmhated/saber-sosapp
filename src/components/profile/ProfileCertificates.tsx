@@ -54,11 +54,18 @@ export function ProfileCertificates({
             <li key={cert.id} className="flex items-center gap-3 px-4 py-3">
               <Award className="size-4 shrink-0 text-primary" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {cert.kind === "final"
-                    ? "Formação completa"
-                    : cert.module_title || cert.module_name_snapshot || "Módulo"}
-                </p>
+                <div className="flex min-w-0 items-center gap-2">
+                  <p className="truncate text-sm font-semibold">
+                    {cert.kind === "final"
+                      ? "Formação completa"
+                      : cert.module_title || cert.module_name_snapshot || "Módulo"}
+                  </p>
+                  {cert.status === "demo" && (
+                    <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      Demonstração
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground">
                   Emitido em {issuedLabel(cert.issued_at)}
                 </p>
