@@ -20,6 +20,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestions, submitQuizAttempt, issueModuleCertificate } from "@/lib/queries";
 import { shuffle } from "@/lib/platform";
+import { motion } from "framer-motion";
+import { ModuleCompleteCelebration } from "@/components/celebrations/ModuleCompleteCelebration";
+import { useCalmMotion } from "@/hooks/use-calm-motion";
+import { useCountUp } from "@/hooks/use-count-up";
+import { XP_RULES } from "@/lib/gamification";
 
 function formatSlugLabel(slug: string): string {
   return slug
@@ -108,6 +113,10 @@ function SimuladoPage() {
   const [quizFinished, setQuizFinished] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
   const [quizPassed, setQuizPassed] = useState(false);
+  // Official test passed and the module certificate issued: the module is done.
+  const [moduleCompleted, setModuleCompleted] = useState(false);
+  const calm = useCalmMotion();
+  const shownScore = useCountUp(quizFinished ? quizScore : 0, 900);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [finishedAsPractice, setFinishedAsPractice] = useState(false);
   // Graded answer key returned by the server after submission (never available before).
@@ -376,6 +385,7 @@ function SimuladoPage() {
         setGradedAnswers(gradedLocal);
         setQuizScore(score);
         setQuizPassed(score >= 85);
+        setModuleCompleted(false);
         setFinishedAsPractice(true);
         setQuizFinished(true);
 
@@ -406,13 +416,15 @@ function SimuladoPage() {
       const score = Number(attempt?.score ?? 0);
       const passed = !!attempt?.passed;
 
+      let issued = false;
       if (passed) {
         try {
-          await issueModuleCertificate(state.module.id);
+          issued = !!(await issueModuleCertificate(state.module.id));
         } catch {
           toast.info("Certificado será emitido após a conclusão de todas as aulas do módulo.");
         }
       }
+      setModuleCompleted(issued);
 
       setQuizScore(score);
       setQuizPassed(passed);
@@ -462,12 +474,34 @@ function SimuladoPage() {
             </Link>
           </div>
 
-          {quizPassed ? (
+          {quizPassed && moduleCompleted && !finishedAsPractice ? (
+            <div className="space-y-4">
+              <ModuleCompleteCelebration
+                moduleTitle={state.module.title}
+                score={quizScore}
+                xp={XP_RULES.quizPassed + XP_RULES.moduleCompleted}
+              />
+              {nextModule && (
+                <div className="flex justify-center">
+                  <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                    <Link to="/modulos/$slug" params={{ slug: nextModule.slug }}>
+                      Próximo módulo <ChevronRight />
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : quizPassed ? (
             /* CONGRATS PANEL */
             <div className="space-y-5 rounded-3xl border border-success/25 bg-success/5 px-4 py-8 text-center duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 sm:p-8">
-              <span className="mx-auto grid size-16 place-items-center rounded-full bg-success text-white">
+              <motion.span
+                className="mx-auto grid size-16 place-items-center rounded-full bg-success text-white"
+                initial={calm ? false : { scale: 1.3, rotate: -8, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.15, ease: [0.34, 1.4, 0.64, 1] }}
+              >
                 <Check className="size-8" strokeWidth={3} aria-hidden />
-              </span>
+              </motion.span>
               <div className="space-y-1">
                 {finishedAsPractice ? (
                   <>
@@ -499,7 +533,7 @@ function SimuladoPage() {
               <div className="mx-auto grid max-w-sm grid-cols-2 gap-4 border-y border-border py-4 text-sm">
                 <div>
                   <dt className="text-muted-foreground">Nota final</dt>
-                  <dd className="text-lg font-bold text-success">{quizScore}%</dd>
+                  <dd className="text-lg font-bold tabular-nums text-success">{shownScore}%</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Carga horária</dt>
