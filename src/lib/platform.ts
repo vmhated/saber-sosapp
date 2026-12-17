@@ -1,7 +1,7 @@
 export type ContentStatus = "draft" | "in_review" | "approved" | "published" | "rejected";
 export type EmergencyLevel = "critical" | "emergency" | "attention" | "basic";
 export type LessonKind = "text" | "video" | "pdf";
-export type PlatformRole = "student" | "editor" | "moderator" | "super_admin";
+export type PlatformRole = "student" | "editor" | "moderator" | "super_admin" | "tester";
 
 export type EmergencyService = {
   id: string;
@@ -281,7 +281,15 @@ export const ROLE_LABEL: Record<PlatformRole, string> = {
   editor: "Editor",
   moderator: "Moderador",
   super_admin: "Super Admin",
+  tester: "Testador",
 };
+
+const ROLE_PRIORITY: PlatformRole[] = ["super_admin", "editor", "moderator", "tester"];
+
+/** The role shown for someone with several: the most powerful one, or "student". */
+export function primaryRole(roles: readonly PlatformRole[]): PlatformRole {
+  return ROLE_PRIORITY.find((role) => roles.includes(role)) ?? "student";
+}
 
 export function formatDuration(totalSeconds: number) {
   const h = Math.floor(totalSeconds / 3600);

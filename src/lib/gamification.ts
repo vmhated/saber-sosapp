@@ -56,6 +56,12 @@ export function xpBreakdown(input: XpInput) {
   return { lessons, quizzes, modules, total: lessons + quizzes + modules };
 }
 
+/** Minimum XP of a level (1-based), clamped to the levels that exist. */
+export function xpForLevel(level: number): number {
+  const index = Math.min(Math.max(Math.floor(level) - 1, 0), LEVEL_THRESHOLDS.length - 1);
+  return LEVEL_THRESHOLDS[index];
+}
+
 export interface LevelInfo {
   level: number;
   title: string;
@@ -101,6 +107,15 @@ export type AchievementKey =
   | "certified_student"
   | "study_streak"
   | "final_master";
+
+/** Every achievement, in the order `evaluateAchievements` lists them. */
+export const ACHIEVEMENT_KEYS: readonly AchievementKey[] = [
+  "first_module",
+  "high_score",
+  "certified_student",
+  "study_streak",
+  "final_master",
+];
 
 export interface AchievementStatus {
   key: AchievementKey;
@@ -199,4 +214,36 @@ export function evaluateAchievements(input: AchievementInput): AchievementStatus
       input.totalModules,
     ),
   ];
+}
+
+/** What a tester chose to see on their own profile instead of their real progress. */
+export interface TesterOverrides {
+  xp: number;
+  achievementKeys: AchievementKey[];
+}
+
+/** The saved overrides, only while the person still has the tester role. */
+export function activeTesterOverrides(
+  roles: readonly string[],
+  row: { xp: number; achievement_keys: string[] } | null | undefined,
+): TesterOverrides | null {
+  if (!row || !roles.includes("tester")) return null;
+  return {
+    xp: row.xp,
+    achievementKeys: ACHIEVEMENT_KEYS.filter((key) => row.achievement_keys.includes(key)),
+  };
+}
+
+export function applyTesterOverrides<
+  T extends { xp: { total: number }; level: LevelInfo; achievements: AchievementStatus[] },
+>(base: T, overrides: TesterOverrides | null): T & { overridden: boolean } {
+  if (!overrides) return { ...base, overridden: false };
+  const unlocked = new Set<string>(overrides.achievementKeys);
+  return {
+    ...base,
+    xp: { ...base.xp, total: overrides.xp },
+    level: levelFromXp(overrides.xp),
+    achievements: base.achievements.map((a) => ({ ...a, unlocked: unlocked.has(a.key) })),
+    overridden: true,
+  };
 }
