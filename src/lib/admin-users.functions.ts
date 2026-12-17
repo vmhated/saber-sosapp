@@ -6,7 +6,7 @@ import {
   isTargetAccountProtected,
   recordAuditLog,
 } from "./admin-users.server";
-import { PlatformRole } from "./platform";
+import { PlatformRole, primaryRole as pickPrimaryRole } from "./platform";
 import { interpolateVariables } from "./notification-templates";
 
 export interface UserInboxNotification {
@@ -357,13 +357,7 @@ export const getAdminUsersListFn = createServerFn({ method: "GET" })
     // 10. Map & Enrich User Records
     const enrichedUsers = profiles.map((p: any) => {
       const userRoles = rolesMap[p.id] || ["student"];
-      const primaryRole: PlatformRole = userRoles.includes("super_admin")
-        ? "super_admin"
-        : userRoles.includes("editor")
-          ? "editor"
-          : userRoles.includes("moderator")
-            ? "moderator"
-            : "student";
+      const primaryRole: PlatformRole = pickPrimaryRole(userRoles);
 
       const name = p.full_name || (p.email ? p.email.split("@")[0] : "Aluno");
       const email = p.email || `aluno-${p.id.slice(0, 8)}@sos-saber.app`;
@@ -458,13 +452,7 @@ export const getAdminUserDetailsFn = createServerFn({ method: "GET" })
     const roles: PlatformRole[] = roleList.map((r: any) => r.role as PlatformRole);
     if (roles.length === 0) roles.push("student");
 
-    const primaryRole: PlatformRole = roles.includes("super_admin")
-      ? "super_admin"
-      : roles.includes("editor")
-        ? "editor"
-        : roles.includes("moderator")
-          ? "moderator"
-          : "student";
+    const primaryRole: PlatformRole = pickPrimaryRole(roles);
 
     // 4. Progress on lessons
     const { data: progressList } = await db
@@ -604,7 +592,7 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     z
       .object({
         targetUserId: z.string().uuid(),
-        newRole: z.enum(["student", "moderator", "editor", "super_admin"]),
+        newRole: z.enum(["student", "moderator", "editor", "super_admin", "tester"]),
         reason: z.string().optional(),
       })
       .parse(data),
@@ -658,6 +646,7 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
       moderator: "Moderador",
       editor: "Admin",
       super_admin: "Super Admin",
+      tester: "Testador",
     };
 
     await db.from("user_notifications").insert({

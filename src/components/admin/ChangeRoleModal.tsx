@@ -38,6 +38,13 @@ const ROLES_INFO: Array<{
     badgeClass: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300",
   },
   {
+    role: "tester",
+    label: "Testador",
+    description:
+      "Conta de teste: define o próprio XP, nível, conquistas e certificados de demonstração. Nada disso tem validade.",
+    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20",
+  },
+  {
     role: "moderator",
     label: "Moderador",
     description: "Pode moderar comentários, dúvidas e revisar materiais de estudo.",
