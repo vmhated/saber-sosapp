@@ -100,7 +100,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
             S.O.S <span className="text-primary">Saber</span>
           </span>
           <span className="mt-1 hidden whitespace-nowrap text-xs text-muted-foreground sm:block">
-            Educação de elite
+            Primeiros socorros na prática
           </span>
         </span>
       )}

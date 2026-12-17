@@ -156,8 +156,8 @@ function Landing() {
                 Conhecimento que <em className="text-primary">salva</em> vidas.
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-[length:var(--text-fluid-lg)] leading-relaxed text-muted-foreground sm:mt-6">
-                A plataforma de elite para domínio técnico de primeiros socorros. Aprenda com
-                precisão cirúrgica e clareza absoluta.
+                Aprenda primeiros socorros com aulas em vídeo, atividades práticas e simulados. Ao
+                concluir cada módulo, você recebe um certificado com QR Code.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
                 <Button asChild size="lg" className="w-full sm:w-auto">
@@ -183,10 +183,10 @@ function Landing() {
               aria-hidden
             />
             <h2 className="text-balance text-[length:var(--text-fluid-3xl)] font-extrabold leading-tight">
-              Esteja pronto.
+              Esteja pronto para agir.
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-pretty text-[length:var(--text-fluid-lg)] leading-relaxed">
-              A diferença entre o hesitar e o agir com precisão é o seu treinamento.
+              Em uma emergência, os primeiros minutos contam. Comece pela primeira aula, no seu ritmo.
             </p>
             <Button
               asChild
@@ -205,8 +205,8 @@ function Landing() {
             <div className="max-w-sm">
               <Logo />
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Elevando o padrão da educação em primeiros socorros através de design sofisticado e
-                rigor científico.
+                Aulas, simulados e certificados de primeiros socorros. Conteúdo educativo: em uma
+                emergência, ligue 192.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-6 sm:gap-16">

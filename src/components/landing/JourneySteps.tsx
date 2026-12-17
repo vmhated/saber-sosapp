@@ -19,22 +19,22 @@ import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
-    title: "Absorção",
-    desc: "Teoria de alta densidade apresentada de forma minimalista.",
-    image: "/images/jornada-absorcao.webp",
-    alt: "Estudante fazendo anotações em um caderno ao lado do notebook",
-  },
-  {
-    title: "Visualização",
-    desc: "Demonstrações em vídeo com foco em precisão gestual.",
+    title: "Assista",
+    desc: "Cada aula começa com um vídeo que mostra o procedimento passo a passo.",
     image: "/images/jornada-visualizacao.webp",
     alt: "Pessoa assistindo a um vídeo no computador enquanto anota",
   },
   {
-    title: "Simulação",
-    desc: "Ambientes interativos para prática sob pressão cognitiva.",
+    title: "Pratique",
+    desc: "Depois do vídeo, uma atividade ajuda a fixar o que você viu.",
     image: "/images/jornada-simulacao.webp",
     alt: "Mãos fazendo compressões torácicas em um manequim de treinamento",
+  },
+  {
+    title: "Faça o simulado",
+    desc: "Acerte 85% do simulado do módulo e receba um certificado com QR Code.",
+    image: "/images/jornada-absorcao.webp",
+    alt: "Estudante fazendo anotações em um caderno ao lado do notebook",
   },
 ];
 
@@ -134,7 +134,7 @@ export function JourneySteps() {
             id="jornada-title"
             className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight lg:self-end"
           >
-            A jornada da maestria
+            Como funciona
           </h2>
 
           <div className="min-w-0 self-center overflow-hidden rounded-3xl lg:col-start-2 lg:row-span-2 lg:row-start-1">

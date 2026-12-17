@@ -173,13 +173,13 @@ function buildSlides(moduleTitles: string[]): Slide[] {
     },
     {
       title: "Módulos estruturados",
-      text: "Uma trilha linear que guia você por procedimentos complexos com simplicidade.",
+      text: "Módulos em sequência, do básico ao trauma: ao concluir um, o próximo é liberado.",
       visual: () => <ModulesVisual titles={moduleTitles} />,
       cta: <Link to="/modulos">Ver módulos</Link>,
     },
     {
       title: "Simulados",
-      text: "Responda a casos reais e veja na hora o que acertou.",
+      text: "Responda a situações de emergência e veja na hora o que acertou.",
       visual: () => <QuizVisual />,
       cta: <Link to="/modulos">Escolher um módulo</Link>,
     },
@@ -194,7 +194,7 @@ function buildSlides(moduleTitles: string[]): Slide[] {
       ),
     },
     {
-      title: "Análise técnica",
+      title: "Seu progresso",
       text: "Acompanhe seu aproveitamento e o tempo de estudo em cada módulo.",
       visual: (active) => <ScoreVisual active={active} />,
       cta: <Link to="/progresso">Ver meu progresso</Link>,
@@ -247,10 +247,10 @@ export function FeatureCarousel({ moduleTitles }: { moduleTitles: string[] }) {
             id="capacidades-title"
             className="text-balance text-[length:var(--text-fluid-2xl)] font-extrabold leading-tight"
           >
-            Capacidades de elite
+            O que você encontra
           </h2>
           <p className="mt-3 text-pretty text-[length:var(--text-fluid-base)] leading-relaxed text-muted-foreground">
-            Desenvolvido para profissionais e cidadãos que exigem o melhor em formação técnica.
+            Tudo o que você precisa para aprender a agir em uma emergência, da primeira aula ao certificado.
           </p>
         </div>
       </div>

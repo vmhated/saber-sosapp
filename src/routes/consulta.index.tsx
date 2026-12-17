@@ -33,24 +33,24 @@ export const Route = createFileRoute("/consulta/")({
       },
       {
         property: "og:title",
-        content: "Biblioteca Inteligente & Evidências Científicas — S.O.S Saber",
+        content: "Biblioteca de primeiros socorros e emergência — S.O.S Saber",
       },
       {
         property: "og:description",
         content:
-          "Protocolos de primeiros socorros, telefones de emergência 24h e evidências científicas (AHA, ERC, PHTLS).",
+          "Protocolos de primeiros socorros, telefones de emergência 24h e resumo das diretrizes oficiais (AHA, ERC, CDC).",
       },
       { property: "og:url", content: "https://saber-sosapp.lovable.app/consulta" },
       { property: "og:site_name", content: "S.O.S Saber" },
       { property: "og:locale", content: "pt_BR" },
-      { property: "og:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
-      { property: "og:image:secure_url", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
+      { property: "og:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=2" },
+      { property: "og:image:secure_url", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=2" },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
-      { name: "twitter:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=1" },
-      { name: "twitter:image:alt", content: "Logomarca S.O.S Saber — Educação de elite" },
+      { property: "og:image:alt", content: "Logomarca S.O.S Saber — Primeiros socorros na prática" },
+      { name: "twitter:image", content: "https://saber-sosapp.lovable.app/images/sos-saber-share.png?v=2" },
+      { name: "twitter:image:alt", content: "Logomarca S.O.S Saber — Primeiros socorros na prática" },
       { property: "og:type", content: "website" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -90,7 +90,8 @@ interface AcademicStudy {
   institution: string;
   doiOrUrl: string;
   badge: string;
-  year: string;
+  /** Omitted for living web pages that carry no publication year. */
+  year?: string;
   keyFinding: string;
   prohibitedPractice: string;
   practicalAction: string;
@@ -98,106 +99,110 @@ interface AcademicStudy {
   keywords?: string;
 }
 
+/**
+ * Each card summarises an official guideline and links to that exact document. Only state what the
+ * linked document says: no percentages or outcome claims that a reader cannot find there.
+ */
 const ACADEMIC_STUDIES: AcademicStudy[] = [
   {
-    id: "aha-2020-cpr",
+    id: "aha-2025-cpr",
     category: "Parada Cardíaca",
-    title:
-      "Diretrizes de Ressuscitação Cardiopulmonar (RCP) e Atendimento Cardiovascular de Emergência",
-    source: "Circulation Journal / American Heart Association (AHA)",
+    keywords: "rcp reanimação massagem cardíaca",
+    title: "RCP em adultos: compressões de qualidade",
+    source: "Circulation / American Heart Association (AHA)",
     institution: "American Heart Association (AHA)",
-    doiOrUrl: "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
-    badge: "Consenso AHA 2020",
-    year: "2020",
+    doiOrUrl: "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support",
+    badge: "Diretriz AHA 2025",
+    year: "2025",
     keyFinding:
-      "Compressões torácicas precoces e ininterruptas (100 a 120 cpm, profundidade 5 a 6 cm) realizadas por leigos aumentam em até 3x a taxa de sobrevivência pré-hospitalar.",
+      "A diretriz recomenda compressões de 100 a 120 por minuto, com 5 a 6 cm de profundidade, deixando o tórax voltar totalmente entre uma e outra e interrompendo o mínimo possível.",
     practicalAction:
-      "Iniciar compressões no centro do tórax imediatamente ao constatar ausência de resposta e respiração normal.",
+      "Se a pessoa não responde e não respira normalmente, ligue para o SAMU (192), peça um DEA e comece as compressões no centro do peito.",
     prohibitedPractice:
-      "Não pausar compressões para verificar pulso se você for socorrista leigo. Evitar compressões lentas ou com menos de 5 cm.",
+      "Não pare as compressões para procurar pulso se você não é profissional de saúde, e não comprima devagar ou com pouca força.",
   },
   {
-    id: "erc-2021-choking",
+    id: "erc-aha-2025-choking",
     category: "Engasgos",
-    title: "Manejo Pré-Hospitalar da Obstrução de Vias Aéreas por Corpo Estranho (OVACE)",
-    source: "Resuscitation Journal / European Resuscitation Council (ERC)",
-    institution: "European Resuscitation Council (ERC)",
-    doiOrUrl: "https://cprguidelines.eu/",
-    badge: "Diretriz ERC 2021",
-    year: "2021",
+    keywords: "heimlich obstrução vias aéreas ovace",
+    title: "Engasgo grave em adultos: golpes nas costas e compressões abdominais",
+    source: "Resuscitation / European Resuscitation Council (ERC)",
+    institution: "European Resuscitation Council (ERC) e AHA",
+    doiOrUrl: "https://doi.org/10.1016/j.resuscitation.2025.110752",
+    badge: "Diretrizes ERC e AHA 2025",
+    year: "2025",
     keyFinding:
-      "A combinação sequencial de 5 golpes nas costas (entre as escápulas) com 5 compressões abdominais (Manobra de Heimlich) alcança 94% de eficácia no desengasgo de adultos conscientes.",
+      "As diretrizes de 2025 do ERC e da AHA recomendam, para adultos com engasgo grave, ciclos de 5 golpes nas costas seguidos de 5 compressões abdominais (manobra de Heimlich), até o objeto sair ou a pessoa ficar inconsciente.",
     practicalAction:
-      "Incline o paciente levemente à frente, aplique 5 golpes secos interescapulares e alterne com 5 compressões subdiafragmáticas.",
+      "Se a pessoa não consegue tossir, falar ou respirar, incline-a para a frente, dê 5 golpes entre as escápulas e depois 5 compressões abdominais. Em gestantes, ou se não conseguir abraçar a pessoa, faça compressões no peito. Depois, ela deve passar por avaliação médica.",
     prohibitedPractice:
-      "NUNCA realizar varredura cega com os dedos na boca da vítima, pois pode empurrar o corpo estranho mais fundo.",
+      "Não faça varredura às cegas com os dedos na boca da vítima: isso pode empurrar o objeto mais para dentro.",
   },
   {
-    id: "stop-bleed-2022",
+    id: "aha-redcross-2024-bleeding",
     category: "Hemorragias",
-    title:
-      "Eficácia da Aplicação Precoce de Torniquete no Controle de Hemorragias Exsanguinantes em Membros",
-    source: "Journal of Trauma and Acute Care Surgery",
-    institution: "American College of Surgeons (ACS-COT)",
-    doiOrUrl: "https://www.stopthebleed.org/",
-    badge: "Estudo Evidência ACS",
-    year: "2022",
+    keywords: "torniquete sangramento",
+    title: "Sangramento com risco de vida: pressão direta e torniquete",
+    source: "Circulation / AHA e Cruz Vermelha Americana",
+    institution: "American Heart Association e American Red Cross",
+    doiOrUrl: "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+    badge: "Diretriz de Primeiros Socorros 2024",
+    year: "2024",
     keyFinding:
-      "A aplicação de torniquete tático (CAT/SOFTT) nos primeiros 5 minutos em hemorragias arteriais reduz a mortalidade por choque hipovolêmico de 42% para menos de 3%.",
+      "Diante de um sangramento com risco de vida, a diretriz orienta aplicar pressão direta e firme e, se o local da ferida permitir, usar um torniquete ou tamponar a ferida.",
     practicalAction:
-      "Posicione o torniquete 5 a 7 cm acima da ferida (nunca sobre articulações) e aperte até a interrupção completa do sangramento.",
+      "Pressione a ferida com força usando um pano limpo. Se o sangramento em braço ou perna não parar, coloque o torniquete de 5 a 7 cm acima da ferida, entre ela e o coração, aperte até o sangramento parar e anote o horário.",
     prohibitedPractice:
-      "Não afrouxar o torniquete periodicamente. O afrouxamento descontrolado pode causar re-sangramento fatal e choque.",
+      "Não coloque o torniquete sobre uma articulação e não o afrouxe depois de aplicado: só a equipe de saúde deve retirá-lo.",
   },
   {
-    id: "burn-cooling-2021",
+    id: "nhs-burns",
     category: "Queimaduras",
-    title: "Resfriamento com Água Corrente no Tratamento Inicial de Queimaduras Térmicas Agudas",
-    source: "Burns Journal / International Society for Burn Injuries (ISBI)",
-    institution: "ISBI & Sociedade Brasileira de Queimaduras (SBQ)",
-    doiOrUrl: "https://sbqueimaduras.org.br/",
-    badge: "Consenso SBQ / ISBI",
-    year: "2021",
+    keywords: "queimadura água fria",
+    title: "Queimaduras: resfriar com água corrente",
+    source: "NHS, Serviço Nacional de Saúde do Reino Unido",
+    institution: "NHS (Reino Unido)",
+    doiOrUrl: "https://www.nhs.uk/conditions/burns-and-scalds/treatment/",
+    badge: "Orientação NHS",
     keyFinding:
-      "Água corrente limpa em temperatura ambiente (15°C a 25°C) aplicada por 20 minutos reduz significativamente a profundidade do dano tecidual e a necessidade de enxerto.",
+      "A orientação é resfriar a queimadura com água corrente fria ou morna por 20 minutos, o quanto antes e de preferência nas primeiras 3 horas.",
     practicalAction:
-      "Lave a região afetada sob água corrente por 20 minutos e cubra com plástico filme limpo sem apertar.",
+      "Afaste a pessoa da fonte de calor, retire roupas e acessórios perto da queimadura que não estejam grudados na pele, resfrie com água corrente por 20 minutos e cubra com plástico filme, sem apertar.",
     prohibitedPractice:
-      "NUNCA aplicar gelo diretamente, manteiga, pasta de dente ou óleos. O gelo causa vasoconstrição severa e agrava a necrose.",
+      "Não use gelo, água gelada, manteiga, pasta de dente, óleos ou pomadas caseiras, e não estoure as bolhas.",
   },
   {
-    id: "seizure-ilae-2020",
+    id: "cdc-seizure",
     category: "Convulsões",
-    keywords: "convulsão epilepsia",
-    title:
-      "Protocolo de Segurança e Proteção do Paciente Durante Crises Epileptiformes Generalizadas",
-    source: "Epilepsia Journal / International League Against Epilepsy (ILAE)",
-    institution: "ILAE & Ministério da Saúde (BR)",
-    doiOrUrl: "https://www.ilae.org/",
-    badge: "Protocolo ILAE",
-    year: "2020",
+    keywords: "convulsão epilepsia crise",
+    title: "Crise convulsiva: proteger e cronometrar",
+    source: "Centers for Disease Control and Prevention (CDC)",
+    institution: "CDC (Estados Unidos)",
+    doiOrUrl: "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+    badge: "Orientação CDC",
     keyFinding:
-      "Mais de 85% das crises convulsivas terminam espontaneamente em menos de 3 minutos. A prioridade absoluta é a proteção contra traumas mecânicos e aspiração.",
+      "Ligue para o SAMU (192) se a crise durar mais de 5 minutos, se for a primeira crise da pessoa, se vier outra crise logo em seguida, se ela tiver dificuldade para respirar ou não acordar, se tiver se machucado ou se a crise acontecer na água.",
     practicalAction:
-      "Proteja a cabeça com apoio macio, afaste objetos perfurantes e posicione o paciente em decúbito lateral assim que cessar os abalos.",
+      "Deite a pessoa no chão, afaste objetos, coloque algo macio sob a cabeça, vire-a de lado e marque quanto tempo a crise dura.",
     prohibitedPractice:
-      "NUNCA tente segurar a língua da vítima ou introduzir colheres/dedos na boca. Isso pode causar fraturas dentárias e amputação traumática dos dedos.",
+      "Não segure a pessoa nem coloque nada na boca dela, como dedos ou colher. Não ofereça água ou comida até que ela esteja totalmente alerta.",
   },
   {
-    id: "phtls-10th-spine",
+    id: "smr-2018-spine",
     category: "Traumas",
-    title: "Restrição do Movimento da Coluna (RMC) Seletiva no Atendimento Pré-Hospitalar",
-    source: "PHTLS 10ª Edição / NAEMT",
-    institution: "National Association of EMTs (NAEMT)",
-    doiOrUrl: "https://www.naemt.org/education/phtls",
-    badge: "Manual PHTLS 10ª Ed",
-    year: "2023",
+    keywords: "coluna pescoço cervical imobilização",
+    title: "Suspeita de lesão na coluna: restringir o movimento",
+    source: "Prehospital Emergency Care / ACS-COT, ACEP e NAEMSP",
+    institution: "ACS-COT, ACEP e NAEMSP",
+    doiOrUrl: "https://doi.org/10.1080/10903127.2018.1481476",
+    badge: "Posição conjunta",
+    year: "2018",
     keyFinding:
-      "A restrição do movimento da coluna orientada por critérios clínicos minimiza complicações pulmonares e úlceras decorrentes da prancha rígida prolongada.",
+      "As entidades de trauma e emergência orientam restringir o movimento da coluna conforme critérios clínicos, em vez de imobilizar toda vítima de trauma por rotina.",
     practicalAction:
-      "Estabilize manualmente a cabeça em posição neutra e evite qualquer rotação do pescoço até a chegada da equipe com colar cervical.",
+      "Peça para a pessoa não se mexer, mantenha a cabeça dela parada e alinhada com o corpo e espere a equipe do SAMU. Só mova a vítima se o local for perigoso.",
     prohibitedPractice:
-      "Não tracionar ou hiperestender o pescoço. Não transportar a vítima sem estabilização manual contínua da coluna cervical.",
+      "Não puxe, gire ou dobre o pescoço, não sente nem levante a vítima e não improvise colar cervical.",
   },
 ];
 
@@ -366,7 +371,7 @@ function ConsultationPage() {
               Ciência e condutas de emergência
             </h2>
             <p className="mt-2 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
-              Conteúdos práticos e artigos científicos baseados nas diretrizes da AHA, ERC e PHTLS.
+              Procure aulas da plataforma ou consulte o resumo das diretrizes oficiais.
             </p>
           </div>
 
@@ -457,10 +462,10 @@ function ConsultationPage() {
         <section className="space-y-4" aria-labelledby="estudos-title">
           <div>
             <h2 id="estudos-title" className="text-lg font-bold leading-snug sm:text-xl">
-              Evidências científicas e diretrizes de saúde
+              O que dizem as diretrizes
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Estudos e diretrizes médicas que fundamentam o suporte básico de vida.
+              Resumo das recomendações oficiais de primeiros socorros, com link para o documento original.
             </p>
           </div>
 
@@ -501,7 +506,7 @@ function ConsultationPage() {
                       {study.title}
                     </h3>
                     <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
-                      {study.source}, {study.year}
+                      {study.year ? `${study.source}, ${study.year}` : study.source}
                     </p>
                   </header>
 
