@@ -1,21 +1,6 @@
-import type { ReactNode } from "react";
-import { Award, BookOpen, Clock, Flame, GraduationCap, Medal, Milestone, Play, Star, Target } from "lucide-react";
-import type { AchievementKey, AchievementStatus } from "@/lib/gamification";
+import { AchievementBadge } from "@/components/achievements/AchievementBadge";
+import type { AchievementStatus } from "@/lib/gamification";
 import { cn } from "@/lib/utils";
-
-export const ACHIEVEMENT_ICONS: Record<AchievementKey, (className?: string) => ReactNode> = {
-  first_module: (c) => <BookOpen className={c} />,
-  high_score: (c) => <Target className={c} />,
-  certified_student: (c) => <Award className={c} />,
-  study_streak: (c) => <Flame className={c} />,
-  final_master: (c) => <GraduationCap className={c} />,
-  first_lesson: (c) => <Play className={c} />,
-  first_try: (c) => <Medal className={c} />,
-  perfect_score: (c) => <Star className={c} />,
-  week_streak: (c) => <Flame className={c} />,
-  study_hours: (c) => <Clock className={c} />,
-  halfway: (c) => <Milestone className={c} />,
-};
 
 function progressLabel(a: AchievementStatus): string {
   if (a.unit === "percent") return `Melhor nota: ${a.current}% de ${a.target}%`;
@@ -45,17 +30,7 @@ export function ProfileAchievements({ achievements }: { achievements: Achievemen
           const percent = a.target > 0 ? Math.round((a.current / a.target) * 100) : 0;
           return (
             <li key={a.key} className="flex items-start gap-3.5">
-              <span
-                className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-full",
-                  a.unlocked
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/25"
-                    : "border border-dashed border-border text-muted-foreground/60",
-                )}
-                aria-hidden
-              >
-                {ACHIEVEMENT_ICONS[a.key]("size-[18px]")}
-              </span>
+              <AchievementBadge achievementKey={a.key} unlocked={a.unlocked} size={44} />
               <div className="min-w-0 flex-1 pt-0.5">
                 <p
                   className={cn(

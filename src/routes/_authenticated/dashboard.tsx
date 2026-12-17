@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useCertificates, useLearningPath } from "@/hooks/use-platform";
 import { useGamification } from "@/hooks/use-gamification";
-import { ACHIEVEMENT_ICONS } from "@/components/profile/ProfileAchievements";
+import { AchievementBadge } from "@/components/achievements/AchievementBadge";
 import { ContinuarAprendendoCard } from "@/components/dashboard/ContinuarAprendendoCard";
 import { GamificationCard } from "@/components/dashboard/GamificationCard";
 import { StatsGrid } from "@/components/dashboard/StatsGrid";
@@ -129,12 +129,7 @@ function DashboardPage() {
               <ul className="space-y-4">
                 {unlockedAchievements.slice(0, 3).map((achievement) => (
                   <li key={achievement.key} className="flex items-center gap-3">
-                    <span
-                      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
-                      aria-hidden
-                    >
-                      {ACHIEVEMENT_ICONS[achievement.key]("size-[18px]")}
-                    </span>
+                    <AchievementBadge achievementKey={achievement.key} unlocked size={40} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold">{achievement.title}</p>
                       <p className="text-sm leading-snug text-muted-foreground">
