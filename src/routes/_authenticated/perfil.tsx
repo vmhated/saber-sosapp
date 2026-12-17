@@ -12,6 +12,7 @@ import {
   useAttempts,
   useModules,
 } from "@/hooks/use-platform";
+import { TesterPanel, type TesterModeValues } from "@/components/profile/TesterPanel";
 import { useGamification } from "@/hooks/use-gamification";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { saveProfile } from "@/lib/queries";
+import { applyTesterMode, qk, resetTesterMode, saveProfile } from "@/lib/queries";
 import { ProfileIdentity } from "@/components/profile/ProfileIdentity";
 import { ProfileSummary } from "@/components/profile/ProfileSummary";
 import { ProfileTrail } from "@/components/profile/ProfileTrail";
@@ -63,7 +64,7 @@ function ProfilePage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { data: profile, isLoading: isProfileLoading } = useProfile();
-  const { roles } = useRole();
+  const { roles, isTester } = useRole();
   const { states, totalSeconds, isLoading: isPathLoading } = useLearningPath();
   const { data: certificates } = useCertificates();
   const { data: attempts } = useAttempts();
@@ -118,6 +119,56 @@ function ProfilePage() {
     }
   };
 
+  const testerMode = useMemo(() => {
+    const certs = certificates ?? [];
+    const demo = certs.filter((c) => c.status === "demo");
+    const real = certs.filter((c) => c.status === "active");
+    const initial: TesterModeValues = {
+      xp: gamification.xp.total,
+      achievementKeys: gamification.achievements.filter((a) => a.unlocked).map((a) => a.key),
+      moduleIds: demo.flatMap((c) => (c.kind === "module" && c.module_id ? [c.module_id] : [])),
+      includeFinal: demo.some((c) => c.kind === "final"),
+    };
+    return {
+      initial,
+      achievements: gamification.achievements.map((a) => ({ key: a.key, title: a.title })),
+      modules: (modules ?? []).map((m) => ({
+        id: m.id,
+        title: m.title,
+        hasRealCertificate: real.some((c) => c.kind === "module" && c.module_id === m.id),
+      })),
+      hasRealFinal: real.some((c) => c.kind === "final"),
+    };
+  }, [certificates, modules, gamification]);
+
+  const refreshTesterMode = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: qk.testerOverrides(user?.id) }),
+      qc.invalidateQueries({ queryKey: qk.certificates(user?.id) }),
+      qc.invalidateQueries({ queryKey: qk.achievements(user?.id) }),
+    ]);
+
+  const handleApplyTesterMode = async (values: TesterModeValues) => {
+    if (!user) return;
+    try {
+      await applyTesterMode(user.id, values);
+      await refreshTesterMode();
+      toast.success("Modo de teste aplicado.");
+    } catch (err: any) {
+      toast.error(`Não foi possível aplicar: ${err.message}`);
+    }
+  };
+
+  const handleResetTesterMode = async () => {
+    try {
+      await resetTesterMode();
+      await refreshTesterMode();
+      toast.success("Progresso real restaurado.");
+    } catch (err: any) {
+      toast.error(`Não foi possível aplicar: ${err.message}`);
+    }
+  };
+
   const handleOpenCertificate = (cert: Certificate) => {
     setSelectedCert(
       certificateFromRow(cert, { profile, modules, totalModules: totalModulesCount }),
@@ -156,6 +207,7 @@ function ProfilePage() {
         level={gamification.level}
         xpTotal={gamification.xp.total}
         xpInput={gamification.input}
+        xpOverridden={gamification.overridden}
         onEdit={() => setSettingsOpen(true)}
       />
 
@@ -167,6 +219,17 @@ function ProfilePage() {
         averageScore={averageScore}
         studySeconds={totalSeconds}
       />
+
+      {isTester && (
+        <TesterPanel
+          initial={testerMode.initial}
+          achievements={testerMode.achievements}
+          modules={testerMode.modules}
+          hasRealFinal={testerMode.hasRealFinal}
+          onApply={handleApplyTesterMode}
+          onReset={handleResetTesterMode}
+        />
+      )}
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14">
         <section aria-labelledby="trilha-title" className="min-w-0 space-y-6">

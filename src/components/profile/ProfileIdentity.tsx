@@ -10,6 +10,7 @@ const ROLE_LABELS: Record<string, string> = {
   super_admin: "Administrador",
   moderator: "Moderador",
   editor: "Editor",
+  tester: "Testador",
 };
 
 const xpFormat = new Intl.NumberFormat("pt-BR");
@@ -31,6 +32,8 @@ interface ProfileIdentityProps {
   level: LevelInfo;
   xpTotal: number;
   xpInput: XpInput;
+  /** XP chosen in the Tester's test mode, which the real breakdown would not explain. */
+  xpOverridden?: boolean;
   onEdit: () => void;
 }
 
@@ -44,6 +47,7 @@ export function ProfileIdentity({
   level,
   xpTotal,
   xpInput,
+  xpOverridden = false,
   onEdit,
 }: ProfileIdentityProps) {
   const [showXp, setShowXp] = useState(false);
@@ -112,6 +116,11 @@ export function ProfileIdentity({
                 ? "Você chegou ao nível máximo."
                 : `Faltam ${xpFormat.format(level.xpToNext)} XP para o nível ${level.level + 1}.`}
             </span>
+            {xpOverridden ? (
+              <span className="inline-flex min-h-11 items-center font-medium text-amber-700 dark:text-amber-400">
+                XP definido no modo de teste
+              </span>
+            ) : (
             <button
               type="button"
               onClick={() => setShowXp((v) => !v)}
@@ -125,9 +134,10 @@ export function ProfileIdentity({
                 aria-hidden
               />
             </button>
+            )}
           </div>
 
-          {showXp && (
+          {showXp && !xpOverridden && (
             <dl
               id="xp-breakdown"
               className="divide-y divide-border rounded-xl border border-border text-sm"
