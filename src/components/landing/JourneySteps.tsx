@@ -118,7 +118,7 @@ export function JourneySteps() {
   return (
     <section
       ref={trackRef}
-      className="border-y border-border bg-surface/60 pinned:h-[260svh]"
+      className="border-y border-border bg-surface/60 pinned:h-[160svh]"
       aria-labelledby="jornada-title"
     >
       <div

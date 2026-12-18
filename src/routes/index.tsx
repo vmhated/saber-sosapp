@@ -259,6 +259,14 @@ function Landing() {
 
           <div className="mt-8 flex flex-col gap-2 border-t border-border pt-5 text-sm text-muted-foreground md:flex-row md:justify-between">
             <p>© {new Date().getFullYear()} S.O.S Saber. Todos os direitos reservados.</p>
+            <p className="flex gap-4">
+              <Link to="/termos" className="hover:text-foreground">
+                Termos de Uso
+              </Link>
+              <Link to="/privacidade" className="hover:text-foreground">
+                Privacidade
+              </Link>
+            </p>
             <p>Emergências: SAMU 192, Polícia 190, Bombeiros 193</p>
           </div>
         </div>

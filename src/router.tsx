@@ -24,6 +24,10 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Prefetch a route's code (and its loader) as soon as the pointer or keyboard
+    // focus lands on its link, so navigation feels instant. React Query still owns
+    // data freshness, so preloaded data is treated as stale immediately.
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });
 

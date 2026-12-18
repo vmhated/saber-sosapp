@@ -9,11 +9,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import {
-  certificateFileName,
-  downloadCertificatePdf,
-  downloadCertificatePng,
-} from "@/lib/certificate-export";
 import { CertificateSheet, SHEET_HEIGHT, SHEET_WIDTH } from "./CertificateSheet";
 import type { AnyCertificateData } from "./types";
 
@@ -67,6 +62,10 @@ export function CertificatePreviewModal({
     if (!sheet || !certificate) return;
     setBusy(format);
     try {
+      // Loaded on demand so jsPDF and the screenshot library (~600 KB) stay out of
+      // the certificate pages until the visitor actually downloads a file.
+      const { certificateFileName, downloadCertificatePdf, downloadCertificatePng } =
+        await import("@/lib/certificate-export");
       const name = certificateFileName(certificate.certificateCode, format);
       if (format === "pdf") await downloadCertificatePdf(sheet, name);
       else await downloadCertificatePng(sheet, name);

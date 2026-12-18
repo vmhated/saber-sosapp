@@ -1,5 +1,6 @@
 "use client";
 
+import { Link } from "@tanstack/react-router";
 import React, { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/LogoMark";
 import { Button } from "@/components/ui/button";
@@ -378,13 +379,13 @@ export function ModernAuth({
             {/* Fine print */}
             <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
               Ao continuar, você concorda com nossos{" "}
-              <a href="#" className="underline hover:text-foreground">
-                Termos de Serviço
-              </a>{" "}
+              <Link to="/termos" target="_blank" className="underline hover:text-foreground">
+                Termos de Uso
+              </Link>{" "}
               e{" "}
-              <a href="#" className="underline hover:text-foreground">
+              <Link to="/privacidade" target="_blank" className="underline hover:text-foreground">
                 Política de Privacidade
-              </a>
+              </Link>
               .
             </p>
           </>
