@@ -33,6 +33,7 @@ import { formatDate } from "@/lib/platform";
 import { ChangeRoleModal } from "@/components/admin/ChangeRoleModal";
 import { SuspendBanModal } from "@/components/admin/SuspendBanModal";
 import { SendNotificationModal } from "@/components/admin/SendNotificationModal";
+import { previewWelcomeBeta } from "@/components/WelcomeBeta";
 
 export const Route = createFileRoute("/_authenticated/admin/usuarios/")({
   head: () => ({
@@ -226,6 +227,16 @@ function AdminUsuariosPage() {
             className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md gap-1.5"
           >
             <Send className="size-3.5" /> Notificação em Massa
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => previewWelcomeBeta()}
+            title="Exibir a animação de boas-vindas (prévia, não afeta usuários)"
+            className="rounded-full font-bold text-xs gap-1.5"
+          >
+            <Sparkles className="size-3.5" /> Testar Boas-vindas
           </Button>
 
           <select
