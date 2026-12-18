@@ -166,7 +166,7 @@ function AdminNotificacoesPage() {
                 <select
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background appearance-none"
+                  className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background cms-select appearance-none"
                 >
                   <option value="student">Apenas Alunos</option>
                   <option value="moderator">Apenas Moderadores</option>
@@ -181,7 +181,7 @@ function AdminNotificacoesPage() {
                 <select
                   value={targetCity}
                   onChange={(e) => setTargetCity(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background appearance-none"
+                  className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background cms-select appearance-none"
                 >
                   <option value="Graça">Alunos de Graça</option>
                   <option value="Mucambo">Alunos de Mucambo</option>
@@ -199,7 +199,7 @@ function AdminNotificacoesPage() {
             <select
               value={selectedTemplateId}
               onChange={(e) => handleSelectTemplate(e.target.value)}
-              className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background cms-select appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {NOTIFICATION_TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -263,7 +263,7 @@ function AdminNotificacoesPage() {
               loading={mutation.isPending}
               loadingText="Disparando Transmissão..."
               disabled={!title.trim() || !body.trim()}
-              className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs px-6 py-5 shadow-lg shadow-[#E53935]/25 gap-2"
+              className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs px-6 py-5 shadow-lg shadow-primary/25 gap-2"
             >
               <Send className="size-4" /> Disparar Notificação
             </Button>

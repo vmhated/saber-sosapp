@@ -142,7 +142,7 @@ export function SendNotificationModal({
           <select
             value={selectedTemplateId}
             onChange={(e) => handleSelectTemplate(e.target.value)}
-            className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full h-10 px-3 py-2 text-xs font-semibold rounded-xl border border-border bg-background cms-select appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             {NOTIFICATION_TEMPLATES.map((t) => (
               <option key={t.id} value={t.id}>
@@ -214,7 +214,7 @@ export function SendNotificationModal({
             size="sm"
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !title.trim() || !body.trim()}
-            className="rounded-full text-xs font-bold bg-[#E53935] hover:bg-[#E53935]/90 text-white px-5 gap-1.5 shadow-md shadow-[#E53935]/20"
+            className="rounded-full text-xs font-bold bg-primary hover:bg-primary/90 text-white px-5 gap-1.5 shadow-md shadow-primary/20"
           >
             {mutation.isPending ? (
               <>

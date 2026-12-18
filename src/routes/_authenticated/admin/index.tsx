@@ -103,9 +103,9 @@ function AdminHubPage() {
       href: "/admin/notificacoes",
       icon: Megaphone,
       badge: "Comunicação",
-      color: "text-[#E53935]",
-      gradient: "from-[#E53935]/20 via-[#E53935]/10 to-transparent",
-      glowColor: "shadow-[#E53935]/10 border-[#E53935]/30",
+      color: "text-primary",
+      gradient: "from-primary/20 via-primary/10 to-transparent",
+      glowColor: "shadow-primary/10 border-primary/30",
       superAdminOnly: true,
     },
     {

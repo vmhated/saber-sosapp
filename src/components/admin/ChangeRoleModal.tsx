@@ -61,7 +61,7 @@ const ROLES_INFO: Array<{
     label: "Super Admin",
     description:
       "Controle total da plataforma: gerenciamento de usuários, cargos, auditoria e envio de notificações em massa.",
-    badgeClass: "bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30",
+    badgeClass: "bg-primary/15 text-primary border border-primary/30",
   },
 ];
 
@@ -97,6 +97,7 @@ export function ChangeRoleModal({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-user-details", userId] });
       qc.invalidateQueries({ queryKey: ["admin-users-list"] });
+      qc.invalidateQueries({ queryKey: ["admin-user-metrics"] });
       qc.invalidateQueries({ queryKey: ["admin-audit-logs"] });
       toast.success(`Cargo de ${userName} alterado com sucesso.`);
       onOpenChange(false);
@@ -176,7 +177,7 @@ export function ChangeRoleModal({
 
         {/* Super Admin Warning */}
         {isPromotingToSuperAdmin && (
-          <div className="p-3.5 rounded-2xl bg-[#E53935]/10 border border-[#E53935]/30 flex items-start gap-3 text-[#E53935]">
+          <div className="p-3.5 rounded-2xl bg-primary/10 border border-primary/30 flex items-start gap-3 text-primary">
             <AlertTriangle className="size-5 shrink-0 mt-0.5" />
             <div className="text-xs space-y-0.5">
               <strong className="font-extrabold block">Atenção: Ação Crítica</strong>
@@ -217,7 +218,7 @@ export function ChangeRoleModal({
             size="sm"
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || selectedRole === currentRole}
-            className="rounded-full text-xs font-bold bg-[#E53935] hover:bg-[#E53935]/90 text-white px-5 gap-1.5"
+            className="rounded-full text-xs font-bold bg-primary hover:bg-primary/90 text-white px-5 gap-1.5"
           >
             {mutation.isPending ? (
               <>

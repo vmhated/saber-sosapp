@@ -63,7 +63,7 @@ function AdminAuditoriaPage() {
         );
       case "USER_BANNED":
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30 flex items-center gap-1">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30 flex items-center gap-1">
             <UserX className="size-3" /> Banimento
           </span>
         );
@@ -111,7 +111,7 @@ function AdminAuditoriaPage() {
               setSelectedAction(e.target.value);
               setCurrentPage(1);
             }}
-            className="h-11 min-w-0 flex-1 px-3 text-xs font-semibold rounded-xl border border-border bg-card sm:h-9 sm:flex-none appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="h-11 min-w-0 flex-1 px-3 text-xs font-semibold rounded-xl border border-border bg-card sm:h-9 sm:flex-none cms-select appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Todas as Ações</option>
             <option value="ROLE_CHANGE">Alteração de Cargo</option>

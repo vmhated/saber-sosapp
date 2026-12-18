@@ -31,7 +31,7 @@ export function CmsTopHeader() {
         <div className="hidden h-4 w-px shrink-0 bg-border sm:block" />
 
         <div className="flex min-w-0 items-center gap-2 font-black text-sm text-foreground tracking-tight">
-          <div className="size-7 shrink-0 rounded-xl bg-[#E53935] text-white flex items-center justify-center shadow-xs">
+          <div className="size-7 shrink-0 rounded-xl bg-primary text-white flex items-center justify-center shadow-xs">
             <BookOpen className="size-4" />
           </div>
           <span className="truncate">CMS Educacional</span>

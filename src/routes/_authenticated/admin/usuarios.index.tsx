@@ -25,6 +25,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getAdminUserMetricsFn, getAdminUsersListFn } from "@/lib/admin-users.functions";
@@ -47,6 +48,9 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/")({
 });
 
 function AdminUsuariosPage() {
+  // The signed-in admin, so the list never offers role/status actions on their own row.
+  const { user } = useAuth();
+
   // Metric Period State
   const [metricPeriod, setMetricPeriod] = useState<"7d" | "30d" | "90d" | "1y" | "all">("30d");
 
@@ -141,7 +145,7 @@ function AdminUsuariosPage() {
     switch (role) {
       case "super_admin":
         return (
-          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
+          <span className="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
             Super Admin
           </span>
         );
@@ -182,7 +186,7 @@ function AdminUsuariosPage() {
         );
       case "banned":
         return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#E53935]/15 text-[#E53935] border border-[#E53935]/30">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
             Banido
           </span>
         );
@@ -219,7 +223,7 @@ function AdminUsuariosPage() {
           <Button
             size="sm"
             onClick={() => setBulkNotifyOpen(true)}
-            className="rounded-full bg-[#E53935] hover:bg-[#E53935]/90 text-white font-bold text-xs shadow-md gap-1.5"
+            className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-md gap-1.5"
           >
             <Send className="size-3.5" /> Notificação em Massa
           </Button>
@@ -227,7 +231,7 @@ function AdminUsuariosPage() {
           <select
             value={metricPeriod}
             onChange={(e) => setMetricPeriod(e.target.value as any)}
-            className="h-11 px-4 text-xs font-semibold rounded-full border border-border bg-card sm:h-9 sm:px-3 appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
+            className="h-11 px-4 text-xs font-semibold rounded-full border border-border bg-card sm:h-9 sm:px-3 cms-select appearance-none focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="7d">Últimos 7 dias</option>
             <option value="30d">Últimos 30 dias</option>
@@ -274,12 +278,12 @@ function AdminUsuariosPage() {
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center justify-between gap-2">
-            Banidos <UserX className="size-3.5 text-[#E53935]" />
+            Banidos <UserX className="size-3.5 text-primary" />
           </span>
           <span className="text-2xl font-black text-foreground block">
             {metricsLoading ? "..." : metrics?.bannedUsers || 0}
           </span>
-          <span className="text-[10px] text-[#E53935] font-bold">Permanente</span>
+          <span className="text-[10px] text-primary font-bold">Permanente</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-sm space-y-1 col-span-2 sm:col-span-1">
@@ -353,7 +357,7 @@ function AdminUsuariosPage() {
             <div className="p-2.5 rounded-2xl bg-muted/30 border border-border space-y-0.5">
               <span className="text-[10px] text-muted-foreground block">Super Admins</span>
               <span className="text-base font-black text-foreground">
-                {metrics?.superAdminsCount || 1}
+                {metrics?.superAdminsCount ?? 0}
               </span>
             </div>
           </div>
@@ -401,7 +405,7 @@ function AdminUsuariosPage() {
                 setSelectedRole(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background cms-select appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todos os Cargos</option>
               <option value="student">Alunos</option>
@@ -417,7 +421,7 @@ function AdminUsuariosPage() {
                 setSelectedStatus(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background cms-select appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todos os Status</option>
               <option value="active">Ativos</option>
@@ -432,7 +436,7 @@ function AdminUsuariosPage() {
                 setSelectedCity(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background cms-select appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todas as Cidades</option>
               <option value="Graça">Graça</option>
@@ -446,7 +450,7 @@ function AdminUsuariosPage() {
                 setSelectedPeriod(e.target.value);
                 setCurrentPage(1);
               }}
-              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background appearance-none sm:h-9 sm:px-3"
+              className="h-11 min-w-0 px-4 text-xs font-semibold rounded-full border border-border bg-background cms-select appearance-none sm:h-9 sm:px-3"
             >
               <option value="all">Todo o Cadastro</option>
               <option value="today">Hoje</option>
@@ -495,7 +499,7 @@ function AdminUsuariosPage() {
               ) : isError ? (
                 <tr>
                   <td colSpan={7} className="py-16 text-center space-y-3">
-                    <AlertTriangle className="size-8 text-[#E53935] mx-auto" />
+                    <AlertTriangle className="size-8 text-primary mx-auto" />
                     <p className="text-xs font-bold text-foreground">
                       {(error as any)?.message?.includes("Acesso negado")
                         ? "Você não possui permissão para visualizar estes usuários."
@@ -613,7 +617,7 @@ function AdminUsuariosPage() {
                           </Link>
                         </Button>
 
-                        {!u.isProtected && (
+                        {!u.isProtected && u.id !== user?.id && (
                           <>
                             <Button
                               variant="outline"

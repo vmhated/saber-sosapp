@@ -95,7 +95,7 @@ export function SuspendBanModal({
                 isReactivating
                   ? "bg-success/15 text-success"
                   : isBanning
-                    ? "bg-[#E53935]/20 text-[#E53935]"
+                    ? "bg-primary/20 text-primary"
                     : "bg-amber-500/15 text-amber-600"
               }`}
             >
@@ -122,7 +122,7 @@ export function SuspendBanModal({
             isReactivating
               ? "bg-success/10 border-success/30 text-success"
               : isBanning
-                ? "bg-[#E53935]/10 border-[#E53935]/30 text-[#E53935]"
+                ? "bg-primary/10 border-primary/30 text-primary"
                 : "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400"
           }`}
         >
@@ -199,7 +199,7 @@ export function SuspendBanModal({
           <div className="space-y-2 p-3 rounded-2xl bg-muted/40 border border-border">
             <Label htmlFor="ban-confirm" className="text-xs font-bold text-foreground block">
               Para confirmar, digite{" "}
-              <span className="font-mono text-[#E53935] font-black">BANIR</span> abaixo:
+              <span className="font-mono text-primary font-black">BANIR</span> abaixo:
             </Label>
             <Input
               id="ban-confirm"
@@ -228,7 +228,7 @@ export function SuspendBanModal({
             className={`rounded-full text-xs font-bold px-5 gap-1.5 text-white ${
               isReactivating
                 ? "bg-success hover:bg-success/90"
-                : "bg-[#E53935] hover:bg-[#E53935]/90"
+                : "bg-primary hover:bg-primary/90"
             }`}
           >
             {mutation.isPending ? (

@@ -20,6 +20,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { getAdminUserDetailsFn } from "@/lib/admin-users.functions";
@@ -43,6 +44,8 @@ export const Route = createFileRoute("/_authenticated/admin/usuarios/$id")({
 
 function AdminUserDetailPage() {
   const { id } = Route.useParams();
+  // The signed-in admin, so this screen hides role/status actions on their own profile.
+  const { user: authUser } = useAuth();
 
   // Modals state
   const [roleModalOpen, setRoleModalOpen] = useState(false);
@@ -132,7 +135,7 @@ function AdminUserDetailPage() {
                   {user.name}
                 </h2>
                 {user.isProtected && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#E53935]/15 text-[#E53935] text-[10px] font-black uppercase tracking-wider border border-[#E53935]/30">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-black uppercase tracking-wider border border-primary/30">
                     Conta Protegida
                   </span>
                 )}
@@ -163,7 +166,7 @@ function AdminUserDetailPage() {
               <Send className="size-3.5 text-primary" /> Notificação
             </Button>
 
-            {!user.isProtected && (
+            {!user.isProtected && user.id !== authUser?.id && (
               <>
                 <Button
                   size="sm"
@@ -197,7 +200,7 @@ function AdminUserDetailPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => setStatusModalState("ban")}
-                      className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 text-[#E53935] hover:bg-[#E53935]/10"
+                      className="rounded-full text-xs font-bold gap-1.5 h-11 px-4 sm:h-9 text-primary hover:bg-primary/10"
                     >
                       <UserX className="size-3.5" /> Banir
                     </Button>
@@ -210,7 +213,7 @@ function AdminUserDetailPage() {
 
         {/* Status Callout if Suspended or Banned */}
         {(isSuspended || isBanned) && (
-          <div className="p-4 rounded-2xl bg-[#E53935]/10 border border-[#E53935]/30 flex items-center justify-between text-xs text-[#E53935]">
+          <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-between text-xs text-primary">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" />
               <span>
@@ -261,7 +264,7 @@ function AdminUserDetailPage() {
 
         <div className="p-4 rounded-2xl bg-card border border-border/80 space-y-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="size-3 shrink-0 text-[#E53935]" /> Certificados
+            <Sparkles className="size-3 shrink-0 text-primary" /> Certificados
           </span>
           <span className="text-xl font-black text-foreground block">
             {stats.certificatesCount}

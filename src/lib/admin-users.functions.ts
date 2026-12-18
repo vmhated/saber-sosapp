@@ -605,6 +605,11 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await ensureSuperAdminRole(supabase, userId);
 
+    // Guard self: a Super Admin must not demote their own account and risk a lock-out.
+    if (input.targetUserId === userId) {
+      throw new Error("Você não pode alterar o seu próprio cargo.");
+    }
+
     const db = await getDbClient(supabase);
 
     // 1. Guard protected account
@@ -635,7 +640,12 @@ export const updateUserRoleFn = createServerFn({ method: "POST" })
     if (insertError) throw new Error("Erro ao atualizar cargo: " + insertError.message);
 
     // An ex-tester goes back to a normal account: demo certificates would block the real ones.
-    if (leavesTesterRole(roleList.map((r: any) => r.role), input.newRole)) {
+    if (
+      leavesTesterRole(
+        roleList.map((r: any) => r.role),
+        input.newRole,
+      )
+    ) {
       await clearTesterData(db, input.targetUserId);
     }
 
@@ -687,6 +697,11 @@ export const setUserStatusFn = createServerFn({ method: "POST" })
   .handler(async ({ data: input, context }) => {
     const { supabase, userId } = context;
     await ensureSuperAdminRole(supabase, userId);
+
+    // Guard self: a Super Admin must not suspend or ban their own account.
+    if (input.targetUserId === userId) {
+      throw new Error("Você não pode alterar o seu próprio status.");
+    }
 
     const db = await getDbClient(supabase);
 
