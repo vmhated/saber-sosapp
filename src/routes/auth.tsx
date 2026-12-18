@@ -102,11 +102,23 @@ function AuthPage() {
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes("user already registered")) {
+        const message = error.message.toLowerCase();
+        const status = (error as { status?: number }).status;
+        const code = (error as { code?: string }).code ?? "";
+        const isEmailRateLimit =
+          status === 429 ||
+          code === "over_email_send_rate_limit" ||
+          message.includes("rate limit") ||
+          message.includes("too many");
+        if (message.includes("user already registered")) {
           toast.error(
             "Este e-mail já está cadastrado. Alterne para a aba 'Entrar' para fazer login.",
           );
           setTab("login");
+        } else if (isEmailRateLimit) {
+          toast.error(
+            "Muitos cadastros por e-mail em pouco tempo. Use “Entrar com Google” para continuar sem espera.",
+          );
         } else {
           toast.error(error.message);
         }
